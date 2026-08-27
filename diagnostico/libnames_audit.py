@@ -47,6 +47,7 @@ LIBNAMES_DB2 = [
 LIBNAMES_DIRETORIO = {
     "DICRE": "/dados/sasdados/dicre/intancredito/intelcredito/publico",
     "RESULTS": "/dados/sasdados/paa7ddfb/interno/Results",
+    "SIAGRO": "/dados/dirag/_utl_cron/_utl_cron/_tabelas_uteis",
 }
 
 TABELAS = [
@@ -66,6 +67,8 @@ TABELAS = [
     ("DB2RCO", "CDL_RRL"),
     ("DB2RCO", "MSG"),
     ("RESULTS", "NR_UNCO_OPR"),
+    ("RESULTS", "TCOP183_TXT"),
+    ("SIAGRO", "DIM_CD_MUN_BC"),
 ]
 
 
