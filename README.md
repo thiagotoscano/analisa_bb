@@ -5,7 +5,8 @@ Aplicativo Python/Streamlit para conectar ao `SASApp_ANL08` via SASPy/IOM, execu
 ## Endpoint utilizado
 
 - Workspace/App Server: `SASApp_ANL08`
-- IOM host: `ppa1sas00041`
+- IOM host: `sasanlapp8.intranet.bb.com.br`
+- Host efetivo da sessao (retornado por `&SYSHOSTNAME`): `ppa1sas00041`
 - IOM port: `8591`
 
 A porta `8561` do perfil `SASANALITICO` é do Metadata Server e não é usada como porta do Workspace no SASPy.
@@ -16,7 +17,7 @@ A porta `8561` do perfil `SASANALITICO` é do Metadata Server e não é usada co
 2. Python 3.11 ou 3.12, preferencialmente 64 bits.
 3. Java instalado e comando `java -version` funcionando.
 4. SAS Integration Technologies Client ou os JARs IOM necessários ao SASPy.
-5. Permissão de rede para `ppa1sas00041:8591`.
+5. Permissão de rede para `sasanlapp8.intranet.bb.com.br:8591`.
 
 > O Enterprise Guide ser 32 bits não obriga o Python a ser 32 bits. Para o método IOM Java do SASPy, prefira Python e Java 64 bits compatíveis.
 
@@ -75,10 +76,28 @@ python -m streamlit run app.py
 Teste no PowerShell:
 
 ```powershell
-Test-NetConnection ppa1sas00041 -Port 8591
+Test-NetConnection sasanlapp8.intranet.bb.com.br -Port 8591
 ```
 
 Se o teste de porta falhar, o problema é rede/VPN/firewall/endpoint e não o código Python.
+
+Os scripts de diagnóstico ficam em `diagnostico/`:
+
+```bat
+python diagnostico/ambiente.py    :: Python, Java, JARs IOM, DNS e TCP dos servidores
+python diagnostico/conexao.py     :: abre uma sessao real e grava saidas/libraries_anl08.csv
+```
+
+## Segurança
+
+Este repositório deve ser **privado**: mesmo sem senhas, ele revela topologia de rede
+interna (hosts, portas, schemas).
+
+A pasta `PROJETOS_SAS/` está no `.gitignore` e **não deve ser versionada**. Arquivos
+`.egp` do Enterprise Guide são ZIPs que contêm senhas gravadas em texto e em
+codificação `{SAS002}` — que é reversível com `PROC PWENCODE`, não é criptografia.
+Antes de reaproveitar SAS vindo de um `.egp`, troque toda senha por `AUTHDOMAIN`
+ou por referência ao cofre corporativo.
 
 ## Observações
 

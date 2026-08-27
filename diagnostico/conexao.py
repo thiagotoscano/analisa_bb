@@ -13,8 +13,8 @@ import saspy
 # CONFIGURAÇÃO
 # ============================================================
 
-PASTA = Path(__file__).resolve().parent
-CONFIG = PASTA / "sas_config.py"
+RAIZ = Path(__file__).resolve().parent.parent
+CONFIG = RAIZ / "sas_config.py"
 
 HOST = "sasanlapp8.intranet.bb.com.br"
 PORTA = 8591
@@ -147,7 +147,9 @@ def transferir_para_pandas(sas) -> None:
     print()
     print(dataframe.to_string(index=False))
 
-    destino = PASTA / "libraries_anl08.csv"
+    saidas = RAIZ / "saidas"
+    saidas.mkdir(exist_ok=True)
+    destino = saidas / "libraries_anl08.csv"
 
     dataframe.to_csv(
         destino,
