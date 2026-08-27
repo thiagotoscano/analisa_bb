@@ -1,0 +1,113 @@
+id: audit_captura
+nome: Captura de dados para laudos Audit
+versao: "1.0.0"
+servidor: ANL08
+
+descricao: >
+  Reune proposta, imovel e CAR, itens financiados, assistencia tecnica e
+  glebas para um conjunto de operacoes. Conversao do projeto Enterprise
+  Guide audit_captura_dados.egp, que hoje e executado por clique e recebe
+  a lista de operacoes por planilha.
+
+parametros:
+  - id: operacoes
+    titulo: Operações a analisar
+    tipo: lista_inteiros
+    coluna_planilha: NR_UNCO_OPR
+    origem: [digitacao, planilha]
+    obrigatorio: true
+    max_itens: 5000
+    ajuda: >
+      Números de operação (NR_UNCO_OPR). Cole a lista ou envie a mesma
+      planilha usada hoje no Enterprise Guide.
+
+  - id: propostas
+    titulo: Propostas
+    tipo: lista_inteiros
+    coluna_planilha: NRO_PROP
+    origem: [digitacao, planilha]
+    obrigatorio: false
+    max_itens: 5000
+    ajuda: >
+      Opcional e ainda não aplicado como filtro. Existe porque o projeto
+      original carregava propostas.xlsx sem usá-la de fato — ver a
+      observação na etapa 2.
+
+etapas:
+  - id: dimensoes
+    programa: 01_dimensoes.sas
+    descricao: Tabelas de domínio (tipo e situação da proposta, condução, ASTEC)
+
+  - id: base
+    programa: 02_base.sas
+    depende: [dimensoes]
+    descricao: Propostas das operações informadas
+
+  - id: imovel_car
+    programa: 03_imovel_car.sas
+    depende: [base]
+    descricao: Imóvel rural, município e CAR
+
+  - id: itens
+    programa: 04_itens.sas
+    depende: [base]
+    descricao: Itens financiados, produto, lastro, cliente e condução
+
+  - id: atni
+    programa: 05_atni.sas
+    depende: [itens]
+    descricao: Registro profissional e endereço do técnico
+
+  - id: glebas
+    programa: 06_glebas.sas
+    depende: [base]
+    descricao: Glebas vinculadas às propostas
+
+saidas:
+  - dataset: audit_itens
+    rotulo: Itens financiados
+    formatos: [xlsx, csv]
+
+  - dataset: audit_dados_atni
+    rotulo: Dados ATNI
+    formatos: [xlsx, csv]
+
+  - dataset: audit_imovel_car
+    rotulo: Imóvel e CAR
+    formatos: [xlsx, csv]
+
+  - dataset: audit_glebas
+    rotulo: Glebas
+    formatos: [xlsx, csv]
+
+limites:
+  max_registros: 500000
+  timeout_seg: 1800
+
+referencia:
+  # Contagens da última execução registrada nos logs do .egp, com 47
+  # operações de entrada. É o critério de aceite da conversão.
+  audit_itens: 77
+  audit_dados_atni: 47
+  audit_imovel_car: 47
+  audit_glebas: 47
+
+avisos:
+  - >
+    Conversão ainda não validada contra o Enterprise Guide. Rode com as
+    47 operações de RESULTS.NR_UNCO_OPR e compare com o bloco referencia:
+    77 linhas em itens e 47 nas outras três saídas.
+  - >
+    O ramo de coordenadas e polígonos WKT não foi convertido. Na última
+    execução registrada no .egp ele produziu zero linhas, então não há
+    resultado de referência para comparar.
+  - >
+    A etapa 2 removeu um produto cartesiano com QUERY_FOR_PROPOSTAS_0001
+    que existia no original. Se a intenção era filtrar por proposta, isso
+    precisa voltar como junção explícita.
+
+observacoes: >
+  Fontes: RESULTS.TCOP183_TXT, SIAGRO.DIM_CD_MUN_BC e sete schemas DB2
+  (COP, MCI, MCO, ARG, GST, OPR, RCO). O mapeamento foi extraído das
+  cláusulas FROM e JOIN dos logs de execução gravados no .egp; use
+  diagnostico/libnames_audit.py para confirmar o acesso a todas elas.

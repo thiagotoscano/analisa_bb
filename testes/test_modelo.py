@@ -1,0 +1,314 @@
+"""
+Testes do contrato de modelo, dos parametros e das defesas do executor.
+
+O foco esta em tres coisas que, se quebrarem, produzem resultado errado
+em silencio: a ordem das etapas, a conversao dos parametros e a recusa
+de comandos destrutivos.
+"""
+
+from __future__ import annotations
+
+import textwrap
+from datetime import date
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+from nucleo import executor
+from nucleo import modelo as mod
+from nucleo import parametros as par
+from nucleo.executor import ExecucaoInterrompida, verificar_programa
+from nucleo.modelo import Etapa, ModeloInvalido
+
+
+RAIZ = Path(__file__).resolve().parent.parent
+AUDIT = RAIZ / "modelos" / "audit_captura"
+
+
+# ============================================================
+# ORDEM DAS ETAPAS
+# ============================================================
+
+def test_ordem_respeita_dependencias():
+    etapas = (
+        Etapa("c", "c.sas", depende=("b",)),
+        Etapa("a", "a.sas"),
+        Etapa("b", "b.sas", depende=("a",)),
+    )
+
+    assert [e.id for e in mod.ordenar(etapas)] == ["a", "b", "c"]
+
+
+def test_ordem_e_estavel_entre_execucoes():
+    """Duas etapas sem dependencia entre si mantem a ordem do YAML."""
+    etapas = (
+        Etapa("base", "b.sas"),
+        Etapa("x", "x.sas", depende=("base",)),
+        Etapa("y", "y.sas", depende=("base",)),
+    )
+
+    primeira = [e.id for e in mod.ordenar(etapas)]
+
+    assert primeira == [e.id for e in mod.ordenar(etapas)]
+    assert primeira == ["base", "x", "y"]
+
+
+def test_ciclo_e_recusado():
+    etapas = (
+        Etapa("a", "a.sas", depende=("b",)),
+        Etapa("b", "b.sas", depende=("a",)),
+    )
+
+    with pytest.raises(ModeloInvalido, match="circular"):
+        mod.ordenar(etapas)
+
+
+def test_dependencia_inexistente_e_recusada(tmp_path):
+    _escrever_modelo(
+        tmp_path,
+        """
+        id: x
+        nome: X
+        etapas:
+          - {id: a, programa: a.sas, depende: [nao_existe]}
+        """,
+    )
+
+    with pytest.raises(ModeloInvalido, match="etapa inexistente"):
+        mod.carregar(tmp_path)
+
+
+def test_programa_ausente_e_recusado(tmp_path):
+    arquivo = tmp_path / "modelo.yaml"
+    arquivo.write_text(
+        textwrap.dedent(
+            """
+            id: x
+            nome: X
+            etapas:
+              - {id: a, programa: sumiu.sas}
+            """
+        ),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ModeloInvalido, match="nao encontrado"):
+        mod.carregar(tmp_path)
+
+
+def _escrever_modelo(pasta: Path, yaml_texto: str) -> None:
+    (pasta / "modelo.yaml").write_text(textwrap.dedent(yaml_texto), encoding="utf-8")
+    (pasta / "a.sas").write_text("proc sql; quit;", encoding="utf-8")
+
+
+# ============================================================
+# O MODELO AUDIT
+# ============================================================
+
+def test_audit_carrega_e_valida():
+    modelo = mod.carregar(AUDIT)
+
+    assert modelo.id == "audit_captura"
+    assert len(modelo.etapas) == 6
+    assert len(modelo.saidas) == 4
+
+
+def test_audit_roda_a_base_antes_de_tudo_que_depende_dela():
+    modelo = mod.carregar(AUDIT)
+    ordem = [e.id for e in mod.ordenar(modelo.etapas)]
+
+    assert ordem.index("dimensoes") < ordem.index("base")
+
+    for dependente in ("imovel_car", "itens", "glebas"):
+        assert ordem.index("base") < ordem.index(dependente)
+
+    assert ordem.index("itens") < ordem.index("atni")
+
+
+def test_audit_declara_as_contagens_de_referencia():
+    """Sem referencia nao ha como aceitar a conversao."""
+    modelo = mod.carregar(AUDIT)
+
+    assert modelo.referencia == {
+        "audit_itens": 77,
+        "audit_dados_atni": 47,
+        "audit_imovel_car": 47,
+        "audit_glebas": 47,
+    }
+
+
+def test_audit_avisa_que_ainda_nao_foi_validado():
+    modelo = mod.carregar(AUDIT)
+    assert modelo.avisos
+
+
+def test_etapas_do_audit_passam_na_verificacao_de_seguranca():
+    modelo = mod.carregar(AUDIT)
+
+    for etapa in modelo.etapas:
+        verificar_programa(modelo.sas_da_etapa(etapa), etapa.id)
+
+
+def test_base_do_audit_usa_o_dataset_de_parametro():
+    """O filtro precisa vir do join, nunca de uma macro variavel com a lista."""
+    modelo = mod.carregar(AUDIT)
+    base = next(e for e in modelo.etapas if e.id == "base")
+    codigo = modelo.sas_da_etapa(base)
+
+    assert "WORK.p_operacoes" in codigo
+    assert "&operacoes" not in codigo
+
+
+# ============================================================
+# PARAMETROS
+# ============================================================
+
+@pytest.fixture
+def audit():
+    return mod.carregar(AUDIT)
+
+
+def test_lista_vira_dataset_e_nao_macro(audit):
+    preparado = par.validar(audit, {"operacoes": "1, 2, 3"})
+
+    assert "p_operacoes" in preparado.datasets
+    assert "operacoes" not in preparado.macros
+    assert list(preparado.datasets["p_operacoes"]["NR_UNCO_OPR"]) == [1, 2, 3]
+
+
+def test_lista_remove_duplicatas_preservando_ordem(audit):
+    preparado = par.validar(audit, {"operacoes": "5, 3, 5, 1, 3"})
+
+    assert list(preparado.datasets["p_operacoes"]["NR_UNCO_OPR"]) == [5, 3, 1]
+
+
+def test_lista_aceita_quebra_de_linha_e_ponto_e_virgula(audit):
+    preparado = par.validar(audit, {"operacoes": "1\n2;3"})
+
+    assert len(preparado.datasets["p_operacoes"]) == 3
+
+
+def test_parametro_obrigatorio_ausente_e_recusado(audit):
+    with pytest.raises(par.ParametroInvalido, match="obrigatorio"):
+        par.validar(audit, {"operacoes": ""})
+
+
+def test_parametro_opcional_ausente_e_omitido(audit):
+    preparado = par.validar(audit, {"operacoes": "1", "propostas": ""})
+
+    assert "p_propostas" not in preparado.datasets
+
+
+def test_item_nao_numerico_e_recusado_com_a_posicao(audit):
+    with pytest.raises(par.ParametroInvalido, match="item 2"):
+        par.validar(audit, {"operacoes": "1, abc, 3"})
+
+
+def test_injecao_na_lista_e_recusada(audit):
+    with pytest.raises(par.ParametroInvalido):
+        par.validar(audit, {"operacoes": "1); quit; %put GOTCHA; select (1"})
+
+
+def test_acima_do_limite_declarado_e_recusado(audit):
+    with pytest.raises(par.ParametroInvalido, match="acima do limite"):
+        par.validar(audit, {"operacoes": ",".join(str(i) for i in range(6000))})
+
+
+def test_resumo_nao_expoe_valores_de_lista(audit):
+    """O resumo vai para o historico de auditoria; so contagem, nao conteudo."""
+    preparado = par.validar(audit, {"operacoes": "111222333, 444555666"})
+    resumo = preparado.resumo()
+
+    assert "2 itens" in resumo
+    assert "111222333" not in resumo
+
+
+def test_planilha_real_do_projeto(audit):
+    """A planilha que hoje alimenta o Enterprise Guide precisa ser aceita."""
+    caminho = (
+        RAIZ / "PROJETOS_SAS" / "Projeto SAS para laudos Audit" / "NR_UNCO_OPR.xlsx"
+    )
+
+    if not caminho.exists():
+        pytest.skip("planilha de referencia nao esta neste checkout")
+
+    itens = par.ler_planilha(caminho, "NR_UNCO_OPR")
+
+    assert itens
+    assert all(item.isdigit() for item in itens)
+
+
+def test_planilha_de_uma_coluna_e_aceita_com_cabecalho_diferente(tmp_path):
+    arquivo = tmp_path / "lista.xlsx"
+    pd.DataFrame({"outro_nome": [10, 20]}).to_excel(arquivo, index=False)
+
+    assert par.ler_planilha(arquivo, "NR_UNCO_OPR") == ["10", "20"]
+
+
+def test_planilha_sem_a_coluna_pedida_diz_quais_existem(tmp_path):
+    arquivo = tmp_path / "lista.xlsx"
+    pd.DataFrame({"a": [1], "b": [2]}).to_excel(arquivo, index=False)
+
+    with pytest.raises(par.ParametroInvalido, match="a, b"):
+        par.ler_planilha(arquivo, "NR_UNCO_OPR")
+
+
+def test_data_escalar_vira_literal_sas():
+    modelo = mod.carregar(AUDIT)
+    parametro = mod.Parametro(id="corte", titulo="Corte", tipo="data")
+    com_data = mod.Modelo(
+        id=modelo.id,
+        nome=modelo.nome,
+        versao=modelo.versao,
+        servidor=modelo.servidor,
+        descricao="",
+        diretorio=modelo.diretorio,
+        parametros=(parametro,),
+        etapas=modelo.etapas,
+    )
+
+    preparado = par.validar(com_data, {"corte": date(2026, 3, 9)})
+
+    assert preparado.macros["corte"] == "'09MAR2026'd"
+
+
+# ============================================================
+# DEFESAS DO EXECUTOR
+# ============================================================
+
+@pytest.mark.parametrize(
+    "codigo, esperado",
+    [
+        ("proc datasets lib=RESULTS; delete tudo; run;", "PROC DATASETS"),
+        ("proc sql; drop table DB2COP.TCOP142; quit;", "DROP TABLE"),
+        ("proc sql; delete from RESULTS.X; quit;", "DELETE FROM"),
+        ('x "rm -rf /dados";', "sistema operacional"),
+        ("systask command 'algo';", "SYSTASK"),
+        ("filename f pipe 'ls';", "FILENAME PIPE"),
+    ],
+)
+def test_comando_destrutivo_e_recusado(codigo, esperado):
+    with pytest.raises(ExecucaoInterrompida, match=esperado):
+        verificar_programa(codigo, "etapa_x")
+
+
+def test_consulta_normal_passa():
+    verificar_programa(
+        "proc sql; create table work.x as select * from DB2COP.TCOP142; quit;",
+        "etapa_x",
+    )
+
+
+def test_dataset_da_etapa_pega_o_ultimo_create_table():
+    """O executor conta as linhas do resultado da etapa, que e o ultimo."""
+    codigo = """
+        proc sql;
+            create table work.intermediario as select 1 as a;
+            create table work.audit_itens as select * from work.intermediario;
+        quit;
+    """
+
+    achado = executor._dataset_da_etapa(Etapa("x", "x.sas"), codigo)
+
+    assert achado == "audit_itens"

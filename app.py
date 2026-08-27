@@ -15,7 +15,8 @@ import pandas as pd
 import saspy
 import streamlit as st
 
-from nucleo import arquivos, catalogo, libnames
+from nucleo import arquivos, catalogo, executor, libnames, parametros
+from nucleo import modelo as mod
 from nucleo.consulta import (
     Filtro,
     FiltroInvalido,
@@ -147,8 +148,8 @@ if sas is None:
     st.stop()
 
 
-aba_libs, aba_dados, aba_arq, aba_sas, aba_log = st.tabs(
-    ["Libraries", "Consultar dados", "Arquivos", "Executar SAS", "Log"]
+aba_libs, aba_dados, aba_modelo, aba_arq, aba_sas, aba_log = st.tabs(
+    ["Libraries", "Consultar dados", "Executar modelo", "Arquivos", "Executar SAS", "Log"]
 )
 
 
@@ -208,12 +209,12 @@ def _colunas_de(relatorio: pd.DataFrame) -> list[str]:
     return sorted(ok["libref"].astype(str).unique())
 
 
-with aba_dados:
+def _aba_dados(sas) -> None:
     opcoes = _colunas_de(st.session_state.get("relatorio", pd.DataFrame()))
 
     if not opcoes:
         st.info("Nenhuma library atribuída.")
-        st.stop()
+        return
 
     c1, c2 = st.columns([1, 3])
 
@@ -231,7 +232,7 @@ with aba_dados:
 
     if tabelas.empty:
         st.caption("Escolha uma library e carregue as tabelas.")
-        st.stop()
+        return
 
     nomes = sorted(tabelas["MEMNAME"].dropna().astype(str).unique()) if "MEMNAME" in tabelas else []
     tabela = c2.selectbox("Tabela ou view", nomes, key="tabela")
@@ -247,7 +248,7 @@ with aba_dados:
 
     if colunas.empty:
         st.caption("Carregue as colunas para montar a consulta.")
-        st.stop()
+        return
 
     st.divider()
 
@@ -377,6 +378,201 @@ with aba_dados:
             except Exception as erro:
                 st.error(f"{type(erro).__name__}: {erro}")
 
+
+
+with aba_dados:
+    _aba_dados(sas)
+
+
+# ============================================================
+# EXECUTAR MODELO
+# ============================================================
+
+def _aba_modelo(sas) -> None:
+    try:
+        disponiveis = mod.listar()
+    except mod.ModeloInvalido as erro:
+        st.error(f"Modelo com contrato inválido: {erro}")
+        return
+
+    if not disponiveis:
+        st.info("Nenhum modelo publicado em `modelos/`.")
+        return
+
+    escolhido = st.selectbox(
+        "Modelo",
+        disponiveis,
+        format_func=lambda m: f"{m.nome}  ·  v{m.versao}",
+    )
+
+    st.caption(escolhido.descricao)
+
+    for aviso in escolhido.avisos:
+        st.warning(aviso.strip())
+
+    if escolhido.servidor != SERVIDOR:
+        st.error(
+            f"O modelo declara o servidor {escolhido.servidor}, mas a sessão "
+            f"está no {SERVIDOR}. Confirme com `diagnostico/libnames_audit.py` "
+            f"que as fontes resolvem aqui antes de confiar no resultado."
+        )
+
+    st.divider()
+    st.subheader("Parâmetros")
+
+    valores: dict[str, object] = {}
+
+    for parametro in escolhido.parametros:
+        rotulo = parametro.titulo + (" *" if parametro.obrigatorio else "")
+
+        if parametro.e_lista:
+            col_a, col_b = st.columns([2, 1])
+
+            digitado = col_a.text_area(
+                rotulo,
+                key=f"p_{parametro.id}",
+                height=110,
+                help=parametro.ajuda,
+                placeholder="Um por linha, ou separados por vírgula",
+            )
+
+            enviado = None
+
+            if "planilha" in parametro.origem:
+                arquivo = col_b.file_uploader(
+                    f"ou envie a planilha ({parametro.coluna_planilha})",
+                    type=["xlsx", "xls"],
+                    key=f"f_{parametro.id}",
+                )
+
+                if arquivo is not None:
+                    try:
+                        enviado = parametros.ler_planilha(arquivo, parametro.coluna_planilha)
+                        col_b.success(f"{len(enviado)} itens lidos")
+                    except Exception as erro:
+                        col_b.error(str(erro))
+
+            valores[parametro.id] = enviado if enviado else digitado
+
+        elif parametro.tipo == "data":
+            valores[parametro.id] = st.date_input(rotulo, value=None, key=f"p_{parametro.id}")
+        else:
+            valores[parametro.id] = st.text_input(
+                rotulo, key=f"p_{parametro.id}", help=parametro.ajuda
+            )
+
+    # validação acontece antes de ocupar a sessão com qualquer submissão
+    preparado = None
+    problema = ""
+
+    try:
+        preparado = parametros.validar(escolhido, valores)
+    except parametros.ParametroInvalido as erro:
+        problema = str(erro)
+    except ValueError as erro:
+        problema = str(erro)
+
+    if problema:
+        st.info(f"Falta ajustar: {problema}")
+    elif preparado is not None:
+        st.success(f"Parâmetros prontos — {preparado.resumo()}")
+
+    st.divider()
+
+    if st.button("Executar modelo", type="primary", disabled=preparado is None):
+        barra = st.progress(0.0, text="Preparando...")
+
+        def andamento(feito: int, total: int, etapa: str) -> None:
+            barra.progress((feito - 1) / total, text=f"Etapa {feito}/{total}: {etapa}")
+
+        with st.spinner("Executando no SAS..."):
+            execucao = executor.executar(
+                sas,
+                escolhido,
+                preparado,
+                usuario=st.session_state.get("usuario", ""),
+                progresso=andamento,
+            )
+
+        barra.empty()
+        st.session_state.execucao = execucao
+
+        if execucao.etapas:
+            st.session_state.log = execucao.etapas[-1].log
+
+    execucao = st.session_state.get("execucao")
+
+    if execucao is None:
+        return
+
+    st.subheader("Resultado")
+
+    m1, m2, m3 = st.columns(3)
+    m1.metric("Situação", execucao.situacao)
+    m2.metric("Etapas", len(execucao.etapas))
+    m3.metric("Tempo", f"{execucao.segundos:.1f} s")
+
+    if execucao.situacao == "erro":
+        st.error(execucao.detalhe)
+    elif execucao.detalhe:
+        st.warning(execucao.detalhe)
+
+    st.dataframe(
+        pd.DataFrame(
+            [
+                {
+                    "etapa": e.etapa,
+                    "situação": e.situacao,
+                    "segundos": round(e.segundos, 1),
+                    "linhas": e.linhas,
+                    "detalhe": e.detalhe,
+                }
+                for e in execucao.etapas
+            ]
+        ),
+        use_container_width=True,
+        hide_index=True,
+    )
+
+    if execucao.saidas:
+        st.subheader("Saídas")
+
+        referencia = escolhido.referencia
+        por_dataset = {s.rotulo: s.dataset for s in escolhido.saidas}
+
+        for rotulo, dados in execucao.saidas.items():
+            esperado = referencia.get(por_dataset.get(rotulo, ""))
+
+            if esperado is None:
+                cabecalho = f"{rotulo} — {len(dados)} linhas"
+            elif len(dados) == esperado:
+                cabecalho = f"{rotulo} — {len(dados)} linhas · confere com a referência"
+            else:
+                cabecalho = (
+                    f"{rotulo} — {len(dados)} linhas · referência do EG: {esperado}"
+                )
+
+            with st.expander(cabecalho):
+                if esperado is not None and len(dados) != esperado:
+                    st.warning(
+                        "A contagem difere da execução de referência do Enterprise "
+                        "Guide. Investigue antes de usar em laudo — a diferença "
+                        "pode ser dado novo, ou um join que não casou."
+                    )
+
+                st.dataframe(dados.head(200), use_container_width=True, hide_index=True)
+
+                st.download_button(
+                    "Baixar CSV",
+                    dados.to_csv(index=False).encode("utf-8-sig"),
+                    file_name=f"{por_dataset.get(rotulo, rotulo)}.csv",
+                    mime="text/csv",
+                    key=f"dl_{rotulo}",
+                )
+
+
+with aba_modelo:
+    _aba_modelo(sas)
 
 # ============================================================
 # ARQUIVOS
