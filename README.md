@@ -60,6 +60,38 @@ python -m streamlit run app.py
 - `DB2I1481`, `EXPORTA` e `SILO` são opcionais. Só serão atribuídos quando senha for informada na tela.
 - Nenhuma senha real está incluída no projeto.
 
+## Estrutura
+
+```
+app.py                          interface Streamlit
+nucleo/
+  libnames.py                   atribuicao individual + relatorio por libref
+  catalogo.py                   inventario, tabelas, colunas, contagem, extracao
+  consulta.py                   filtros tipados e montagem segura do WHERE
+  arquivos.py                   navegacao pelo filesystem do servidor
+sas/libnames/
+  padrao_dirag.sas              76 librefs, sem senha (artefato versionado)
+  conexoes_opcionais.sas.tmpl   blocos com senha, montados em execucao
+diagnostico/                    scripts de verificacao do ambiente
+testes/                         pytest do construtor de filtros
+```
+
+O programa de libnames deixou de ser uma lista digitada dentro de um `.py`
+e virou um arquivo `.sas` versionado, que gente de SAS consegue ler e editar.
+`nucleo/libnames.py` separa o preambulo dos comandos e atribui **um por vez**:
+uma library sem permissao nao derruba mais a sessao inteira.
+
+## Testes
+
+```bat
+.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.venv\Scripts\python.exe -m pytest testes -q
+```
+
+Os testes cobrem a conversao de tipos dos filtros. Nao sao cosmeticos: a
+clausula `WHERE` do SAS nao tem parametro ligado, entao a conversao e a
+unica defesa contra injecao de codigo no servidor.
+
 ## Funcionalidades
 
 - Conectar ao `SASApp_ANL08`.
@@ -67,7 +99,10 @@ python -m streamlit run app.py
 - Listar libraries atribuídas.
 - Listar tabelas e views de uma library.
 - Consultar colunas de uma tabela.
-- Visualizar e baixar amostras em CSV.
+- Selecionar apenas as colunas necessárias antes de extrair.
+- Filtrar por texto, número e data, com os operadores válidos para cada tipo.
+- Estimar o volume antes de extrair, com aviso acima de 200 mil registros.
+- Visualizar e baixar amostras ou a tabela completa em CSV.
 - Listar arquivos e subdiretórios do filesystem remoto.
 - Executar código SAS manualmente e consultar o log.
 

@@ -1,0 +1,52 @@
+/* =====================================================================
+   CONEXOES OPCIONAIS - modelo preenchido em tempo de execucao
+   ---------------------------------------------------------------------
+   Diferente de padrao_dirag.sas, estas conexoes exigem usuario e senha
+   proprios. Nenhum valor fica gravado aqui.
+
+   Os marcadores usam a sintaxe $nome do string.Template do Python, que
+   nao colide com a sintaxe do SAS - o SAS usa & para macro variavel e %
+   para macro, nunca $.
+
+   nucleo/libnames.py so monta e submete o bloco de uma conexao quando o
+   usuario informa a senha correspondente na tela. Bloco sem senha nao e
+   gerado, e portanto nao aparece no log.
+
+   ATENCAO
+   As senhas que estavam gravadas no .egp original devem ser rotacionadas
+   antes de qualquer uso. Ver a secao de seguranca do README.
+   ===================================================================== */
+
+
+/* --- BLOCO db2i1481 --- */
+libname DB2I1481 db2
+    user="$db2_user"
+    password="$db2_password"
+    database=bdb2p04
+    schema=DB2I1481;
+/* --- FIM db2i1481 --- */
+
+
+/* --- BLOCO exporta --- */
+libname EXPORTA postgres
+    server="172.20.0.183"
+    port=5432
+    database="siagro"
+    schema="bi"
+    user="$exporta_user"
+    password="$exporta_password"
+    dbconinit="set client_encoding to 'LATIN1'";
+/* --- FIM exporta --- */
+
+
+/* --- BLOCO silo --- */
+libname SILO postgres
+    server="dirag.intranet.bb.com.br"
+    port=5432
+    database="silo"
+    schema="bi"
+    user="$silo_user"
+    password="$silo_password"
+    readbuff=10000
+    conopts="UseServerSidePrepare=1;UseDeclareFetch=1;Fetch=10000";
+/* --- FIM silo --- */
