@@ -86,6 +86,7 @@ Os scripts de diagnóstico ficam em `diagnostico/`:
 ```bat
 python diagnostico/ambiente.py    :: Python, Java, JARs IOM, DNS e TCP dos servidores
 python diagnostico/conexao.py     :: abre uma sessao real e grava saidas/libraries_anl08.csv
+python diagnostico/libnames_audit.py  :: as fontes do modelo Audit resolvem neste servidor?
 ```
 
 ## Segurança
