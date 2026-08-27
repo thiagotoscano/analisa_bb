@@ -1,0 +1,38 @@
+# ---------------------------------------------------------------
+# SEGREDOS E TOPOLOGIA INTERNA
+# Projetos do Enterprise Guide (.egp) sao arquivos ZIP que contem
+# senhas gravadas em texto e codificacao {SAS002}, que e reversivel.
+# Nunca versionar.
+# ---------------------------------------------------------------
+PROJETOS_SAS/
+*.egp
+*.pbix
+.env
+.authinfo
+.streamlit/secrets.toml
+sas_config_local.py
+
+# ---------------------------------------------------------------
+# AMBIENTE
+# ---------------------------------------------------------------
+.venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# ---------------------------------------------------------------
+# SAIDAS DE EXECUCAO
+# ---------------------------------------------------------------
+saidas/
+*.log
+saspy_override.py
+
+# ---------------------------------------------------------------
+# SISTEMA OPERACIONAL / EDITOR
+# ---------------------------------------------------------------
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

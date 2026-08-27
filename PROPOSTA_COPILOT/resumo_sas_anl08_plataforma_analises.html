@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAS ANL08 Explorer e Plataforma de Análises Parametrizadas</title>
+<style>
+:root{--navy:#071b33;--blue:#0b5cab;--cyan:#17a2b8;--light:#f4f7fb;--card:#fff;--ink:#172033;--muted:#5f6b7a;--line:#dbe3ee;--ok:#087f5b;--warn:#b26a00;--danger:#b42318;--code:#0d1726;--shadow:0 10px 30px rgba(7,27,51,.08)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Segoe UI,Arial,sans-serif;color:var(--ink);background:var(--light);line-height:1.6}.layout{display:grid;grid-template-columns:300px 1fr;min-height:100vh}.sidebar{position:sticky;top:0;height:100vh;background:linear-gradient(180deg,#06172d,#0a2e57);color:white;padding:28px 22px;overflow:auto}.brand{font-size:1.25rem;font-weight:700;margin-bottom:6px}.subtitle{color:#b9cce1;font-size:.9rem;margin-bottom:24px}.sidebar a{display:block;color:#d9e8f7;text-decoration:none;padding:8px 10px;border-radius:7px;font-size:.92rem}.sidebar a:hover{background:rgba(255,255,255,.1);color:white}.main{min-width:0}.hero{padding:64px 7vw 54px;background:radial-gradient(circle at top right,#1478c9 0,#0b4f8c 34%,#071b33 75%);color:white}.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:.78rem;color:#9ed9ff;font-weight:700}.hero h1{font-size:clamp(2rem,4vw,4rem);line-height:1.08;margin:12px 0 18px;max-width:1050px}.hero p{font-size:1.12rem;color:#d9e8f7;max-width:900px}.badges{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}.badge{padding:7px 12px;border:1px solid rgba(255,255,255,.25);border-radius:999px;background:rgba(255,255,255,.08);font-size:.86rem}.content{padding:38px 7vw 80px;max-width:1500px}.section{scroll-margin-top:22px;margin:0 0 48px}.section h2{font-size:1.8rem;color:var(--navy);border-bottom:2px solid var(--line);padding-bottom:9px}.section h3{color:#0a4d86;margin-top:30px}.lead{font-size:1.1rem;color:#344054}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:var(--shadow)}.card h3{margin-top:0}.metric{font-size:2rem;font-weight:750;color:var(--blue)}.muted{color:var(--muted)}.ok{border-left:5px solid var(--ok)}.warn{border-left:5px solid var(--warn)}.callout{padding:18px 20px;border-radius:10px;background:#eaf5ff;border:1px solid #b8ddff;margin:18px 0}.security{background:#fff4e5;border-color:#ffd08a}.success{background:#eafaf4;border-color:#91dfc5}.diagram{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px;box-shadow:var(--shadow)}.flow{display:flex;align-items:stretch;justify-content:center;gap:12px;flex-wrap:wrap}.node{min-width:170px;max-width:230px;padding:18px;border-radius:12px;background:#eef6ff;border:2px solid #8bc3ed;text-align:center;font-weight:650}.node.dark{background:var(--navy);color:white;border-color:var(--navy)}.node.green{background:#e8faf3;border-color:#5ec9a2}.arrow{display:flex;align-items:center;color:var(--blue);font-size:1.7rem;font-weight:bold}.sketch{background:#081524;color:#dcecff;border-radius:12px;padding:22px;overflow:auto;font:14px/1.45 Consolas,monospace;white-space:pre}.code{background:var(--code);color:#e6edf3;border-radius:10px;padding:18px;overflow:auto;font:13px/1.5 Consolas,monospace;white-space:pre-wrap}.steps{counter-reset:item;list-style:none;padding:0}.steps li{counter-increment:item;padding:16px 18px 16px 58px;background:white;border:1px solid var(--line);border-radius:10px;margin:10px 0;position:relative}.steps li:before{content:counter(item);position:absolute;left:16px;top:14px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:white;font-weight:bold}.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}.table-wrap{overflow:auto;background:white;border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#edf4fb;color:#113c64}.tag{display:inline-block;padding:3px 8px;border-radius:5px;background:#eaf2fb;color:#074c86;font-size:.8rem;margin:2px}.footer{padding:28px 7vw;background:var(--navy);color:#c8d7e7}.small{font-size:.87rem}@media(max-width:900px){.layout{display:block}.sidebar{position:relative;height:auto}.two{grid-template-columns:1fr}.content,.hero{padding-left:24px;padding-right:24px}}
+@media print{.sidebar{display:none}.layout{display:block}.hero{background:#0b4f8c!important;-webkit-print-color-adjust:exact}.content{padding:25px}.card,.diagram{box-shadow:none;break-inside:avoid}.section{break-before:auto}.sketch,.code{white-space:pre-wrap}.footer{background:#071b33!important;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+<div class="brand">SAS ANL08 Explorer</div>
+<div class="subtitle">Plataforma de Análises Parametrizadas</div>
+<a href="#resumo">1. Resumo executivo</a>
+<a href="#descobertas">2. Descobertas técnicas</a>
+<a href="#app-atual">3. App atual</a>
+<a href="#arquitetura-atual">4. Arquitetura validada</a>
+<a href="#libnames">5. THIAGO LIBNAMES</a>
+<a href="#interface">6. Interface e sketches</a>
+<a href="#filtros">7. Extrações e filtros</a>
+<a href="#plataforma">8. Plataforma proposta</a>
+<a href="#dez-itens">9. Os 10 itens detalhados</a>
+<a href="#modelos">10. Modelos parametrizados</a>
+<a href="#seguranca">11. Segurança e governança</a>
+<a href="#roadmap">12. Roadmap</a>
+<a href="#proximos">13. Próximos passos</a>
+</nav>
+<main class="main">
+<header class="hero">
+<div class="eyebrow">Documento consolidado da solução</div>
+<h1>Do acesso ao SAS ANL08 a uma plataforma de análises parametrizadas</h1>
+<p>Resumo detalhado do aplicativo Python já validado para conexão e leitura do SAS, acompanhado da proposta de evolução para uma plataforma capaz de criar, salvar, versionar e executar modelos de análise a partir de parâmetros de negócio.</p>
+<div class="badges"><span class="badge">SAS 9.4 M7</span><span class="badge">SASPy 5.108.6</span><span class="badge">IOM direto</span><span class="badge">Streamlit</span><span class="badge">DB2</span><span class="badge">PostgreSQL</span><span class="badge">Modelos SAS parametrizados</span></div>
+</header>
+<div class="content">
+<section class="section" id="resumo"><h2>1. Resumo executivo</h2>
+<p class="lead">O projeto começou com a necessidade de acessar, fora do SAS Enterprise Guide, os servidores, libraries, tabelas e arquivos disponíveis no ambiente SASANALITICO. O trabalho evoluiu até a validação de uma sessão SAS real iniciada por Python e, em seguida, para a concepção de uma plataforma de análises reutilizáveis.</p>
+<div class="grid">
+<div class="card ok"><div class="metric">OK</div><h3>Conexão validada</h3><p>Python conecta ao SASApp_ANL08 pelo endpoint IOM confirmado nas propriedades do servidor.</p></div>
+<div class="card ok"><div class="metric">OK</div><h3>Execução SAS validada</h3><p>O Python envia código SAS, recebe LOG/LST, cria datasets em WORK e encerra a sessão corretamente.</p></div>
+<div class="card ok"><div class="metric">OK</div><h3>SAS para Pandas</h3><p>Datasets SAS foram transferidos para DataFrames e exportados em CSV.</p></div>
+<div class="card warn"><div class="metric">NEXT</div><h3>Próxima evolução</h3><p>Executar integralmente o THIAGO LIBNAMES no app e incorporar modelos de análise parametrizados.</p></div>
+</div>
+<div class="callout success"><strong>Resultado decisivo:</strong> a conexão funcional utiliza <code>sasanlapp8.intranet.bb.com.br:8591</code>, sem <code>appserver</code> no SASPy, com as credenciais passadas como <code>omruser</code> e <code>omrpw</code>.</div>
+</section>
+
+<section class="section" id="descobertas"><h2>2. Descobertas técnicas consolidadas</h2>
+<div class="table-wrap"><table><thead><tr><th>Componente</th><th>Valor confirmado</th><th>Observação</th></tr></thead><tbody>
+<tr><td>Perfil no Enterprise Guide</td><td>SASANALITICO</td><td>Autenticação com usuário e senha pessoais.</td></tr>
+<tr><td>Metadata Server</td><td>sasanalitico.intranet.bb.com.br:8561</td><td>É o repositório de metadados. Não deve ser usado como endpoint de Workspace pelo SASPy.</td></tr>
+<tr><td>Application Server</td><td>SASApp_ANL08</td><td>Servidor usado atualmente.</td></tr>
+<tr><td>Endpoint IOM</td><td>sasanlapp8.intranet.bb.com.br:8591</td><td>Host e porta confirmados na propriedade do SASApp_ANL08.</td></tr>
+<tr><td>Host efetivo da sessão</td><td>ppa1sas00041</td><td>Retornado por <code>&amp;SYSHOSTNAME</code> após a sessão ser criada.</td></tr>
+<tr><td>SAS remoto</td><td>9.04.01M7P080620</td><td>SAS 9.4 Maintenance 7.</td></tr>
+<tr><td>Python</td><td>3.12.10, 64 bits</td><td>Executado em ambiente virtual no Windows 11.</td></tr>
+<tr><td>SASPy</td><td>5.108.6</td><td>Método IOM Java.</td></tr>
+<tr><td>Java</td><td>1.8.0_144, 64 bits</td><td>Funcionou na sessão validada, embora seja uma versão antiga.</td></tr>
+<tr><td>Criptografia</td><td>Credentials / SASProprietary</td><td>A conexão funcionou com os componentes IOM básicos disponíveis.</td></tr>
+</tbody></table></div>
+<h3>Testes que eliminaram hipóteses incorretas</h3>
+<ul class="steps"><li><strong>Metadata em 8561 como Workspace:</strong> recusado porque o cliente chegou a um Metadata Server quando esperava um Workspace Server.</li><li><strong>Endpoint IOM com <code>user/pw</code>:</strong> SASPy exigiu credenciais OMR.</li><li><strong>Endpoint IOM com <code>omruser/omrpw</code>:</strong> sessão estabelecida com sucesso.</li><li><strong>Execução remota:</strong> código SAS rodou, criou <code>WORK.PY_LIBRARIES</code> e retornou 54 registros iniciais.</li><li><strong>Transferência:</strong> o dataset foi convertido em Pandas e gravado em <code>libraries_anl08.csv</code>.</li></ul>
+</section>
+
+<section class="section" id="app-atual"><h2>3. Aplicativo completo de conexão e leitura</h2>
+<p>O aplicativo atual foi desenhado em Streamlit e dividido em três arquivos principais:</p>
+<div class="grid"><div class="card"><h3>app.py</h3><p>Interface, login, sessão SAS, abas de libraries, tabelas, colunas, arquivos, execução manual e LOG.</p></div><div class="card"><h3>sas_config.py</h3><p>Endpoint IOM e Java. Não contém credenciais.</p></div><div class="card"><h3>sas_programs.py</h3><p>Programa THIAGO LIBNAMES e rotinas auxiliares de inventário e navegação.</p></div></div>
+<h3>Configuração final validada</h3>
+<div class="code">SAS_config_names = ["ANL08"]
+
+ANL08 = {
+    "java": r"C:\ProgramData\Oracle\Java\javapath\java.EXE",
+    "iomhost": "sasanlapp8.intranet.bb.com.br",
+    "iomport": 8591,
+    "encoding": "utf-8",
+}
+
+SAS_config_options = {
+    "lock_down": True,
+    "verbose": True,
+}</div>
+<h3>Conexão Python funcional</h3>
+<div class="code">sas = saspy.SASsession(
+    cfgname="ANL08",
+    cfgfile=str(CFG_FILE),
+    omruser=user,
+    omrpw=password,
+    prompt=False,
+)</div>
+<div class="callout security"><strong>Importante:</strong> a senha é solicitada na tela e mantida somente na memória da sessão. Nenhuma credencial deve ser hardcoded, gravada no Git ou incluída em logs.</div>
+</section>
+
+<section class="section" id="arquitetura-atual"><h2>4. Arquitetura atual validada</h2>
+<div class="diagram"><div class="flow"><div class="node dark">Usuário<br>Browser / Streamlit</div><div class="arrow">→</div><div class="node">Python + SASPy<br>OMR credentials</div><div class="arrow">→</div><div class="node">IOM endpoint<br>sasanlapp8:8591</div><div class="arrow">→</div><div class="node green">Sessão SAS 9.4 M7<br>ppa1sas00041</div></div><div class="flow" style="margin-top:18px"><div class="node">Filesystem<br>/dados e /sasdados</div><div class="node">DB2<br>bdb2p04</div><div class="node">PostgreSQL<br>siagro / silo</div><div class="node">WORK / Pandas<br>CSV e relatórios</div></div></div>
+<h3>Fluxo operacional atual</h3>
+<ol class="steps"><li>Usuário informa credenciais SAS/OMR.</li><li>Python abre uma sessão IOM no ANL08.</li><li>O app envia o programa SAS de atribuição das libraries.</li><li>O SAS resolve caminhos V9, <code>AUTHDOMAIN=DB2SAGRO</code> e conexões opcionais.</li><li>O app consulta <code>DICTIONARY.LIBNAMES</code>, <code>TABLES</code> e <code>COLUMNS</code>.</li><li>Resultados selecionados são convertidos em DataFrames ou exportados.</li></ol>
+</section>
+
+<section class="section" id="libnames"><h2>5. Programa THIAGO LIBNAMES</h2>
+<p>O programa é o ponto de integração entre Python e as fontes já disponíveis no SAS. A estratégia recomendada é continuar executando esse código no servidor, porque o SAS já possui acesso aos diretórios corporativos, drivers e domínios de autenticação.</p>
+<div class="two"><div class="card"><h3>Libraries V9 do projeto</h3><p><span class="tag">PEC</span><span class="tag">BACKUP</span><span class="tag">EXTERNO</span><span class="tag">GEO</span><span class="tag">RESULTS</span><span class="tag">GERAL</span><span class="tag">TESTE</span><span class="tag">ASC</span></p></div><div class="card"><h3>Libraries corporativas</h3><p><span class="tag">AUTEIS</span><span class="tag">SIAGRO</span><span class="tag">BDADOS</span><span class="tag">DICRE</span><span class="tag">AUXILIAR</span><span class="tag">BBDLC</span><span class="tag">ARQUIVO</span><span class="tag">OPR</span><span class="tag">BACKUP2</span><span class="tag">SAFRA</span><span class="tag">SALDO</span><span class="tag">D5H</span></p></div></div>
+<div class="card"><h3>DB2 via AUTHDOMAIN</h3><p>A macro cria várias libraries com <code>database=bdb2p04</code>, schema equivalente ao nome da libref e <code>authdomain=DB2SAGRO</code>. Entre elas:</p><p><span class="tag">DB2DWH</span><span class="tag">DB2MCI</span><span class="tag">DB2OBT</span><span class="tag">DB2RTA</span><span class="tag">DB2AGR</span><span class="tag">DB2D5H</span><span class="tag">DB2OPR</span><span class="tag">DB2SCRED</span><span class="tag">DB2PRO</span></p></div>
+<div class="two"><div class="card"><h3>PostgreSQL EXPORTA</h3><p>Servidor interno na porta 5432, database <code>siagro</code>, schema <code>bi</code>. Credenciais devem ser recebidas de forma segura.</p></div><div class="card"><h3>PostgreSQL SILO</h3><p>Servidor interno na porta 5432, database <code>silo</code>, schema <code>bi</code>. Credenciais devem ser recebidas de forma segura.</p></div></div>
+<div class="callout"><strong>Estado atual:</strong> o teste mínimo validou somente as libraries padrão da nova sessão. O app completo deverá executar o THIAGO LIBNAMES e, em seguida, atualizar o inventário com <code>SELECT DISTINCT</code> para reduzir duplicidades.</div>
+</section>
+
+<section class="section" id="interface"><h2>6. Interface atual e sketches</h2>
+<h3>Sketch do SAS Explorer</h3>
+<div class="sketch">┌──────────────────────────────────────────────────────────────────────┐
+│ SAS ANL08 Explorer                                                   │
+├──────────────────────┬───────────────────────────────────────────────┤
+│ CONEXÃO SAS          │ Libraries | Tabelas | Files | SAS | Log      │
+│                      │                                               │
+│ Servidor: ANL08      │ Library: [ DB2RTA                         ▼ ] │
+│ Host: sasanlapp8     │                                               │
+│ Porta: 8591          │ Tabela:  [ SIS_PRDC_AGRP                  ▼ ] │
+│ Usuário: [________]  │                                               │
+│ Senha:   [********]  │ [Carregar colunas] [Visualizar] [Exportar]   │
+│                      │                                               │
+│ [ CONECTAR ]         │ Resultado / atributos / amostra              │
+│ [ DESCONECTAR ]      │ ┌───────────────────────────────────────────┐ │
+│                      │ │ CD_SIS_PRDC_AGRP | CD_MICR_GEO | ...     │ │
+│ ● Conectado          │ └───────────────────────────────────────────┘ │
+└──────────────────────┴───────────────────────────────────────────────┘</div>
+<h3>Abas previstas no app atual</h3>
+<div class="grid"><div class="card"><h3>Libraries</h3><p>Inventário, engine e caminho, com download em CSV.</p></div><div class="card"><h3>Tabelas e colunas</h3><p>Escolha da library, tabela/view, atributos e amostra.</p></div><div class="card"><h3>Files</h3><p>Navegação por diretórios do filesystem remoto.</p></div><div class="card"><h3>Executar SAS</h3><p>Área técnica controlada para execução de código.</p></div><div class="card"><h3>Log</h3><p>Diagnóstico das atribuições e consultas.</p></div></div>
+</section>
+
+<section class="section" id="filtros"><h2>7. Extração completa, seleção de atributos e filtros</h2>
+<p>O app pode oferecer tanto amostra quanto tabela completa. Para tabelas grandes, a consulta deve ser filtrada no SAS antes da transferência ao Python.</p>
+<div class="two"><div class="card"><h3>Seleção de atributos</h3><p>O usuário escolhe apenas as colunas necessárias. O SAS recebe uma cláusula <code>KEEP=</code> ou uma lista explícita no <code>SELECT</code>.</p></div><div class="card"><h3>Filtros por tipo</h3><p>Texto: igual, contém, começa ou termina. Número: igual, diferente, maior e menor. Data: intervalo inicial e final. Listas: <code>IN</code>.</p></div></div>
+<div class="sketch">┌───────────────────────────────────────────────────────────┐
+│ Consulta DB2RTA.SIS_PRDC_AGRP                             │
+├───────────────────────────────────────────────────────────┤
+│ Atributos                                                 │
+│ ☑ CD_SIS_PRDC_AGRP   ☑ CD_MICR_GEO   ☑ DT_INC_VGC       │
+│ ☑ CD_PRD_AGRP        ☐ CD_USU_ALT     ☑ VL_PRD_PRDZ      │
+│                                                           │
+│ Filtros                                                   │
+│ CD_MICR_GEO      [ = ]       [__________]                 │
+│ DT_INC_VGC       [ >= ]      [__/__/____]                 │
+│ IN_BLQ           [ = ]       [N]                          │
+│                                                           │
+│ Extração:  (●) Amostra 1.000   ( ) Tabela completa        │
+│                                                           │
+│ [ PROCESSAR ] [ SALVAR COMO MODELO ] [ BAIXAR CSV ]       │
+└───────────────────────────────────────────────────────────┘</div>
+<div class="callout security"><strong>Controle de volume:</strong> antes de extrair tudo, o app deve estimar quantidade de registros, impor limites por perfil e permitir exportação em lotes. Evita consumo excessivo de memória, rede e recursos do SAS/DB2.</div>
+</section>
+
+<section class="section" id="plataforma"><h2>8. Proposta de construção da plataforma</h2>
+<p class="lead">A evolução proposta transforma o navegador técnico em uma plataforma orientada a análises. Cada análise passa a ser um modelo versionado que define parâmetros de entrada, fontes, regras, filtros, programa SAS, saída e permissões.</p>
+<div class="diagram"><div class="flow"><div class="node dark">Página de entrada<br>MCI, operação, glebas</div><div class="arrow">→</div><div class="node">Modelo de análise<br>YAML + SAS/SQL</div><div class="arrow">→</div><div class="node green">Executor SAS<br>ANL08 / WORK</div><div class="arrow">→</div><div class="node">Resultado<br>Tabela, CSV, relatório</div></div></div>
+<h3>Exemplo: Análise Audit XXX</h3>
+<div class="sketch">┌───────────────────────────────────────────────────────────────┐
+│ Nova análise                                                  │
+├───────────────────────────────────────────────────────────────┤
+│ Modelo:          [ Análise Audit XXX                      ▼ ] │
+│                                                               │
+│ MCI do cliente:  [____________________________]               │
+│ Operação:        [____________________________]               │
+│ Glebas:          [ 10, 11, 12                 ]               │
+│ Safra:           [____________________________]               │
+│ Data inicial:    [__/__/____]  Data final: [__/__/____]       │
+│                                                               │
+│ [ VALIDAR PARÂMETROS ]        [ EXECUTAR ANÁLISE ]            │
+└───────────────────────────────────────────────────────────────┘
+
+┌───────────────────────────────────────────────────────────────┐
+│ Resultado                                                     │
+├───────────────────────────────────────────────────────────────┤
+│ Registros: 18   | Tabelas: 3   | Tempo: 4,8 s   | Status: OK │
+│                                                               │
+│ [ VISUALIZAR ] [ CSV ] [ EXCEL ] [ GERAR RELATÓRIO ]          │
+└───────────────────────────────────────────────────────────────┘</div>
+</section>
+
+<section class="section" id="dez-itens"><h2>9. Os 10 itens detalhados da solução</h2>
+<h3>1. Arquitetura em quatro camadas</h3><p>A plataforma será separada em entrada de parâmetros, modelo de análise, execução SAS e resultados. Essa divisão reduz acoplamento e permite alterar a interface sem reescrever as regras SAS.</p>
+<h3>2. Fluxo de uma análise parametrizada</h3><p>O usuário escolhe o modelo, informa MCI, operação, glebas ou datas, valida os valores e dispara a execução. O app gera parâmetros SAS seguros, executa as etapas e apresenta métricas e resultados.</p>
+<h3>3. Anexação de programas SAS existentes</h3><p>Programas <code>.sas</code> já testados podem ser cadastrados como modelos. Marcadores de parâmetros serão convertidos em campos de formulário. A execução deve ser restrita a administradores durante a publicação.</p>
+<h3>4. Programa SAS existente versus construtor visual</h3><p>Programas existentes são preferíveis para regras complexas e consolidadas. O construtor visual é ideal para exploração, filtros e consultas mais simples. A plataforma deve suportar os dois.</p>
+<h3>5. Estratégia híbrida com três tipos de modelo</h3>
+<ul><li><strong>Programa SAS parametrizado:</strong> rotina completa e validada.</li><li><strong>Consulta visual:</strong> tabela, colunas, filtros, ordenação e limite.</li><li><strong>Modelo composto:</strong> sequência de consultas, cruzamentos e geração de relatório.</li></ul>
+<h3>6. Armazenamento e versionamento dos modelos</h3><p>Cada modelo terá metadados, definição de parâmetros e programa. O versionamento permitirá reproduzir uma análise e saber exatamente qual regra foi aplicada.</p>
+<h3>7. Catálogo de relacionamentos entre tabelas</h3><p>O sistema não deve inventar joins. Relacionamentos aprovados devem registrar origem, destino, chaves e tipo padrão de junção, permitindo ao construtor montar SQL confiável.</p>
+<h3>8. Filtros obrigatórios e opcionais</h3><p>O modelo define quais entradas são exigidas e quais podem ficar vazias. O gerador omite cláusulas opcionais não preenchidas e impede expressões inválidas como <code>IN ()</code>.</p>
+<h3>9. Administração dos modelos</h3><p>Uma área administrativa permitirá cadastrar programa, parâmetros, versão, dataset final, limites, permissões e status de publicação. Usuários comuns apenas executam modelos aprovados.</p>
+<h3>10. Roadmap e implantação incremental</h3><p>A sequência recomendada é estabilizar o Explorer, cadastrar o primeiro programa real, adicionar histórico, construir o editor visual e depois implementar modelos compostos e relatórios.</p>
+</section>
+
+<section class="section" id="modelos"><h2>10. Estrutura dos modelos parametrizados</h2>
+<h3>Estrutura de diretórios proposta</h3>
+<div class="code">modelos/
+└── audit_xxx/
+    ├── modelo.yaml
+    ├── consulta.sas
+    ├── README.md
+    └── testes/
+        └── cenarios.yaml</div>
+<h3>Exemplo de metadados</h3>
+<div class="code">id: audit_xxx
+nome: Análise Audit XXX
+versao: 1.0.0
+descricao: Consulta de cliente, operação e glebas
+programa: consulta.sas
+dataset_resultado: resultado_audit
+
+parametros:
+  - id: mci
+    titulo: MCI do cliente
+    tipo: inteiro
+    obrigatorio: true
+  - id: operacao
+    titulo: Número da operação
+    tipo: texto
+    obrigatorio: false
+  - id: glebas
+    titulo: Glebas
+    tipo: lista_inteiros
+    obrigatorio: false
+
+saida:
+  permitir_csv: true
+  permitir_excel: true
+  permitir_tabela_completa: false
+  limite_registros: 100000</div>
+<h3>Exemplo de programa parametrizado</h3>
+<div class="code">proc sql;
+    create table work.resultado_audit as
+    select
+        a.CD_MCI,
+        b.NR_OPERACAO,
+        c.CD_GLEBA,
+        c.AREA_GLEBA
+    from DB2CLI.CLIENTE a
+    inner join DB2OPR.OPERACAO b
+        on a.CD_MCI = b.CD_MCI
+    left join GEO.GLEBAS c
+        on b.NR_OPERACAO = c.NR_OPERACAO
+    where a.CD_MCI = &amp;p_mci
+      /* filtros opcionais gerados após validação */
+    ;
+quit;</div>
+<h3>Modelo composto</h3>
+<div class="diagram"><div class="flow"><div class="node">1. Cliente por MCI</div><div class="arrow">→</div><div class="node">2. Operações</div><div class="arrow">→</div><div class="node">3. Glebas</div><div class="arrow">→</div><div class="node">4. Dados agro</div><div class="arrow">→</div><div class="node green">5. Relatório final</div></div></div>
+</section>
+
+<section class="section" id="seguranca"><h2>11. Segurança, governança e operação</h2>
+<div class="grid"><div class="card"><h3>Credenciais</h3><p>Nunca em código, YAML, Git, logs ou histórico. Usar entrada em memória, Windows Credential Manager, keyring ou mecanismo corporativo aprovado.</p></div><div class="card"><h3>Perfis</h3><p>Usuário executa modelos aprovados. Administrador cadastra, testa, versiona e publica.</p></div><div class="card"><h3>Somente leitura</h3><p>Modelos devem priorizar consultas e bloquear comandos destrutivos ou escrita em libraries corporativas.</p></div><div class="card"><h3>Auditoria</h3><p>Registrar modelo, versão, usuário, data, parâmetros não sensíveis, duração, volume e status.</p></div><div class="card"><h3>Limites</h3><p>Definir quantidade máxima, timeout, limite de memória e exportação em lotes.</p></div><div class="card"><h3>Repositório</h3><p>Projeto privado, com <code>.env</code>, credenciais e arquivos de saída fora do versionamento.</p></div></div>
+<div class="callout security"><strong>Ação recomendada:</strong> quaisquer credenciais anteriormente expostas em texto devem ser rotacionadas. O documento não reproduz essas credenciais.</div>
+</section>
+
+<section class="section" id="roadmap"><h2>12. Roadmap de implementação</h2>
+<ol class="steps"><li><strong>Consolidar o app atual:</strong> aplicar a configuração IOM validada e remover caminhos de teste que usam 8561.</li><li><strong>Executar o THIAGO LIBNAMES:</strong> validar cada library e exibir falhas individualmente sem derrubar toda a sessão.</li><li><strong>Finalizar o catálogo:</strong> libraries, tabelas, colunas, files, amostras, filtros e exportação.</li><li><strong>Cadastrar o primeiro modelo real:</strong> escolher uma análise SAS existente, identificar parâmetros e dataset final.</li><li><strong>Criar motor de parâmetros:</strong> tipos, obrigatoriedade, listas, datas, validação e escape seguro.</li><li><strong>Adicionar histórico:</strong> execução, versão, tempo, volume e status.</li><li><strong>Implementar administração:</strong> upload, revisão, teste e publicação de modelos.</li><li><strong>Construir o editor visual:</strong> seleção de fonte, atributos, filtros, relacionamentos cadastrados e prévia do SQL.</li><li><strong>Adicionar modelos compostos:</strong> múltiplas etapas e dependências entre resultados.</li><li><strong>Gerar relatórios:</strong> CSV, Excel, dashboard HTML e documentos padronizados.</li></ol>
+</section>
+
+<section class="section" id="proximos"><h2>13. Próximos passos recomendados</h2>
+<div class="two"><div class="card ok"><h3>Próximo passo técnico</h3><p>Atualizar o app completo com a conexão validada e executar o THIAGO LIBNAMES. Depois, selecionar <code>DB2RTA.SIS_PRDC_AGRP</code>, carregar atributos e testar uma consulta com filtro e limite.</p></div><div class="card ok"><h3>Próximo passo funcional</h3><p>Escolher um programa SAS real para ser o primeiro modelo da plataforma. Identificar os valores hoje alterados manualmente, as tabelas consultadas e o dataset final esperado.</p></div></div>
+<h3>Critérios para o primeiro modelo</h3><ul><li>análise recorrente e relevante;</li><li>programa SAS já testado;</li><li>parâmetros de entrada facilmente identificáveis;</li><li>saída tabular clara;</li><li>volume controlável para o primeiro piloto;</li><li>possibilidade de comparar o resultado do app com o Enterprise Guide.</li></ul>
+<div class="callout success"><strong>Visão final:</strong> o SAS ANL08 permanece como motor de execução e acesso corporativo, enquanto o Python oferece uma camada moderna de formulários, modelos, governança, histórico e entrega de resultados.</div>
+</section>
+</div>
+<footer class="footer"><strong>SAS ANL08 Explorer e Plataforma de Análises Parametrizadas</strong><br><span class="small">Documento consolidado em 27 de agosto de 2026. Conteúdo técnico baseado nos testes realizados e na arquitetura definida durante a conversa. Credenciais confidenciais foram deliberadamente omitidas.</span></footer>
+</main>
+</div>
+</body>
+</html>
