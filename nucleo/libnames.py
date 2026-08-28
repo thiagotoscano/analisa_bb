@@ -29,6 +29,61 @@ MARCA = "ANALISA_LIB"
 
 
 @dataclass(frozen=True)
+class Conjunto:
+    """Um arquivo .sas de libnames que o usuario pode escolher."""
+
+    nome: str
+    caminho: Path
+    descricao: str
+    librefs: int
+
+    def __str__(self) -> str:
+        return self.nome
+
+
+def listar_conjuntos(pasta: Path | None = None) -> list[Conjunto]:
+    """
+    Conjuntos de libnames disponiveis em sas/libnames/.
+
+    Um conjunto e so um arquivo .sas com comandos libname. Acrescentar um
+    e copiar um arquivo para a pasta - nao mexe em codigo. A descricao sai
+    de um comentario /* @descricao: ... */ no topo; sem ele, fica vazia.
+
+    O .tmpl das conexoes opcionais fica de fora: ele tem marcadores de
+    senha e nao e um conjunto que se atribua sozinho.
+    """
+    pasta = pasta or (RAIZ / "sas" / "libnames")
+
+    if not pasta.exists():
+        return []
+
+    achados: list[Conjunto] = []
+
+    for arquivo in sorted(pasta.glob("*.sas")):
+        try:
+            _, libnames = ler_programa(arquivo)
+        except Exception:
+            continue
+
+        achado = re.search(
+            r"/\*\s*@descricao:\s*(.*?)\s*\*/",
+            arquivo.read_text(encoding="utf-8"),
+        )
+
+        achados.append(
+            Conjunto(
+                nome=arquivo.stem,
+                caminho=arquivo,
+                descricao=achado.group(1) if achado else "",
+                librefs=len(libnames),
+            )
+        )
+
+    # o maior primeiro: e o padrao de quem quer navegar o catalogo inteiro
+    return sorted(achados, key=lambda c: -c.librefs)
+
+
+@dataclass(frozen=True)
 class Atribuicao:
     """Resultado da tentativa de atribuir uma library."""
 
@@ -166,6 +221,7 @@ def atribuir_todas(
     sas,
     credenciais: dict[str, str] | None = None,
     progresso=None,
+    caminho: Path | None = None,
 ) -> pd.DataFrame:
     """
     Executa o preambulo e atribui todas as libraries, uma por vez.
@@ -176,7 +232,7 @@ def atribuir_todas(
 
     Devolve um DataFrame com uma linha por libref.
     """
-    preambulo, libnames = ler_programa()
+    preambulo, libnames = ler_programa(caminho or ARQUIVO_PADRAO)
 
     if preambulo:
         sas.submit(preambulo, results="TEXT")

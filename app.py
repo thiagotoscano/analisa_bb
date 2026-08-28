@@ -15,7 +15,7 @@ import pandas as pd
 import saspy
 import streamlit as st
 
-from nucleo import arquivos, catalogo, executor, libnames, parametros
+from nucleo import arquivos, catalogo, executor, libnames, parametros, servidores
 from nucleo import modelo as mod
 from nucleo.consulta import (
     Filtro,
@@ -29,10 +29,6 @@ from nucleo.catalogo import NomeInvalido
 
 RAIZ = Path(__file__).resolve().parent
 CFG = RAIZ / "sas_config.py"
-
-SERVIDOR = "ANL08"
-HOST = "sasanlapp8.intranet.bb.com.br"
-PORTA = "8591"
 
 LIMITE_AVISO = 200_000
 
@@ -53,7 +49,8 @@ def encerrar() -> None:
         except Exception:
             pass
 
-    for chave in ("relatorio", "libraries", "tabelas", "colunas", "usuario", "log", "arquivos"):
+    for chave in ("relatorio", "libraries", "tabelas", "colunas", "usuario",
+                  "log", "arquivos", "servidor", "conjunto", "execucao"):
         st.session_state.pop(chave, None)
 
 
@@ -68,8 +65,50 @@ def sessao():
 with st.sidebar:
     st.header("Conexão SAS")
 
-    st.caption(f"**{SERVIDOR}** · {HOST}:{PORTA}")
+    # ---- servidor ----
+    prontos = servidores.disponiveis()
 
+    servidor = st.selectbox(
+        "Servidor",
+        prontos,
+        format_func=lambda s: s.nome,
+        help="Só aparecem servidores com endpoint IOM levantado e testado.",
+    )
+
+    st.caption(f"`{servidor.endpoint}` — {servidor.nota}")
+
+    for indisponivel in servidores.em_construcao():
+        st.caption(f":grey[**{indisponivel.nome}** — {indisponivel.nota}]")
+
+    # ---- conjunto de libnames ----
+    conjuntos = libnames.listar_conjuntos()
+
+    if not conjuntos:
+        st.error("Nenhum conjunto de libnames em `sas/libnames/`.")
+        st.stop()
+
+    conjunto = st.selectbox(
+        "Conjunto de libraries",
+        conjuntos,
+        format_func=lambda c: f"{c.nome} ({c.librefs})",
+        help="Cada arquivo .sas em sas/libnames/ vira uma opção aqui.",
+    )
+
+    st.caption(
+        f"{conjunto.librefs} libraries — {conjunto.descricao}"
+        if conjunto.descricao
+        else f"{conjunto.librefs} libraries"
+    )
+
+    if conjunto.librefs > 40:
+        st.caption(
+            ":grey[Conjunto grande: a atribuição leva um tempo. "
+            "Para trabalhar só no modelo Audit, escolha `audit_minimo`.]"
+        )
+
+    st.divider()
+
+    # ---- credenciais ----
     usuario = st.text_input("Usuário SAS/OMR", value=os.getenv("SAS_USER", ""))
     senha = st.text_input("Senha SAS/OMR", type="password")
 
@@ -89,11 +128,17 @@ with st.sidebar:
             "silo_password": st.text_input("SILO senha", type="password"),
         }
 
-    conectar = st.button("Conectar", type="primary", use_container_width=True)
+    conectar = st.button(
+        f"Conectar ao {servidor.id}", type="primary", use_container_width=True
+    )
     desconectar = st.button("Desconectar", use_container_width=True)
 
     if sessao() is not None:
         st.success(f"Conectado como {st.session_state.get('usuario', '')}")
+        st.caption(
+            f"{st.session_state.get('servidor', '')} · "
+            f"conjunto `{st.session_state.get('conjunto', '')}`"
+        )
 
 
 if desconectar:
@@ -111,7 +156,7 @@ if conectar:
 
         try:
             sas = saspy.SASsession(
-                cfgname=SERVIDOR,
+                cfgname=servidor.id,
                 cfgfile=str(CFG),
                 omruser=usuario,
                 omrpw=senha,
@@ -121,12 +166,16 @@ if conectar:
             def andamento(feito: int, total: int, libref: str) -> None:
                 barra.progress(feito / total, text=f"Atribuindo {libref} ({feito}/{total})")
 
-            relatorio = libnames.atribuir_todas(sas, cred, progresso=andamento)
+            relatorio = libnames.atribuir_todas(
+                sas, cred, progresso=andamento, caminho=conjunto.caminho
+            )
 
             barra.progress(1.0, text="Lendo o inventário...")
 
             st.session_state.sas = sas
             st.session_state.usuario = usuario
+            st.session_state.servidor = servidor.id
+            st.session_state.conjunto = conjunto.nome
             st.session_state.relatorio = relatorio
             st.session_state.libraries = catalogo.inventario_libraries(sas)
 
@@ -410,10 +459,12 @@ def _aba_modelo(sas) -> None:
     for aviso in escolhido.avisos:
         st.warning(aviso.strip())
 
-    if escolhido.servidor != SERVIDOR:
+    servidor_ativo = st.session_state.get("servidor", "")
+
+    if escolhido.servidor != servidor_ativo:
         st.error(
             f"O modelo declara o servidor {escolhido.servidor}, mas a sessão "
-            f"está no {SERVIDOR}. Confirme com `diagnostico/libnames_audit.py` "
+            f"está no {servidor_ativo}. Confirme com `diagnostico/libnames_audit.py` "
             f"que as fontes resolvem aqui antes de confiar no resultado."
         )
 
@@ -600,7 +651,8 @@ with aba_arq:
 with aba_sas:
     st.warning(
         "Área técnica. O código roda com as suas permissões no "
-        f"{SERVIDOR}. Prefira consultas somente leitura. Na fase 4 esta "
+        f"{st.session_state.get('servidor', 'servidor')}. Prefira consultas "
+        "somente leitura. Na fase 4 esta "
         "aba passa a ser restrita ao perfil de administrador."
     )
 

@@ -1,3 +1,5 @@
+/* @descricao: catalogo completo da area - 76 libraries */
+
 /* =====================================================================
    PADRAO DIRAG - atribuicao de libraries
    ---------------------------------------------------------------------
