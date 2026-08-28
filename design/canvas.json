@@ -6,15 +6,15 @@
       "y": 0,
       "w": 1440,
       "h": 900,
-      "title": "Direcao A — Tres paineis"
+      "title": "Catalogo — paineis abertos"
     },
     {
-      "file": "BuscaPrimeiro.dc.html",
+      "file": "Recolhido.dc.html",
       "x": 1560,
       "y": 0,
       "w": 1440,
       "h": 900,
-      "title": "Direcao B — Busca primeiro"
+      "title": "Catalogo — paineis recolhidos"
     },
     {
       "file": "Conexao.dc.html",
@@ -22,23 +22,38 @@
       "y": 1080,
       "w": 1440,
       "h": 900,
-      "title": "Conexao — seletor de servidor e libnames"
+      "title": "Conexao — servidor e libnames"
+    },
+    {
+      "file": "BuscaPrimeiro.dc.html",
+      "x": 1560,
+      "y": 1080,
+      "w": 1440,
+      "h": 900,
+      "title": "Descartado — busca primeiro"
     }
   ],
   "annotations": [
     {
-      "id": "nota-direcoes",
+      "id": "nota-recolher",
       "x": 3120,
       "y": 0,
       "w": 380,
-      "text": "Duas direcoes para o catalogo.\n\nA — Tres paineis: navegar por hierarquia. Bom para explorar sem saber o que procura. Cada library mostra se ja foi carregada.\n\nB — Busca primeiro: uma caixa sobre tudo que ja foi indexado. Bom para quem sabe o nome. Precisa manter indice.\n\nAs duas resolvem o mesmo problema por caminhos diferentes; escolha uma."
+      "text": "Direcao A escolhida.\n\nOs dois paineis da esquerda recolhem para faixas de 46px, com os nomes na vertical e os controles no topo. Recolhidos, o detalhe da tabela ganha 640px a mais — util para tabela larga como TCOP183_TXT, que tem 55 colunas.\n\nEm Streamlit isso e um st.session_state guardando o estado de cada painel e um st.columns com larguras diferentes conforme o estado."
+    },
+    {
+      "id": "nota-busca",
+      "x": 3120,
+      "y": 1080,
+      "w": 380,
+      "text": "Direcao B, nao escolhida — mantida como registro.\n\nA ideia da busca sobreviveu: virou a caixa no topo da Direcao A, cobrindo o que ja foi indexado e crescendo por library conforme o projeto evolui.\n\nA parte que fica de fora e a busca como porta de entrada unica."
     },
     {
       "id": "nota-conexao",
-      "x": 1560,
-      "y": 1080,
-      "w": 380,
-      "text": "Seletor de servidor e de conjunto de libnames, como voce pediu.\n\nServidor sem endpoint levantado aparece como 'em construcao', desabilitado — visivel para se saber que existe, mas sem oferecer uma conexao que falharia.\n\nOs conjuntos vem de arquivos .sas em sas/libnames/. Conjunto menor conecta mais rapido, e da para enviar um arquivo proprio."
+      "x": 0,
+      "y": 2060,
+      "w": 420,
+      "text": "Seletor de servidor e de conjunto de libnames.\n\nServidor sem endpoint levantado aparece como 'em construcao', desabilitado — visivel para se saber que existe, sem oferecer uma conexao que falharia.\n\nOs conjuntos vem de arquivos .sas em sas/libnames/. Conjunto menor conecta mais rapido: audit_minimo com 9 libraries em vez das 76 do padrao."
     }
   ],
   "launch": {

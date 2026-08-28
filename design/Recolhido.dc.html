@@ -1,0 +1,341 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&display=swap">
+  <style>
+    body { margin: 0; background: #f7f8f6; font-family: "IBM Plex Sans Condensed", Arial, sans-serif; color: #0f1720; }
+    a { color: #1f6f6b; } a:hover { color: #17514e; }
+    .mono { font-family: "IBM Plex Mono", monospace; }
+  </style>
+</helmet>
+
+<div style="width: 1440px; height: 900px; display: flex; flex-direction: column; background: #f7f8f6; overflow: hidden">
+
+  <!-- barra superior -->
+  <div style="display: flex; align-items: center; gap: 20px; padding: 0 20px; height: 52px; background: #12191f; color: #e8ecea; flex-shrink: 0">
+    <div style="display: flex; align-items: baseline; gap: 7px">
+      <span style="font-weight: 700; font-size: 15px; letter-spacing: 0.02em">ANALISA</span>
+      <span style="color: #d99a45; font-size: 15px">/</span>
+      <span style="font-size: 13px; color: #9aa5a2">Catálogo</span>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 3px; padding-left: 6px; border-left: 1px solid #2b343a">
+      <span title="Recolher libraries" style="display: flex; align-items: center; justify-content: center; width: 26px; height: 24px; border-radius: 3px; background: #1c2429">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d99a45" stroke-width="1.8">
+          <rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 4v16"></path>
+        </svg>
+      </span>
+      <span title="Recolher tabelas" style="display: flex; align-items: center; justify-content: center; width: 26px; height: 24px; border-radius: 3px; background: #1c2429">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d99a45" stroke-width="1.8">
+          <rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M14 4v16"></path>
+        </svg>
+      </span>
+    </div>
+
+    <div style="flex-grow: 1; display: flex; align-items: center; gap: 8px; max-width: 420px; background: #1c2429; border: 1px solid #2b343a; border-radius: 4px; padding: 6px 10px">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#818d8a" stroke-width="2">
+        <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path>
+      </svg>
+      <span style="font-size: 12.5px; color: #6a757d">Buscar tabela ou coluna em tudo que já foi carregado</span>
+    </div>
+
+    <div style="flex-grow: 1"></div>
+
+    <div style="display: flex; align-items: center; gap: 16px; font-size: 11.5px; color: #9aa5a2">
+      <div style="display: flex; align-items: center; gap: 6px">
+        <span style="width: 7px; height: 7px; border-radius: 50%; background: #5cb0aa; display: inline-block"></span>
+        <span class="mono">ANL08 · ppa1sas00041</span>
+      </div>
+      <span class="mono">f9329741</span>
+    </div>
+  </div>
+
+  <!-- corpo: tres paineis -->
+  <div style="flex-grow: 1; display: grid; grid-template-columns: 46px 46px minmax(0, 1fr); min-height: 0">
+
+    <!-- painel 1: libraries, RECOLHIDO -->
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 11px 0; border-right: 1px solid #d9ddd8; background: #f7f8f6; min-height: 0">
+
+      <span title="Expandir libraries" style="display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border: 1px solid #d9ddd8; border-radius: 3px; background: #fff; margin-bottom: 7px">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#3c4750" stroke-width="2"><path d="M9 18l6-6-6-6"></path></svg>
+      </span>
+
+      <span class="mono" style="font-size: 10.5px; font-weight: 600; color: #b4741e; writing-mode: vertical-rl; letter-spacing: 0.06em; padding: 5px 0">DB2COP</span>
+      <span class="mono" style="font-size: 10.5px; color: #6a757d; writing-mode: vertical-rl; letter-spacing: 0.06em; padding: 5px 0">DB2MCI</span>
+      <span class="mono" style="font-size: 10.5px; color: #6a757d; writing-mode: vertical-rl; letter-spacing: 0.06em; padding: 5px 0">DB2MCO</span>
+      <span class="mono" style="font-size: 10.5px; color: #6a757d; writing-mode: vertical-rl; letter-spacing: 0.06em; padding: 5px 0">RESULTS</span>
+
+      <span style="margin-top: auto; font-size: 10px; color: #818d8a" class="mono">70</span>
+    </div>
+
+    <!-- painel 1 expandido, oculto quando recolhido -->
+    <div style="display: none; flex-direction: column; border-right: 1px solid #d9ddd8; background: #fff; min-height: 0">
+      <div style="padding: 13px 16px 10px; border-bottom: 1px solid #e7eae5; display: flex; flex-direction: column; gap: 9px">
+        <div style="display: flex; align-items: baseline; justify-content: space-between">
+          <span style="font-size: 10px; letter-spacing: 0.11em; text-transform: uppercase; color: #6a757d; font-weight: 500" class="mono">Libraries</span>
+          <span style="font-size: 11px; color: #6a757d" class="mono">70 / 76</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 6px; background: #f7f8f6; border: 1px solid #e7eae5; border-radius: 3px; padding: 5px 8px">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#818d8a" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+          <span style="font-size: 12px; color: #818d8a">Filtrar</span>
+        </div>
+      </div>
+
+      <div style="flex-grow: 1; overflow: hidden; display: flex; flex-direction: column">
+
+        <div style="padding: 11px 16px 5px; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #818d8a" class="mono">Usadas pelo modelo Audit</div>
+
+        <div style="display: flex; align-items: center; gap: 9px; padding: 7px 16px; background: #f5e9d6; border-left: 3px solid #b4741e">
+          <span class="mono" style="font-size: 13px; font-weight: 600; flex-grow: 1">DB2COP</span>
+          <span class="mono" style="font-size: 10.5px; color: #6a757d">412 tab</span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 9px; padding: 7px 16px; border-left: 3px solid transparent">
+          <span class="mono" style="font-size: 13px; flex-grow: 1">DB2MCI</span>
+          <span class="mono" style="font-size: 10.5px; color: #6a757d">288 tab</span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 9px; padding: 7px 16px; border-left: 3px solid transparent">
+          <span class="mono" style="font-size: 13px; flex-grow: 1">DB2MCO</span>
+          <span class="mono" style="font-size: 10.5px; color: #6a757d">531 tab</span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 9px; padding: 7px 16px; border-left: 3px solid transparent">
+          <span class="mono" style="font-size: 13px; flex-grow: 1; color: #3c4750">DB2GST</span>
+          <span style="font-size: 10.5px; color: #b4741e; border: 1px solid #e3cfad; background: #f5e9d6; border-radius: 2px; padding: 1px 5px">carregar</span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 9px; padding: 7px 16px; border-left: 3px solid transparent">
+          <span class="mono" style="font-size: 13px; flex-grow: 1; color: #3c4750">DB2OPR</span>
+          <span style="font-size: 10.5px; color: #b4741e; border: 1px solid #e3cfad; background: #f5e9d6; border-radius: 2px; padding: 1px 5px">carregar</span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 9px; padding: 7px 16px; border-left: 3px solid transparent">
+          <span class="mono" style="font-size: 13px; flex-grow: 1">RESULTS</span>
+          <span class="mono" style="font-size: 10.5px; color: #6a757d">37 tab</span>
+        </div>
+
+        <div style="padding: 14px 16px 5px; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #818d8a" class="mono">Diretório</div>
+
+        <div style="display: flex; align-items: center; gap: 9px; padding: 7px 16px; border-left: 3px solid transparent">
+          <span class="mono" style="font-size: 13px; flex-grow: 1">GEO</span>
+          <span class="mono" style="font-size: 10.5px; color: #6a757d">14 tab</span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 9px; padding: 7px 16px; border-left: 3px solid transparent">
+          <span class="mono" style="font-size: 13px; flex-grow: 1">SIAGRO</span>
+          <span class="mono" style="font-size: 10.5px; color: #6a757d">96 tab</span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 9px; padding: 7px 16px; border-left: 3px solid transparent; opacity: 0.55">
+          <span class="mono" style="font-size: 13px; flex-grow: 1">DICREA</span>
+          <span style="font-size: 10.5px; color: #a8341f">sem acesso</span>
+        </div>
+
+        <div style="margin-top: auto; padding: 11px 16px; border-top: 1px solid #e7eae5; background: #f7f8f6">
+          <div style="font-size: 11.5px; color: #6a757d; line-height: 1.45">
+            6 libraries não atribuíram.
+            <a href="#" style="text-decoration: none">Ver motivo</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- painel 2: tabelas, RECOLHIDO -->
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 11px 0; border-right: 1px solid #d9ddd8; background: #f7f8f6; min-height: 0">
+
+      <span title="Expandir tabelas" style="display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border: 1px solid #d9ddd8; border-radius: 3px; background: #fff; margin-bottom: 7px">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#3c4750" stroke-width="2"><path d="M9 18l6-6-6-6"></path></svg>
+      </span>
+
+      <span class="mono" style="font-size: 10.5px; font-weight: 600; color: #b4741e; writing-mode: vertical-rl; letter-spacing: 0.06em; padding: 5px 0">TCOP183_TXT</span>
+      <span class="mono" style="font-size: 10.5px; color: #6a757d; writing-mode: vertical-rl; letter-spacing: 0.06em; padding: 5px 0">TCOP117</span>
+      <span class="mono" style="font-size: 10.5px; color: #6a757d; writing-mode: vertical-rl; letter-spacing: 0.06em; padding: 5px 0">TCOP142</span>
+
+      <span style="margin-top: auto; font-size: 10px; color: #818d8a" class="mono">412</span>
+    </div>
+
+    <!-- painel 2 expandido, oculto quando recolhido -->
+    <div style="display: none; flex-direction: column; border-right: 1px solid #d9ddd8; background: #fff; min-height: 0">
+      <div style="padding: 13px 16px 10px; border-bottom: 1px solid #e7eae5; display: flex; flex-direction: column; gap: 9px">
+        <div style="display: flex; align-items: baseline; justify-content: space-between">
+          <span class="mono" style="font-size: 13px; font-weight: 600">DB2COP</span>
+          <span class="mono" style="font-size: 11px; color: #6a757d">412 tabelas</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 6px; background: #f7f8f6; border: 1px solid #d9ddd8; border-radius: 3px; padding: 5px 8px">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#818d8a" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+          <span class="mono" style="font-size: 12px; color: #0f1720">tcop</span>
+          <span style="margin-left: auto; font-size: 11px; color: #6a757d">7</span>
+        </div>
+      </div>
+
+      <div style="flex-grow: 1; display: flex; flex-direction: column; overflow: hidden">
+        <div style="display: flex; flex-direction: column; gap: 2px; padding: 7px 0">
+
+          <div style="padding: 8px 16px; background: #f5e9d6; border-left: 3px solid #b4741e; display: flex; flex-direction: column; gap: 3px">
+            <span class="mono" style="font-size: 12.5px; font-weight: 600">TCOP183_TXT</span>
+            <span style="font-size: 11px; color: #6a757d">55 colunas · usada em <span style="color: #1f6f6b">Audit / base</span></span>
+          </div>
+
+          <div style="padding: 8px 16px; border-left: 3px solid transparent; display: flex; flex-direction: column; gap: 3px">
+            <span class="mono" style="font-size: 12.5px">TCOP117</span>
+            <span style="font-size: 11px; color: #6a757d">31 colunas · usada em <span style="color: #1f6f6b">Audit / itens</span></span>
+          </div>
+
+          <div style="padding: 8px 16px; border-left: 3px solid transparent; display: flex; flex-direction: column; gap: 3px">
+            <span class="mono" style="font-size: 12.5px">TCOP142</span>
+            <span style="font-size: 11px; color: #6a757d">17 colunas · usada em <span style="color: #1f6f6b">Audit / imóvel</span></span>
+          </div>
+
+          <div style="padding: 8px 16px; border-left: 3px solid transparent; display: flex; flex-direction: column; gap: 3px">
+            <span class="mono" style="font-size: 12.5px">TCOP101</span>
+            <span style="font-size: 11px; color: #818d8a">24 colunas</span>
+          </div>
+
+          <div style="padding: 8px 16px; border-left: 3px solid transparent; display: flex; flex-direction: column; gap: 3px">
+            <span class="mono" style="font-size: 12.5px">TCOP204</span>
+            <span style="font-size: 11px; color: #818d8a">12 colunas</span>
+          </div>
+
+          <div style="padding: 8px 16px; border-left: 3px solid transparent; display: flex; flex-direction: column; gap: 3px">
+            <span class="mono" style="font-size: 12.5px">LCZC_GEO_EPRD_OBJ</span>
+            <span style="font-size: 11px; color: #6a757d">9 colunas · usada em <span style="color: #1f6f6b">Audit / glebas</span></span>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- painel 3: detalhe -->
+    <div style="display: flex; flex-direction: column; background: #f7f8f6; min-height: 0">
+
+      <div style="padding: 15px 22px 0; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: flex-start; gap: 14px">
+          <div style="display: flex; flex-direction: column; gap: 4px; flex-grow: 1">
+            <div style="display: flex; align-items: baseline; gap: 7px">
+              <span class="mono" style="font-size: 12px; color: #6a757d">DB2COP.</span>
+              <span class="mono" style="font-size: 19px; font-weight: 600">TCOP183_TXT</span>
+            </div>
+            <span style="font-size: 12.5px; color: #3c4750">Propostas de crédito rural — fonte da etapa <span class="mono" style="color: #1f6f6b">base</span> do modelo Audit</span>
+          </div>
+          <div style="display: flex; gap: 7px">
+            <span style="font-size: 12px; padding: 6px 13px; border: 1px solid #d9ddd8; border-radius: 3px; background: #fff; color: #3c4750">Amostra</span>
+            <span style="font-size: 12px; padding: 6px 13px; border-radius: 3px; background: #12191f; color: #f7f8f6">Consultar</span>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 26px; padding-bottom: 13px; border-bottom: 1px solid #d9ddd8">
+          <div style="display: flex; flex-direction: column; gap: 1px">
+            <span class="mono" style="font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: #818d8a">Colunas</span>
+            <span class="mono" style="font-size: 17px; font-weight: 500">55</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 1px">
+            <span class="mono" style="font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: #818d8a">Registros</span>
+            <span class="mono" style="font-size: 17px; font-weight: 500; color: #6a757d">não estimado</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 1px">
+            <span class="mono" style="font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: #818d8a">Engine</span>
+            <span class="mono" style="font-size: 17px; font-weight: 500">V9</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 1px">
+            <span class="mono" style="font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: #818d8a">Chaves detectadas</span>
+            <span class="mono" style="font-size: 17px; font-weight: 500; color: #b4741e">3</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 22px; padding: 11px 22px 0; border-bottom: 1px solid #d9ddd8">
+        <span style="font-size: 12.5px; font-weight: 600; padding-bottom: 8px; border-bottom: 2px solid #b4741e">Colunas</span>
+        <span style="font-size: 12.5px; color: #6a757d; padding-bottom: 8px">Amostra</span>
+        <span style="font-size: 12.5px; color: #6a757d; padding-bottom: 8px">Relacionamentos</span>
+      </div>
+
+      <div style="flex-grow: 1; overflow: hidden; padding: 0 22px">
+        <div style="display: grid; grid-template-columns: 26px minmax(0,1fr) 74px 62px 132px minmax(0,1.1fr); gap: 0; font-size: 12px">
+
+          <div class="mono" style="grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; font-size: 9.5px; letter-spacing: 0.09em; text-transform: uppercase; color: #818d8a; padding: 9px 0; border-bottom: 1px solid #d9ddd8">
+            <span></span><span>Coluna</span><span>Tipo</span><span>Tam</span><span>Formato</span><span>Rótulo</span>
+          </div>
+
+          <div style="grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; padding: 7px 0; border-bottom: 1px solid #e7eae5; align-items: center; background: #f5e9d6">
+            <span style="color: #b4741e; font-size: 11px">◆</span>
+            <span class="mono" style="font-weight: 600">NR_UNCO_OPR</span>
+            <span class="mono" style="color: #a8341f">char</span>
+            <span class="mono" style="color: #6a757d">17</span>
+            <span class="mono" style="color: #818d8a">—</span>
+            <span style="color: #3c4750">Número único da operação</span>
+          </div>
+
+          <div style="grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; padding: 7px 0; border-bottom: 1px solid #e7eae5; align-items: center">
+            <span style="color: #b4741e; font-size: 11px">◆</span>
+            <span class="mono">NRO_PROP</span>
+            <span class="mono" style="color: #1f6f6b">num</span>
+            <span class="mono" style="color: #6a757d">8</span>
+            <span class="mono" style="color: #818d8a">BEST12.</span>
+            <span style="color: #3c4750">Número da proposta</span>
+          </div>
+
+          <div style="grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; padding: 7px 0; border-bottom: 1px solid #e7eae5; align-items: center">
+            <span></span>
+            <span class="mono">DTA_PARA_FORM</span>
+            <span class="mono" style="color: #1f6f6b">num</span>
+            <span class="mono" style="color: #6a757d">8</span>
+            <span class="mono" style="color: #b4741e">DATE9.</span>
+            <span style="color: #3c4750">Data para formalização</span>
+          </div>
+
+          <div style="grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; padding: 7px 0; border-bottom: 1px solid #e7eae5; align-items: center">
+            <span></span>
+            <span class="mono">COD_SITU_PROP</span>
+            <span class="mono" style="color: #1f6f6b">num</span>
+            <span class="mono" style="color: #6a757d">8</span>
+            <span class="mono" style="color: #818d8a">BEST12.</span>
+            <span style="color: #3c4750">Situação da proposta</span>
+          </div>
+
+          <div style="grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; padding: 7px 0; border-bottom: 1px solid #e7eae5; align-items: center">
+            <span></span>
+            <span class="mono">CD_CLI</span>
+            <span class="mono" style="color: #1f6f6b">num</span>
+            <span class="mono" style="color: #6a757d">8</span>
+            <span class="mono" style="color: #818d8a">BEST12.</span>
+            <span style="color: #3c4750">Código do cliente (MCI)</span>
+          </div>
+
+          <div style="grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; padding: 7px 0; border-bottom: 1px solid #e7eae5; align-items: center">
+            <span></span>
+            <span class="mono">NM_CLI</span>
+            <span class="mono" style="color: #a8341f">char</span>
+            <span class="mono" style="color: #6a757d">70</span>
+            <span class="mono" style="color: #818d8a">—</span>
+            <span style="color: #3c4750">Nome do cliente</span>
+          </div>
+
+          <div style="grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; padding: 7px 0; align-items: center; opacity: 0.5">
+            <span></span>
+            <span class="mono">VLR_RCTA_NAO_AGPC</span>
+            <span class="mono" style="color: #1f6f6b">num</span>
+            <span class="mono" style="color: #6a757d">8</span>
+            <span class="mono" style="color: #818d8a">—</span>
+            <span style="color: #3c4750">Valor de receita não agropecuária</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="padding: 10px 22px; border-top: 1px solid #d9ddd8; background: #eef0ed; display: flex; align-items: center; gap: 9px">
+        <span style="color: #b4741e; font-size: 12px">◆</span>
+        <span style="font-size: 11.5px; color: #3c4750">Losango marca coluna usada como chave de junção em algum modelo publicado. <span class="mono" style="color: #a8341f">NR_UNCO_OPR</span> é <span class="mono">char(17)</span> — acima da precisão exata do numérico do SAS.</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+</x-dc>
+</body>
+</html>
