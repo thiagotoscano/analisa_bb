@@ -116,29 +116,87 @@ def titulo(texto: str) -> None:
     print("=" * 78)
 
 
-def ler_tipos(sas, alvos) -> pd.DataFrame:
-    """Consulta dictionary.columns para as tabelas de interesse."""
-    condicoes = []
+def ler_tipos(sas, alvos, progresso=None) -> pd.DataFrame:
+    """
+    Le os atributos das colunas com PROC CONTENTS, uma tabela por vez.
 
-    for lib, tabela, colunas in alvos:
-        lista = ", ".join(f"'{c.upper()}'" for c in colunas)
-        condicoes.append(
-            f"(libname = '{lib}' and memname = '{tabela}' and upcase(name) in ({lista}))"
+    A primeira versao consultava dictionary.columns com um WHERE listando
+    as tabelas. Nao funciona: para engines externas o SAS resolve as
+    dictionary tables abrindo TODOS os membros de TODAS as libraries
+    atribuidas antes de aplicar o filtro. Com 53 schemas DB2 no padrao
+    DIRAG, isso vira uma varredura do banco inteiro - passou de 30
+    minutos sem terminar.
+
+    PROC CONTENTS abre exatamente a tabela nomeada. Sao 20 chamadas
+    rapidas em vez de uma varredura.
+    """
+    partes: list[pd.DataFrame] = []
+    total = len(alvos)
+
+    for indice, (lib, tabela, colunas) in enumerate(alvos, start=1):
+        if progresso is not None:
+            progresso(indice, total, f"{lib}.{tabela}")
+
+        codigo = f"""
+        proc contents data={lib}.{tabela} out=work.analisa_ct noprint;
+        run;
+        """
+
+        try:
+            log = sas.submit(codigo, results="TEXT").get("LOG", "")
+
+            if "ERROR:" in log.upper():
+                partes.append(_indisponivel(lib, tabela, colunas, "sem acesso"))
+                continue
+
+            bruto = sas.sasdata2dataframe(table="analisa_ct", libref="WORK")
+        except Exception as erro:
+            partes.append(_indisponivel(lib, tabela, colunas, type(erro).__name__))
+            continue
+
+        bruto.columns = [str(c).upper() for c in bruto.columns]
+
+        queridas = {c.upper() for c in colunas}
+        recorte = bruto[bruto["NAME"].astype(str).str.upper().isin(queridas)]
+
+        achadas = {str(n).upper() for n in recorte["NAME"]}
+        faltando = queridas - achadas
+
+        partes.append(
+            pd.DataFrame(
+                {
+                    "libname": lib,
+                    "memname": tabela,
+                    "name": recorte["NAME"].astype(str).str.upper(),
+                    "type": [
+                        "num" if int(v) == 1 else "char" for v in recorte["TYPE"]
+                    ],
+                    "length": recorte["LENGTH"].astype(int),
+                    "format": recorte.get("FORMAT", pd.Series([""] * len(recorte))),
+                }
+            )
         )
 
-    codigo = f"""
-    proc sql;
-        create table work.analisa_tipos as
-        select distinct libname, memname, name, type, length, format
-          from dictionary.columns
-         where {" or ".join(condicoes)}
-         order by libname, memname, name;
-    quit;
-    """
+        if faltando:
+            partes.append(
+                _indisponivel(lib, tabela, sorted(faltando), "coluna inexistente")
+            )
 
-    sas.submit(codigo, results="TEXT")
+    return pd.concat(partes, ignore_index=True) if partes else pd.DataFrame()
 
-    return sas.sasdata2dataframe(table="analisa_tipos", libref="WORK")
+
+def _indisponivel(lib: str, tabela: str, colunas, motivo: str) -> pd.DataFrame:
+    """Linha marcadora para o que nao foi possivel ler."""
+    return pd.DataFrame(
+        {
+            "libname": lib,
+            "memname": tabela,
+            "name": [str(c).upper() for c in colunas],
+            "type": motivo,
+            "length": 0,
+            "format": "",
+        }
+    )
 
 
 def main() -> int:
@@ -171,11 +229,29 @@ def main() -> int:
         return 1
 
     try:
-        print("Atribuindo libraries...")
-        libnames.atribuir_todas(sas, {})
+        # So as libraries que o modelo usa. Atribuir as 76 do padrao DIRAG
+        # nao ajuda aqui e custa caro.
+        precisa = sorted({lib for lib, _, _ in ALVOS})
 
-        print("Lendo dictionary.columns (pode demorar em DB2)...")
-        tipos = ler_tipos(sas, ALVOS)
+        print(f"Atribuindo {len(precisa)} libraries...")
+
+        preambulo, todas = libnames.ler_programa()
+        sas.submit(preambulo, results="TEXT")
+
+        for libref, engine, comando in todas:
+            if libref in precisa:
+                resultado = libnames.atribuir_uma(sas, libref, engine, comando)
+                marca = "OK" if resultado.atribuida else "FALHOU"
+                print(f"  [{marca}] {libref}")
+
+        print()
+        print("Lendo atributos com PROC CONTENTS...")
+
+        def andamento(feito: int, total: int, alvo: str) -> None:
+            print(f"  {feito}/{total}  {alvo}")
+
+        tipos = ler_tipos(sas, ALVOS, progresso=andamento)
+        print()
 
         if tipos.empty:
             print("\nNenhuma coluna encontrada. As libraries atribuiram?")
