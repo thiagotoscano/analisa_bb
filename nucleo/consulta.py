@@ -117,7 +117,12 @@ def _numero_sas(valor: Any) -> str:
     try:
         numero = float(str(valor).strip().replace(",", "."))
     except (TypeError, ValueError) as erro:
-        raise FiltroInvalido(f"valor nao numerico: {valor!r}") from erro
+        raise FiltroInvalido(
+            f"{valor!r} nao e numero, e esta coluna e numerica no SAS - por isso "
+            f"o filtro nao aceita letras. Se o dado gravado tem letras, a "
+            f"metadata da tabela e que esta divergindo: confirme com "
+            f"diagnostico/colunas.py LIBREF.TABELA --coluna NOME"
+        ) from erro
 
     return str(int(numero)) if numero.is_integer() else repr(numero)
 
