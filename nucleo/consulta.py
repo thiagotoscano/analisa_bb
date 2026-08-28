@@ -162,11 +162,22 @@ class Filtro:
     operador: str
     valor: Any = None
     valor_final: Any = None
+    alias: str = ""
+    """
+    Tabela a que a coluna pertence, quando a consulta tem mais de uma.
+
+    Sem isso, um filtro sobre uma coluna que existe em duas tabelas do
+    join sai ambiguo e o SAS recusa. Vazio em consulta de tabela unica,
+    onde qualificar seria ruido.
+    """
 
     def para_sas(self) -> str:
         from nucleo.catalogo import validar_nome
 
         coluna = validar_nome(self.coluna, "coluna")
+
+        if self.alias:
+            coluna = f"{validar_nome(self.alias, 'alias')}.{coluna}"
         operador = operadores_para(self.tipo).get(self.operador)
 
         if operador is None:
