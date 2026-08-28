@@ -1,0 +1,142 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&display=swap">
+  <style>
+    body { margin: 0; background: #f7f8f6; font-family: "IBM Plex Sans Condensed", Arial, sans-serif; color: #0f1720; }
+    a { color: #1f6f6b; } a:hover { color: #17514e; }
+    .mono { font-family: "IBM Plex Mono", monospace; }
+  </style>
+</helmet>
+
+<div style="width: 1440px; height: 900px; display: flex; flex-direction: column; background: #f7f8f6; overflow: hidden">
+
+  <div style="display: flex; align-items: center; gap: 20px; padding: 0 20px; height: 52px; background: #12191f; color: #e8ecea; flex-shrink: 0">
+    <div style="display: flex; align-items: baseline; gap: 7px">
+      <span style="font-weight: 700; font-size: 15px; letter-spacing: 0.02em">ANALISA</span>
+      <span style="color: #d99a45; font-size: 15px">/</span>
+      <span style="font-size: 13px; color: #9aa5a2">Catálogo</span>
+    </div>
+    <div style="flex-grow: 1"></div>
+    <span class="mono" style="font-size: 11.5px; color: #9aa5a2">ANL08 · f9329741</span>
+  </div>
+
+  <div style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; padding: 34px 0 0; min-height: 0">
+
+    <div style="width: 940px; display: flex; flex-direction: column; gap: 16px; min-height: 0">
+
+      <!-- busca -->
+      <div style="display: flex; align-items: center; gap: 12px; background: #fff; border: 1.5px solid #12191f; border-radius: 5px; padding: 13px 16px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f1720" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+        <span class="mono" style="font-size: 16px; flex-grow: 1">tecnico</span>
+        <span style="width: 1px; height: 17px; background: #0f1720"></span>
+      </div>
+
+      <!-- escopo -->
+      <div style="display: flex; align-items: center; gap: 7px">
+        <span style="font-size: 11.5px; padding: 4px 11px; border-radius: 12px; background: #12191f; color: #f7f8f6">Tudo</span>
+        <span style="font-size: 11.5px; padding: 4px 11px; border-radius: 12px; border: 1px solid #d9ddd8; background: #fff; color: #3c4750">Tabelas</span>
+        <span style="font-size: 11.5px; padding: 4px 11px; border-radius: 12px; border: 1px solid #d9ddd8; background: #fff; color: #3c4750">Colunas</span>
+        <span style="font-size: 11.5px; padding: 4px 11px; border-radius: 12px; border: 1px solid #d9ddd8; background: #fff; color: #3c4750">Rótulos</span>
+        <div style="flex-grow: 1"></div>
+        <span class="mono" style="font-size: 11px; color: #6a757d">31 resultados · 0,2 s</span>
+      </div>
+
+      <!-- aviso de cobertura: o ponto central desta direcao -->
+      <div style="display: flex; align-items: flex-start; gap: 10px; background: #f5e9d6; border: 1px solid #e3cfad; border-radius: 4px; padding: 11px 14px">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#b4741e" stroke-width="2" style="flex-shrink: 0; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16v.5"></path></svg>
+        <div style="display: flex; flex-direction: column; gap: 6px; flex-grow: 1">
+          <span style="font-size: 12.5px; color: #0f1720; line-height: 1.45">
+            A busca cobre <strong>14 das 70</strong> libraries atribuídas. As outras 56 ainda não
+            foram lidas — enumerar um schema DB2 leva minutos, então o índice cresce sob demanda.
+          </span>
+          <div style="display: flex; align-items: center; gap: 9px">
+            <span style="font-size: 11.5px; padding: 4px 11px; border-radius: 3px; background: #b4741e; color: #fff">Indexar mais 5</span>
+            <span style="font-size: 11.5px; color: #6a757d">ou abra uma library para indexá-la</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- resultados -->
+      <div style="display: flex; flex-direction: column; gap: 7px; min-height: 0">
+
+        <span class="mono" style="font-size: 10px; letter-spacing: 0.11em; text-transform: uppercase; color: #6a757d; padding-top: 4px">Colunas</span>
+
+        <div style="background: #fff; border: 1px solid #d9ddd8; border-radius: 4px; padding: 12px 15px; display: flex; align-items: center; gap: 16px">
+          <div style="display: flex; flex-direction: column; gap: 3px; flex-grow: 1; min-width: 0">
+            <div style="display: flex; align-items: baseline; gap: 8px">
+              <span class="mono" style="font-size: 13.5px; font-weight: 600">COD_<span style="background: #f5e9d6; padding: 0 2px">TECN</span></span>
+              <span class="mono" style="font-size: 11.5px; color: #6a757d">DB2COP.TCOP117</span>
+            </div>
+            <span style="font-size: 11.5px; color: #3c4750">Código do técnico responsável — chave de junção em <span style="color: #1f6f6b">Audit / atni</span></span>
+          </div>
+          <span class="mono" style="font-size: 11px; color: #1f6f6b; background: #dfeceb; border-radius: 2px; padding: 2px 7px">num 8</span>
+        </div>
+
+        <div style="background: #fff; border: 1px solid #d9ddd8; border-radius: 4px; padding: 12px 15px; display: flex; align-items: center; gap: 16px">
+          <div style="display: flex; flex-direction: column; gap: 3px; flex-grow: 1; min-width: 0">
+            <div style="display: flex; align-items: baseline; gap: 8px">
+              <span class="mono" style="font-size: 13.5px; font-weight: 600">CD_EXEC_SRVC_<span style="background: #f5e9d6; padding: 0 2px">TCN</span></span>
+              <span class="mono" style="font-size: 11.5px; color: #6a757d">DB2GST.EXEC</span>
+            </div>
+            <span style="font-size: 11.5px; color: #3c4750">Executor de serviço técnico</span>
+          </div>
+          <span class="mono" style="font-size: 11px; color: #1f6f6b; background: #dfeceb; border-radius: 2px; padding: 2px 7px">num 8</span>
+        </div>
+
+        <div style="background: #fff; border: 1px solid #d9ddd8; border-radius: 4px; padding: 12px 15px; display: flex; align-items: center; gap: 16px">
+          <div style="display: flex; flex-direction: column; gap: 3px; flex-grow: 1; min-width: 0">
+            <div style="display: flex; align-items: baseline; gap: 8px">
+              <span class="mono" style="font-size: 13.5px; font-weight: 600">COD_TIPO_ASTC</span>
+              <span class="mono" style="font-size: 11.5px; color: #6a757d">DB2COP.TCOP117</span>
+            </div>
+            <span style="font-size: 11.5px; color: #3c4750">Tipo de assistência <span style="background: #f5e9d6; padding: 0 2px">técnica</span> — domínio com 5 valores</span>
+          </div>
+          <span class="mono" style="font-size: 11px; color: #1f6f6b; background: #dfeceb; border-radius: 2px; padding: 2px 7px">num 8</span>
+        </div>
+
+        <span class="mono" style="font-size: 10px; letter-spacing: 0.11em; text-transform: uppercase; color: #6a757d; padding-top: 9px">Tabelas</span>
+
+        <div style="background: #fff; border: 1px solid #d9ddd8; border-radius: 4px; padding: 12px 15px; display: flex; align-items: center; gap: 16px">
+          <div style="display: flex; flex-direction: column; gap: 3px; flex-grow: 1; min-width: 0">
+            <div style="display: flex; align-items: baseline; gap: 8px">
+              <span class="mono" style="font-size: 13.5px; font-weight: 600">REG_PFSL_EXEC</span>
+              <span class="mono" style="font-size: 11.5px; color: #6a757d">DB2GST</span>
+            </div>
+            <span style="font-size: 11.5px; color: #3c4750">Registro profissional do <span style="background: #f5e9d6; padding: 0 2px">técnico</span> — 11 colunas</span>
+          </div>
+          <span style="font-size: 11px; color: #1f6f6b">Audit / atni</span>
+        </div>
+
+        <div style="background: #fff; border: 1px solid #d9ddd8; border-radius: 4px; padding: 12px 15px; display: flex; align-items: center; gap: 16px">
+          <div style="display: flex; flex-direction: column; gap: 3px; flex-grow: 1; min-width: 0">
+            <div style="display: flex; align-items: baseline; gap: 8px">
+              <span class="mono" style="font-size: 13.5px; font-weight: 600">TIPO_ASTEC</span>
+              <span class="mono" style="font-size: 11.5px; color: #6a757d">WORK</span>
+            </div>
+            <span style="font-size: 11.5px; color: #3c4750">Domínio de assistência <span style="background: #f5e9d6; padding: 0 2px">técnica</span> criado pela etapa <span class="mono">dimensoes</span></span>
+          </div>
+          <span style="font-size: 11px; color: #6a757d">temporária</span>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div style="padding: 13px 0; border-top: 1px solid #d9ddd8; background: #eef0ed; display: flex; justify-content: center">
+    <span style="font-size: 11.5px; color: #3c4750; max-width: 940px">
+      Direção B — a busca é a porta de entrada. Serve para quem já sabe mais ou menos o nome do que procura,
+      e resolve o problema de não saber em qual das 70 libraries a coluna está. Custa manter um índice, e é
+      honesta sobre o que ainda não cobriu.
+    </span>
+  </div>
+</div>
+</x-dc>
+</body>
+</html>

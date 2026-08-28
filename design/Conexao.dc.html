@@ -1,0 +1,210 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&display=swap">
+  <style>
+    body { margin: 0; background: #f7f8f6; font-family: "IBM Plex Sans Condensed", Arial, sans-serif; color: #0f1720; }
+    a { color: #1f6f6b; } a:hover { color: #17514e; }
+    .mono { font-family: "IBM Plex Mono", monospace; }
+  </style>
+</helmet>
+
+<div style="width: 1440px; height: 900px; display: flex; background: #f7f8f6; overflow: hidden">
+
+  <!-- painel de conexao -->
+  <div style="width: 400px; flex-shrink: 0; background: #fff; border-right: 1px solid #d9ddd8; display: flex; flex-direction: column; overflow: hidden">
+
+    <div style="padding: 20px 22px 16px; background: #12191f; color: #e8ecea; display: flex; flex-direction: column; gap: 4px">
+      <div style="display: flex; align-items: baseline; gap: 7px">
+        <span style="font-weight: 700; font-size: 15px; letter-spacing: 0.02em">ANALISA</span>
+        <span style="color: #d99a45; font-size: 15px">/</span>
+        <span style="font-size: 13px; color: #9aa5a2">Conexão</span>
+      </div>
+      <span style="font-size: 11.5px; color: #818d8a">Escolha o servidor e o conjunto de libraries antes de conectar</span>
+    </div>
+
+    <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 22px; padding: 22px">
+
+      <!-- servidor -->
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <span class="mono" style="font-size: 10px; letter-spacing: 0.11em; text-transform: uppercase; color: #6a757d">Servidor</span>
+
+        <div style="display: flex; flex-direction: column; gap: 5px">
+
+          <div style="border: 1.5px solid #b4741e; background: #f5e9d6; border-radius: 4px; padding: 10px 12px; display: flex; align-items: flex-start; gap: 10px">
+            <span style="width: 8px; height: 8px; border-radius: 50%; background: #1f6f6b; margin-top: 5px; flex-shrink: 0"></span>
+            <div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1">
+              <span class="mono" style="font-size: 13px; font-weight: 600">SASApp_ANL08</span>
+              <span class="mono" style="font-size: 10.5px; color: #6a757d">sasanlapp8.intranet.bb.com.br:8591</span>
+            </div>
+            <span style="font-size: 10px; color: #1f6f6b; background: #dfeceb; border: 1px solid #b8d5d2; border-radius: 2px; padding: 2px 6px; white-space: nowrap">validado</span>
+          </div>
+
+          <div style="border: 1px dashed #d9ddd8; border-radius: 4px; padding: 10px 12px; display: flex; align-items: flex-start; gap: 10px; background: #f7f8f6">
+            <span style="width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #c4ccc8; margin-top: 5px; flex-shrink: 0"></span>
+            <div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1">
+              <span class="mono" style="font-size: 13px; color: #818d8a">SASApp_ANL06</span>
+              <span style="font-size: 10.5px; color: #818d8a">endpoint IOM ainda não levantado</span>
+            </div>
+            <span style="font-size: 10px; color: #6a757d; background: #eef0ed; border: 1px solid #d9ddd8; border-radius: 2px; padding: 2px 6px; white-space: nowrap">em construção</span>
+          </div>
+
+          <div style="border: 1px solid #d9ddd8; border-radius: 4px; padding: 10px 12px; display: flex; align-items: flex-start; gap: 10px; opacity: 0.6">
+            <span style="width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #818d8a; margin-top: 5px; flex-shrink: 0"></span>
+            <div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1">
+              <span class="mono" style="font-size: 13px; color: #3c4750">Metadata SASANALITICO</span>
+              <span class="mono" style="font-size: 10.5px; color: #6a757d">:8561 — não é workspace</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- libnames -->
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; align-items: baseline; justify-content: space-between">
+          <span class="mono" style="font-size: 10px; letter-spacing: 0.11em; text-transform: uppercase; color: #6a757d">Conjunto de libraries</span>
+          <span class="mono" style="font-size: 10px; color: #818d8a">sas/libnames/</span>
+        </div>
+
+        <div style="border: 1.5px solid #12191f; border-radius: 4px; background: #fff; display: flex; flex-direction: column">
+          <div style="padding: 10px 12px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #e7eae5">
+            <div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1">
+              <span class="mono" style="font-size: 12.5px; font-weight: 600">padrao_dirag.sas</span>
+              <span style="font-size: 11px; color: #6a757d">76 libraries · 53 DB2 + 23 diretório</span>
+            </div>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6a757d" stroke-width="2"><path d="M6 9l6 6 6-6"></path></svg>
+          </div>
+
+          <div style="padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; background: #f7f8f6">
+            <span class="mono" style="font-size: 12.5px; color: #3c4750">audit_minimo.sas</span>
+            <span style="font-size: 11px; color: #6a757d">9 libraries · só o que o modelo Audit usa</span>
+          </div>
+
+          <div style="padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; background: #f7f8f6; border-top: 1px solid #e7eae5">
+            <span class="mono" style="font-size: 12.5px; color: #3c4750">geo_safra.sas</span>
+            <span style="font-size: 11px; color: #6a757d">12 libraries · geoprocessamento e safra</span>
+          </div>
+
+          <div style="padding: 8px 12px; display: flex; align-items: center; gap: 7px; background: #f7f8f6; border-top: 1px solid #e7eae5">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1f6f6b" stroke-width="2"><path d="M12 5v14M5 12h14"></path></svg>
+            <span style="font-size: 12px; color: #1f6f6b">Enviar um arquivo .sas</span>
+          </div>
+        </div>
+
+        <div style="display: flex; align-items: flex-start; gap: 8px; padding: 9px 11px; background: #dfeceb; border-left: 3px solid #1f6f6b; border-radius: 0 3px 3px 0">
+          <span style="font-size: 11.5px; color: #17514e; line-height: 1.45">
+            Conjunto menor conecta mais rápido. Cada library é atribuída
+            individualmente, então as que faltarem não derrubam a sessão.
+          </span>
+        </div>
+      </div>
+
+      <!-- credenciais -->
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <span class="mono" style="font-size: 10px; letter-spacing: 0.11em; text-transform: uppercase; color: #6a757d">Credenciais</span>
+
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="border: 1px solid #d9ddd8; border-radius: 3px; padding: 8px 11px; background: #fff">
+            <span class="mono" style="font-size: 12.5px">f9329741</span>
+          </div>
+          <div style="border: 1px solid #d9ddd8; border-radius: 3px; padding: 8px 11px; background: #fff">
+            <span class="mono" style="font-size: 12.5px; color: #6a757d; letter-spacing: 0.15em">••••••••••</span>
+          </div>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 7px; padding-top: 2px">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#818d8a" stroke-width="2"><path d="M6 10V7a6 6 0 0112 0v3"></path><rect x="4" y="10" width="16" height="11" rx="2"></rect></svg>
+          <span style="font-size: 11px; color: #6a757d">Mantida só na memória da sessão</span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 7px; padding: 8px 0 0; border-top: 1px solid #e7eae5; margin-top: 4px">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6a757d" stroke-width="2"><path d="M9 18l6-6-6-6"></path></svg>
+          <span style="font-size: 12px; color: #3c4750">Conexões opcionais</span>
+          <span class="mono" style="font-size: 10.5px; color: #818d8a; margin-left: auto">DB2I1481 · EXPORTA · SILO</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div style="padding: 16px 22px; border-top: 1px solid #d9ddd8; background: #f7f8f6; display: flex; flex-direction: column; gap: 9px">
+      <div style="background: #12191f; color: #f7f8f6; border-radius: 4px; padding: 11px; text-align: center; font-size: 13px; font-weight: 600">
+        Conectar ao ANL08
+      </div>
+      <span style="font-size: 11px; color: #6a757d; text-align: center">76 libraries serão atribuídas uma a uma</span>
+    </div>
+  </div>
+
+  <!-- area de progresso -->
+  <div style="flex-grow: 1; display: flex; flex-direction: column; padding: 40px 48px; gap: 26px; min-width: 0">
+
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 21px; font-weight: 600">Atribuindo libraries</span>
+      <span style="font-size: 13px; color: #3c4750">Conjunto <span class="mono">padrao_dirag.sas</span> no <span class="mono">SASApp_ANL08</span></span>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 9px">
+      <div style="height: 5px; background: #e7eae5; border-radius: 3px; overflow: hidden">
+        <div style="width: 62%; height: 100%; background: #b4741e"></div>
+      </div>
+      <div style="display: flex; justify-content: space-between">
+        <span class="mono" style="font-size: 12px; color: #3c4750">47 de 76 · DB2MCO</span>
+        <span class="mono" style="font-size: 12px; color: #6a757d">~40 s restantes</span>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 34px; padding: 16px 0; border-top: 1px solid #d9ddd8; border-bottom: 1px solid #d9ddd8">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span class="mono" style="font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: #818d8a">Atribuídas</span>
+        <span class="mono" style="font-size: 25px; font-weight: 500; color: #1f6f6b">44</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span class="mono" style="font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: #818d8a">Falharam</span>
+        <span class="mono" style="font-size: 25px; font-weight: 500; color: #a8341f">3</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span class="mono" style="font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: #818d8a">Restam</span>
+        <span class="mono" style="font-size: 25px; font-weight: 500; color: #6a757d">29</span>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px; min-height: 0">
+      <span class="mono" style="font-size: 10px; letter-spacing: 0.11em; text-transform: uppercase; color: #6a757d">Falhas</span>
+
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <div style="background: #fff; border: 1px solid #e7eae5; border-left: 3px solid #a8341f; border-radius: 0 4px 4px 0; padding: 10px 13px; display: flex; flex-direction: column; gap: 3px">
+          <span class="mono" style="font-size: 12.5px; font-weight: 600">DICREA</span>
+          <span class="mono" style="font-size: 11px; color: #6a757d">ERROR: Insufficient authorization to access /dados/dicre/publico</span>
+        </div>
+
+        <div style="background: #fff; border: 1px solid #e7eae5; border-left: 3px solid #a8341f; border-radius: 0 4px 4px 0; padding: 10px 13px; display: flex; flex-direction: column; gap: 3px">
+          <span class="mono" style="font-size: 12.5px; font-weight: 600">UOPPUBLI</span>
+          <span class="mono" style="font-size: 11px; color: #6a757d">ERROR: Library UOPPUBLI does not exist</span>
+        </div>
+
+        <div style="background: #fff; border: 1px solid #e7eae5; border-left: 3px solid #a8341f; border-radius: 0 4px 4px 0; padding: 10px 13px; display: flex; flex-direction: column; gap: 3px">
+          <span class="mono" style="font-size: 12.5px; font-weight: 600">HIVEM4E</span>
+          <span class="mono" style="font-size: 11px; color: #6a757d">ERROR: ticket kerberos ausente</span>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; background: #eef0ed; border-radius: 4px; margin-top: 4px">
+        <span style="font-size: 11.5px; color: #3c4750; line-height: 1.5">
+          Falha parcial é esperada — as permissões variam por usuário.
+          A sessão segue válida para as demais, e o modelo avisa se
+          alguma library que ele precisa não entrou.
+        </span>
+      </div>
+    </div>
+
+  </div>
+</div>
+</x-dc>
+</body>
+</html>

@@ -12,7 +12,11 @@ descricao: >
 parametros:
   - id: operacoes
     titulo: Operações a analisar
-    tipo: lista_inteiros
+    # char(17) em RESULTS.TCOP183_TXT e em RESULTS.NR_UNCO_OPR, medido por
+    # diagnostico/tipos_chaves.py. Nao pode ser inteiro: 17 digitos passam de
+    # 2^53, o limite de inteiro exato no numerico de 8 bytes do SAS, e o join
+    # char x num falha antes disso.
+    tipo: lista_texto
     coluna_planilha: NR_UNCO_OPR
     origem: [digitacao, planilha]
     obrigatorio: true

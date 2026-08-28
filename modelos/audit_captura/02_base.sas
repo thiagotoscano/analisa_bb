@@ -92,6 +92,9 @@ proc sql;
         t1.NR_REF_RCR
       from RESULTS.TCOP183_TXT t1
      inner join WORK.p_operacoes t2
+        /* NR_UNCO_OPR e char(17) dos dois lados. O parametro e materializado
+           como texto de proposito: 17 digitos passam de 2^53 e viram numero
+           errado se forem tratados como inteiro. */
         on t1.NR_UNCO_OPR = t2.NR_UNCO_OPR
      where t1.NRO_UNIC_OPR > 0;
 quit;

@@ -48,7 +48,7 @@ def titulo(texto: str) -> None:
     print("=" * 70)
 
 
-def ler_operacoes(sas, limite: int | None) -> list[int]:
+def ler_operacoes(sas, limite: int | None) -> list[str]:
     """Le a lista de operacoes da mesma fonte que a execucao de referencia."""
     libref, tabela, coluna = FONTE_OPERACOES
 
@@ -60,7 +60,8 @@ def ler_operacoes(sas, limite: int | None) -> list[int]:
             f"Colunas: {', '.join(map(str, dados.columns))}"
         )
 
-    valores = [int(v) for v in dados[coluna].dropna().unique()]
+    # texto, nao int: a chave e char(17) e converter perderia digito
+    valores = [str(v).strip() for v in dados[coluna].dropna().unique()]
 
     return valores[:limite] if limite else valores
 

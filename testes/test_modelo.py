@@ -174,13 +174,29 @@ def test_lista_vira_dataset_e_nao_macro(audit):
 
     assert "p_operacoes" in preparado.datasets
     assert "operacoes" not in preparado.macros
-    assert list(preparado.datasets["p_operacoes"]["NR_UNCO_OPR"]) == [1, 2, 3]
+    assert list(preparado.datasets["p_operacoes"]["NR_UNCO_OPR"]) == ["1", "2", "3"]
+
+
+def test_chave_de_17_digitos_sobrevive_intacta(audit):
+    """
+    NR_UNCO_OPR e char(17) no SAS, medido em diagnostico/tipos_chaves.py.
+    Como inteiro, 20230817336821349 viraria ...348: 17 digitos passam de
+    2^53, o limite de inteiro exato no numerico de 8 bytes.
+    """
+    chave = "20230817336821349"
+
+    preparado = par.validar(audit, {"operacoes": chave})
+    guardado = preparado.datasets["p_operacoes"]["NR_UNCO_OPR"].iloc[0]
+
+    assert guardado == chave
+    assert isinstance(guardado, str)
+    assert int(float(chave)) != int(chave)   # confirma que a perda existiria
 
 
 def test_lista_remove_duplicatas_preservando_ordem(audit):
     preparado = par.validar(audit, {"operacoes": "5, 3, 5, 1, 3"})
 
-    assert list(preparado.datasets["p_operacoes"]["NR_UNCO_OPR"]) == [5, 3, 1]
+    assert list(preparado.datasets["p_operacoes"]["NR_UNCO_OPR"]) == ["5", "3", "1"]
 
 
 def test_lista_aceita_quebra_de_linha_e_ponto_e_virgula(audit):
@@ -200,14 +216,37 @@ def test_parametro_opcional_ausente_e_omitido(audit):
     assert "p_propostas" not in preparado.datasets
 
 
-def test_item_nao_numerico_e_recusado_com_a_posicao(audit):
+def test_item_nao_numerico_e_recusado_em_lista_de_inteiros(audit):
+    """propostas e lista_inteiros porque NRO_PROP e num 8."""
     with pytest.raises(par.ParametroInvalido, match="item 2"):
-        par.validar(audit, {"operacoes": "1, abc, 3"})
+        par.validar(audit, {"operacoes": "1", "propostas": "1, abc, 3"})
 
 
-def test_injecao_na_lista_e_recusada(audit):
-    with pytest.raises(par.ParametroInvalido):
-        par.validar(audit, {"operacoes": "1); quit; %put GOTCHA; select (1"})
+def test_injecao_na_lista_vira_dado_e_nao_codigo(audit):
+    """
+    operacoes e lista_texto, entao nenhuma conversao recusa o valor - e nao
+    precisa recusar. O item vira celula de um dataset carregado por
+    dataframe2sasdata, nunca texto concatenado dentro de um PROC SQL, entao
+    nao existe caminho de injecao. O pior caso e nao casar nenhuma linha.
+    """
+    ataque = "1) or 1=1 --"
+
+    preparado = par.validar(audit, {"operacoes": ataque})
+    guardado = preparado.datasets["p_operacoes"]["NR_UNCO_OPR"].iloc[0]
+
+    assert guardado == ataque          # preservado como dado, verbatim
+    assert "1=1" not in preparado.resumo()
+
+
+def test_ponto_e_virgula_e_separador_de_lista(audit):
+    """
+    Consequencia de aceitar ; como separador: um valor que o contenha e
+    fatiado. Aceitavel para listas de codigo, e vale estar coberto para nao
+    virar surpresa em um parametro de texto livre no futuro.
+    """
+    preparado = par.validar(audit, {"operacoes": "10; 20; 30"})
+
+    assert list(preparado.datasets["p_operacoes"]["NR_UNCO_OPR"]) == ["10", "20", "30"]
 
 
 def test_acima_do_limite_declarado_e_recusado(audit):
