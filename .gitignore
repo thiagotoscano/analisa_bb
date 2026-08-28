@@ -36,3 +36,7 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+
+# canvas de design gerado (regeneravel a partir dos .dc.html)
+design/*.html
+!design/*.dc.html
