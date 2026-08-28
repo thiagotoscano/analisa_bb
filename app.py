@@ -15,7 +15,7 @@ import pandas as pd
 import saspy
 import streamlit as st
 
-from nucleo import arquivos, catalogo, executor, libnames, parametros, servidores
+from nucleo import arquivos, cache, catalogo, executor, libnames, parametros, servidores
 from nucleo import modelo as mod
 from nucleo.consulta import (
     Filtro,
@@ -249,8 +249,8 @@ with aba_libs:
 # CONSULTAR DADOS
 # ============================================================
 
-def _colunas_de(relatorio: pd.DataFrame) -> list[str]:
-    """Librefs efetivamente atribuídas, que são as que vale oferecer."""
+def _librefs_atribuidas(relatorio: pd.DataFrame) -> list[str]:
+    """Só vale oferecer library que atribuiu."""
     if relatorio.empty:
         return []
 
@@ -258,175 +258,282 @@ def _colunas_de(relatorio: pd.DataFrame) -> list[str]:
     return sorted(ok["libref"].astype(str).unique())
 
 
-def _aba_dados(sas) -> None:
-    opcoes = _colunas_de(st.session_state.get("relatorio", pd.DataFrame()))
+def _alternar(chave: str) -> None:
+    st.session_state[chave] = not st.session_state.get(chave, False)
 
-    if not opcoes:
+
+def _aba_dados(sas) -> None:
+    servidor = st.session_state.get("servidor", "")
+    librefs = _librefs_atribuidas(st.session_state.get("relatorio", pd.DataFrame()))
+
+    if not librefs:
         st.info("Nenhuma library atribuída.")
         return
 
-    c1, c2 = st.columns([1, 3])
+    # ---- barra de topo: recolher e buscar ----
+    b1, b2, b3 = st.columns([1, 1, 6])
 
-    libref = c1.selectbox("Library", opcoes, key="libref")
-
-    if c1.button("Carregar tabelas", use_container_width=True):
-        with st.spinner(f"Lendo metadados de {libref}... pode demorar em DB2."):
-            try:
-                st.session_state.tabelas = catalogo.listar_tabelas(sas, libref)
-                st.session_state.pop("colunas", None)
-            except Exception as erro:
-                st.error(f"{type(erro).__name__}: {erro}")
-
-    tabelas = st.session_state.get("tabelas", pd.DataFrame())
-
-    if tabelas.empty:
-        st.caption("Escolha uma library e carregue as tabelas.")
-        return
-
-    nomes = sorted(tabelas["MEMNAME"].dropna().astype(str).unique()) if "MEMNAME" in tabelas else []
-    tabela = c2.selectbox("Tabela ou view", nomes, key="tabela")
-
-    if c2.button("Carregar colunas"):
-        with st.spinner("Lendo colunas..."):
-            try:
-                st.session_state.colunas = catalogo.listar_colunas(sas, libref, tabela)
-            except Exception as erro:
-                st.error(f"{type(erro).__name__}: {erro}")
-
-    colunas = st.session_state.get("colunas", pd.DataFrame())
-
-    if colunas.empty:
-        st.caption("Carregue as colunas para montar a consulta.")
-        return
-
-    st.divider()
-
-    # ---- selecao de atributos ----
-    st.subheader("Atributos")
-
-    todas = colunas["NAME"].astype(str).tolist()
-
-    escolhidas = st.multiselect(
-        "Colunas a trazer (vazio = todas)",
-        todas,
-        default=[],
-        help="Selecionar apenas o necessário reduz a transferência do SAS para o Python.",
+    b1.button(
+        "◧ Libraries",
+        on_click=_alternar,
+        args=("recolher_libs",),
+        use_container_width=True,
+        help="Recolher ou expandir o painel de libraries",
+    )
+    b2.button(
+        "◨ Tabelas",
+        on_click=_alternar,
+        args=("recolher_tabs",),
+        use_container_width=True,
+        help="Recolher ou expandir o painel de tabelas",
     )
 
-    with st.expander("Ver tipos e formatos"):
-        st.dataframe(colunas, use_container_width=True, hide_index=True)
+    termo = b3.text_input(
+        "Buscar",
+        placeholder="Buscar coluna ou rótulo no que já foi lido",
+        label_visibility="collapsed",
+    )
 
-    # ---- filtros ----
-    st.subheader("Filtros")
+    if termo:
+        achados = cache.buscar_colunas(servidor, termo)
+        cobertura = cache.cobertura(servidor)
+        indexadas = len(cobertura[cobertura["tipo"] == "colunas"]) if not cobertura.empty else 0
 
-    tipos = {
-        str(linha["NAME"]): tipo_da_coluna(str(linha.get("TYPE", "")), str(linha.get("FORMAT", "")))
-        for _, linha in colunas.iterrows()
-    }
-
-    quantos = st.number_input("Quantos filtros", 0, 8, 0)
-
-    filtros: list[Filtro] = []
-
-    for indice in range(int(quantos)):
-        f1, f2, f3, f4 = st.columns([2, 2, 2, 2])
-
-        coluna = f1.selectbox("Coluna", todas, key=f"fc{indice}")
-        tipo = tipos.get(coluna, "texto")
-
-        f1.caption(f"tipo: {tipo}")
-
-        operador = f2.selectbox("Condição", list(operadores_para(tipo)), key=f"fo{indice}")
-
-        bruto = operadores_para(tipo)[operador]
-        valor: object = None
-        final: object = None
-
-        if bruto not in ("is null", "is not null"):
-            if tipo == "data":
-                valor = f3.date_input("Valor", value=date.today(), key=f"fv{indice}")
-                if bruto == "between":
-                    final = f4.date_input("Até", value=date.today(), key=f"ff{indice}")
-            elif bruto == "in":
-                valor = f3.text_area("Valores (vírgula ou uma por linha)", key=f"fv{indice}", height=68)
-            else:
-                valor = f3.text_input("Valor", key=f"fv{indice}")
-                if bruto == "between":
-                    final = f4.text_input("Até", key=f"ff{indice}")
-
-        filtros.append(Filtro(coluna, tipo, operador, valor, final))
-
-    try:
-        onde = montar_where(filtros)
-    except (FiltroInvalido, NomeInvalido) as erro:
-        st.error(str(erro))
-        onde = None
-
-    if onde is not None:
-        st.code(
-            f"where {onde}" if onde else "-- sem filtro: a tabela inteira --",
-            language="sql",
+        st.caption(
+            f"{len(achados)} resultados — a busca cobre {indexadas} tabelas já lidas, "
+            f"de {len(librefs)} libraries atribuídas. Abrir uma tabela a indexa."
         )
 
-    st.divider()
+        if not achados.empty:
+            st.dataframe(achados, use_container_width=True, hide_index=True)
+        else:
+            st.info(
+                "Nada encontrado no que já foi lido. Isso não prova que não existe — "
+                "abra a library onde suspeita que esteja."
+            )
 
-    # ---- volume e extracao ----
-    e1, e2, e3 = st.columns([1, 1, 2])
+        st.divider()
 
-    if e1.button("Estimar volume", use_container_width=True, disabled=onde is None):
-        with st.spinner("Contando no SAS..."):
-            try:
-                total = catalogo.contar_registros(sas, libref, tabela, onde or "")
-                st.session_state.estimativa = total
-            except Exception as erro:
-                st.error(f"{type(erro).__name__}: {erro}")
+    recolher_libs = st.session_state.get("recolher_libs", False)
+    recolher_tabs = st.session_state.get("recolher_tabs", False)
 
-    estimativa = st.session_state.get("estimativa")
+    larguras = [
+        1 if recolher_libs else 3,
+        1 if recolher_tabs else 4,
+        10,
+    ]
+    painel_libs, painel_tabs, painel_det = st.columns(larguras, gap="medium")
 
-    if estimativa is not None:
-        e2.metric("Registros", f"{estimativa:,}".replace(",", "."))
+    # ---- painel 1: libraries ----
+    with painel_libs:
+        if recolher_libs:
+            st.caption(f"**{len(librefs)}**")
+            st.caption(st.session_state.get("libref", "")[:8])
+        else:
+            st.caption(f"**Libraries** · {len(librefs)}")
 
-        if estimativa > LIMITE_AVISO:
+            filtro = st.text_input(
+                "Filtrar libraries", placeholder="Filtrar", label_visibility="collapsed"
+            )
+            visiveis = [l for l in librefs if filtro.upper() in l] if filtro else librefs
+
+            st.radio(
+                "Library",
+                visiveis,
+                key="libref",
+                label_visibility="collapsed",
+            )
+
+    libref = st.session_state.get("libref") or librefs[0]
+
+    # ---- painel 2: tabelas ----
+    with painel_tabs:
+        if not recolher_tabs:
+            st.caption(f"**Tabelas** · {libref}")
+
+        guardado = cache.ler(servidor, "tabelas", libref) if servidor else None
+
+        c1, c2 = st.columns([3, 1]) if not recolher_tabs else (st.container(), st.container())
+
+        if guardado is None:
+            if not recolher_tabs:
+                st.caption(":grey[não lida ainda]")
+            if st.button("Carregar", key="carregar_tabs", use_container_width=True):
+                with st.spinner(f"Lendo {libref}..."):
+                    try:
+                        catalogo.listar_tabelas(sas, libref, servidor=servidor)
+                        st.rerun()
+                    except Exception as erro:
+                        st.error(f"{type(erro).__name__}: {erro}")
+            return
+
+        tabelas = guardado.dados
+
+        if recolher_tabs:
+            st.caption(f"**{len(tabelas)}**")
+        else:
+            st.caption(f":grey[{len(tabelas)} tabelas · lido {guardado.descricao_da_idade()}]")
+
+            if st.button("Reler", key="reler_tabs", use_container_width=True):
+                with st.spinner(f"Relendo {libref}..."):
+                    catalogo.listar_tabelas(sas, libref, servidor=servidor, forcar=True)
+                    st.rerun()
+
+            filtro_t = st.text_input(
+                "Filtrar tabelas", placeholder="Filtrar", label_visibility="collapsed"
+            )
+            nomes = sorted(tabelas["memname"].astype(str))
+            visiveis = [n for n in nomes if filtro_t.upper() in n.upper()] if filtro_t else nomes
+
+            if not visiveis:
+                st.caption(":grey[nenhuma tabela com esse filtro]")
+                return
+
+            st.radio(
+                "Tabela",
+                visiveis,
+                key="tabela",
+                label_visibility="collapsed",
+            )
+
+    tabela = st.session_state.get("tabela")
+
+    if not tabela:
+        return
+
+    # ---- painel 3: detalhe ----
+    with painel_det:
+        _detalhe(sas, servidor, libref, tabela)
+
+
+def _detalhe(sas, servidor: str, libref: str, tabela: str) -> None:
+    """Painel direito: colunas, filtros, volume e extração."""
+    st.markdown(f"##### `{libref}.` **{tabela}**")
+
+    guardado = cache.ler(servidor, "colunas", f"{libref}.{tabela}") if servidor else None
+
+    if guardado is None:
+        st.caption(":grey[colunas não lidas ainda]")
+
+        if st.button("Ler colunas", type="primary"):
+            with st.spinner("Lendo..."):
+                try:
+                    catalogo.listar_colunas(sas, libref, tabela, servidor=servidor)
+                    st.rerun()
+                except Exception as erro:
+                    st.error(f"{type(erro).__name__}: {erro}")
+        return
+
+    colunas = guardado.dados
+
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Colunas", len(colunas))
+    m2.metric("Registros", f"{st.session_state.get('estimativa'):,}".replace(",", ".")
+              if st.session_state.get("estimativa") is not None else "—")
+    m3.metric("Lido", guardado.descricao_da_idade())
+
+    if m4.button("Reler colunas", use_container_width=True):
+        catalogo.listar_colunas(sas, libref, tabela, servidor=servidor, forcar=True)
+        st.rerun()
+
+    aba_col, aba_consulta = st.tabs(["Colunas", "Consultar"])
+
+    with aba_col:
+        st.dataframe(colunas, use_container_width=True, hide_index=True, height=340)
+
+    with aba_consulta:
+        todas = colunas["name"].astype(str).tolist()
+
+        escolhidas = st.multiselect(
+            "Colunas a trazer (vazio = todas)",
+            todas,
+            help="Selecionar só o necessário reduz a transferência do SAS para o Python.",
+        )
+
+        tipos = {
+            str(l["name"]): tipo_da_coluna(str(l.get("type", "")), str(l.get("format", "")))
+            for _, l in colunas.iterrows()
+        }
+
+        quantos = st.number_input("Quantos filtros", 0, 8, 0)
+        filtros: list[Filtro] = []
+
+        for i in range(int(quantos)):
+            f1, f2, f3, f4 = st.columns([2, 2, 2, 2])
+
+            coluna = f1.selectbox("Coluna", todas, key=f"fc{i}")
+            tipo = tipos.get(coluna, "texto")
+            f1.caption(f":grey[{tipo}]")
+
+            operador = f2.selectbox("Condição", list(operadores_para(tipo)), key=f"fo{i}")
+            bruto = operadores_para(tipo)[operador]
+
+            valor = final = None
+
+            if bruto not in ("is null", "is not null"):
+                if tipo == "data":
+                    valor = f3.date_input("Valor", value=date.today(), key=f"fv{i}")
+                    if bruto == "between":
+                        final = f4.date_input("Até", value=date.today(), key=f"ff{i}")
+                elif bruto == "in":
+                    valor = f3.text_area("Valores", key=f"fv{i}", height=68)
+                else:
+                    valor = f3.text_input("Valor", key=f"fv{i}")
+                    if bruto == "between":
+                        final = f4.text_input("Até", key=f"ff{i}")
+
+            filtros.append(Filtro(coluna, tipo, operador, valor, final))
+
+        try:
+            onde = montar_where(filtros)
+        except (FiltroInvalido, NomeInvalido) as erro:
+            st.error(str(erro))
+            onde = None
+
+        if onde is not None:
+            st.code(f"where {onde}" if onde else "-- sem filtro: a tabela inteira --",
+                    language="sql")
+
+        e1, e2, e3 = st.columns([1, 1, 2])
+
+        if e1.button("Estimar volume", use_container_width=True, disabled=onde is None):
+            with st.spinner("Contando no SAS..."):
+                try:
+                    st.session_state.estimativa = catalogo.contar_registros(
+                        sas, libref, tabela, onde or ""
+                    )
+                    st.rerun()
+                except Exception as erro:
+                    st.error(f"{type(erro).__name__}: {erro}")
+
+        estimativa = st.session_state.get("estimativa")
+
+        if estimativa is not None and estimativa > LIMITE_AVISO:
             st.warning(
                 f"{estimativa:,}".replace(",", ".")
                 + " registros. Acrescente filtros ou reduza as colunas antes de extrair."
             )
 
-    modo = e3.radio(
-        "Extração",
-        ["Amostra", "Tabela completa"],
-        horizontal=True,
-    )
+        modo = e2.radio("Extração", ["Amostra", "Tudo"], horizontal=True)
+        limite = int(e3.number_input("Linhas", 1, 100_000, 100)) if modo == "Amostra" else None
 
-    limite = None
-
-    if modo == "Amostra":
-        limite = int(e3.number_input("Linhas da amostra", 1, 100_000, 100))
-
-    if st.button("Extrair", type="primary", disabled=onde is None):
-        with st.spinner("Extraindo..."):
-            try:
-                dados = catalogo.extrair(
-                    sas,
-                    libref,
-                    tabela,
-                    colunas=escolhidas or None,
-                    onde=onde or "",
-                    limite=limite,
-                )
-
-                st.success(f"{len(dados)} registros, {len(dados.columns)} colunas.")
-                st.dataframe(dados, use_container_width=True, hide_index=True)
-
-                st.download_button(
-                    "Baixar CSV",
-                    dados.to_csv(index=False).encode("utf-8-sig"),
-                    file_name=f"{libref}_{tabela}.csv",
-                    mime="text/csv",
-                )
-            except Exception as erro:
-                st.error(f"{type(erro).__name__}: {erro}")
-
+        if st.button("Extrair", type="primary", disabled=onde is None):
+            with st.spinner("Extraindo..."):
+                try:
+                    dados = catalogo.extrair(
+                        sas, libref, tabela,
+                        colunas=escolhidas or None, onde=onde or "", limite=limite,
+                    )
+                    st.success(f"{len(dados)} registros, {len(dados.columns)} colunas.")
+                    st.dataframe(dados, use_container_width=True, hide_index=True)
+                    st.download_button(
+                        "Baixar CSV",
+                        dados.to_csv(index=False).encode("utf-8-sig"),
+                        file_name=f"{libref}_{tabela}.csv",
+                        mime="text/csv",
+                    )
+                except Exception as erro:
+                    st.error(f"{type(erro).__name__}: {erro}")
 
 
 with aba_dados:

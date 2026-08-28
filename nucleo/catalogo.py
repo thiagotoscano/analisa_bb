@@ -7,7 +7,13 @@ Duas correcoes em relacao ao codigo anterior:
    por library. O inventario antigo tinha 54 linhas para muito menos
    librefs - MAPS aparecia 6 vezes. Todas as consultas aqui usam DISTINCT.
 
-2. Nenhum identificador vai para o SAS sem passar por validar_nome(). Um
+2. dictionary.tables e dictionary.columns nao sao usadas para listar. Para
+   engines externas o SAS as resolve varrendo todos os membros de todas as
+   libraries atribuidas antes de aplicar o WHERE - com 53 schemas DB2
+   atribuidos, uma varredura do banco. dictionary.members (so nomes) e
+   PROC CONTENTS (uma tabela) fazem o mesmo trabalho em segundos.
+
+3. Nenhum identificador vai para o SAS sem passar por validar_nome(). Um
    libref ou nome de tabela vindo da interface e entrada de usuario, e
    dentro de um PROC SQL nao existe parametro ligado - a unica defesa e
    recusar o que nao for um nome SAS valido.
@@ -18,6 +24,8 @@ from __future__ import annotations
 import re
 
 import pandas as pd
+
+from nucleo import cache
 
 
 NOME_SAS = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,31}$")
@@ -79,51 +87,108 @@ def inventario_libraries(sas) -> pd.DataFrame:
     return sas.sasdata2dataframe(table="analisa_libraries", libref="WORK")
 
 
-def listar_tabelas(sas, libref: str) -> pd.DataFrame:
+def listar_tabelas(
+    sas,
+    libref: str,
+    servidor: str = "",
+    forcar: bool = False,
+) -> pd.DataFrame:
     """
-    Tabelas e views de uma library.
+    Tabelas e views de uma library, so os nomes.
 
-    Para libraries DB2 e PostgreSQL isso consulta metadados remotos e pode
-    demorar. nobs costuma vir ausente ou negativo em engines externas - a
-    contagem confiavel vem de contar_registros().
+    Usa dictionary.members, nao dictionary.tables. A diferenca decide se a
+    tela responde ou trava: dictionary.tables traz nobs e nvar, e para
+    isso o SAS ABRE cada membro da library. Num schema DB2 com centenas de
+    tabelas isso e uma varredura - foi o que deixou a sonda de tipos mais
+    de 30 minutos sem terminar, antes de trocar por PROC CONTENTS.
+
+    dictionary.members resolve com uma consulta ao catalogo do banco.
+
+    Contagem de linhas e numero de colunas ficam sob demanda, para a
+    tabela que o usuario escolher: contar_registros() e listar_colunas().
     """
     lib = validar_nome(libref, "libref")
+
+    if servidor and not forcar:
+        guardado = cache.ler(servidor, "tabelas", lib)
+
+        if guardado is not None:
+            return guardado.dados
 
     _submeter(
         sas,
         f"""
         proc sql;
             create table work.analisa_tabelas as
-            select distinct libname, memname, memtype, nobs, nvar
-              from dictionary.tables
+            select distinct memname, memtype
+              from dictionary.members
              where libname = '{lib}'
+               and memtype in ('DATA', 'VIEW')
              order by memname;
         quit;
         """,
     )
 
-    return sas.sasdata2dataframe(table="analisa_tabelas", libref="WORK")
+    dados = sas.sasdata2dataframe(table="analisa_tabelas", libref="WORK")
+
+    if servidor:
+        cache.gravar(servidor, "tabelas", lib, dados)
+
+    return dados
 
 
-def listar_colunas(sas, libref: str, tabela: str) -> pd.DataFrame:
-    """Colunas de uma tabela, na ordem em que existem nela."""
+def listar_colunas(
+    sas,
+    libref: str,
+    tabela: str,
+    servidor: str = "",
+    forcar: bool = False,
+) -> pd.DataFrame:
+    """
+    Colunas de uma tabela, na ordem em que existem nela.
+
+    PROC CONTENTS abre exatamente a tabela nomeada. dictionary.columns
+    faria o mesmo estrago que dictionary.tables: para engines externas o
+    SAS resolve as dictionary tables varrendo todos os membros de todas as
+    libraries atribuidas antes de aplicar o WHERE.
+    """
     lib = validar_nome(libref, "libref")
     mem = validar_nome(tabela, "tabela")
+
+    if servidor and not forcar:
+        guardado = cache.ler(servidor, "colunas", f"{lib}.{mem}")
+
+        if guardado is not None:
+            return guardado.dados
 
     _submeter(
         sas,
         f"""
-        proc sql;
-            create table work.analisa_colunas as
-            select distinct varnum, name, type, length, format, informat, label
-              from dictionary.columns
-             where libname = '{lib}' and memname = '{mem}'
-             order by varnum;
-        quit;
+        proc contents data={lib}.{mem} out=work.analisa_ct noprint;
+        run;
         """,
     )
 
-    return sas.sasdata2dataframe(table="analisa_colunas", libref="WORK")
+    bruto = sas.sasdata2dataframe(table="analisa_ct", libref="WORK")
+    bruto.columns = [str(c).upper() for c in bruto.columns]
+
+    dados = pd.DataFrame(
+        {
+            "varnum": bruto["VARNUM"].astype(int),
+            "name": bruto["NAME"].astype(str),
+            "type": ["num" if int(v) == 1 else "char" for v in bruto["TYPE"]],
+            "length": bruto["LENGTH"].astype(int),
+            "format": bruto.get("FORMAT", ""),
+            "label": bruto.get("LABEL", ""),
+        }
+    )
+
+    dados = dados.sort_values("varnum").reset_index(drop=True)
+
+    if servidor:
+        cache.gravar(servidor, "colunas", f"{lib}.{mem}", dados)
+
+    return dados
 
 
 # ============================================================

@@ -43,3 +43,6 @@ design/*.html
 
 # pacote de exportacao (regeneravel)
 export/
+
+# catalogo em cache local (dado do usuario, revela estrutura dos schemas)
+catalogo/
