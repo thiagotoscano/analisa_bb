@@ -40,3 +40,6 @@ desktop.ini
 # canvas de design gerado (regeneravel a partir dos .dc.html)
 design/*.html
 !design/*.dc.html
+
+# pacote de exportacao (regeneravel)
+export/
