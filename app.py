@@ -126,6 +126,13 @@ with st.sidebar:
             "exporta_password": st.text_input("EXPORTA senha", type="password"),
             "silo_user": st.text_input("SILO usuário", value="leitor"),
             "silo_password": st.text_input("SILO senha", type="password"),
+            "oracle_user": st.text_input("Oracle SIGRO usuário", value="ORASIGRO0001"),
+            "oracle_password": st.text_input("Oracle SIGRO senha", type="password"),
+            "oracle_host": st.text_input(
+                "Oracle host", value="exa02-scan.servicos.bb.com.br"
+            ),
+            "oracle_port": st.text_input("Oracle porta", value="1521"),
+            "oracle_service": st.text_input("Oracle service", value="sp3e06sig001"),
         }
 
     conectar = st.button(

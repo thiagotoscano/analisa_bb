@@ -50,3 +50,19 @@ libname SILO postgres
     readbuff=10000
     conopts="UseServerSidePrepare=1;UseDeclareFetch=1;Fetch=10000";
 /* --- FIM silo --- */
+
+
+/* SIGRO no Exadata. Declarada como LIBNAME mesmo quando o uso final e
+   pass-through: um modelo pode escrever CONNECT USING ORASIG e reaproveitar
+   estas credenciais sem repetir usuario e senha dentro do programa.
+   E o caso do modelo consulta_car, que precisa de pass-through porque usa
+   as funcoes espaciais SDO_UTIL/DBMS_LOB do Oracle, sem equivalente no SAS. */
+/* --- BLOCO oracle --- */
+libname ORASIG oracle
+    user="$oracle_user"
+    password="$oracle_password"
+    path="(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=$oracle_host)(PORT=$oracle_port))(CONNECT_DATA=(SERVICE_NAME=$oracle_service)))"
+    schema=ORASIG
+    dbmax_text=32767
+    readbuff=10000;
+/* --- FIM oracle --- */

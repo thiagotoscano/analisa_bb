@@ -1,0 +1,54 @@
+id: consulta_car
+nome: Versões de um CAR (Oracle SIGRO)
+versao: "0.1.0"
+servidor: ANL08
+
+descricao: >
+  Histórico de versões de um imóvel no Cadastro Ambiental Rural, com o
+  polígono em WKT, lido direto do Oracle SIGRO por pass-through. Conversão
+  do programa Pesquisa_CAR que hoje roda no Enterprise Guide com o código do
+  CAR editado à mão dentro da cláusula WHERE.
+
+parametros:
+  - id: cd_car
+    titulo: Código do CAR
+    # Escalar, e nao lista: o programa original consulta um CAR por vez. Se
+    # virar lista, troque para lista_texto e faca a etapa juntar contra
+    # WORK.p_cd_car em vez de comparar com a macro.
+    tipo: texto
+    origem: [digitacao]
+    obrigatorio: true
+    ajuda: >
+      Ex.: AL-2702009-0F595FBAA54A4765BA876F6466CBEE2B. É o CD_CAR de
+      ORASIG.CAR_ORG_EXNO.
+
+etapas:
+  - id: versoes
+    programa: 01_versoes_car.sas
+    descricao: Versões do CAR com geometria convertida para WKT
+
+saidas:
+  - dataset: car_versoes_wkt
+    rotulo: Versões do CAR
+    formatos: [xlsx, csv]
+
+limites:
+  max_registros: 50000
+  timeout_seg: 900
+
+avisos:
+  - >
+    Exige a senha do Oracle SIGRO em "Conexões opcionais" na barra lateral.
+    Sem ela a library ORASIG não é atribuída e a etapa falha no CONNECT.
+  - >
+    As credenciais que estavam gravadas no programa do Enterprise Guide
+    (usuário e senha em %let, em texto claro) devem ser rotacionadas. Aqui
+    elas só existem na memória da sessão.
+  - >
+    Conversão ainda não comparada com a execução do Enterprise Guide. Rode
+    com o mesmo CD_CAR e confira a contagem de versões e o WKT.
+
+observacoes: >
+  Fonte: ORASIG.CAR_ORG_EXNO no Exadata (sp3e06sig001). É a única fonte
+  Oracle da plataforma até agora — todas as outras são DB2, Postgres ou
+  diretório.
