@@ -28,6 +28,10 @@ if errorlevel 1 (
     exit /b 1
 )
 
+REM O guia de instalacao e versionado na raiz, mas quem recebe o pacote
+REM ainda nao tem o repositorio - entao ele viaja junto, dentro de export.
+copy /y "INSTALAR.md" "export\INSTALAR.md" >nul
+
 echo.
 git bundle verify "export\analisa_bb.bundle"
 if errorlevel 1 (
