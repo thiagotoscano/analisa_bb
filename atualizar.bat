@@ -20,12 +20,18 @@ git diff --cached --quiet
 if errorlevel 1 goto sujo
 
 echo [1/3] Baixando commits...
+REM Funciona igual nos dois casos: origin sendo o GitHub, ou sendo o arquivo
+REM c:\exportnalisa_bb.bundle na maquina que nao alcanca a internet. No
+REM caso do bundle, copie o arquivo novo antes de rodar - o Git le o que
+REM estiver la, e um bundle velho atualiza para um estado velho, sem erro.
 git pull --ff-only
 if errorlevel 1 (
     echo.
-    echo Pull recusado. Em geral e porque esta maquina tem commits proprios
-    echo que nao estao no GitHub - o historico divergiu e o avanco direto
-    echo nao e possivel. Confira com:  git log --oneline --graph --all
+    echo Pull recusado. Ou esta maquina tem commits proprios que nao estao no
+    echo remoto - historico divergiu, o avanco direto nao e possivel - ou o
+    echo remoto nao respondeu. Confira com:
+    echo     git remote -v
+    echo     git log --oneline --graph --all
     pause
     exit /b 1
 )
