@@ -27,9 +27,14 @@ REM estiver la, e um bundle velho atualiza para um estado velho, sem erro.
 git pull --ff-only
 if errorlevel 1 (
     echo.
-    echo Pull recusado. Ou esta maquina tem commits proprios que nao estao no
-    echo remoto - historico divergiu, o avanco direto nao e possivel - ou o
-    echo remoto nao respondeu. Confira com:
+    echo Pull recusado. Leia a mensagem do Git acima - ela costuma ser exata.
+    echo Os tres casos comuns:
+    echo   - "untracked working tree files would be overwritten": existe aqui
+    echo     um arquivo com o mesmo nome de um que vem no pull, criado a mao e
+    echo     fora do Git. Apague-o; o pull traz a versao do repositorio.
+    echo   - historico divergiu: esta maquina tem commits proprios.
+    echo   - o remoto nao respondeu.
+    echo Confira com:
     echo     git remote -v
     echo     git log --oneline --graph --all
     pause
