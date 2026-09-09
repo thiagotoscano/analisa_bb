@@ -2,7 +2,7 @@
 setlocal
 cd /d "%~dp0"
 
-echo === Atualizando ANALISA_BB a partir do GitHub ===
+echo === Atualizando ANALISA_BB ===
 echo.
 
 where git >nul 2>&1
@@ -21,7 +21,7 @@ if errorlevel 1 goto sujo
 
 echo [1/3] Baixando commits...
 REM Funciona igual nos dois casos: origin sendo o GitHub, ou sendo o arquivo
-REM c:\exportnalisa_bb.bundle na maquina que nao alcanca a internet. No
+REM c:\export\analisa_bb.bundle na maquina que nao alcanca a internet. No
 REM caso do bundle, copie o arquivo novo antes de rodar - o Git le o que
 REM estiver la, e um bundle velho atualiza para um estado velho, sem erro.
 git pull --ff-only
