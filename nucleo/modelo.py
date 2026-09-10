@@ -24,7 +24,7 @@ import yaml
 RAIZ = Path(__file__).resolve().parent.parent
 DIRETORIO_MODELOS = RAIZ / "modelos"
 
-TIPOS_PARAMETRO = {"inteiro", "texto", "data", "lista_inteiros", "lista_texto"}
+TIPOS_PARAMETRO = {"inteiro", "numero", "texto", "data", "lista_inteiros", "lista_texto"}
 TIPOS_LISTA = {"lista_inteiros", "lista_texto"}
 
 
@@ -84,6 +84,30 @@ class Modelo:
     observacoes: str = ""
     avisos: tuple[str, ...] = field(default=())
     referencia: dict[str, int] = field(default_factory=dict)
+
+    origem: str = "escrito"
+    """
+    Quem escreveu este modelo: "escrito" a mao, ou "tela" pela aba de
+    criacao.
+
+    Nao e etiqueta. So um modelo de origem tela pode ser reaberto para
+    edicao visual, porque so ele tem a montagem em consulta:. O Audit,
+    com seis etapas encadeadas, nunca sera reaberto assim - e continua
+    sendo um modelo de primeira classe, executado pelo mesmo caminho.
+    """
+
+    consulta: dict[str, Any] = field(default_factory=dict)
+    """A montagem que gerou o .sas: fontes, ligacoes e filtros."""
+
+    impressao: str = ""
+    """
+    Digest do .sas no momento em que foi gerado.
+
+    Serve para uma pergunta so: o arquivo foi editado a mao depois? Se
+    foi, a tela avisa e nao sobrescreve sem ordem. Editar o .sas gerado e
+    legitimo - e o formato de todos os modelos - mas perder essa edicao
+    em silencio, ao salvar de novo pela tela, nao seria.
+    """
 
     def parametro(self, id_: str) -> Parametro | None:
         return next((p for p in self.parametros if p.id == id_), None)
@@ -178,6 +202,9 @@ def carregar(diretorio: Path) -> Modelo:
         observacoes=dados.get("observacoes", ""),
         avisos=tuple(dados.get("avisos", [])),
         referencia={str(k): int(v) for k, v in (dados.get("referencia") or {}).items()},
+        origem=str(dados.get("origem", "escrito")),
+        consulta=dados.get("consulta") or {},
+        impressao=str(dados.get("impressao", "")),
     )
 
     validar(modelo)

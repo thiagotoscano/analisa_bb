@@ -15,7 +15,8 @@ import pandas as pd
 import saspy
 import streamlit as st
 
-from nucleo import arquivos, cache, catalogo, executor, libnames, metadados, parametros, servidores
+from nucleo import arquivos, cache, catalogo, executor, juncao, libnames, metadados
+from nucleo import parametros, rascunho, servidores
 from nucleo import modelo as mod
 from nucleo.consulta import (
     Filtro,
@@ -204,8 +205,9 @@ if sas is None:
     st.stop()
 
 
-aba_libs, aba_dados, aba_modelo, aba_arq, aba_sas, aba_log = st.tabs(
-    ["Libraries", "Consultar dados", "Executar modelo", "Arquivos", "Executar SAS", "Log"]
+aba_libs, aba_dados, aba_criar, aba_modelo, aba_arq, aba_sas, aba_log = st.tabs(
+    ["Libraries", "Consultar dados", "Criar modelo", "Executar modelo",
+     "Arquivos", "Executar SAS", "Log"]
 )
 
 
@@ -632,6 +634,500 @@ def _detalhe(sas, servidor: str, libref: str, tabela: str) -> None:
 
 with aba_dados:
     _aba_dados(sas)
+
+
+
+
+# ============================================================
+# CRIAR MODELO
+# ============================================================
+
+def _rascunho() -> rascunho.Rascunho:
+    """O rascunho da sessao. Nasce vazio e sobrevive a navegacao."""
+    if "rascunho" not in st.session_state:
+        st.session_state.rascunho = rascunho.Rascunho()
+
+    return st.session_state.rascunho
+
+
+def _colunas_de(servidor: str, libref: str, tabela: str) -> pd.DataFrame | None:
+    guardado = cache.ler(servidor, "colunas", f"{libref}.{tabela}") if servidor else None
+    return guardado.dados if guardado is not None else None
+
+
+def _acrescentar_tabela(sas, servidor: str, librefs: list[str]) -> None:
+    """
+    Escolher library, tabela e colunas, e por no rascunho.
+
+    Le do cache, nao do servidor: a tabela precisa ter sido aberta uma vez
+    na aba Consultar dados. E deliberado - montar modelo em cima de uma
+    tabela que ninguem olhou e como escrever SQL de cabeca.
+    """
+    c1, c2 = st.columns(2)
+
+    libref = c1.selectbox("Library", librefs, key="nova_lib")
+
+    guardado = cache.ler(servidor, "tabelas", libref) if servidor else None
+
+    if guardado is None:
+        c2.caption(":grey[tabelas não lidas]")
+        st.info(
+            f"A library `{libref}` ainda não foi lida. Abra-a em **Consultar dados** "
+            f"uma vez; daqui em diante ela fica no cache."
+        )
+        return
+
+    nomes = sorted(guardado.dados["memname"].astype(str))
+    tabela = c2.selectbox("Tabela", nomes, key="nova_tab")
+
+    colunas = _colunas_de(servidor, libref, tabela)
+
+    if colunas is None:
+        st.caption(":grey[colunas não lidas ainda]")
+
+        if st.button("Ler colunas", key="ler_col_nova"):
+            with st.spinner(f"Lendo {libref}.{tabela}..."):
+                try:
+                    catalogo.listar_colunas(sas, libref, tabela, servidor=servidor)
+                    st.rerun()
+                except Exception as erro:
+                    st.error(f"{type(erro).__name__}: {erro}")
+        return
+
+    todas = [str(c) for c in colunas["name"]]
+
+    escolhidas = st.multiselect(
+        "Colunas (vazio = todas)",
+        todas,
+        key="novas_colunas",
+        help="Escolher só o necessário reduz o volume e deixa a saída legível.",
+    )
+
+    if st.button("Acrescentar ao modelo", type="primary", use_container_width=True):
+        alias = _rascunho().acrescentar(libref, tabela, escolhidas)
+        st.session_state.pop("novas_colunas", None)
+        st.toast(f"{libref}.{tabela} entrou como {alias}")
+        st.rerun()
+
+
+def _painel_fontes(servidor: str) -> None:
+    """As tabelas ja no rascunho: alterar colunas, remover."""
+    r = _rascunho()
+
+    if not r.fontes:
+        st.caption(":grey[Nenhuma tabela ainda.]")
+        return
+
+    for alias, fonte in list(r.fontes.items()):
+        with st.container(border=True):
+            c1, c2 = st.columns([5, 1])
+            c1.markdown(f"`{alias}` · **{fonte.libref}.{fonte.tabela}**")
+
+            if c2.button("Remover", key=f"rm_{alias}", use_container_width=True):
+                r.remover(alias)
+                st.rerun()
+
+            colunas = _colunas_de(servidor, fonte.libref, fonte.tabela)
+            todas = [str(c) for c in colunas["name"]] if colunas is not None else fonte.colunas
+
+            fonte.colunas = st.multiselect(
+                "Colunas (vazio = todas)",
+                todas,
+                default=[c for c in fonte.colunas if c in todas],
+                key=f"cols_{alias}",
+                label_visibility="collapsed",
+            )
+
+
+def _painel_ligacoes(servidor: str) -> None:
+    """
+    Como cada tabela se liga as anteriores.
+
+    Uma linha por tabela a partir da segunda. Tabela sem ligacao nao passa
+    em montar_sql - e essa e a trava contra produto cartesiano acidental,
+    o defeito que existia na query raiz do projeto Enterprise Guide.
+    """
+    r = _rascunho()
+    aliases = list(r.fontes)
+
+    if len(aliases) < 2:
+        return
+
+    st.markdown("##### Ligações")
+
+    novas: list[juncao.Ligacao] = []
+
+    for alias in aliases[1:]:
+        anteriores = aliases[: aliases.index(alias)]
+        atual = next(
+            (l for l in r.ligacoes if l.direita == alias),
+            juncao.Ligacao(esquerda=anteriores[0], direita=alias),
+        )
+
+        fonte = r.fontes[alias]
+
+        with st.container(border=True):
+            c1, c2, c3 = st.columns([1, 2, 2])
+
+            c1.markdown(f"`{alias}`")
+            c1.caption(f":grey[{fonte.tabela}]")
+
+            esquerda = c2.selectbox(
+                "Liga com",
+                anteriores,
+                index=anteriores.index(atual.esquerda) if atual.esquerda in anteriores else 0,
+                key=f"lig_esq_{alias}",
+                format_func=lambda a: f"{a} · {r.fontes[a].tabela}",
+            )
+
+            tipos = list(juncao.TIPOS_JUNCAO)
+            tipo = c3.selectbox(
+                "Tipo",
+                tipos,
+                index=tipos.index(atual.tipo) if atual.tipo in tipos else 0,
+                key=f"lig_tipo_{alias}",
+            )
+
+            cols_e = _colunas_de(servidor, r.fontes[esquerda].libref, r.fontes[esquerda].tabela)
+            cols_d = _colunas_de(servidor, fonte.libref, fonte.tabela)
+
+            nomes_e = [str(c) for c in cols_e["name"]] if cols_e is not None else []
+            nomes_d = [str(c) for c in cols_d["name"]] if cols_d is not None else []
+
+            p1, p2 = st.columns(2)
+            padrao_e = [e for e, _ in atual.pares if e in nomes_e]
+            padrao_d = [d for _, d in atual.pares if d in nomes_d]
+
+            chaves_e = p1.multiselect(
+                f"Colunas de {esquerda}", nomes_e, default=padrao_e, key=f"lig_ce_{alias}"
+            )
+            chaves_d = p2.multiselect(
+                f"Colunas de {alias}", nomes_d, default=padrao_d, key=f"lig_cd_{alias}"
+            )
+
+            cruzamento = st.checkbox(
+                "Cruzamento total (sem condição)",
+                value=atual.cruzamento_total,
+                key=f"lig_cross_{alias}",
+                help=(
+                    "Cada linha de uma tabela com todas as da outra. Marque só "
+                    "se for mesmo o que quer - é o erro que mais passa despercebido."
+                ),
+            )
+
+            pares = list(zip(chaves_e, chaves_d))
+
+            if len(chaves_e) != len(chaves_d) and not cruzamento:
+                st.warning(
+                    "Escolha o mesmo número de colunas dos dois lados: elas são "
+                    "comparadas na ordem, uma a uma."
+                )
+
+            ligacao = juncao.Ligacao(esquerda, alias, pares, tipo, cruzamento)
+            novas.append(ligacao)
+
+            avisos = juncao.verificar_tipos(servidor, r.fontes, [ligacao])
+
+            for aviso in avisos:
+                st.warning(aviso)
+
+    r.ligacoes = novas
+
+
+def _painel_filtros(servidor: str) -> None:
+    """
+    Os filtros, cada um fixo ou promovido a parametro.
+
+    A promocao e o que separa modelo de foto: um filtro fixo congela o
+    valor no .sas, um promovido vira campo do formulario na execucao.
+    """
+    r = _rascunho()
+
+    if not r.fontes:
+        return
+
+    st.markdown("##### Filtros")
+
+    quantos = st.number_input("Quantos filtros", 0, 10, len(r.filtros), key="qtd_filtros")
+    aliases = list(r.fontes)
+    filtros: list[Filtro] = []
+
+    for i in range(int(quantos)):
+        anterior = r.filtros[i] if i < len(r.filtros) else None
+
+        with st.container(border=True):
+            c1, c2, c3 = st.columns([2, 2, 3])
+
+            alias = c1.selectbox(
+                "Tabela",
+                aliases,
+                index=aliases.index(anterior.alias) if anterior and anterior.alias in aliases else 0,
+                key=f"nf_alias_{i}",
+                format_func=lambda a: f"{a} · {r.fontes[a].tabela}",
+            )
+
+            fonte = r.fontes[alias]
+            colunas = _colunas_de(servidor, fonte.libref, fonte.tabela)
+
+            if colunas is None:
+                c2.caption(":grey[colunas não lidas]")
+                continue
+
+            nomes = [str(c) for c in colunas["name"]]
+            tipos = {
+                str(l["name"]): tipo_da_coluna(str(l.get("type", "")), str(l.get("format", "")))
+                for _, l in colunas.iterrows()
+            }
+
+            coluna = c2.selectbox(
+                "Coluna",
+                nomes,
+                index=nomes.index(anterior.coluna) if anterior and anterior.coluna in nomes else 0,
+                key=f"nf_col_{i}",
+            )
+
+            tipo = tipos.get(coluna, "texto")
+            c2.caption(f":grey[{tipo}]")
+
+            opcoes = list(operadores_para(tipo))
+            operador = c3.selectbox(
+                "Condição",
+                opcoes,
+                index=opcoes.index(anterior.operador) if anterior and anterior.operador in opcoes else 0,
+                key=f"nf_op_{i}",
+            )
+
+            bruto = operadores_para(tipo)[operador]
+
+            ajustavel = st.checkbox(
+                "Ajustável na execução",
+                value=bool(anterior.parametro) if anterior else False,
+                key=f"nf_par_{i}",
+                help=(
+                    "O valor sai do código e passa a ser pedido no formulário, "
+                    "cada vez que alguém executar o modelo."
+                ),
+                disabled=bruto in ("is null", "is not null"),
+            )
+
+            valor = final = None
+            parametro = ""
+
+            if ajustavel:
+                sugestao = (anterior.parametro if anterior and anterior.parametro
+                            else coluna.lower()[:24])
+                parametro = st.text_input(
+                    "Nome do parâmetro",
+                    value=sugestao,
+                    key=f"nf_nome_{i}",
+                    help="Vira o rótulo do campo no formulário de execução.",
+                )
+            elif bruto not in ("is null", "is not null"):
+                v1, v2 = st.columns(2)
+
+                if tipo == "data":
+                    padrao = anterior.valor if anterior and isinstance(anterior.valor, date) else date.today()
+                    valor = v1.date_input("Valor", value=padrao, key=f"nf_v_{i}")
+                    if bruto == "between":
+                        final = v2.date_input("Até", value=padrao, key=f"nf_f_{i}")
+                elif bruto == "in":
+                    valor = v1.text_area(
+                        "Valores (um por linha)",
+                        value=str(anterior.valor or "") if anterior else "",
+                        key=f"nf_v_{i}",
+                        height=80,
+                    )
+                else:
+                    valor = v1.text_input(
+                        "Valor",
+                        value=str(anterior.valor or "") if anterior else "",
+                        key=f"nf_v_{i}",
+                    )
+                    if bruto == "between":
+                        final = v2.text_input(
+                            "Até",
+                            value=str(anterior.valor_final or "") if anterior else "",
+                            key=f"nf_f_{i}",
+                        )
+
+            filtros.append(
+                Filtro(coluna, tipo, operador, valor, final, alias=alias, parametro=parametro)
+            )
+
+    r.filtros = filtros
+
+
+def _publicar(servidor_ativo: str, usuario: str) -> None:
+    """Nome, descricao e gravacao do modelo."""
+    r = _rascunho()
+
+    st.markdown("##### Publicar")
+
+    c1, c2 = st.columns(2)
+
+    id_modelo = c1.text_input(
+        "Id",
+        key="novo_id",
+        placeholder="consulta_glebas",
+        help="Vira o nome da pasta em modelos/. Minúsculas, números e sublinhado.",
+    )
+    nome = c2.text_input("Nome", key="novo_nome", placeholder="Glebas por proposta")
+
+    descricao = st.text_area(
+        "Descrição",
+        key="nova_desc",
+        placeholder="O que este modelo responde, e para quem.",
+        height=80,
+    )
+
+    existentes = {m.id for m in _modelos_publicados()}
+    substituir = False
+
+    if id_modelo in existentes:
+        substituir = st.checkbox(
+            f"Substituir o modelo `{id_modelo}`, que já existe",
+            key="novo_sub",
+            help="O conteúdo anterior é perdido. O histórico fica no Git.",
+        )
+
+    problemas = r.conferir()
+
+    if problemas:
+        for problema in problemas:
+            st.warning(problema)
+
+    if st.button(
+        "Salvar modelo",
+        type="primary",
+        use_container_width=True,
+        disabled=bool(problemas) or not id_modelo,
+    ):
+        try:
+            alvo = rascunho.publicar(
+                r,
+                id_modelo=id_modelo.strip(),
+                nome=nome.strip() or id_modelo,
+                descricao=descricao.strip(),
+                servidor=servidor_ativo or "ANL08",
+                usuario=usuario,
+                sobrescrever=substituir,
+            )
+            st.success(f"Modelo salvo em `{alvo}`. Já aparece em **Executar modelo**.")
+            st.info(
+                "Ele ainda não está no GitHub. Commit e push para que outras "
+                "pessoas recebam - é o que torna o modelo compartilhado."
+            )
+            st.session_state.rascunho = rascunho.Rascunho()
+        except rascunho.RascunhoInvalido as erro:
+            st.error(str(erro))
+        except Exception as erro:
+            st.error(f"{type(erro).__name__}: {erro}")
+
+
+def _modelos_publicados() -> list:
+    try:
+        return mod.listar()
+    except mod.ModeloInvalido:
+        return []
+
+
+def _painel_existentes() -> None:
+    """Reabrir para editar, ou excluir, os modelos criados pela tela."""
+    de_tela = [m for m in _modelos_publicados() if m.origem == "tela"]
+
+    if not de_tela:
+        return
+
+    st.markdown("##### Modelos criados na tela")
+
+    for modelo in de_tela:
+        with st.container(border=True):
+            c1, c2, c3 = st.columns([4, 1, 1])
+            c1.markdown(f"**{modelo.nome}** · `{modelo.id}` · v{modelo.versao}")
+
+            if rascunho.descolou(modelo):
+                c1.warning(
+                    "O `.sas` deste modelo foi editado à mão depois de gerado. "
+                    "Reabrir e salvar pela tela desfaria essa edição."
+                )
+
+            if c2.button("Reabrir", key=f"abrir_{modelo.id}", use_container_width=True):
+                reaberto = rascunho.de_dicionario(modelo.consulta)
+
+                # Os campos de filtro e de ligacao guardam estado por chave.
+                # Sem limpar, o modelo reaberto apareceria com os valores da
+                # montagem anterior por cima dos seus - e a tela mostraria uma
+                # consulta que nao e nem uma nem outra.
+                for chave in [k for k in st.session_state if k.startswith(("nf_", "lig_", "cols_"))]:
+                    del st.session_state[chave]
+
+                st.session_state.rascunho = reaberto
+                st.session_state.qtd_filtros = len(reaberto.filtros)
+                st.session_state.novo_id = modelo.id
+                st.session_state.novo_nome = modelo.nome
+                st.session_state.nova_desc = modelo.descricao
+                st.rerun()
+
+            if c3.button("Excluir", key=f"excluir_{modelo.id}", use_container_width=True):
+                try:
+                    rascunho.excluir(modelo)
+                    st.toast(f"{modelo.id} excluído")
+                    st.rerun()
+                except rascunho.RascunhoInvalido as erro:
+                    st.error(str(erro))
+
+
+def _aba_criar(sas) -> None:
+    servidor = st.session_state.get("servidor", "")
+    librefs = _librefs_atribuidas(st.session_state.get("relatorio", pd.DataFrame()))
+
+    if not librefs:
+        st.info("Nenhuma library atribuída. Conecte-se primeiro.")
+        return
+
+    st.caption(
+        "Monte a consulta escolhendo tabelas, colunas, ligações e filtros. "
+        "Um filtro marcado como ajustável vira campo do formulário na execução."
+    )
+
+    montar, revisar = st.columns([3, 2], gap="large")
+
+    with montar:
+        with st.container(border=True):
+            st.markdown("##### Acrescentar tabela")
+            _acrescentar_tabela(sas, servidor, librefs)
+
+        st.markdown("##### No modelo")
+        _painel_fontes(servidor)
+        _painel_ligacoes(servidor)
+        _painel_filtros(servidor)
+
+    with revisar:
+        r = _rascunho()
+
+        st.markdown("##### Consulta gerada")
+
+        try:
+            st.code(r.sql(), language="sql")
+        except Exception as erro:
+            st.caption(f":grey[{erro}]")
+
+        declarados = r.parametros()
+
+        if declarados:
+            st.caption("**Parâmetros que o modelo vai pedir**")
+            st.dataframe(
+                pd.DataFrame(declarados)[["id", "titulo", "tipo"]],
+                use_container_width=True,
+                hide_index=True,
+            )
+
+        _publicar(servidor, st.session_state.get("usuario", ""))
+        _painel_existentes()
+
+
+with aba_criar:
+    _aba_criar(sas)
 
 
 # ============================================================

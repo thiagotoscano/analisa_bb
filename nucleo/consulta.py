@@ -171,6 +171,21 @@ class Filtro:
     onde qualificar seria ruido.
     """
 
+    parametro: str = ""
+    """
+    Id do parametro do modelo que preenche este filtro, quando ele foi
+    promovido a ajustavel.
+
+    Vazio e o caso normal: o valor esta congelado no SQL. Preenchido, o
+    valor sai do SQL e passa a vir do formulario na hora de executar - e
+    o que separa um modelo reutilizavel de uma foto de uma consulta.
+
+    A troca nao e so de origem do valor. Um filtro de lista promovido
+    deixa de ser IN (...) com os itens escritos no codigo e vira uma
+    subconsulta contra o dataset de parametro, que parametros.py cria em
+    WORK. E o que permite 5000 itens onde a clausula IN aceita 500.
+    """
+
     def para_sas(self) -> str:
         from nucleo.catalogo import validar_nome
 
@@ -187,6 +202,9 @@ class Filtro:
 
         if operador in SEM_VALOR:
             return f"{coluna} {operador}"
+
+        if self.parametro:
+            return self._para_sas_parametrizado(coluna, operador)
 
         if operador in DOIS_VALORES:
             inicio = _converter(self.valor, self.tipo)
@@ -217,6 +235,42 @@ class Filtro:
 
         return f"{coluna} {operador} {_converter(self.valor, self.tipo)}"
 
+    def _para_sas_parametrizado(self, coluna: str, operador: str) -> str:
+        """
+        A condicao quando o valor vem do formulario, nao do codigo.
+
+        Escalar vira referencia a macro variavel. Nao ha aspas aqui de
+        proposito: parametros.py ja entrega o valor convertido e citado
+        conforme o tipo declarado - texto entre aspas, data como literal
+        SAS. Repetir a citacao aqui produziria ''texto''.
+
+        Lista vira subconsulta contra o dataset de parametro. E a mesma
+        decisao que o modelo Audit ja tomava: join contra dataset em vez
+        de IN concatenado, porque nao estoura o limite de macro variavel,
+        nao abre injecao pelo formulario, e ainda empurra o filtro para o
+        banco na maioria dos casos.
+        """
+        from nucleo.catalogo import validar_nome
+
+        nome = validar_nome(self.parametro, "parametro")
+
+        if operador == "in":
+            # o mesmo nome que Parametro.dataset monta, e a coluna de
+            # dentro dele e a propria coluna filtrada
+            return (
+                f"{coluna} in "
+                f"(select {validar_nome(self.coluna, 'coluna')} "
+                f"from WORK.p_{nome.lower()})"
+            )
+
+        if operador in DOIS_VALORES:
+            return f"{coluna} between &{nome.lower()} and &{nome.lower()}_final"
+
+        if operador == "contains":
+            return f"{coluna} contains &{nome.lower()}"
+
+        return f"{coluna} {operador} &{nome.lower()}"
+
     def _itens(self) -> list[str]:
         """Aceita lista pronta ou texto separado por virgula ou quebra de linha."""
         if isinstance(self.valor, (list, tuple, set)):
@@ -243,7 +297,11 @@ def montar_where(filtros: list[Filtro]) -> str:
         operador = operadores_para(filtro.tipo).get(filtro.operador)
         vazio = filtro.valor is None or str(filtro.valor).strip() == ""
 
-        if operador not in SEM_VALOR and vazio:
+        # Filtro promovido a parametro nao tem valor no momento em que o
+        # SQL e montado - o valor so existe na execucao. Descarta-lo aqui
+        # publicaria um modelo sem a condicao que o usuario acabou de
+        # declarar, e sem aviso nenhum.
+        if operador not in SEM_VALOR and vazio and not filtro.parametro:
             continue
 
         partes.append(filtro.para_sas())

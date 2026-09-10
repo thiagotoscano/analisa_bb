@@ -60,6 +60,27 @@ def _inteiro(valor: Any, onde: str) -> int:
         raise ParametroInvalido(f"{onde}: {valor!r} nao e um numero inteiro") from erro
 
 
+def _numero(valor: Any, onde: str) -> float:
+    """
+    Numero com casas decimais.
+
+    Existe separado de _inteiro porque _inteiro remove o ponto - ele trata
+    o ponto como separador de milhar, que e o certo para um numero de
+    operacao digitado como 1.234.567. Aplicado a um valor monetario, isso
+    transformaria 1234.56 em 123456, silenciosamente.
+    """
+    limpo = str(valor).strip().replace(" ", "")
+
+    # decimal com virgula e o que sai de planilha em portugues
+    if "," in limpo:
+        limpo = limpo.replace(".", "").replace(",", ".")
+
+    try:
+        return float(limpo)
+    except (TypeError, ValueError) as erro:
+        raise ParametroInvalido(f"{onde}: {valor!r} nao e um numero") from erro
+
+
 def _texto(valor: Any, onde: str) -> str:
     limpo = str(valor).strip()
 
@@ -144,6 +165,8 @@ def validar(modelo: Modelo, valores: dict[str, Any]) -> Materializacao:
 
         if parametro.tipo == "inteiro":
             macros[parametro.id] = str(_inteiro(bruto, onde))
+        elif parametro.tipo == "numero":
+            macros[parametro.id] = repr(_numero(bruto, onde))
         elif parametro.tipo == "data":
             macros[parametro.id] = _macro_data(_data(bruto, onde))
         else:
