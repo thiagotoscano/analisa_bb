@@ -351,3 +351,29 @@ def test_dataset_da_etapa_pega_o_ultimo_create_table():
     achado = executor._dataset_da_etapa(Etapa("x", "x.sas"), codigo)
 
     assert achado == "audit_itens"
+
+
+def test_nenhum_modelo_publicado_escreve_ERROR_no_fonte():
+    """
+    O SAS ecoa o fonte submetido dentro do log, e o executor decide que a
+    etapa falhou quando acha essa palavra seguida de dois pontos no log.
+    Um programa que a escreva por extenso - num PUT de validacao, num
+    comentario, num rotulo - reprova toda execucao, inclusive as validas,
+    e com uma mensagem que nao explica nada, porque nenhuma linha do log
+    comeca com ela.
+
+    Aconteceu no modelo consulta_car. A defesa e escrever a palavra
+    partida em dois literais: o eco nao dispara, e o PUT concatena na hora.
+    """
+    marca = "ERR" + "OR:"
+    culpados = []
+
+    for modelo in mod.listar():
+        for etapa in modelo.etapas:
+            if marca in modelo.sas_da_etapa(etapa).upper():
+                culpados.append(f"{modelo.id}/{etapa.programa}")
+
+    assert not culpados, (
+        "escrevem a palavra por extenso e reprovariam a propria execucao: "
+        + ", ".join(culpados)
+    )

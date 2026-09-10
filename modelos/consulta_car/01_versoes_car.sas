@@ -24,10 +24,18 @@
 
 /* O valor vai inteiro para dentro de um literal SQL do Oracle, entao e
    conferido antes: so letras, digitos, hifen e underscore. Uma aspa no
-   formulario pararia aqui, e nao no banco. */
+   formulario pararia aqui, e nao no banco.
+
+   A palavra ERROR vai partida em dois literais de proposito. O SAS ecoa o
+   fonte submetido dentro do log, e o executor decide que a etapa falhou
+   quando acha essa palavra seguida de dois pontos no log - entao a linha
+   abaixo, escrita inteira, reprovaria toda execucao, inclusive as validas.
+   Partida, o eco nao dispara nada; o PUT concatena na hora de escrever, e
+   so a mensagem de verdade aparece no log. Vale para qualquer .sas de
+   modelo. */
 data _null_;
     if prxmatch("/^[A-Za-z0-9_-]+$/", strip(&cd_car)) = 0 then
-        put "ERROR: Codigo de CAR invalido. Use apenas letras, digitos, hifen e underscore.";
+        put "ERR" "OR: Codigo de CAR invalido. Use apenas letras, digitos, hifen e underscore.";
 run;
 
 proc sql;
