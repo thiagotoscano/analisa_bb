@@ -8,6 +8,7 @@ camada so monta tela, coleta entrada e mostra resultado.
 from __future__ import annotations
 
 import os
+import time
 from datetime import date
 from pathlib import Path
 
@@ -1121,6 +1122,16 @@ def _painel_filtros(servidor: str) -> None:
         st.rerun()
 
 
+def _decorrido(comeco: float) -> str:
+    """Tempo desde o inicio da consulta, em linguagem de quem esperou."""
+    segundos = time.monotonic() - comeco
+
+    if segundos < 60:
+        return f"{segundos:.1f} s"
+
+    return f"{int(segundos // 60)} min {int(segundos % 60):02d} s"
+
+
 def _amostra(sas, r: rascunho.Rascunho) -> None:
     """
     Rodar a consulta em construcao antes de publicar.
@@ -1129,26 +1140,39 @@ def _amostra(sas, r: rascunho.Rascunho) -> None:
     isso pega mais rapido e a juncao que casa errado: o SQL esta correto,
     a consulta roda, e voltam zero linhas ou linhas demais.
     """
-    c1, c2 = st.columns([1, 1])
+    c1, c2, c3 = st.columns([2, 1, 2])
 
-    modo = c1.radio(
-        "Amostra", ["100 linhas", "1000 linhas", "Tudo"],
-        horizontal=True, key="amostra_modo", label_visibility="collapsed",
+    tudo = c2.toggle("Tudo", key="amostra_tudo", help="Sem limite de linhas.")
+
+    linhas = c1.number_input(
+        "Linhas",
+        min_value=1,
+        max_value=1_000_000,
+        value=100,
+        step=100,
+        key="amostra_linhas",
+        disabled=tudo,
+        label_visibility="collapsed",
     )
-    limite = {"100 linhas": 100, "1000 linhas": 1000, "Tudo": None}[modo]
 
-    if not c2.button("Executar amostra", use_container_width=True):
+    limite = None if tudo else int(linhas)
+
+    if not c3.button("Executar amostra", use_container_width=True):
         return
+
+    comeco = time.monotonic()
 
     with st.spinner("Consultando o SAS..."):
         try:
             dados, ignorados = rascunho.amostrar(sas, r, limite)
         except rascunho.RascunhoInvalido as erro:
-            st.error(str(erro))
+            st.error(f"{erro}  ·  {_decorrido(comeco)}")
             return
         except Exception as erro:
-            st.error(f"{type(erro).__name__}: {erro}")
+            st.error(f"{type(erro).__name__}: {erro}  ·  {_decorrido(comeco)}")
             return
+
+    tempo = _decorrido(comeco)
 
     if ignorados:
         st.info(
@@ -1158,13 +1182,17 @@ def _amostra(sas, r: rascunho.Rascunho) -> None:
         )
 
     if dados.empty:
-        st.warning(
-            "Nenhuma linha. Com junção interna isso costuma ser chave que não "
-            "casa - confira os tipos e o sentido das ligações antes de publicar."
+        # Concluida e sem dados nao e o mesmo que falhou, e a tela precisa
+        # dizer qual dos dois foi: quem ve so "nenhuma linha" fica sem saber
+        # se a consulta chegou a rodar.
+        st.warning(f"Consulta concluída em {tempo}, sem nenhuma linha.")
+        st.caption(
+            ":grey[Com junção interna isso costuma ser chave que não casa — "
+            "confira os tipos e o sentido das ligações antes de publicar.]"
         )
         return
 
-    st.success(f"{len(dados)} linhas, {len(dados.columns)} colunas.")
+    st.success(f"{len(dados)} linhas, {len(dados.columns)} colunas · {tempo}.")
     st.dataframe(dados, use_container_width=True, hide_index=True, height=300)
     st.download_button(
         "Baixar CSV",
