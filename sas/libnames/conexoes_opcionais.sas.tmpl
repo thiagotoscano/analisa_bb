@@ -8,6 +8,13 @@
    nao colide com a sintaxe do SAS - o SAS usa & para macro variavel e %
    para macro, nunca $.
 
+   O marcador PRECISA comecar com o nome do bloco: o bloco db2i1481 usa
+   $db2i1481_user, nunca $db2_user. libnames.py libera o bloco olhando
+   <nome>_password e depois substitui os marcadores com o mesmo
+   dicionario - nomes fora dessa convencao passam pela liberacao e
+   quebram na substituicao, e so na hora em que alguem digita a senha.
+   Foi o que aconteceu com este bloco. Ha teste para isso.
+
    nucleo/libnames.py so monta e submete o bloco de uma conexao quando o
    usuario informa a senha correspondente na tela. Bloco sem senha nao e
    gerado, e portanto nao aparece no log.
@@ -20,8 +27,8 @@
 
 /* --- BLOCO db2i1481 --- */
 libname DB2I1481 db2
-    user="$db2_user"
-    password="$db2_password"
+    user="$db2i1481_user"
+    password="$db2i1481_password"
     database=bdb2p04
     schema=DB2I1481;
 /* --- FIM db2i1481 --- */
