@@ -261,6 +261,12 @@ def montar_sql(
     base = fontes[ordem[0]]
     partes = [f"  from {base.qualificada} {validar_nome(ordem[0], 'alias')}"]
 
+    # Aliases ja emitidos no FROM, e nao todos os da consulta. A diferenca
+    # aparece quando a ligacao aponta para uma tabela que entra depois: a
+    # condicao ON sairia citando um alias que o SAS ainda nao conhece, e o
+    # erro seria sobre o alias, nao sobre a ligacao que o causou.
+    emitidos = [ordem[0]]
+
     for alias in ordem[1:]:
         fonte = fontes[alias]
         seguro = validar_nome(alias, "alias")
@@ -269,8 +275,8 @@ def montar_sql(
             (
                 l
                 for l in ligacoes
-                if (l.direita == alias and l.esquerda in ordem)
-                or (l.esquerda == alias and l.direita in ordem)
+                if (l.direita == alias and l.esquerda in emitidos)
+                or (l.esquerda == alias and l.direita in emitidos)
             ),
             None,
         )
@@ -280,6 +286,7 @@ def montar_sql(
 
         if ligacao.cruzamento_total:
             partes.append(f"  cross join {fonte.qualificada} {seguro}")
+            emitidos.append(alias)
             continue
 
         tipo = TIPOS_JUNCAO.get(ligacao.tipo)
@@ -289,12 +296,18 @@ def montar_sql(
 
         partes.append(f"  {tipo} {fonte.qualificada} {seguro}")
         partes.append(f"    on {ligacao.para_sas()}")
+        emitidos.append(alias)
 
     # ---- where ----
     onde = montar_where(filtros or [])
 
+    # outobs limita o que o SAS grava, entao a amostra nao paga o preco de
+    # materializar o resultado inteiro para depois jogar fora. nowarn cala o
+    # aviso de truncamento, que aqui e a intencao e nao um problema.
+    abertura = f"proc sql outobs={int(limite)} nowarn;" if limite is not None else "proc sql;"
+
     linhas = [
-        "proc sql;",
+        abertura,
         f"  create table work.{alvo} as",
         f"  select{' distinct' if distinto else ''}",
         "    " + ",\n    ".join(selecionadas),
@@ -306,9 +319,6 @@ def montar_sql(
 
     linhas.append(";")
     linhas.append("quit;")
-
-    if limite is not None:
-        linhas.insert(0, f"/* amostra: {int(limite)} linhas */")
 
     return "\n".join(linhas)
 

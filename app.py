@@ -321,19 +321,45 @@ def _busca_no_dicionario(termo: str) -> None:
     )
 
 
+def _tipo_visao(primeiro) -> str:
+    """
+    O 'Tipo Visão' do dicionário, dito por extenso.
+
+    A coluna existe nos CSVs e não aparecia em lugar nenhum, mas é a que
+    responde à pergunta mais cara de descobrir tarde: a entidade é só
+    lógica - modelada, sem tabela física correspondente com esse nome - ou
+    existe mesmo no banco para ser consultada.
+    """
+    bruto = str(primeiro.get("tipo_visao", "") or "").strip()
+
+    if not bruto:
+        return ""
+
+    explicacao = {
+        "Somente Lógico": "só modelagem — não existe tabela física com este nome",
+        "Somente Físico": "existe no banco, sem entidade lógica correspondente",
+        "Lógico e Físico": "modelada e existente no banco",
+    }.get(bruto, "")
+
+    return f"{bruto} — {explicacao}" if explicacao else bruto
+
+
 def _verbete(libref: str, tabela: str) -> None:
-    """Entidade e descricao da tabela aberta, quando existem."""
+    """Entidade, descricao e tipo de visao da tabela, quando existem."""
     achados = metadados.da_tabela(_dicionario(), libref, tabela)
 
     if achados.empty:
         return
 
     primeiro = achados.iloc[0]
+    visao = _tipo_visao(primeiro)
 
     if primeiro["confianca"] == "exato":
         st.caption(f"**{primeiro['entidade']}**")
         if primeiro["descricao"]:
             st.caption(f":grey[{primeiro['descricao']}]")
+        if visao:
+            st.caption(f":grey[Tipo de visão: {visao}]")
     else:
         # Verbete que nao e desta tabela com certeza. Dizer de onde veio e
         # essencial: um homonimo em outro schema descreve outra coisa, e
@@ -344,11 +370,16 @@ def _verbete(libref: str, tabela: str) -> None:
         )
         if primeiro["descricao"]:
             st.caption(f":grey[{primeiro['descricao']}]")
+        if visao:
+            st.caption(f":grey[Tipo de visão: {visao}]")
 
     if len(achados) > 1:
         with st.expander(f"Outros {len(achados) - 1} verbetes com esse nome"):
             st.dataframe(
-                achados[["modelo", "libref", "tabela", "entidade", "descricao", "confianca"]],
+                achados[
+                    ["modelo", "libref", "tabela", "entidade", "descricao",
+                     "tipo_visao", "confianca"]
+                ],
                 use_container_width=True,
                 hide_index=True,
             )
@@ -642,6 +673,52 @@ with aba_dados:
 # CRIAR MODELO
 # ============================================================
 
+EXEMPLO_JUNCAO = {
+    "interna": "só o que casa dos dois lados; sem par, a linha some",
+    "todas da esquerda": "tudo da esquerda; sem par, as colunas da direita vêm vazias",
+    "todas da direita": "tudo da direita; sem par, as colunas da esquerda vêm vazias",
+    "todas dos dois lados": "tudo dos dois lados, casando o que der",
+}
+
+# Duas tabelinhas de brinquedo, com uma chave que casa em parte: 20 e 30
+# estao nas duas, 10 so na esquerda, 40 so na direita. E o minimo que
+# mostra a diferenca entre os quatro tipos - com chaves que casam todas,
+# os quatro dao o mesmo resultado, que e justamente o que engana.
+_DEMO_ESQ = pd.DataFrame({"chave": [10, 20, 30], "esquerda": ["A", "B", "C"]})
+_DEMO_DIR = pd.DataFrame({"chave": [20, 30, 40], "direita": ["X", "Y", "Z"]})
+
+_DEMO_COMO = {
+    "interna": "inner",
+    "todas da esquerda": "left",
+    "todas da direita": "right",
+    "todas dos dois lados": "outer",
+}
+
+
+def _demonstrar_juncao(tipo: str) -> None:
+    """
+    Mostra, com dados de brinquedo, o que aquele tipo de junção faz.
+
+    Vale mais que a definição: o efeito que importa - linha que some, ou
+    coluna que vem vazia - aparece no resultado, não no nome.
+    """
+    with st.expander(f"Como fica: {tipo}"):
+        c1, c2, c3 = st.columns(3)
+
+        c1.caption("Esquerda")
+        c1.dataframe(_DEMO_ESQ, hide_index=True, use_container_width=True)
+
+        c2.caption("Direita")
+        c2.dataframe(_DEMO_DIR, hide_index=True, use_container_width=True)
+
+        resultado = _DEMO_ESQ.merge(
+            _DEMO_DIR, on="chave", how=_DEMO_COMO.get(tipo, "inner")
+        ).sort_values("chave")
+
+        c3.caption(f"Resultado · {len(resultado)} linhas")
+        c3.dataframe(resultado, hide_index=True, use_container_width=True)
+
+
 def _rascunho() -> rascunho.Rascunho:
     """O rascunho da sessao. Nasce vazio e sobrevive a navegacao."""
     if "rascunho" not in st.session_state:
@@ -679,6 +756,10 @@ def _acrescentar_tabela(sas, servidor: str, librefs: list[str]) -> None:
 
     nomes = sorted(guardado.dados["memname"].astype(str))
     tabela = c2.selectbox("Tabela", nomes, key="nova_tab")
+
+    # o verbete aparece na hora de escolher, nao depois de acrescentar:
+    # e aqui que ele evita levar a tabela errada para dentro do modelo
+    _verbete(libref, tabela)
 
     colunas = _colunas_de(servidor, libref, tabela)
 
@@ -758,10 +839,15 @@ def _painel_ligacoes(servidor: str) -> None:
     novas: list[juncao.Ligacao] = []
 
     for alias in aliases[1:]:
-        anteriores = aliases[: aliases.index(alias)]
+        # Qualquer outra tabela, e nao so as acrescentadas antes desta. A
+        # ordem do FROM e decidida por juncao._ordem, que resolve sozinho
+        # quem entra primeiro; obrigar a ligar com uma anterior seria uma
+        # restricao da tela, nao do SQL - e impediria juncoes legitimas,
+        # como ligar a terceira tabela com a quarta.
+        outras = [a for a in aliases if a != alias]
         atual = next(
             (l for l in r.ligacoes if l.direita == alias),
-            juncao.Ligacao(esquerda=anteriores[0], direita=alias),
+            juncao.Ligacao(esquerda=outras[0], direita=alias),
         )
 
         fonte = r.fontes[alias]
@@ -774,8 +860,8 @@ def _painel_ligacoes(servidor: str) -> None:
 
             esquerda = c2.selectbox(
                 "Liga com",
-                anteriores,
-                index=anteriores.index(atual.esquerda) if atual.esquerda in anteriores else 0,
+                outras,
+                index=outras.index(atual.esquerda) if atual.esquerda in outras else 0,
                 key=f"lig_esq_{alias}",
                 format_func=lambda a: f"{a} · {r.fontes[a].tabela}",
             )
@@ -787,6 +873,9 @@ def _painel_ligacoes(servidor: str) -> None:
                 index=tipos.index(atual.tipo) if atual.tipo in tipos else 0,
                 key=f"lig_tipo_{alias}",
             )
+
+            c3.caption(f":grey[{EXEMPLO_JUNCAO.get(tipo, '')}]")
+            _demonstrar_juncao(tipo)
 
             cols_e = _colunas_de(servidor, r.fontes[esquerda].libref, r.fontes[esquerda].tabela)
             cols_d = _colunas_de(servidor, fonte.libref, fonte.tabela)
@@ -957,6 +1046,60 @@ def _painel_filtros(servidor: str) -> None:
     r.filtros = filtros
 
 
+def _amostra(sas, r: rascunho.Rascunho) -> None:
+    """
+    Rodar a consulta em construcao antes de publicar.
+
+    Publicar sem ter visto o resultado e publicar uma hipotese. O caso que
+    isso pega mais rapido e a juncao que casa errado: o SQL esta correto,
+    a consulta roda, e voltam zero linhas ou linhas demais.
+    """
+    c1, c2 = st.columns([1, 1])
+
+    modo = c1.radio(
+        "Amostra", ["100 linhas", "1000 linhas", "Tudo"],
+        horizontal=True, key="amostra_modo", label_visibility="collapsed",
+    )
+    limite = {"100 linhas": 100, "1000 linhas": 1000, "Tudo": None}[modo]
+
+    if not c2.button("Executar amostra", use_container_width=True):
+        return
+
+    with st.spinner("Consultando o SAS..."):
+        try:
+            dados, ignorados = rascunho.amostrar(sas, r, limite)
+        except rascunho.RascunhoInvalido as erro:
+            st.error(str(erro))
+            return
+        except Exception as erro:
+            st.error(f"{type(erro).__name__}: {erro}")
+            return
+
+    if ignorados:
+        st.info(
+            "Filtros ajustáveis ficaram de fora desta amostra, porque o valor "
+            "deles só existe na execução: " + ", ".join(ignorados) + ". "
+            "O resultado real será menor."
+        )
+
+    if dados.empty:
+        st.warning(
+            "Nenhuma linha. Com junção interna isso costuma ser chave que não "
+            "casa - confira os tipos e o sentido das ligações antes de publicar."
+        )
+        return
+
+    st.success(f"{len(dados)} linhas, {len(dados.columns)} colunas.")
+    st.dataframe(dados, use_container_width=True, hide_index=True, height=300)
+    st.download_button(
+        "Baixar CSV",
+        dados.to_csv(index=False).encode("utf-8-sig"),
+        file_name="amostra_modelo.csv",
+        mime="text/csv",
+        use_container_width=True,
+    )
+
+
 def _publicar(servidor_ativo: str, usuario: str) -> None:
     """Nome, descricao e gravacao do modelo."""
     r = _rascunho()
@@ -1107,10 +1250,16 @@ def _aba_criar(sas) -> None:
 
         st.markdown("##### Consulta gerada")
 
+        pronta = True
+
         try:
             st.code(r.sql(), language="sql")
         except Exception as erro:
+            pronta = False
             st.caption(f":grey[{erro}]")
+
+        if pronta:
+            _amostra(sas, r)
 
         declarados = r.parametros()
 

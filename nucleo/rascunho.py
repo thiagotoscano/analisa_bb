@@ -470,6 +470,44 @@ def publicar(
     return alvo
 
 
+def amostrar(sas, rascunho: Rascunho, limite: int | None = 100):
+    """
+    Roda a consulta em construcao e devolve (dados, ignorados).
+
+    Ver o resultado antes de publicar e o que separa um modelo conferido
+    de um modelo plausivel. A aba Consultar dados ja fazia isso para uma
+    tabela; aqui vale para a montagem inteira.
+
+    Filtro promovido a parametro fica de FORA da amostra, e a lista deles
+    volta junto para a tela dizer quais foram. O valor desses filtros so
+    existe na execucao - referenciar &nome agora daria erro de macro
+    variavel nao resolvida, e inventar um valor mostraria um resultado que
+    nao corresponde a nada.
+    """
+    fixos = [f for f in rascunho.filtros if not f.parametro]
+    ignorados = [f.coluna for f in rascunho.filtros if f.parametro]
+
+    sql = juncao.montar_sql(
+        rascunho.fontes,
+        rascunho.ligacoes,
+        fixos,
+        destino=DATASET,
+        distinto=rascunho.distinto,
+        limite=limite,
+    )
+
+    log = sas.submit(sql, results="TEXT").get("LOG", "")
+
+    if "ERROR:" in log.upper():
+        primeira = next(
+            (l.strip() for l in log.splitlines() if l.strip().upper().startswith("ERROR")),
+            "erro sem linha ERROR identificavel",
+        )
+        raise RascunhoInvalido(primeira[:300])
+
+    return sas.sasdata2dataframe(table=DATASET, libref="WORK"), ignorados
+
+
 def excluir(modelo: Modelo) -> None:
     """
     Apaga um modelo criado pela tela.

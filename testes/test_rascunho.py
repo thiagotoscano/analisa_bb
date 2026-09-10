@@ -295,3 +295,73 @@ def test_excluir_recusa_modelo_escrito_a_mao():
         rsc.excluir(escrito)
 
     assert escrito.diretorio.exists()
+
+
+# ============================================================
+# AMOSTRA
+# ============================================================
+
+class _SasFalso:
+    """
+    Registra o que foi submetido e devolve um resultado fixo.
+
+    Uma sessao SAS de verdade exigiria VPN, credencial e um servidor no
+    ar; o que precisa ser testado aqui e o SQL que sai daqui e o que a
+    funcao faz com o log que volta - nada disso depende do SAS.
+    """
+
+    def __init__(self, log: str = "NOTE: ok"):
+        self.log = log
+        self.submetido = ""
+
+    def submit(self, codigo, results="TEXT"):
+        self.submetido = codigo
+        return {"LOG": self.log}
+
+    def sasdata2dataframe(self, table, libref):
+        import pandas as pd
+
+        return pd.DataFrame({"COD": [1, 2]})
+
+
+def test_amostra_limita_no_sas(simples):
+    sas = _SasFalso()
+    rsc.amostrar(sas, simples, limite=100)
+
+    assert sas.submetido.startswith("proc sql outobs=100 nowarn;")
+
+
+def test_amostra_de_tudo_nao_limita(simples):
+    sas = _SasFalso()
+    rsc.amostrar(sas, simples, limite=None)
+
+    assert sas.submetido.startswith("proc sql;")
+
+
+def test_amostra_deixa_de_fora_os_filtros_ajustaveis(com_parametro):
+    """
+    O valor deles so existe na execucao. Referenciar a macro agora daria
+    erro de variavel nao resolvida, e inventar um valor mostraria um
+    resultado que nao corresponde a nada.
+    """
+    sas = _SasFalso()
+    _, ignorados = rsc.amostrar(sas, com_parametro)
+
+    assert ignorados == ["NRO_PROP"]
+    assert "p_propostas" not in sas.submetido
+    assert "where" not in sas.submetido.lower()
+
+
+def test_amostra_com_filtro_fixo_mantem_o_filtro(simples):
+    sas = _SasFalso()
+    rsc.amostrar(sas, simples)
+
+    assert "T1.COD_BEM = 'X'" in sas.submetido
+
+
+def test_amostra_transforma_erro_do_log_em_mensagem(simples):
+    """Sem isso, a tela mostraria um DataFrame vazio como se fosse resposta."""
+    sas = _SasFalso(log="ERROR: Table DB2COP.TCOP142 does not exist.\nNOTE: fim")
+
+    with pytest.raises(rsc.RascunhoInvalido, match="does not exist"):
+        rsc.amostrar(sas, simples)

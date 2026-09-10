@@ -223,3 +223,45 @@ def test_resumo_descreve_cada_ligacao(fontes, ligacoes):
     assert tabela.iloc[0]["de"] == "RESULTS.TCOP183_TXT"
     assert tabela.iloc[0]["por"] == "NRO_PROP = NRO_PROP"
     assert tabela.iloc[1]["tipo"] == "todas da esquerda"
+
+
+def test_ligacao_pode_apontar_para_tabela_que_entra_depois(fontes):
+    """
+    A tela deixa escolher com qual tabela cada uma se liga, sem obrigar a
+    ordem em que foram acrescentadas. Entao a ligacao de c pode citar b,
+    que so entra no FROM depois de c.
+
+    O ON tem de sair com a ligacao que ja da para resolver - a de c com a -
+    e nao com a primeira que casa por nome. Citar um alias que o SAS ainda
+    nao viu produz "variable not found" apontando o alias, e nao a ligacao
+    que causou o problema.
+    """
+    ligacoes = [
+        Ligacao("c", "b", [("CD_REG_CAR", "COD_BEM")], "interna"),
+        Ligacao("a", "c", [("NRO_PROP", "CD_REG_CAR")], "interna"),
+    ]
+
+    sql = montar_sql(fontes, ligacoes)
+
+    # c entra antes de b, porque so c consegue se ligar a base
+    assert sql.index("IMOVEL_RURAL C") < sql.index("TCOP142 B")
+
+    # e cada ON so cita alias que ja apareceu acima dele
+    assert "on A.NRO_PROP = C.CD_REG_CAR" in sql
+    assert "on C.CD_REG_CAR = B.COD_BEM" in sql
+
+
+def test_amostra_limita_no_sas_e_nao_no_python(fontes, ligacoes):
+    """
+    outobs faz o SAS parar de gravar na linha N. Trazer tudo e cortar no
+    Python custaria a consulta inteira - que e justamente o que uma
+    amostra existe para evitar.
+    """
+    sql = montar_sql(fontes, ligacoes, limite=100)
+
+    assert sql.startswith("proc sql outobs=100 nowarn;")
+
+
+def test_sem_limite_nao_ha_outobs(fontes, ligacoes):
+    """O modelo publicado roda inteiro; limite e so da amostra na tela."""
+    assert montar_sql(fontes, ligacoes).startswith("proc sql;")
