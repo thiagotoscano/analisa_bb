@@ -1,0 +1,228 @@
+﻿Modelo;Tabela;Entidade;Descrição;Tipo Visão;Propriedades Adicionais
+"RTA - Oracle - BB Valor de Bens Rurais";"ACPT_UTZO_VLRC";"Acompanhamento da Utilização da Valoração";"Essa tabela irá armazenar os pagamentos que foram gerados para a empresa e seus estados.
+
+Quando a empresa efetua a contratação de pagamento é definido uma quantidade X de valorações que ela(empresa) vai contratar ou ganhar para testar a ferramenta ou tambem pelo tipo de plano pós pago quando ela contrata por mês e utiliza quantas valorações desejar, surge a necessidade de efetuar um controle das valorações que foram geradas para a empresa e efetuar um controle. Sendo assim essa entidade irá servir para que seja armazenado a quantidade de valorações que estão pagas, pendentes, vencidas da empresa.
+ Irá fazer um controle dos pagamentos que foram contratados pelo plano de pagamento, pois no plano de pagamento o cliente que contratou o pré- pago de X valorações por um valor X pago por cada tarifa, nessa tabela irá efetuar um controle do uso dessas valorações contratadas e o cliente pode ficar acompanhando como esta seu uso e escolher solicitar que aqueles pagamentos que estão pendentes serem pagos e tambem acompanhar oque ja foi pago por ele.
+
+Exemplo:
+Cliente : 00011111- BB administradora de consorcios
+Tipo de plano: Pré-pago
+Forma de Pagamento: BOLETO
+Tipo de Estado: Pendente
+Timestamp: 20/03/2024
+Quantidade de valorações: 2
+Valor Total: 1600,00
+
+
+Cliente : 00011111- BB administradora de consorcios
+Tipo de plano: Pré-pago
+Forma de Pagamento: BOLETO
+Tipo de Estado: Pago
+Timestamp: 10/02/2024
+Quantidade de valorações: 9
+Valor Total: 7200,00
+
+Cliente : 00011111- BB administradora de consorcios
+Tipo de plano: Pré-pago
+Forma de Pagamento: BOLETO
+Tipo de Estado: Vencido
+Timestamp: 10/08/2020
+Quantidade de valorações:10
+Valor Total: 8000,00";"Lógico e Físico";""
+"RTA - Oracle - BB Valor de Bens Rurais";"AGPT_BFT";"Agrupamento de Benfeitoria";"Agrupamento de Bens Móveis Rurais com caracteristicas semelhantes, caracterizando a vinculação de valor ao Grupamento.
+
+Ex: 
+Chave
+Categoria do Bem: Trator Pneus
+Agrupamento: Trator Pneu Simples
+Atributos
+Tipo do Bem: Maquinas
+Texto: Trator Pneus Simples com potencia de 150 a 300 CV
+Codigo da Unidade de Medida: CV
+Data de inicio: 27/01/2015
+Data fim: 31/12/9999
+
+
+Origem:";"Somente Lógico";""
+"RTA - Oracle - BB Valor de Bens Rurais";"AMB_OGM_VLRC";"Ambiente de Origem da Valoração";"Essa entidade irá armazenar o ambiente de origem em que a valoração foi realizada. 
+O usuário que esta efetuando a valoração atraves do portal WEB e tambem pode fazer via API. Serve para identificar de onde esta vindo a valoração.
+
+Exemplo:
+1- Aplicação WEB  
+2- API = Quando é comercializado a API de valoração de imóvel e a empresa só compra a API e cria a sua plataforma";"Somente Lógico";""
+"RTA - Oracle - BB Valor de Bens Rurais";"BFT_VLRC";"Benfeitoria da Valoração";"Cadastramento de informações da benfeitoria vinculada na valoração do bem imóvel rural
+
+Benfeitoria é toda obra realizada pelo homem na estrutura de um bem, com o propósito de conservá-lo, melhorá-lo ou proporcionar prazer ao seu proprietário. As benfeitorias podem ser: necessárias, úteis ou voluptuárias, ressaltando-se que cada uma delas produz um efeito jurídico.
+
+As benfeitorias realizadas no imóvel servirá para efetuar o calculo do valor da valorização.";"Lógico e Físico";""
+"RTA - Oracle - BB Valor de Bens Rurais";"CLI";"Cliente";"CONCEITO: Pessoa sobre a qual o BB tem interesse em guardar informações.??
+
+ORIGEM: DB2MCI.CLIENTE
+
+MDCC: Pessoa";"Somente Lógico";""
+"RTA - Oracle - BB Valor de Bens Rurais";"CBR_TARF";"Cobrança de Tarifa";"Contém  informações necessárias para a cobrança de tarifa, que são encaminhadas ao TFA, via arquivo sequencial,  pelos sistemas legados.
+
+Origem:
+DB2TFA.CBR_TARF";"Somente Lógico";""
+"RTA - Oracle - BB Valor de Bens Rurais";"CC";"Conta Corrente";"Cadastro de Conta Corrente de Pessoa Fisicas e Jurídicas do Banco do Brasil - antiga TDEB307?ORIGEM; DEB/CC_NOVO
+
+??Obs:?1 - A tabela Original possui mais um atributo na PK - Instituição Organizacional - que para o BB será sempre 001. ?Assim convencionou-se não coloca-la no modelo Corporativo.
+??2 - O datatype da Unidade Organizacional na tabela de Origem é SMALLINT neste modelo já estamos considerando como INTEGER. - BUG DO PREFIXO.
+
+Origem: DB2DEB.CC_NOVO";"Somente Lógico";""
+"RTA - Oracle - BB Valor de Bens Rurais";"CIA_CTRT_VLRC";"Empresa Contratante da Valoração";"Essa entidade irá armazenar as informação de cadastro da empresa que estará contratando/adquirindo o serviço de valorização do imóvel rural.
+
+O contratante da ferramenta de valorização é uma pessoa jurídica que pode ser cliente do banco ou estar adquirindo a funcionalidade de valorização e passando por um cadastro simples para utilizar a ferramenta.
+
+O responsável por efetuar o cadastramento das empresas contratantes do serviço de valorização é a DIRAG(DIRETORIA AGRONEGOCIOS E AGRICULTURA FAMILIAR) que faz a prospecção da empresa e contratação.
+
+Ao ser efetuado o cadastro da empresa é estipulado um período de vigencia e ao final desse período caso a empresa deseje continuar utilizano a ferramenta, deverá renovar o seu contrado com o banco do brasil.";"Lógico e Físico";""
+"RTA - Oracle - BB Valor de Bens Rurais";"MICR_GEO";"Microrregião Geográfica";"Uma microrregião é uma parte do País (Estados ou Municípios) com características semelhantes, para efeito de crédito rural
+
+
+Origem: DB2ANC.MICR_GEO";"Somente Lógico";""
+"RTA - Oracle - BB Valor de Bens Rurais";"MUN";"Município";"Tabela de Municípios.
+No Brasil - Áreas Geográficas emancipadas politicamente, contidas geograficamente em uma UF.
+
+Origem: DB2ARG.MUN";"Somente Lógico";""
+"RTA - Oracle - BB Valor de Bens Rurais";"MUN_CEND";"Município Centroide";"Lista de municípios que fazerm parte da área da Centroide.
+
+
+Origem:DB2ARG.MUN_CEND";"Somente Lógico";""
+"RTA - Oracle - BB Valor de Bens Rurais";"PRFL_CLI_CIA";"Perfil do Cliente da Empresa Contratante da Valoração";"Apresenta a relação de clientes que podem desempenhar funções específicas na ferramenta de valoração de imóvel rural e que são cadastrados a pedido da empresa.
+Os clientes cadastrados poderão manutener diversas informações de acordo com o seu perfil de acesso.";"Lógico e Físico";""
+"RTA - Oracle - BB Valor de Bens Rurais";"PLN_PGTO";"Plano de Pagamento";"Tipos de planos de pagamento que o cliente poderá optar ao efetuar a contratação da valorização de imóveis rurais que são: Pré- pago, Pós- pago ou de cortesia que é quando uma empresa deseja testar o serviço fornecido pelo BB e em negociação com a DIRAG é concedido algumas cortesias.";"Lógico e Físico";""
+"RTA - Oracle - BB Valor de Bens Rurais";"TIP_EST_CIA";"Tipo de Estado da Empresa";"Essa entidade irá armazenar o tipo do estado da empresa contratante do serviço de valorização no RTA. Se ela esta apta ou não para efetuar valorização do seu imóvel rural.
+
+Exemplo:
+1- Ativo
+2- Suspenso = Quando a empresa encontra-se com o contrato vencido.
+3- Cancelado
+4- Desativado";"Somente Lógico";""
+"RTA - Oracle - BB Valor de Bens Rurais";"TIP_EST_PGTO";"Tipo de Estado do Pagamento";"Essa entidade irá armazenar os estados do pagamento de Valorização de imóvel rural gerados para uma determinada empresa.
+
+Exemplo:
+1- Pago, 
+2- Pendente, 
+3-Vencido.";"Somente Lógico";""
+"RTA - Oracle - BB Valor de Bens Rurais";"TIP_EST_PRFL_CLI";"Tipo de Estado do Perfil do Cliente da Empresa Contratante da Valoração";"Determina os tipos de estados do perfil do cliente que foi concedido pela empresa de valoração de imóvel rural o acesso ferramenta. 
+
+Ex:
+Ativo 
+Inativo";"Somente Lógico";""
+"RTA - Oracle - BB Valor de Bens Rurais";"TIP_EST_PLN_PGTO";"Tipo de Estado do Plano de Pagamento";"Essa entidade irá armazenar os tipos de estado do plano de pagamento utilizados na valorização de imóveis rurais pelas empresas contratantes dos serviços de valorização.
+
+Exemplo:
+1- Ativo,
+2- Pendente, 
+3- Inativo";"Somente Lógico";""
+"RTA - Oracle - BB Valor de Bens Rurais";"TIP_FMA_PGTO";"Tipo de Forma de Pagamento";"Código que identifica a forma de pagamento, podendo ser 1 para Débito ou 2 para Boleto.";"Somente Lógico";""
+"RTA - Oracle - BB Valor de Bens Rurais";"TIP_MTD_UTZO_SOLO";"Tipo de Metódo da Utilização do Solo";"Armazena os tipo de métodos que podem ser utilizado para a classificação de uso do solo. A princípio existem 2 tipo o FRANÇA e o KOSMA.
+Em geral, quando alguém se dispõe a adquirir um imóvel rural leva em consideração a sua capacidade de gerar renda. Esta capacidade está profundamente ligada à composição do imóvel quanto às classes de capacidade de uso do solo nele existentes, uma vez que, normalmente, em uma mesma microrregião, imóveis com melhores classes de solo possuem maior capacidade de gerar renda. 
+Nesse sentido, vários autores propuseram tabelas com coeficientes que permitem a comparação de diferentes classes entre si.
+Hoje, o Assessoramento Técnico em Nível de Carteira (ATNC) do Banco do Brasil, utiliza em 98% das suas avaliações as Tabelas de França (74%) e a Tabela de Kosma (24%). Nesse sentido, adotaram-se as duas tabelas no Projeto P9568 (Valoração Automática de Bens Rurais).
+
+
+1) Tabela de França
+Sub-Classe de Uso de Solo Escala de Valor (%) Descrição:
+
+I 100 culturas com práticas normais de cultivo.
+IIs 88 culturas com práticas simples de melhoramento de solo.
+IIe  80 culturas com práticas simples de controle de erosão.
+IIe,s 74 culturas com práticas simples de controle de erosão combinadas com práticas simples de melhoramentos de solo.
+IIIs 68 culturas com práticas intensivas de melhoramento de solo.
+IIIw 64 culturas com práticas intensivas de controle de excessos de água temporários.
+IIIe 60 culturas com práticas intensivas de controle da erosão,isoladas ou em combinação com práticas simples de melhoramento de solo.
+IIIe,s 56 culturas com práticas intensivas de controle de erosão combinadas com práticas intensivas de melhoramento do solo.
+IVs 50 culturas ocasionalmente, com práticas complexas de melhoramento do solo.
+IVe 47 culturas ocasionalmente, com práticas complexas de controle de erosão combinadas com práticas simples ou intensivas de melhoramento do solo;recomendável rotação de culturas com pastagens.
+IVe,s 44 culturas ocasionalmente,com práticas complexas de controle de erosão combinadas com práticas complexas de melhoramento do solo.
+Vw 39 culturas apenas eventualmente, mediante a instalação e manutenção de sistemas drenagem artificial e plantio de espécies e variedades adptadas a solos úmidos.
+VIe 32 desconselhável a utilização com culturas, mas compatível com a formação de pastagens, silvicultura e abrigo da vida silvestre.
+VIe,s 26 como a anterior, mas com maiores restrições, principalmente para a silvicultura, em virtude da pouca profundidade do solo.
+VIIe 23 imprópria para culturas,mas adaptáveis para pastagens,florestas e refúgios da vida silvestre,com sérias restrições devido ao alto risco de erosão.
+VIIe,s 17 compatíveis somente com pastagens,florestas e abrigo da vida silvestre, com sérias restrições pelo risco de erosão e solos rasos e pedregosos.
+VIII 13 compatíveis apenas para abrigo da vida silvestre, com severas restrições pelo risco de erosão e solos rasos e pedregosos.
+
+
+2) Tabela de Kosma
+Sub-Classe de Uso de Solo Escala de Valor (%) Descrição:
+
+I 100 Terras para culturas, sem problemas de conservação, fertilidade, exigência de adubação de manutenção, renda líquida de orizicultura.
+II 95 Terras de culturas, com pequenos problemas de conservação, fertilidade, exigência de práticas simples (nivelamento), renda líquida de orizicultura.
+III 75 Terras de culturas, com sérios problemas de conservação, fertilidade, exigência de práticas complexas (terraceamento), renda líquida de orizicultura.
+IV 55 Terras de culturas ocasionais (2 anos) e pastagens (3 anos), sem problemas de conservação, renda líquida de agricultura em 1 ano associada à pastagem em 4 anos.
+V 50 Terras só de pastagens, sem problemas de conservação, renda líquida de pecuária leiteira.
+VI 40 Terras só de pastagens, pequenos problemas de conservação, fertilidade, exigência de práticas simples, renda líquida de pecuária leiteira.
+VII 30 Terras de florestas, sérios problemas de conservação, fertilidade, exigênci <<< TRUNCADO >>>";"Somente Lógico";""
+"RTA - Oracle - BB Valor de Bens Rurais";"TIP_PLN_PGTO";"Tipo de Plano de Pagamento";"Essa entidade irá armazenar os tipo de plano de pagamento escolhido pela empresa para efetuar a valorização de imóvel Rural.
+
+Exemplo:
+1- Pré-pago= É quando a empresa contrata uma quantidade X de valorizaçãoes.
+2- Pós-pago= É  quando a empresa efetua muitas valoração e escolhe que seja gerado um montante de pagamento a cada mes.
+
+3-Cortesia= è quando a empresa deseja testar a ferramenta e o banco concedeu por exemplo 5 cortesias para que ela possa utilizar";"Somente Lógico";""
+"RTA - Oracle - BB Valor de Bens Rurais";"TIP_UTZO_SOLO";"Tipo de Uso do Solo";"Armazena  e identifica os tipos de Uso do solo por atividade agropecuária.
+
+Exemplo.: 
+1 - AGRICULTURA - LAVOURAS ANUAIS
+2 - AGRICULTURA - LAVOURAS PERENES
+3 - PASTAGEM CULTIVADA
+4 - PASTAGEM NATIVA
+5 - SILVICULTURA (FLORESTAS COMERCIAIS)
+6-  SILVICULTURA( MATA NATIVA)
+7 - AREAS DE PRESERVAÇÃO (RL, APP)
+8 - PASTAGEM EM FORMAÇÃO
+9 -  CARGA SISTEMA
+10 - CONSTRUÇÕES E BENFEITORIAS
+11 - LAGOS, LAGOAS
+12 - PASTAGEM DEGRADADA
+
+Origem: DBRTA.TIP_UTZO_SOLO";"Somente Lógico";""
+"RTA - Oracle - BB Valor de Bens Rurais";"TIP_PRFL_CLI_CIA";"Tipo do Perfil do Cliente da Empresa Contratante da Valoração";"Determina os tipos de perfis que um cliente pode exercer na ferramenta de valoração de imóvel rural e que a empresa irá indicar para executar certas atividades.
+
+
+Ex:
+Gestor 
+Técnico";"Somente Lógico";""
+"RTA - Oracle - BB Valor de Bens Rurais";"UF";"Unidade da Federação";"Tabela de Estados - no Brasil conveniconamelte chamados de Unidades Federativas.
+
+
+Origem:DB2ARG.UF";"Somente Lógico";""
+"RTA - Oracle - BB Valor de Bens Rurais";"UMD";"Unidade de Medida";"Entidade que contem as unidades de medidas utilizadas no sistema MCO.
+
+- Hectares
+-Metros
+- Quadrado
+-Quilometro
+
+
+ ??Origem:DB2MCO. TMCO424??";"Somente Lógico";""
+"RTA - Oracle - BB Valor de Bens Rurais";"UTZO_SOLO_VLRC";"Utilização do Solo da Valoração";"Essa entidade irá armazenar a informação da utilização do solo da valorização do Imóvel Rural.
+
+O uso do solo pode ser entendido como sendo a forma pela qual o espaço geográfico está sendo ocupado pelo ser humano e suas atividades nele.
+ O levantamento da utilização do solo é de extrema importancia para a valorização do imóvel rural pois  a forma que ele é utilizada irá impactar no valor atribuído ao imóvel rural. O solo por ser utilizado para o plantio anuais e perenes, pode possuir lagos e lagos, pode possuir matas nativas entre outros.";"Lógico e Físico";""
+"RTA - Oracle - BB Valor de Bens Rurais";"VL_CEND_AVLC_IMV_RRL";"Valor do Centroide para avaliação do Imovel Rural";"Armazena Informações sobre o Valor atribuido a um Centroide em um ponto no centro geométrico de um quadrante, vinculando valor ao centroide. Cada quadrante será guardado no sistema pelas coordenadas do centroide (centro geométrico).
+
+É utilizada para a estimativa do valor de um atributo em locais não amostrados, a partir de pontos amostrados na mesma área ou região.
+
+Ex.: Um quadrante, existe um centroide onde já foram avaliados alguns imoveis, pega-se os imoveis mais proximos desse centroide calcula o valor do mesmo com uma formula especifica, para precificar um imovel não avaliado.
+
+
+Origem :DB2RTA.VL_CEND_AVLC_IMV";"Somente Lógico";""
+"RTA - Oracle - BB Valor de Bens Rurais";"VLRC_IMV_RRL";"Valoração do Imóvel Rural";"Grava os dados de todas as valorizações realizadas pelos usuários da ferramenta de valorazação de imóveis rurais.
+
+Quando a Usuário(Empresa) acessa a platorma e faz uma valoração gera vários dados do imóvel que ele esta efetuando a valorização como por exemplo as suas coordenada geografica, informações de localização, entre outros.
+
+A valorização é o valor que a ferramenta calculou para o imovel rural.";"Lógico e Físico";""
+"RTA - Oracle - BB Valor de Bens Rurais";"USU_SIS";"Usuário do Sistema";"Sistema de origem: ACE (Controle de Acesso a Aplicativos em Mainframe).
+
+Usuários com acesso ao aplicativo RTA.
+
+O identificador do usuário é fornecido pelo sistema ACE, quando da inicialização do aplicativo.
+
+Esse identificador também é denominado ""matrícula"" ou ""chave"" do usuário.
+
+Exemplo de domínios:
+F2345678 NOME DO FUNCIONARIO
+C2345678 NOME DO CONTRATADO";"Somente Lógico";""

@@ -1,0 +1,1538 @@
+﻿Modelo;Tabela;Entidade;Descrição;Tipo Visão;Propriedades Adicionais
+"SIG - Oracle";"ABGC_TERL_TIP_CJT_DADO";"ABRANGÊNCIA TERRITORIAL DO TIPO DE CONJUNTO DE DADOS DE GEORREFERENCIAMENTO";"Representa a extensão da área de abrangência territorial do tipo de conjunto de dados de georreferenciamento. Exemplo: 1) Brasil; 2) Acre; 3) Alagoas; 4) Região Norte; 5) Região Sul.";"Lógico e Físico";""
+"SIG - Oracle";"ADMC_PBCO_AREA_ORG_EXNO";"ADMINISTRAÇÃO EDIFICAÇÃO PUBLICA POR AREA ORGAO EXTERNO";"Entidade somente física criada para armazenar os dados da Amisnistração Publica Militar por Area Orgão Externo
+
+Nota AD: Informações recebidas de órgãos externos, via arquivos,  e, portanto, não sofrerão validação.
+Esta tabela é provisória. O objeto neste momento é reunir e consultar informações (através das ferramentas de geoprocessamento Arcgis e Qgis) para, oportunamente estruturá-las em tabelas relacionais para as devidas análises.";"Somente Físico";""
+"SIG - Oracle";"ADMC_PBCO_PSTO_FSC_ORG_EXNO";"ADMINISTRAÇÃO EDIFICAÇÃO PUBLICA POSTO FISCAL POR PONTO ORGAO EXTERNO";"Entidade somente física criada para armazenar os dados da Admisnistração Publica Posto Fiscal Por Ponto Orgão Externo";"Somente Físico";""
+"SIG - Oracle";"AREA_FRTR_ORG_EXNO";"AREA DE FRONTEIRA ÓRGÃO EXTERNO";"O que é:
+
+Esta tabela vai armazenar a área de Fronteira do Brasil, provinda do IBGE
+
+Exemplo:
+
+ID_OBJETO - 52918 / Nome: Tonantins
+
+
+
+Nota AD: Informações recebidas de órgãos externos, via arquivos,  e, portanto, não sofrerão validação.
+Esta tabela é provisória. O objeto neste momento é reunir e consultar informações (através das ferramentas de geoprocessamento Arcgis e Qgis) para, oportunamente estruturá-las em tabelas relacionais para as devidas análises.";"Somente Físico";""
+"SIG - Oracle";"ARQ_CJT_DADO_GER";"ARQUIVO DO CONJUNTO DE DADOS DE GEORREFERENCIAMENTO";"Armazena os arquivos em padrões pré estabelecidos do conjunto de dados georreferenciados. No Banco do Brasil a internalização de bases externas georreferenciadas de modo coorporativo e padronizado de dados externos geográficos será realizada por meio da recepção do conjunto de dados e arquivo do conjunto de dados. Deve ser realizada também, pelo do gestor, a homologação deste conjunto/arquivo do conjunto de dados. A validação de versão dos arquivos poderá ser realizada por atualização automática, sendo que primeiro download da base deverá ser analisado por funcionário responsável afim de homologar a base internalizada. As próximas atualizações serão validadas por comparação com a base anterior, sendo que dados não previstos, caso ocorram, serão validados por funcionário responsável. As validações das bases serão de responsabilidade do Plantar/DIRAG neste momento já que a demanda de bases externas é do Plantar. Caso haja outra Diretoria que esteja interessada em importar bases externas, a mesma deverá ser responsável por estas bases. Haverá uma manutenção de versões anteriores dos arquivos por prazo a ser definido e após este período a mesma será descartada. A internalização das bases será realizada em 3 etapas: a primeira será uma nova versão da base de municípios (fonte: IBGE) e uma nova base de dados a ser definida; uma segunda etapa com cinco bases a serem definidas; e a terceira com as bases restantes. Exemplo: arquivo SHAPEFILE.";"Lógico e Físico";""
+"SIG - Oracle";"AREA_ENQD_PRGR_CPTD";"Area Enquadrada no PROAGRO Capturada";"Tabela somente física que armazena áreas enquadradas no Proagro capturadas enquanto estas não são selecionadas para envio ao BB.";"Somente Físico";""
+"SIG - Oracle";"AMZ_AGRL_ORG_EXNO";"Armazem Agrícola Órgão Externo";"Os registros de Armazéns Agrígolas estão armazenados junto a base de dados do Sistema de Cadastro Nacional de Unidades Armazenadoras - SICARM, desenvolvido pela Conab e que provê o cadastro e acompanhamento de unidades armazenadoras junto à Companhia, contemplando todo o seu ciclo de vida: cadastro, impedimento, credenciamento e descredenciamento de armazéns, cadastro de contrato, termo aditivo, termo de rescisão, impedimentos, descredenciamentos e recredenciamentos de agentes, registro de perdas de estoque e informações relativas às ofertas de armazenagem existentes nas diversas regiões do país.
+
+A CONAB (Companhia Nacional de Armazenamento) possui unidades armazenadoras, em ambiente natural ou frigorificado, para que o produtor rural possa armazenar sua produção rural agrícola. Tais armazéns estão distribuídos em todo o território nacional.
+
+Uma das atribuições da CONAB, é a administração e o controle dos registros relativos ao Cadastro Nacional de Unidades Armazenadoras. As operações de cadastro e contrato de depósito estão amparadas pela Lei 9.973/2000 e Decreto nº 3.855/2001.
+
+Tais informações são de importância para o Banco do Brasil realizar diversas possibilidades de análises espaciais, uma vez que os dados disponibilizados pela CONAB contempla a localização geográfica (latitude e longitude) dos armazéns.
+
+http://consultaweb.conab.gov.br/consultas/consultaArmazem.do?method=acaoCarregarConsulta
+
+39.0287.0032-0	COMPANHIA NACIONAL DE ABASTECIMENTO CONAB	ROD BR 242 KM 90 - LOTE 101 A 106  - 46.880-000	Itaberaba	BA	Convencional	(75)3251-2533	BA.UA-ITABERABA@CONAB.GOV.BR	2030	-12.509.330	-40.310.430
+
+39.8634.0001-4	EISA - EMPRESA INTERAGRICOLA S/AÂ 	RUA C TRECHO 3 CENTRO INDUSTRIAL DO CERRADO - 47.850-000	Luís Eduardo Magalhães	BA	Estrutural	(77) 3639-3300	meneias@econtrading.com	63300	-1.211.187	-4.587.619
+
+39.8086.0005-8	COOPERATIVA AGROPECUARIA DO OESTE DA BAHIA	ROD BR 020 KM 449- FAZENDA ASA BRANCA  - 47820-000	São Desidério	BA	Bateria de Silos	(77)3684-2141		25505	-1.245.032	-4.556.266
+
+Informações recebidas de órgãos externos sem validação";"Somente Físico";""
+"SIG - Oracle";"AUTU_AMBL_ORG_EXNO";"Autuação Ambiental Órgão Externo";"O QUE É?
+O Auto de Infração Ambiental realizado pelo IBAMA é o procedimento administrativo destinado à apuração e correção de toda ação ou omissão que viole as regras jurídicas de uso, gozo, promoção, proteção e recuperação do meio ambiente.
+O Auto de Infração Ambiental é lavrado a partir da constatação de qualquer irregularidade e registra todas as informações referentes à infração ambiental identificada. O autuado tomará ciência da Autuação Ambiental pessoalmente ou por seu representante legal; por carta registrada, com aviso de recebimento (AR); ou por publicação no Diário Oficial.
+Os autos de infrações deve ser demarcado com um ponto para cada localidade no qual ocorre a infração.
+Os dados de Autos de Infração são disponibilizados pelo IBAMA e contemplam os pontos dos locais de ocorrências e suas respectivas informações de descumprimento da legislação ambiental vigente. Os dados em formato shapefile possuem atualizações periódicas e são disponibilizados no próprio portal do órgão, assim como os referidos metadados.
+
+O QUE FAZ?
+As infrações ambientais podem gerar as seguintes penalidades: advertência; multa simples; multa diária; apreensão de animais, produtos e subprodutos da fauna e flora, e demais produtos e subprodutos objeto da infração, instrumentos, petrechos, equipamentos ou veículos de qualquer natureza utilizados na infração; destruição ou inutilização do produto; suspensão da venda e fabricação do produto; embargo de obra ou atividade e suas respectivas áreas; demolição de obra; e restritiva de direitos.
+No caso de inadimplência no recolhimento dos valores de multa, o processo é encaminhado para cobrança judicial junto à Procuradoria Geral do Estado.
+Além das penalidades citadas, algumas infrações requerem a reparação dos danos causados ao meio ambiente, ou a possibilidade de definição de ações para prevenção de outras degradações, conforme definições estabelecidas no processo administrativo e em acordo com a legislação ambiental.
+
+Os dados geográficos de Autuações Ambientais do território nacional brasileiro podem ser apresentados em mapas com suas respectivas coordenadas geográficas, e serão representados por pontos que indicaram a a localidade dessas infrações
+
+PARA QUE SERVE?
+O Banco do Brasil armazenará os dados de Autuações Ambientais para que, futuramente utilize em solução tecnológica que posssua funcionalidades de Sistema de Informação Geográfica (SIG) para realização de análises espaciais objetivando validar solicitações de contratações de operações e custeio agrícola e investimentos que possuam informações das coordenadas geodésicas das áreas (glebas) para serem financiadas. Podendo confrontrar por exemplo, solicitação de financiamento para uma determinado área que possua Infrações Ambientais.
+
+
+Exemplos:
+1-Apresentar informação enganosa nos sistemas oficiais de controle.
+2-Apresentar informação falsa, nos sistema s oficiais de controle, SISFLORA, em Guias Florestais que acobertaram a emissão de 17,501m3 de madeira e recebimento de 417,225m3 de madeira no período de 2014 à 2016 (até 25/02/16).
+3-POR COMERCIALIZAR PRODUTOS FLORESTAIS, A SABER: 1,919 M² DE MADEIRAS EM TOROS DA ESSÊNCIA IPÊ, SEM A DEVIDA COBERTURA DE ATPF.
+
+
+Nota AD: Informações recebidas de órgãos externos, via arquivos,  e, portanto, não sofrerão validação.
+Esta tabela é provisória. O objeto neste momento é reunir e consultar informações (através das ferramentas de geoprocessamento Arcgis e Qgis) para, oportunamente estruturá-las em tabelas relacionais para as devidas análises.";"Somente Físico";""
+"SIG - Oracle";"BMA_IBGE";"BIOMA IBGE";"Tabela que armazenará um conjunto de dados de georrefenciamento e (código, nome e feição) referentes aos Biomas (UF) do Brasil oriundos do IBGE. Não haverá verificação de integridade desses dados pois os mesmos virão diretamente do site do IBGE, via arquivo (FTP) e será baixado no BB periodicamente. Será tratada como base de catálogo de órgão externo.  Origem Site do IBGE: http://www.ibge.gov.br/home/ Origem dos dados: 
+https://www.ibge.gov.br/geociencias-novoportal/cartas-e-mapas/informacoes-ambientais/15842-biomas.html
+
+Conceito de Bioma: Conjunto formado pelo clima, vegetação, hidrografia e relevo de uma determinada região.
+
+Exemplos: 
+- Zona Econômica Exclusiva, 200 milhas
+- Massa Dagua Costeira - Zona Contigua, 24 milhas
+- Amazônia
+- Massa Dagua Costeira - Mar Territorial, 12 milhas
+- Massa Dagua Continental
+- Mata Atlântica
+- Cerrado
+- Caatinga
+- Pantanal
+- Pampa";"Lógico e Físico";""
+"SIG - Oracle";"BHID_ORG_EXNO";"Bacia Hidrografica Orgao Externo";"O  QUE É?
+É a área ou região de drenagem de rios e afluentes de uma região. É a porção do espaço em que as águas das chuvas, das montanhas, subterrâneas ou de outros rios escoam em direção a um determinado curso d'água, abastecendo-o.
+Os dados de Bacias Hidrográficas do território brasileiro são mantidos pela Agência Nacional de Águas (ANA). O Conselho Nacional de Recursos Hidrográficos (CNRH), tendo em vista o aprimoramento da Gestão dos Recursos Hídricos no Brasil, promulgou a Resolução 32/2003 na qual delimitou doze Regiões Hidrográficas. Essa Resolução define Região Hidrográfica como sendo o espaço territorial brasileiro compreendido por uma bacia, grupo de bacias ou sub-bacias hidrográficas contíguas, com características naturais, sociais e ambientais homogêneas ou similares, com vistas a orientar o planejamento e gerenciamento dos recursos hídricos. Os dados em formato shapefile possuem atualizações que não são periódicas e são disponibilizados no portal de metadados do órgão.
+
+O QUE FAZ?
+Os dados geográficos de Bacia Hidrografica existentes no território nacional brasileiro podem ser apresentados em mapas com suas respectivas coordenadas geográficas, e serão representados pelo objeto geoespacial poligono que indicam as áreas que possuem.
+
+PARA QUE SERVE?
+O Banco do Brasil armazenará os dados das Bacias Hidrograficas para que, futuramente utilize em solução tecnológica que posssua funcionalidades de Sistema de Informação Geográfica (SIG) para realização de análises espaciais objetivando validar solicitações de contratações de operações e custeio agrícola e investimentos que possuam informações das coordenadas geodésicas das áreas (glebas) para serem financiadas. Podendo confrontar as áreas de solicitação de financiamento com a proximidade de Bacias Hidrograficas e dessa forma auxiliando na tomada de decisão do Banco do Brasil.
+A permanencia destes objetos próximo a áreas com produção agrícola podem ocorrer indícios de danos ambientais no leito de um rio, por exemplo, na liberação de atividades pesadas ao solo ou margem dos afluentes.
+
+Informações recebidas de órgãos externos sem validação";"Somente Físico";""
+"SIG - Oracle";"BCO_AREI_ORG_EXNO";"Banco de Areia Orgao Externo";"O QUE É?
+Acúmulo de sedimentos (areia e cascalho) depositados no leito de um rio, baías, lagos, constituindo obstáculo ao escoamento e à navegação. Em rios, bancos de areias também são conhecidos como assoreamento.
+Todos os acidentes submersos que embora nas marés baixas possam emergir são apresentados nesta convenção sob o grisset representativo de água quer de oceano rios ou lagos porém sem classificá-los se de areia pedra ou lama Os depósitos de erosão fluvial, os baixios também são representados na mesma convenção.
+A classe Banco de Areia faz parte da categoria Hidrografia da Base Cartográfica Contínua do Brasil, ao milionésimo  1: 1.000.000 (BCIM), é um conjunto de dados geoespaciais de referência, estruturados em bases de dados digitais, permitindo uma visão integrada do território nacional nesta escala.
+
+O QUE FAZ?
+Os dados geográficos de BANCO DE AREIA existentes na hidrografia do território nacional brasileiro podem ser apresentados em mapas com suas respectivas coordenadas geográficas, e serão representados por polígonos que indicam as áreas que possuem bancos de areias. Bancos de areias que estarão inseridos em rios e mar, ou seja, na bacia hidrográfica brasileira.
+Bancos de areia ou assoreamento em leito de rio podem ter causas naturais, mas neste caso o processo é lento e praticamente não traz prejuízo aos rios. O problema é quando as práticas humanas contribuem para intensificar ou acelerar esse process, o que acontece, principalmente, quando há o desmatamento das margens dos rios.
+As matas que se encontram nessas margens realizam a função de segurar ou fixar os solos, evitando que a água do próprio rio e também das chuvas provoque a erosão desses locais. Quando essas árvores são retiradas pelo ser humano, o solo fica desprotegido e o processo de erosão acontece, gerando mais e mais sedimentos que causam o processo de assoreamento.
+
+PARA QUE SERVE?
+O Banco do Brasil armazenará os dados de BANCO DE AREIA para que, futuramente utilize em solução tecnológica que posssua funcionalidades de Sistema de Informação Geográfica (SIG) para realização de análises espaciais objetivando validar solicitações de contratações de operações e custeio agrícola e investimentos que possuam informações das coordenadas geodésicas das áreas (glebas) para serem financiadas. Podendo confrontar as áreas de solicitação de financiamento com a proximidade de Bancos de Areias antigos ou novos. E dessa forma auxiliando na tomada de decisão do Banco do Brasil.
+O surgimento de bancos de areia próximo a áreas com produção agrícola podem possuir indícios de que houve alguma intervenção humana que causou danos ambientais no leito de um rio, por exemplo.
+
+Exemplos:
+949	Areia
+901	Desconhecido
+
+Informações recebidas de órgãos externos sem validação";"Somente Físico";""
+"SIG - Oracle";"BRG_ORG_EXNO";"Barragem Orgao Externo";"O QUE É?
+Obra de construção civil que serve de obstáculo ao livre fluxo de curso de água ou massa de água, possibilitando, ainda, o controle do represamento ou liberação do referido fluxo da massa líquida retida.
+Os dados da classe Barragem (ponto) faz parte da categoria Hidrografia da Base Cartográfica Contínua do Brasil, e são mantidos pelo Instituto Brasileiro de Geografia Estatística. Os dados em formato shapefile possuem atualizações que não são periódicas e são disponibilizados no geoftp do órgão.
+
+O QUE FAZ?
+Os dados geográficos da Barragem existentes na hidrografia do território nacional brasileiro  podem ser apresentados em mapas com suas respectivas coordenadas geográficas, e serão representados pelo objeto geoespacial linha que indicam as áreas que possuem restrições nas operações.
+
+PARA QUE SERVE?
+O Banco do Brasil armazenará os dados de Barragem para que, futuramente utilize em solução tecnológica que posssua funcionalidades de Sistema de Informação Geográfica (SIG) para realização de análises espaciais objetivando validar solicitações de contratações de operações e custeio agrícola e investimentos que possuam informações das coordenadas geodésicas das áreas (glebas) para serem financiadas. Podendo confrontar as áreas de solicitação de financiamento com a proximidade destes limitrofes.
+
+Informações recebidas de órgãos externos sem validação";"Somente Físico";""
+"SIG - Oracle";"CLSC_SGCA_CJT_DADO";"CLASSIFICAÇÃO DE SEGURANÇA DO CONJUNTO DE DADOS DE GEORREFERENCIAMENTO";"Entidade criada para armazenar os dados referentes à Classificação de Seguranca do Conjunto de Dados de Georreferenciamento
+conforme classificação de Segurança da Informação do Banco do Brasil
+
+Ex: 
+01 - #publica
+02 - #interna
+03 - #confidencial
+04 - #ultraconfidencial";"Somente Lógico";""
+"SIG - Oracle";"CMDD_GR_ETNC_ORG_EXNO";"COMUNIDADE GRUPO ETNICO ORGAO EXTERNO";"OMUNIDADES QUILOMBOLAS
+
+O QUE É?
+
+As comunidades quilombolas são grupos étnicos, predominantemente constituídos pela população negra rural ou urbana, que se autodefinem a partir das relações com a terra, o parentesco, o território, a ancestralidade, as tradições e práticas culturais próprias.
+
+
+Exemplo:
+
+PEDRO CUBAS DE CIMA
+LINHARINHO
+PALMAS (AREA 2)
+CAMPO REDONDO
+PARATECA E PAU DARCO
+
+
+(...)
+
+
+Nota AD: Informações recebidas de órgãos externos, via arquivos,  e, portanto, não sofrerão validação.
+Esta tabela é provisória. O objeto neste momento é reunir e consultar informações (através das ferramentas de geoprocessamento Arcgis e Qgis) para, oportunamente estruturá-las em tabelas relacionais para as devidas análises.";"Somente Físico";""
+"SIG - Oracle";"CJT_DADO_GER";"CONJUNTO DE DADOS DE GEORREFERENCIAMENTO";"Representa uma base dados georreferenciado obtida de um orgão externo. No Banco do Brasil a internalização de bases externas georreferenciadas de modo coorporativo e padronizado de dados externos geográficos será realizada por meio da recepção do conjunto de dados e arquivo do conjunto de dados. Deve ser realizada também, pelo gestor, a homologação deste conjunto/arquivo do conjunto de dados. A validação de versão dos arquivos poderá ser realizada por atualização automática, sendo que primeiro download da base deverá ser analisado por funcionário responsável afim de homologar a base internalizada. As próximas atualizações serão validadas por comparação com a base anterior, sendo que dados não previstos, caso ocorram, serão validados por funcionário responsável. As validações das bases serão de responsabilidade do Plantar/DIRAG neste momento já que a demanda de bases externas é do Plantar. Caso haja outra Diretoria que esteja interessada em importar bases externas, a mesma deverá ser responsável por estas bases. Haverá uma manutenção de versões anteriores dos arquivos por prazo a ser definido e após este período a mesma será descartada. A internalização das bases será realizada em 3 etapas: a primeira será uma nova versão da base de municípios (fonte: IBGE) e uma nova base de dados a ser definida; uma segunda etapa com cinco bases a serem definidas; e a terceira com as bases restantes. Exemplo: Fonte IBGE - Base Cartográfica Contínua do Brasil  1:250000.";"Lógico e Físico";""
+"SIG - Oracle";"CTL_ENVO_ARQ";"CONTROLE DE ENVIO DE ARQUIVO";"Tabela para controle de envio e processamento de arquivos. Tabela alterada de somente física para lógica e física visto que com o antendimento a demanda 142041 Pl@ntar  Importação de glebas em lote no GeoMapa Rural, esta tabela passa a integrar o négocio da aplicação. Objetivo da Demanda : Inclusão de arquivos em lote contendo diversas glebas de diferentes clientes para as empresas de assistência técnica, nos formatos especificados pelo BB de por meio da página da web. Estes arquivos serão gravados e armazenadas no banco de dados geográfico do Banco do Brasil. Gera um identificador único (código de envio de arquivo) para o envio de arquivos pela interface web ou mobile. Esse identificador é necessário para que o arquivo não seja perdido no balanceamento de servidores que ocorre na produção. Quando o usuário envia o arquivo o servidor gera o token, mas se na consulta do processamento outro servidor responder, lança erro de NullPointerException. Esse problema não pôde ser resolvido na configuração de rede ou de servidores, sendo a única solução persistir o token. A interface web ou mobile utiliza esse identificador para submeter o arquivo e para acompanhar o seu processamento. Depois de processado o arquivo, o usuário ainda pode decidir por salvá-lo (na base de gleba capturada) ou discartá-lo, neste caso, o registro será apagado da base. O conteúdo do arquivo enviado também poderá ser salvo nesta tabela, para consultas futuras.";"Lógico e Físico";""
+"SIG - Oracle";"CAD_SRF";"Cadastro da Receita Federal";"Entidade criada para representar o cadastro de pessoas na Receita Federal. Entidade implementada fisicamente no sistema MCI. ORIGEM: DB2MCI.CNPJ_BASE quando o tipo de pessoa for 2 - Jurídica ou DB2MCI.CPF_BASE quando o tipo de pessoa for 1 - Física";"Somente Lógico";""
+"SIG - Oracle";"CLI";"Cliente";"Entidade criada, somente lógica, para representar os clientes do Banco do Brasil. Entidade implementada fisicamente no sistema MCI (DB2MCI.CLIENTE).";"Somente Lógico";""
+"SIG - Oracle";"CLMA_ORG_EXNO";"Clima Órgão Externo";"CLIMA
+O QUE É?
+O clima é o conjunto de fenômenos associados às variações do tempo da atmosfera terrestre em um determinado local. Geralmente, o seu conceito aparece em oposição à ideia de tempo, que seria o estado momentâneo da atmosfera. Portanto, para se conhecer um clima de um dado lugar, é preciso vários anos de estudos e observações para, finalmente, estabelecer a conclusão sobre um determinado tipo climático.
+Há três tipos de clima no país: equatorial, tropical e temperado.
+O clima equatorial abrange boa parte do país, englobando principalmente a região da Floresta Amazônica, onde chove quase diariamente e faz muito calor. Já o clima tropical varia de acordo com a região, mas também é quente e com chuvas menos regulares. O sul do Brasil é a região mais fria do país. Nela predomina o clima temperado que, no inverno, pode atingir temperaturas inferiores a zero grau e ocorrer neve.
+Os dados geográficos de clima do Brasil são mantidos e disponibilizados pelo IBGE.
+
+O QUE FAZ?
+O mapa de clima do Brasil apresenta as divisões climáticas do Brasil, de acordo com as temperaturas médias e a quantidade de meses secos.
+Os dados geográficos de Clima  do território nacional brasileiro podem ser apresentados em mapas com suas respectivas coordenadas geográficas, e serão representados por polígonos que indicaram os tipos de clima e categoraias dos mesmos. 
+Esses dados quando apresentados em formato de mapa identifica e cartografa os diferentes tipos de climas encontrados no Brasil. 
+
+PARA QUE SERVE?
+O Banco do Brasil armazenará os dados de Clima para que, futuramente utilize em solução tecnológica que posssua funcionalidades de Sistema de Informação Geográfica (SIG) para realização de análises espaciais objetivando validar solicitações de contratações de operações e custeio agrícola e investimentos que possuam informações das coordenadas geodésicas das áreas (glebas) para serem financiadas. Podendo confrontrar por exemplo, solicitação de financiamento para uma determinado tipo de cultura que possa vir a ser incompatível com o tipo de clima de uma determinada região, ou mesmo relacionando com outras bases cartográficas para compor uma decisão estratégica.
+
+Exemplo:
+1 - Ilha
+2 - Temperado
+3 - Tropical Zona Equatorial
+4 - Tropical Brasil Central
+5 - Zona Econômica Exclusiva
+6 - Massa d'água
+7 - Tropical Nordeste Oriental
+8 - Equatorial	
+
+
+Nota AD: Informações recebidas de órgãos externos, via arquivos,  e, portanto, não sofrerão validação.
+Esta tabela é provisória. O objeto neste momento é reunir e consultar informações (através das ferramentas de geoprocessamento Arcgis e Qgis) para, oportunamente estruturá-las em tabelas relacionais para as devidas análises.";"Somente Físico";""
+"SIG - Oracle";"CODR_ORG_EXNO";"Corredeira Orgao Externo";"O QUE É?
+Corredeira é definida como água que corre ligeiramente onde o rio apresenta terreno em declive geralmente é a última etapa de uma queda-d'água. Os dados da classe Corredeira (ponto) fazem parte da categoria Hidrografia da Base Cartográfica Contínua do Brasil, e são mantidos pelo Instituto Brasileiro de Geografia Estatística. Os dados em formato shapefile possuem atualizações que não são periódicas e são disponibilizados no geoftp do órgão.
+
+O QUE FAZ?
+Os dados geográficos de Corredeira existentes na hidrografia do território nacional brasileiro podem ser apresentados em mapas com suas respectivas coordenadas geográficas, e serão representados pelo objeto geoespacial.
+
+PARA QUE SERVE?
+O Banco do Brasil armazenará os dados de corredeiras para que, futuramente utilize em solução tecnológica que posssua funcionalidades de Sistema de Informação Geográfica (SIG) para realização de análises espaciais objetivando validar solicitações de contratações de operações e custeio agrícola e investimentos que possuam informações das coordenadas geodésicas das áreas (glebas) para serem financiadas. Podendo confrontar as áreas de solicitação de financiamento com a proximidade de corredeiras. E dessa forma auxiliando na tomada de decisão do Banco do Brasil.
+O surgimento de destes objetos de negócio próximo a áreas com produção agrícola podem possuir indícios de que houve alguma intervenção humana que causou danos ambientais no leito de um rio, por exemplo.
+
+Exemplo: 
+
+1 - Corredeira da Aldeia Velha
+2 - Corredeira São Luís
+3 - Corredeira das Penas
+
+AD: Por orientação do órgão OGC (Open GeoSpatial Consortium) as ferramentas que tratam os dados de objetos geoespaciais define que os dados SDO_GEOMETRY devem ser tratados em colunas específicas  para o assunto.
+
+Informações recebidas de órgãos externos sem validação";"Somente Físico";""
+"SIG - Oracle";"DPC_VGC_CJT_DADO_GER";"DESPACHO DA VIGENCIA DO CONJUNTO DE DADOS DE GEORREFERENCIAMENTO";"Armazena informações sobre o despacho da vigencia do conjunto de dados georreferenciados no processo de homologação de base externa (após demanda à DITEC).";"Lógico e Físico";""
+"SIG - Oracle";"DPC_CJT_DADO_GER";"DESPACHO DO CONJUNTO DE DADOS DE GEORREFERENCIAMENTO";"Armazena informações sobre o despacho de uma base dados georreferenciado obtida de um orgão externo.";"Lógico e Físico";""
+"SIG - Oracle";"DMTT_ORG_EXNO";"Desmatamento Órgão Externo";"O QUE É?
+O MapBiomas Alerta é um sistema de validação e refinamento de alertas de desmatamento, degradação e regeneração de vegetação nativa com imagens de alta resolução. Os dados referem-se exclusivamente ao tema de desmatamento em todos os biomas brasileiros.
+
+
+O QUE FAZ?
+As áreas de alertas são coletadas e usadas como referência para localizar os focos de desmatamento nas imagens diárias de alta resolução (3 m). Cada alerta é checado e delimitado de forma mais precisa. Para cada alerta validado é gerado um laudo onde são identificadas imagens de antes e depois do desmatamento nos mapas anuais de cobertura e uso da terra no Brasil do MapBiomas.
+
+PARA QUE SERVE?
+Estes alertas são essenciais para o trabalho de fiscalização realizado pelos órgãos ambientais ou para a verificação de compromissos com desmatamento zero nas cadeias de valor entre outras várias utilidades.
+
+Essas informações geradas ógrão MapBiomas e colhidas pelos gestores no BB para apoio a contratação de crédito pelos clientes BB. Essas informações são parte de um projeto de enriquecimento de informações para tomada de decisão no BB.
+
+Exemplos:
+SOS-INPE = Atenção. Desmatamento Detectado na Área
+SAD-CAATINGA = Atenção. Desmatamento Detectado na Área
+DETER-CERRADO, GLAD = Atenção. Desmatamento Detectado na Área
+
+Os dados são disponibilizados são geometrias do tipo polígono em formato shapefile e são manipulados e consolidados pela área gestora do Banco do Brasil.
+
+Os dados produzidos são públicos e gratuitos e podem ser acessados na plataforma:  http://alertas.mapbiomas.org
+
+O MapBiomas Alerta é fruto de consultas com os órgãos governamentais usuários de sistemas de alerta (ex. MMA, IBAMA, SFB, ICMBio, MPF, SEMAs, MP-Estadual, Polícia Militar Ambiental e TCU) e os provedores de alertas (ex. INPE, IMAZON, Universidade de Maryland, CENSIPAM, ISA, JICA+JAXA)
+
+Há um documento na SSA 130393 com nome ""ESC - Desmatamentos - MapBiomas v1"" que explica o contexto. 
+
+O projeto de internalização de informações públicas sobre a fauna, floxa e maritma do brasil envolvem as tabelas com sufixo ORG_EXNO que abrange os dados colhidos para a decisão no BB.";"Somente Físico";""
+"SIG - Oracle";"DSTT_ORG_EXNO";"Distritos Órgão Externo";"O que é:
+
+Esta tabela vai armazenar a base de Distritos, provinda do IBGE
+
+Exemplo:
+
+ID - 1 / Sigla da UF - AC / NM_DISTRITO - ÁGUA BRANCA
+
+ID - 2 / Sigla da UF - AC / NM_DISTRITO - ANADIA
+
+Nota AD: Informações recebidas de órgãos externos, via arquivos,  e, portanto, não sofrerão validação.
+Esta tabela é provisória. O objeto neste momento é reunir e consultar informações (através das ferramentas de geoprocessamento Arcgis e Qgis) para, oportunamente estruturá-las em tabelas relacionais para as devidas análises.";"Somente Físico";""
+"SIG - Oracle";"END_CLI";"ENDERECO DO CLIENTE";"Armazena o endereço do cliente. 
+ORIGEM: DB2MCI.END_CLI";"Somente Lógico";""
+"SIG - Oracle";"EST_VGC_CJT_DADO_GER";"ESTADO DA VIGENCIA DO CONJUNTO DE DADOS DE GEORREFERENCIAMENTO";"Representa o estado em que a vigência do conjunto de dados georreferenciados da uma base previamente homologada. O processo pode ser cancelado pelo Gestor da Base em qualquer situação, exceto Em Processamento, e Concluído. Domínios existentes: 1 - Em Cadastramento 2 - Aguardando Despacho 3 - Em Processamento 4 - Concluído 5 - Cancelado.";"Lógico e Físico";""
+"SIG - Oracle";"EST_CJT_DADO_GER";"ESTADO DO CONJUNTO DE DADOS DE GEORREFERENCIAMENTO";"Representa o estado do conjunto de dados georreferenciado obtida de um orgão externo no processo de homologação de base externa (após demanda à DITEC). Contempla a solicitação de homologação da base, envio de arquivos, validação pelo sistema, e aprovação pelo Gestor SIG. O processo pode ser cancelado pelo Gestor da Base em qualquer situação, exceto Em Processamento, Base Homologada e Base Murchada. Domínios existentes: 1 - Em Cadastramento 2 - Em Processamento 3 - Processado 4 - Aguardando Despacho 5 - Homologado 6 - Murchado 7 - Cancelado";"Lógico e Físico";""
+"SIG - Oracle";"ETR_ECNC_AGRP_PTO_ORG_EXNO";"ESTRUTURA ECONÔMICA EDIFICAÇÃO AGROPECUÁRIA POR PONTO DO ÓRGÃO EXTERNO";"ESTRUTURA ECONÔMICA EDIFICAÇÃO AGROPECUÁRIA EXTRATIVISMO VEGETAL E PESCA POR PONTO
+
+O QUE É?
+
+é o conjunto dos agentes que atuam na área econômica do país, nomeadamente o Estado, as autarquias, as empresas e as organizações nacionais e internacionais.
+
+PARA QUE SERVE?
+O Banco do Brasil armazenará os dados da administração pública  para que, futuramente utilize em solução tecnológica que possua funcionalidades de Sistema de Informação Geográfica (SIG) para realização de análises espaciais objetivando validar solicitações de contratações de operações e custeio agrícola e investimentos que possuam informações das coordenadas geodésicas das áreas (glebas) para serem financiadas. Podendo confrontrar por exemplo, solicitação de financiamento para um determinado tipo de cultura que possa vir a ser incompatível com o tipo de clima de uma determinada região, ou mesmo relacionando com outras bases cartográficas para compor uma decisão estratégica.
+
+Exemplo:
+151 - Pesca
+244 - Usinas Itamarati S.A.
+409 - AMILT XXIII GLEBA DamipoUsina Morro Agudo
+411 - Alcoa-Alumfnio
+435 - Usina Presidente Artur Bernardes
+
+(...)
+
+
+
+Nota AD: Informações recebidas de órgãos externos, via arquivos,  e, portanto, não sofrerão validação.
+Esta tabela é provisória. O objeto neste momento é reunir e consultar informações (através das ferramentas de geoprocessamento Arcgis e Qgis) para, oportunamente estruturá-las em tabelas relacionais para as devidas análises.";"Somente Físico";""
+"SIG - Oracle";"ETR_CNSC_INDL_AREA_ORG_EXNO";"ESTRUTURA ECONÔMICA EDIFICAÇÃO INDUSTRIAL POR AREA DO ÓRGÃO EXTERNO";"Estrutura Econômica
+
+O QUE É?
+
+é o conjunto dos agentes que atuam na área econômica do país, nomeadamente o Estado, as autarquias, as empresas e as organizações nacionais e internacionais.
+
+PARA QUE SERVE?
+O Banco do Brasil armazenará os dados da administração pública  para que, futuramente utilize em solução tecnológica que possua funcionalidades de Sistema de Informação Geográfica (SIG) para realização de análises espaciais objetivando validar solicitações de contratações de operações e custeio agrícola e investimentos que possuam informações das coordenadas geodésicas das áreas (glebas) para serem financiadas. Podendo confrontrar por exemplo, solicitação de financiamento para um determinado tipo de cultura que possa vir a ser incompatível com o tipo de clima de uma determinada região, ou mesmo relacionando com outras bases cartográficas para compor uma decisão estratégica.
+
+Exemplo:
+151 - Pesca
+244 - Usinas Itamarati S.A.
+409 - AMILT XXIII GLEBA DamipoUsina Morro Agudo
+411 - Alcoa-Alumfnio
+435 - Usina Presidente Artur Bernardes
+
+(...)
+
+
+
+Nota AD: Informações recebidas de órgãos externos, via arquivos,  e, portanto, não sofrerão validação.
+Esta tabela é provisória. O objeto neste momento é reunir e consultar informações (através das ferramentas de geoprocessamento Arcgis e Qgis) para, oportunamente estruturá-las em tabelas relacionais para as devidas análises.";"Somente Físico";""
+"SIG - Oracle";"ETR_CNSC_INDL_PTO_ORG_EXNO";"ESTRUTURA ECONÔMICA EDIFICAÇÃO INDUSTRIAL POR PONTO DO ÓRGÃO EXTERNO";"Estrutura Econômica
+
+O QUE É?
+
+é o conjunto dos agentes que atuam na área econômica do país, nomeadamente o Estado, as autarquias, as empresas e as organizações nacionais e internacionais.
+
+PARA QUE SERVE?
+O Banco do Brasil armazenará os dados da administração pública  para que, futuramente utilize em solução tecnológica que possua funcionalidades de Sistema de Informação Geográfica (SIG) para realização de análises espaciais objetivando validar solicitações de contratações de operações e custeio agrícola e investimentos que possuam informações das coordenadas geodésicas das áreas (glebas) para serem financiadas. Podendo confrontrar por exemplo, solicitação de financiamento para um determinado tipo de cultura que possa vir a ser incompatível com o tipo de clima de uma determinada região, ou mesmo relacionando com outras bases cartográficas para compor uma decisão estratégica.
+
+Exemplo:
+151 - Pesca
+244 - Usinas Itamarati S.A.
+409 - AMILT XXIII GLEBA DamipoUsina Morro Agudo
+411 - Alcoa-Alumfnio
+435 - Usina Presidente Artur Bernardes
+
+(...)
+
+
+
+Nota AD: Informações recebidas de órgãos externos, via arquivos,  e, portanto, não sofrerão validação.
+Esta tabela é provisória. O objeto neste momento é reunir e consultar informações (através das ferramentas de geoprocessamento Arcgis e Qgis) para, oportunamente estruturá-las em tabelas relacionais para as devidas análises.";"Somente Físico";""
+"SIG - Oracle";"ETR_ECNC_EXTC_AREA_ORG_EXNO";"ESTRUTURA ECONÔMICA EXTRAÇÂO POR AREA DO ÓRGÃO EXTERNO";"ESTRUTURA ECONÔMICA EXTRAÇÃO MINERAL POR AREA
+
+O QUE É?
+
+é o conjunto dos agentes que atuam na área econômica do país, nomeadamente o Estado, as autarquias, as empresas e as organizações nacionais e internacionais.
+
+PARA QUE SERVE?
+O Banco do Brasil armazenará os dados da administração pública  para que, futuramente utilize em solução tecnológica que possua funcionalidades de Sistema de Informação Geográfica (SIG) para realização de análises espaciais objetivando validar solicitações de contratações de operações e custeio agrícola e investimentos que possuam informações das coordenadas geodésicas das áreas (glebas) para serem financiadas. Podendo confrontrar por exemplo, solicitação de financiamento para um determinado tipo de cultura que possa vir a ser incompatível com o tipo de clima de uma determinada região, ou mesmo relacionando com outras bases cartográficas para compor uma decisão estratégica.
+
+Exemplo:
+151 - Pesca
+244 - Usinas Itamarati S.A.
+409 - AMILT XXIII GLEBA DamipoUsina Morro Agudo
+411 - Alcoa-Alumfnio
+435 - Usina Presidente Artur Bernardes
+
+(...)
+
+
+
+Nota AD: Informações recebidas de órgãos externos, via arquivos,  e, portanto, não sofrerão validação.
+Esta tabela é provisória. O objeto neste momento é reunir e consultar informações (através das ferramentas de geoprocessamento Arcgis e Qgis) para, oportunamente estruturá-las em tabelas relacionais para as devidas análises.";"Somente Físico";""
+"SIG - Oracle";"ETR_ECNC_EXTC_PTO_ORG_EXNO";"ESTRUTURA ECONÔMICA EXTRAÇÂO POR PONTO DO ÓRGÃO EXTERNO";"ESTRUTURA ECONÔMICA EXTRAÇÂO MINERAL POR PONTO
+
+O QUE É?
+
+é o conjunto dos agentes que atuam na área econômica do país, nomeadamente o Estado, as autarquias, as empresas e as organizações nacionais e internacionais.
+
+PARA QUE SERVE?
+O Banco do Brasil armazenará os dados da administração pública  para que, futuramente utilize em solução tecnológica que possua funcionalidades de Sistema de Informação Geográfica (SIG) para realização de análises espaciais objetivando validar solicitações de contratações de operações e custeio agrícola e investimentos que possuam informações das coordenadas geodésicas das áreas (glebas) para serem financiadas. Podendo confrontrar por exemplo, solicitação de financiamento para um determinado tipo de cultura que possa vir a ser incompatível com o tipo de clima de uma determinada região, ou mesmo relacionando com outras bases cartográficas para compor uma decisão estratégica.
+
+Exemplo:
+151 - Pesca
+244 - Usinas Itamarati S.A.
+409 - AMILT XXIII GLEBA DamipoUsina Morro Agudo
+411 - Alcoa-Alumfnio
+435 - Usina Presidente Artur Bernardes
+
+(...)
+
+
+
+Nota AD: Informações recebidas de órgãos externos, via arquivos,  e, portanto, não sofrerão validação.
+Esta tabela é provisória. O objeto neste momento é reunir e consultar informações (através das ferramentas de geoprocessamento Arcgis e Qgis) para, oportunamente estruturá-las em tabelas relacionais para as devidas análises.";"Somente Físico";""
+"SIG - Oracle";"EPRD_AGRP_COM_ADSO_PRGR";"Empreendimento Agropecuário com Adesão ao PROAGRO";"Entidade somente lógica implementada no sistema PRO. EMPREENDIMENTOS AGROPECUARIOS COM ADESAO AO PROAGRO OBSERVAÇÕES: - BACEN do Catalogo de Mensageria versão 4.00 - PROAGRO Fonte: Site do Ministério da Agricultura Visando atender aos pequenos e médios produtores, o Programa de Garantia da Atividade Agropecuária (Proagro) garante a exoneração de obrigações financeiras relativas a operação de crédito rural de custeio, cuja liquidação seja dificultada pela ocorrência de fenômenos naturais, pragas e doenças que atinjam rebanhos e plantações, na forma estabelecida pelo Conselho Monetário Nacional  CMN. O Proagro foi criado pela Lei 5.969/1973 e regido pela Lei Agrícola 8.171/1991, ambas regulamentadas pelo Decreto 175/1991. Suas normas são aprovadas pelo Conselho Monetário Nacional -CMN e codificadas no Manual de Crédito Rural (MCR-16), que é divulgado pelo Banco Central do Brasil. O Proagro é custeado por recursos alocados pela União e dos provenientes da contribuição que o produtor rural paga (o adicional/prêmio do Proagro), bem como das receitas obtidas com a aplicação do adicional recolhido. Em 2004 foi criado o Proagro Mais, seguro público destinado a atender os pequenos produtores vinculados ao Programa Nacional de Fortalecimento da Agricultura Familiar (PRONAF) nas operações de custeio agrícola, que passou a cobrir também as parcelas de custeio rural e investimento, financiadas ou de recursos próprios, na forma estabelecida pelo CMN, conforme estabelecido pela Lei nº 12.058/2009. O Proagro é administrado pelo Banco Central do Brasil e operado por seus agentes, representados pelas instituições financeiras autorizadas a operar em crédito rural, as quais contratam as operações de custeio e se encarregam de formalizar a adesão do mutuário ao Programa, da cobrança do adicional, das análises dos processos e da decisão dos pedidos de cobertura, do encaminhamento dos recursos à Comissão Especial de Recursos  CER, dos pagamentos e registros das despesas. - PRONAF (Fonte: site da Secretaria da Agricultura Familiar) O Programa Nacional de Fortalecimento da Agricultura Familiar (Pronaf) financia projetos individuais ou coletivos, que gerem renda aos agricultores familiares e assentados da reforma agrária. O programa possui as mais baixas taxas de juros dos financiamentos rurais, além das menores taxas de inadimplência entre os sistemas de crédito do País. O acesso ao Pronaf inicia-se na discussão da família sobre a necessidade do crédito, seja ele para o custeio da safra ou atividade agroindustrial, seja para o investimento em máquinas, equipamentos ou infraestrutura de produção e serviços agropecuários ou não agropecuários.";"Somente Lógico";""
+"SIG - Oracle";"FMA_SUPF_RLVO";"FORMAS DAS SUPERFICIES DE RELEVO";"FORMAS DAS SUPERFICIES DE RELEVO(Entidade de Geomorfologia)
+
+O QUE É?
+
+Geomorfologia é um ramo da Geografia que estuda as formas da superfície terrestre. Para isso, tende a identificar, descrever e analisar tais formas, entendidas aqui como relevos, assim como todos seus aspectos genéticos, cronológicos, morfológicos, morofométricos e dinâmicos, tanto pretéritos como atuais e naturais ou antropogênico.
+
+
+Exemplo:
+
+Massa Dagua Costeira - Zona Econ(mica Exclusiva, 200 milhas
+Planaltos do Norte de Roraima
+Planalto do Divisor dos Rios Amazonas/Orinoco
+Massa Dagua Costeira - Zona Contigua, 24 milhas
+Massa Dagua Costeira - Mar Territorial, 12 milhas
+Massa Dagua Continental
+
+Nota AD: Informações recebidas de órgãos externos, via arquivos,  e, portanto, não sofrerão validação.
+Esta tabela é provisória. O objeto neste momento é reunir e consultar informações (através das ferramentas de geoprocessamento Arcgis e Qgis) para, oportunamente estruturá-las em tabelas relacionais para as devidas análises.";"Somente Físico";""
+"SIG - Oracle";"GLBA_FDRL_ORG_EXNO";"GLEBA FEDERAL ORGÂO EXTERNO";"Entidade somente física criada para armazenar os dados das Glebas Públicas Federais
+
+Ex: 
+756 - Furnas
+740 - Jurema
+
+Nota AD: Informações recebidas de órgãos externos, via arquivos,  e, portanto, não sofrerão validação.
+Esta tabela é provisória. O objeto neste momento é reunir e consultar informações (através das ferramentas de geoprocessamento Arcgis e Qgis) para, oportunamente estruturá-las em tabelas relacionais para as devidas análises.";"Somente Físico";""
+"SIG - Oracle";"GLBA_CPTD";"Gleba Capturada";"Gleba Capturada";"Somente Físico";""
+"SIG - Oracle";"HST_OBJ_ESPA_CPTD_LCZC_PTNL";"HISTORICO DE OBJETO ESPACIAL CAPTURADO LOCALIZACAO DO POTENCIAL CLIENTE";"Armazena o histórico das alterações e exclusões das localizações exatas de um cliente do BB.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: 'S', PROIBIR EXCLUSÃO DE DADOS: 'S'"
+"SIG - Oracle";"HST_OBJ_ESPA_CPTD_AREA_PRGR";"HISTORICO DO OBJETO ESPACIAL CAPTURADO AREA ENQUADRADA NO PROAGRO";"Histórico da tabela OBJETO ESPACIAL CAPTURADO AREA ENQUADRADA NO PROAGRO";"Somente Físico";""
+"SIG - Oracle";"HST_OBJ_ESPA_CPTD_FMA";"HISTORICO OBJETO ESPACIAL CAPTURADO FEICAO";"Armazena o histórico dos objetos capturados de uma feição. Feições pelo glossário de termos para a padronização de nomes geográficos: Agrupamento de feições topográficas com características similares, destinado a facilitar a classificação, a consulta e a recuperação de informações a elas associadas, classe de feições. Exemplo: rio, córrego, igarapé, uádi, etc., todos classificados como curso de água.";"Somente Físico";""
+"SIG - Oracle";"HST_IFLC_SBPS_CJT_DADO";"HISTÓRICO  IMPACTO DA SOBREPOSIÇÃO COM CONJUNTO DE DADOS";"Histórico 
+Esta entidade irá armazenar o histórico dos tipos de conjunto de dados que podem impedir a contratação de financiamentos rurais.
+As glebas serão analisadas junto aos tipos de conjunto de dados que estão contidos nesta tabela. Será analisado sobreposição com as glebas vinculadas às propostas de crédito.
+Os tipos de conjuntos de dados correspondem aos dados geográficos provindos de órgãos externos.
+
+Exemplo: Caso uma gleba a ser financiada esteja em uma área indígena, e o tipo de conjunto de dados (Terras Indígenas) esteja cadastrado nesta tabela, poderá gerar o impedimento da contratação da operação de crédito.";"Somente Físico";""
+"SIG - Oracle";"HST_UTZO_GER_OBJ";"HISTÓRICO DA UTILIZAÇÃO DO GEORREFERENCIAMENTO EM OBJETO DE NEGÓCIO DE CRÉDITO";"Entidade que guardará os registros das geometrias que não estão sendo mais usadas por parte dos sistemas corporativos em objetos de negócio de crédito. Tabela Histórico da ""UTILIZAÇÃO DA GEOMETRIA EM OBJETO DE NEGÓCIO DE CRÉDITO"".";"Somente Físico";""
+"SIG - Oracle";"IFLC_SBPS_CJT_DADO";"IMPACTO DA SOBREPOSIÇÃO COM CONJUNTO DE DADOS";"Esta entidade irá armazenar os tipos de conjunto de dados que podem impedir a contratação de financiamentos rurais.
+As glebas serão analisadas junto aos tipos de conjunto de dados que estão contidos nesta tabela. Será analisado sobreposição com as glebas vinculadas às propostas de crédito.
+Os tipos de conjuntos de dados correspondem aos dados geográficos provindos de órgãos externos.
+
+Exemplo: Caso uma gleba a ser financiada esteja em uma área indígena, e o tipo de conjunto de dados (Terras Indígenas) esteja cadastrado nesta tabela, poderá gerar o impedimento da contratação da operação de crédito.";"Lógico e Físico";""
+"SIG - Oracle";"IMV_RRL_CTFD_ICRA_ORG_EXNO";"IMÓVEIS RURAIS CERTIFICADOS PELO INCRA ÓRGÃO EXTERNO";"IMÓVEIS RURAIS CERTIFICADOS PELO SISTEMA DE GESTÃO FUNDIÁRIA (SIGEF) 
+
+Entidade criada para armazenar as informações dos Imóveis Rurais Certificados pelo sistema de gestão fundiária (sigef) que são as  informações georreferenciadas de limites de imóveis rurais.";"Somente Físico";""
+"SIG - Oracle";"IMV_RRL_CTFD_ORG_EXNO";"IMÓVEIS RURAIS CERTIFICADOS PELO ÓRGÃO EXTERNO";"IMÓVEIS RURAIS CERTIFICADOS PELO SISTEMA DE GESTÃO FUNDIÁRIA (SIGEF)
+
+Entidade criada para armazenar as informações dos Imóveis Rurais Certificados pelo sistema de gestão fundiária (SIGEF) que são as  informações georreferenciadas de limites de imóveis rurais.
+
+Nota AD: Informações recebidas de órgãos externos, via arquivos,  e, portanto, não sofrerão validação.
+Esta tabela é provisória. O objeto neste momento é reunir e consultar informações (através das ferramentas de geoprocessamento Arcgis e Qgis) para, oportunamente estruturá-las em tabelas relacionais para as devidas análises.";"Somente Físico";""
+"SIG - Oracle";"IMV_RRL_DCLD";"IMÓVEL RURAL DECLARADO";"Armazena as informações de identificação do imóvel rural declarado no GeoMapa Rural, para fins de captura de feição/gleba. Não havendo nenhum vinculo ou validação deste imóvel com o que é cadastrado no MCI. Um cliente poderá cadastrar uma uma informação de georreferenciamento para qualquer beneficiário (cliente ou não do Banco) e também devido ao Sigilo de informações não deverão ser utilizados os bens cadastrados no MCI.";"Lógico e Físico";""
+"SIG - Oracle";"ITEM_SLCT_PRCT";"ITEM DA SOLICITACAO DE PROCESSAMENTO";"Contem os itens de uma solicitação de processamento.";"Lógico e Físico";""
+"SIG - Oracle";"ILHA_ORG_EXNO";"Ilha Orgao Externo";"O QUE É?
+Ilha podemos definir como porção relativamente pequena de terra emersa circundada de água doce ou salgada. As ilhas constituem massas de terras emersas, cuja definição é a mesma que se dá para os continentes. Porém, a grande diferença está no grau da escala referida, isto é, na extensão. As ilhas têm geralmente extensões pequenas. 
+Os dados da classe Ilha fazem parte da categoria Hidrografia da Base Cartográfica Contínua do Brasil, e são mantidos pelo Instituto Brasileiro de Geografia Estatística. Os dados em formato shapefile possuem atualizações que não são periódicas e são disponibilizados no geoftp do órgão.
+
+O QUE FAZ?
+Os dados geográficos de Ilhas existentes na hidrografia do território nacional brasileiro  podem ser apresentados em mapas com suas respectivas coordenadas geográficas, e serão representados pelo objeto geoespacial poligono.  
+
+PARA QUE SERVE?
+O Banco do Brasil armazenará os dados de Ilha para que, futuramente utilize em solução tecnológica que posssua funcionalidades de Sistema de Informação Geográfica (SIG) para realização de análises espaciais objetivando validar solicitações de contratações de operações e custeio agrícola e investimentos que possuam informações das coordenadas geodésicas das áreas (glebas) para serem financiadas. Podendo confrontar as áreas de solicitação de financiamento.
+
+Informações recebidas de órgãos externos sem validação";"Somente Físico";""
+"SIG - Oracle";"ITCE_CNL_ATDT";"Interface do Canal de Atendimento";"Entidade criada, somente lógica, para representar os meios disponibilizados pelo Banco para prestar atendimento, realizar transações e negócios. Entidade implementada fisicamente no sistema Canal (DB2CNL.ITCE_CNL_ATDT). Ex.: Mobile APF, Mobile APJ, TAD - Terminal Administrativo, Internet APF, Internet APJ, SISBB, SMS";"Somente Lógico";""
+"SIG - Oracle";"LIM_UF_IBGE";"LIMITE DA UNIDADE DA FEDERAÇÃO NO IBGE";"Tabela que armazenará um conjunto de dados de georrefenciamento e (código, nome e feição) referentes às Unidades Federativas (UF) do Brasil oriundos do IBGE. Não haverá verificação de integridade desses dados pois os mesmos virão diretamente do site do IBGE, via arquivo (FTP) e será baixado no BB periodicamente. Será tratada como base de catálogo de órgão externo.  Origem Site do IBGE: http://www.ibge.gov.br/home/ Origem dos dados: 
+https://www.ibge.gov.br/geociencias-novoportal/cartas-e-mapas/mapas-estaduais/15977-mapas-fisicos-dos-estados.html";"Lógico e Físico";""
+"SIG - Oracle";"LIM_MUN_IBGE";"LIMITE DE MUNICIPIO IBGE";"Tabela que armazenará um conjunto de dados de georrefenciamento e (código, nome e feição) referentes aos municípios do Brasil oriundos do IBGE. Não haverá verificação de integridade desses dados pois os mesmos virão diretamente do site do IBGE, via arquivo (FTP) e será baixado no BB periodicamente. Será tratada como base de catálogo de órgão externo. A aplicação a utlizará em conjunto com a tabela MUN_BB (tabela replicada do sistema ARG) para a verificação da área em que as glebas estarão inseridas podendo assim viabilizar o seu financiamento. Origem Site do IBGE: http://www.ibge.gov.br/home/ Origem dos dados: http://downloads.ibge.gov.br/downloads_geociencias.htm Pasta: Malhas Digitais/municipio_2013";"Lógico e Físico";""
+"SIG - Oracle";"LIM_MRTM_TERL_ORG_EXNO";"LIMITES MARÍTIMOS TERRITORIAL ORGAO EXTERNO";"Entidade somente física criada para arnazenar os dados da delimitação do Mar Territorial
+Informações sobre os LIMITES MARÍTIMOS do Brasil. ... - Lei 8.617/93 do Brasil que dispõe sobre o ""Mar Territorial"", a ""Zona Contígua"", a ""Zona Econômica Exclusiva"" e a ""Plataforma Continental"". - Siglas e Termos inerentes aos assuntos de Delimitação de Fronteiras Marítimas, criados pela ""Law of the Sea"".
+
+Nota AD: Informações recebidas de órgãos externos, via arquivos,  e, portanto, não sofrerão validação.
+Esta tabela é provisória. O objeto neste momento é reunir e consultar informações (através das ferramentas de geoprocessamento Arcgis e Qgis) para, oportunamente estruturá-las em tabelas relacionais para as devidas análises.";"Somente Físico";""
+"SIG - Oracle";"LCLD_ORG_EXNO";"LOCALIDADE DE ÓRGÃO EXTERNO";"LOCALIDADES
+
+O QUE É?
+
+São dados geográficos de todas as cidades e capitais do Brasil, disponibilizados pelo IBGE.
+
+PARA QUE SERVE?
+O Banco do Brasil armazenará os dados de Localidades para que, futuramente utilize em solução tecnológica que possua funcionalidades de Sistema de Informação Geográfica (SIG) para realização de análises espaciais objetivando validar solicitações de contratações de operações e custeio agrícola e investimentos que possuam informações das coordenadas geodésicas das áreas (glebas) para serem financiadas. Podendo confrontrar por exemplo, solicitação de financiamento para uma determinado tipo de cultura que possa vir a ser incompatível com o tipo de clima de uma determinada região, ou mesmo relacionando com outras bases cartográficas para compor uma decisão estratégica.
+
+Exemplo:
+1 - Morro Agudo
+2 - Dourados
+3 - Ariranha
+4 - Cordisburgo
+5 - Pedro de Toledo
+6 - Confins
+7 - Restinga
+
+(...)
+
+
+
+Nota AD: Informações recebidas de órgãos externos, via arquivos,  e, portanto, não sofrerão validação.
+Esta tabela é provisória. O objeto neste momento é reunir e consultar informações (através das ferramentas de geoprocessamento Arcgis e Qgis) para, oportunamente estruturá-las em tabelas relacionais para as devidas análises.";"Somente Físico";""
+"SIG - Oracle";"MSG_ITEM_SLCT_PRCT";"MENSAGEM DO ITEM DA SOLICITACAO DE PROCESSAMENTO";"Armazena as diversas mensagens que podem ser emitidas quando do processamento de um item de uma solicitação de processamento.";"Lógico e Físico";""
+"SIG - Oracle";"MESR_ORG_EXNO";"MESORREGIÕES ÓRGÃO EXTERNO";"O que é:
+
+Esta tabela vai armazenar as áreas de Mesorregiões do Brasil, provinda do IBGE
+
+Exemplo:
+
+CD_GEOCMI - 11001 / MADEIRA-GUAPOR+Ê
+CD_GEOCMI - 1102 / LESTE RONDONIENSE
+CD_GEOCMI - 1201 / VALE DO JURU
+CD_GEOCMI - 1202 / VALE DO ACRE
+CD_GEOCMI - 1301/ NORTE AMAZONENSE
+CD_GEOCMI - 1302/ SUDOESTE  AMAZONENSE";"Somente Físico";""
+"SIG - Oracle";"MICR_ORG_EXNO";"MICRORREGIÕES ÓRGÃO EXTERNO";"O que é:
+
+Esta tabela vai armazenar as áreas de Microrregiões do Brasil, provinda do IBGE
+
+Exemplo:
+
+CD_GEOCMI - 11001 / NM_MICRO: PORTO VELHO
+CD_GEOCMI - 11006 / NM_MICRO: CACOAL
+CD_GEOCMI - 11007 / NM_MICRO: VILHENA
+
+
+Nota AD: Informações recebidas de órgãos externos, via arquivos,  e, portanto, não sofrerão validação.
+Esta tabela é provisória. O objeto neste momento é reunir e consultar informações (através das ferramentas de geoprocessamento Arcgis e Qgis) para, oportunamente estruturá-las em tabelas relacionais para as devidas análises.";"Somente Físico";""
+"SIG - Oracle";"MAS_AGUA_ORG_EXNO";"Massa de Agua Orgao Externo";"O QUE É?
+Massa D'Água  é uma porção de água seja ela maritima, dos rios, lagos, represas que atuam nas margens que a define. A dissipação da água refere-se aos movimentos da água produzidas quando a densidade é alterada pro variações de temperatura e/ou salinidade da região no centro do objeto de analise. Devido o das tecnicas de mapeamento das massas d'água poderem ser feita apenas baseadas nas margens do objeto de estudo e em seu comportamento independente do trecho (centro de um rio por exemplo) na analise.
+Os dados da classe Massa Dágua fazem parte da categoria Hidrografia da Base Cartográfica Contínua do Brasil, e são mantidos pelo Instituto Brasileiro de Geografia Estatística. Os dados em formato shapefile possuem atualizações que não são periódicas e são disponibilizados no geoftp do órgão.
+
+O QUE FAZ?
+Os dados geográficos de massa de água existentes na hidrografia do território nacional brasileiro podem ser apresentados em mapas com suas respectivas coordenadas geográficas, e serão representados pelo objeto geoespacial poligono.
+
+PARA QUE SERVE?
+O Banco do Brasil armazenará os dados de massa d-água para que, futuramente utilize em solução tecnológica que posssua funcionalidades de Sistema de Informação Geográfica (SIG) para realização de análises espaciais objetivando validar solicitações de contratações de operações e custeio agrícola e investimentos que possuam informações das coordenadas geodésicas das áreas (glebas) para serem financiadas. Dessa forma auxiliando na tomada de decisão do Banco do Brasil.
+Por exemplo, atuação nos setores de apicultura.
+
+Informações recebidas de órgãos externos sem validação";"Somente Físico";""
+"SIG - Oracle";"MUN_BB";"Município BB";"Tabela de Municípios do Brasil, catalogados no BB. Áreas Geográficas emancipadas politicamente, contidas geograficamente em uma UF. Tabela REPLICADA do sistema ARG (DB2ARG.MUN) Tabela REPLICADA para viabilizar com maior eficiência a identificação dos municípios existentes no Brasil nos quais poderão estar as Glebas que poderão ser financiadas no BB. Obs GEARQ.: A replicação foi permitida por não ser possível a comunicação em tempo de execução (on line) entre plataforma baixa e DB2 Mainframe. Os responsáveis pela sigla SIG estão cientes de que terão que manter essa tabela atualizada fielmente à tabela DB2ARG.MUN. Essa identificação se dará após a aplicação buscar na base MUN_BB o município oriundo da MUN_IBGE (que armazenará a sua feição).";"Somente Físico";""
+"SIG - Oracle";"MUN_IBGE";"Município IBGE";"***************
+Periodo de Convivencia SSA-111223
+***************
+
+Tabela que armazenará os dados (código, nome e feição) referentes aos municípios do Brasil oriundos do IBGE. Não haverá verificação de integridade desses dados pois os mesmos virão diretamente do site do IBGE, via arquivo (FTP) e será baixado no BB periodicamente. Será tratada como base de catálogo de órgão externo. A aplicação a utlizará em conjunto com a tabela MUN_BB (tabela replicada do sistema ARG) para a verificação da área em que as glebas estarão inseridas podendo assim viabilizar o seu financiamento. Origem Site do IBGE: http://www.ibge.gov.br/home/ Origem dos dados: http://downloads.ibge.gov.br/downloads_geociencias.htm Pasta: Malhas Digitais/municipio_2013";"Somente Físico";"DATA DE VENCIMENTO: 2019-05-09, MOTIVO DA EXCEÇÃO: Estrutura Replicada, ORIGEM: ORASIG.LIM_MUN_IBGE, TABELA REPLICADA: R"
+"SIG - Oracle";"OBJ_ESPA_CPTD";"OBJETO ESPACIAL CAPTURADO";"Entidade, super tipo, criada para gerar um código identificador para cada área espacial que o conglomerado BB for ""capturar"" no sistema SIG. As suas particularidades, dada a classificação, serão tratadas nas entidades subtipos respectivamente. São exemplos de objetos espaciais: Gleba, Bioma, APA, Reserva Indígena";"Lógico e Físico";""
+"SIG - Oracle";"OBJ_ESPA_CPTD_AREA_ENQD_PRGR";"OBJETO ESPACIAL CAPTURADO AREA ENQUADRADA NO PROAGRO";"Entidade, sub tipo da entidade espacial OBJETO ESPACIAL, criada para armazenar as informações quando esse objeto espacial for uma ÁREA ENQUADRADA NO PROAGRO. As suas particularidades, dada a classificação, serão tratadas nas entidades subtipos respectivamente.";"Lógico e Físico";""
+"SIG - Oracle";"OBJ_ESPA_CPTD_FMA";"OBJETO ESPACIAL CAPTURADO FEICAO";"Armazena os objetos capturados de uma feição. Feições pelo glossário de termos para a padronização de nomes geográficos: Agrupamento de feições topográficas com características similares, destinado a facilitar a classificação, a consulta e a recuperação de informações a elas associadas, classe de feições. Exemplo: rio, córrego, igarapé, uádi, etc., todos classificados como curso de água.";"Lógico e Físico";""
+"SIG - Oracle";"OBJ_ESPA_CPTD_GLBA";"OBJETO ESPACIAL CAPTURADO GLEBA";"Entidade, sub tipo da entidade espacial OBJETO ESPACIAL, criada para armazenar as informações quando esse objeto espacial for uma GLEBA. Definição de Gleba: Solo cultivável, porção de terra, terreno próprio para cultivo. As suas particularidades, dada a classificação, serão tratadas nas entidades subtipos respectivamente.";"Lógico e Físico";""
+"SIG - Oracle";"OBJ_ESPA_CPTD_LCZC_PTNL_CLI";"OBJETO ESPACIAL CAPTURADO LOCALIZACAO DO POTENCIAL CLIENTE";"Armazena a localização exata de um potencial cliente do BB ou de um cliente efetivo. O armazenamento será composto por um ponto geográfico, contendo as coordenadas geográficas de latitude, longitude e altitude.
+Ex.: O usuário do sistema irá localizar a empresa em um mapa e em seguida gravar os pontos latitude e longitude.
+
+
+Possui Histórico: HST_OBJ_ESPA_CPTD_LCZC_CLI";"Lógico e Físico";""
+"SIG - Oracle";"OBJ_ESPA_CPTD_RLZC_SRVC_TCN";"OBJETO ESPACIAL CAPTURADO REALIZACAO DO SERVICO TECNICO";"Armazena a localização exata da realização do serviço tecnico. Ex.: O gerente irá pegar uma assinatura de um contrato de serviço do cliente e se dirige a empresa do cliente, ao chegar na empresa o gerente irá fazer o check-in de chegada pelo aplicativo em seu celular/tablet.... Esse endereço que será armazenado.";"Lógico e Físico";""
+"SIG - Oracle";"OBJ_ESPA_CPTD_RLZC_VIS_CLI";"OBJETO ESPACIAL CAPTURADO REALIZAÇÃO DE VISITA AO CLIENTE";"Armazena a localização exata da realização de uma visita a um cliente. Nessa entidade ficarão armazenados as coordenadas geográficas de um local onde ocorrerá uma visita a um cliente do BB. Esse local poderá ser tanto a empresa do cliente como qualquer outro local (casa, restaurante, hotel). Ex.: Um funcionário do BB combinará uma visita com o cliente e irá se dirigir até o local. Ao chegar ao local ele realizará um check-in (armazenará as coordenadas) através de um aplicativo em seu dispositivo móvel (celular/tablet)...";"Lógico e Físico";""
+"SIG - Oracle";"PRCT_VGC_CJT_DADO_GER";"PROCESSAMENTO DA VIGENCIA DO CONJUNTO DE DADOS DE GEORREFERENCIAMENTO";"Armazena o processamento da vigencia do conjunto de dados Georreferenciados no processo de homologação de base externa (após demanda à DITEC).";"Lógico e Físico";""
+"SIG - Oracle";"PRCT_CJT_DADO_GER";"PROCESSAMENTO DO CONJUNTO DE DADOS DE GEORREFERENCIAMENTO";"Entidade que mantem o controle das solicitações de processamento de uma base dados georreferenciado obtida de um orgão externo.";"Lógico e Físico";""
+"SIG - Oracle";"PRA_AGUA_ORG_EXNO";"Pedra em Água Órgão Externo";"O QUE É? 
+Pedra em água é como o Banco do Brasil classifica, segundo o glossário de termos, o objeto cartográfico ""rocha em água"" do órgão IBGE.
+
+Rocha em água são blocos de rochas, pedras, lajes ou outras formações rochosas em área costeira, em lagos ou em cursos d água sobressalente ao leito, podendo apresentar-se aflorante ou submersa. 
+
+Rocha em águapodem ser classificados em: 
+- Rocha em água Submerso: que está totalmente sob a lâmina d'água.
+- Rocha em água Cobre e Descobre: que está em parte sob e em parte acima da lâmina d'água, em função do regime de águas.
+- Rocha em água Emerso: que está sempre acima da lâmina d'água.
+Os dados da classe Rocha em Água fazem parte da categoria Hidrografia da Base Cartográfica Contínua do Brasil, e são mantidos pelo Instituto Brasileiro de Geografia Estatística. Os dados em formato shapefile possuem atualizações que não são periódicas e são disponibilizados no geoftp do órgão.
+
+O QUE FAZ?
+Os dados geográficos de rocha em água existentes na hidrografia do território nacional brasileiro podem ser apresentados em mapas com suas respectivas coordenadas geográficas, e serão representados pelo objeto geoespacial poligono.
+
+PARA QUE SERVE?
+O Banco do Brasil armazenará os dados de rocha em água para que, futuramente utilize em solução tecnológica que posssua funcionalidades de Sistema de Informação Geográfica (SIG) para realização de análises espaciais objetivando validar solicitações de contratações de operações e custeio agrícola e investimentos que possuam informações das coordenadas geodésicas das áreas (glebas) para serem financiadas. Dessa forma auxiliando na tomada de decisão do Banco do Brasil.
+
+Informações recebidas de órgãos externos sem validação";"Somente Físico";""
+"SIG - Oracle";"PTNL_AGRL_ORG_EXNO";"Potencial Agricola Orgao Externo";"O QUE É?
+Potencial agricola é relacionado a estudo das camadas referentes as caracteristicas regionais como por exemplo solo, clima, bioma, vegetação, entre outros. Estes dados ampliam modelo de produção agrícola eficiente da localização;
+
+O QUE FAZ?
+Os dados geográficos de Potencial Agricola existentes na hidrografia do território nacional brasileiro podem ser apresentados em mapas com suas respectivas coordenadas geográficas, e serão representados pelo objeto geoespacial poligono.
+
+PARA QUE SERVE?
+O Banco do Brasil armazenará os dados do potencial agricola para que, futuramente utilize em solução tecnológica que posssua funcionalidades de Sistema de Informação Geográfica (SIG) para realização de análises espaciais objetivando validar solicitações de contratações de operações e custeio agrícola e investimentos que possuam informações das coordenadas geodésicas das áreas (glebas) para serem financiadas. Podendo confrontar as áreas de solicitação de financiamento com a proximidade de  potencial agricola na analise de crédito que será ofertado ao cliente. E dessa forma auxiliando na tomada de decisão do Banco do Brasil se haverá investimento na área de interesse do cliente.
+
+Informações recebidas de órgãos externos sem validação";"Somente Físico";""
+"SIG - Oracle";"QDAG_ORG_EXNO";"Queda de Água Orgao Externo";"O QUE É?
+CACHOEIRA OU QUEDA D'ÁGUA no curso de um rio, ocasionada pela existência de um degrau no perfil longitudinal do mesmo. Salto na corrente de um rio, em cachões. (Sin.: queda de água, catarata, salto, catadupa.).
+É uma formação geomorfológica na qual um curso de água corre por cima de uma rocha de composição resistente à erosão, formando degraus com desnível acentuado.
+Os dados da classe Queda Dágua fazem parte da categoria Hidrografia da Base Cartográfica Contínua do Brasil, e são mantidos pelo Instituto Brasileiro de Geografia Estatística (IBGE).
+
+O QUE FAZ?
+Os dados geográficos de QUEDA D'ÁGUA do território nacional brasileiro podem ser apresentados em mapas com suas respectivas coordenadas geográficas, e serão representados por linhas que indicaram os locais de existências dessas quedas d'águas.
+
+PARA QUE SERVE?
+O Banco do Brasil armazenará os dados de Queda D'água para que, futuramente utilize em solução tecnológica que posssua funcionalidades de Sistema de Informação Geográfica (SIG) para realização de análises espaciais objetivando validar solicitações de contratações de operações e custeio agrícola e investimentos que possuam informações das coordenadas geodésicas das áreas (glebas) para serem financiadas. Podendo confrontar as áreas de solicitação de financiamento com a proximidade de quedas d'águas. E dessa forma auxiliando na tomada de decisão do Banco do Brasil.
+
+Exemplos:
+1	Cachoeira Juruti
+2	Cachoeira Massarico
+3	Cachoeira do Cupim
+
+São pelo menos dois pontos referentes para que haja uma georeferencia de uma queda de água.
+
+Informações recebidas de órgãos externos sem validação";"Somente Físico";""
+"SIG - Oracle";"RLZC_SRVC_TCN";"REALIZACAO SERVICO TECNICO";"RELACIONA OS SERVIÇOS TÉCNICOS COM O EVENTO GERADOR DO AGENDAMENTO. 
+
+ORIGEM: DB2GST.RLZC_SRVC_TCN";"Somente Lógico";""
+"SIG - Oracle";"RCF_ORG_EXNO";"Recife Orgao Externo";"O QUE É?
+Linha de material bioclástico consolidado, às vezes recoberta de corais e algas encrostantes, geralmente paralela à costa e/ou fechando barras fl uviais, resultante de recuo do nível do mar, e, atualmente, exposta diretamente à ação das ondas e marés.
+Recife são mapeamentos realizados pelo IBGE que representam áreas dentro da categoria Hidrografia da Base Cartográfica Contínua do Brasil, ao milionésimo - 1: 1.000.000 (BCIM).
+Formações geralmente litorâneas que aparecem próximas à costa. Os recifes podem ser classificados segundo a sua origem em: a) recife de arenito; e b) recife de corais
+
+O QUE FAZ?
+Os dados geográficos de RECIFE do território nacional brasileiro podem ser apresentados em mapas com suas respectivas coordenadas geográficas, e serão representados por polígonos que indicam as áreas que possuem recifes, e que possuem sua proteção ambiental assegurada pelos órgãos de controle.
+
+PARA QUE SERVE?
+O Banco do Brasil armazenará os dados de RECIFE para que, futuramente utilize em solução tecnológica que posssua funcionalidades de Sistema de Informação Geográfica (SIG) para realização de análises espaciais objetivando validar solicitações de contratações de operações e custeio agrícola e investimentos que possuam informações das coordenadas geodésicas das áreas (glebas) para serem financiadas. Podendo confrontar as áreas de solicitação de financiamento com a proximidade de Recifes, bem como confrontar com legislações ambientais. E dessa forma auxiliando na tomada de decisão do Banco do Brasil.
+
+Exemplos:
+71	Arquipélago dos Abrolhos
+39	Coroa Vermelha
+72	Parcel das Paredes
+60	Recife de Natal
+58	Recife Manoel Luís
+
+Informações recebidas de órgãos externos sem validação";"Somente Físico";""
+"SIG - Oracle";"RLVO_ORG_EXNO";"Relevo Órgão Externo";"O QUE É?
+O relevo é a forma da superfície terrestre, que apresenta variação de nível de um local para outro. O relevo de nosso país é formado, principalmente, por planaltos, planícies e depressões.
+Os planaltos são terrenos mais antigos relativamente planos, situados em altitudes mais elevadas. Destacam-se o Planalto Central Brasileiro, Centro Sul de Minas, Planalto da Amazônia Oriental e os planaltos da Bacia do Parnaíba e da Bacia do Paraná.
+As planícies são áreas planas formadas a partir da deposição de sedimentos vindos de áreas mais elevadas, no Brasil podemos destacar as planícies do Pantanal, do Rio Amazonas, e as localizadas ao longo do litoral brasileiro.
+Já as depressões são uma parte do relevo existente em altitudes mais baixas que as altitudes das áreas ao redor, inclusive aquelas que se encontram abaixo do nível do mar. Um exemplo é a depressão amazônica.
+Os dados de relevo são apresentados em áreas em formato de polígono.
+
+
+O QUE FAZ?
+Mapa de unidades de relevo do Brasil. Apresenta as características geomorfológicas do território brasileiro, representadas através de unidades de relevo, como planícies, planaltos, serras, relacionando as unidades integrantes de um mesmo domínio morfoestrutural. São assinaladas também informações de estrutura e ruptura de declive, destacando feições especiais, tais como relevos residuais e de estruturas circulares, diques fluviais, lacustres e marinhos, entre outras. 
+
+
+PARA QUE SERVE?
+O Banco do Brasil armazenará os dados de Relevo para que, futuramente utilize em solução tecnológica que posssua funcionalidades de Sistema de Informação Geográfica (SIG) para realização de análises espaciais objetivando validar solicitações de contratações de operações e custeio agrícola e investimentos que possuam informações das coordenadas geodésicas das áreas (glebas) para serem financiadas. Podendo confrontrar por exemplo, solicitação de financiamento para uma determinado tipo de cultura que possa vir a ser incompatível com o tipo de relevo existente na região de solicitação de crédito rural.
+
+Exemplos:
+Planaltos
+Chapadas
+Serras
+Patamares
+Tabuleiros
+
+Informações recebidas de órgãos externos sem validação";"Somente Físico";""
+"SIG - Oracle";"STR_CNS_ORG_EXNO";"SETOR DE REALIZAÇÃO DE CENSO ORGAO EXTERNO";"Entidade somente física criada para armazenar os setores censitários.
+Setor Censitário é unidade territorial de coleta das operações censitárias, definido pelo IBGE, com limites físicos identificados, em áreas contínuas e respeitando a divisão político-administrativa do Brasil. O Território Nacional foi dividido em 215 811 setores para a realização do Censo Demográfico de 2000.
+
+Nota AD: Informações recebidas de órgãos externos, via arquivos,  e, portanto, não sofrerão validação.
+Esta tabela é provisória. O objeto neste momento é reunir e consultar informações (através das ferramentas de geoprocessamento Arcgis e Qgis) para, oportunamente estruturá-las em tabelas relacionais para as devidas análises.";"Somente Físico";""
+"SIG - Oracle";"SLCT_PRCT";"SOLICITACAO DE PROCESSAMENTO";"Entidade que mantem o controle das solicitações de processamento. Estrutura criada para atendimento à demanda 142041 Pl@ntar  Importação de glebas em lote no GeoMapa Rural. Objetivo da Demanda : Inclusão de arquivos em lote contendo diversas glebas de diferentes clientes para as empresas de assistência técnica, nos formatos especificados pelo BB de por meio da página da web. Estes arquivos serão gravados e armazenadas no banco de dados geográfico do Banco do Brasil. Ex: controle de processamento de arquivo com lote de glebas enviados ao sistema SIG";"Lógico e Físico";""
+"SIG - Oracle";"SUB_CTGR_TIP_CTGR_TIP_CJT_DADO";"SUB CATEGORIA DO TIPO DE CATEGORIA DO TIPO DE CONJUNTO DE DADOS DE GEORREFERENCIAMENTO";"Representa a subcategorização dos tipos de categoria dos tipos de conjunto de dados georreferenciados. As subcategorias são subtemas das categorias cadastradas previamente. Exemplo: 1) Categoria: Agricultura - Subcategoria: Censo Agropecuário; 2) Categoria: Agricultura - Subcategoria: Armazéns; 3) Categoria: Hidrografia - Subcategoria: Bacias Hidrográficas;";"Lógico e Físico";""
+"SIG - Oracle";"SIS_SW";"Sistema de Software";"Entidade criada somente lógica para representar as siglas do sistemas do conglomerado BB. Entidade implementada fisicamente no sistema DPR (DB2DPR.SIS_SW) Ex.: COP, MCO, DEB, VIP, ACE, ACL, ANC, etc...";"Somente Lógico";""
+"SIG - Oracle";"SLCT_ENVO_GLBA_LT";"Solicitação de Envio de Gleba em Lote";"Estrutura criada para atendimento à demanda 142041 Pl@ntar  Importação de glebas em lote no GeoMapa Rural. Objetivo da Demanda : Inclusão de arquivos em lote contendo diversas glebas de diferentes clientes para as empresas de assistência técnica, nos formatos especificados pelo BB de por meio da página da web. Estes arquivos serão gravados e armazenadas no banco de dados geográfico do Banco do Brasil. Entidade não implementada fisicamente. Atributos específicos desta entidade estão implementados na tabela SLCT_PRCT.";"Somente Lógico";""
+"SIG - Oracle";"SOLO_ORG_EXNO";"Solo Órgão Externo";"SOLOS:
+O QUE É?
+Solo - material mineral e/ou orgânico inconsolidado na superfície da terra que serve como meio natural para o crescimento e desenvolvimento de plantas terrestres.
+Solo é a coletividade de indivíduos naturais, na superfície da terra, eventualmente modificado ou mesmo construído pelo homem, contendo matéria orgânica viva e servindo ou sendo capaz de servir à sustentação de plantas ao ar livre. Em sua parte superior, limita-se com o ar atmosférico ou águas rasas. Lateralmente, limita-se gradualmente com rocha consolidada ou parcialmente desintegrada, água profunda ou gelo. O limite inferior é talvez o mais difícil de defi nir. Mas, o que é reconhecido como solo deve excluir o material que mostre pouco efeito das interações de clima, organismos, material originário e relevo, através do tempo.
+
+
+O QUE FAZ?
+Os dados geográficos de SOLOS do território nacional brasileiro podem ser apresentados em mapas com suas respectivas coordenadas geográficas, e serão representados por polígonos que indicaram os tipos de solos e componentes encontrados nos mesmos. 
+Esses dados quando apresentados em formato de mapa identifica e cartografa os diferentes tipos de solos encontrados no Brasil. Reúne informações e conhecimentos produzidos ao longo de mais de 50 anos de ciência do solo no Brasil e utiliza pela primeira vez a nomenclatura e as especificações recomendadas pelo Sistema Brasileiro de Classificação de Solos - SBCS da Embrapa e utilizados pelo IBGE.
+
+
+PARA QUE SERVE?
+O Banco do Brasil armazenará os dados de Solos para que, futuramente utilize em solução tecnológica que posssua funcionalidades de Sistema de Informação Geográfica (SIG) para realização de análises espaciais objetivando validar solicitações de contratações de operações e custeio agrícola e investimentos que possuam informações das coordenadas geodésicas das áreas (glebas) para serem financiadas. Podendo confrontrar por exemplo, solicitação de financiamento para uma determinado tipo de cultura que possa vir a ser incompatível com o tipo de solo existente na região de solicitação de crédito rural.
+
+Exemplos:
+1- Afloramentos de rochas
+2- Alissolo cromico Argilúvico
+3- Argissolo acinzentado Distrófico
+4- Dunas
+5- Espodossolo ferrocárbico Hidromorfico
+6- Latossolo amarelo Distrófico";"Somente Físico";""
+"SIG - Oracle";"SUB_DSTT_ORG_EXNO";"Sub Distrito Órgão Externo";"O que é:
+
+Esta tabela vai armazenar a base de Subdistritos, provinda do IBGE
+
+Exemplo:
+
+ID - 105 / Sigla da UF - AC / NM_SUBDISTRITO - null
+
+ID - 106 / Sigla da UF - AC / NM_SUBDISTRITO - null
+
+Nota AD: Informações recebidas de órgãos externos, via arquivos,  e, portanto, não sofrerão validação.
+Esta tabela é provisória. O objeto neste momento é reunir e consultar informações (através das ferramentas de geoprocessamento Arcgis e Qgis) para, oportunamente estruturá-las em tabelas relacionais para as devidas análises.";"Somente Físico";""
+"SIG - Oracle";"SMDR_VTDR_ORG_EXNO";"Sumidouro e Vertedouro Orgao Externo";"O QUE É?
+Sumidouro e Vertedouro são termos específicos da geografia referente as fontes de água na superfície. Na qual,  Sumidouro pode se resumir ao conceito de curso subterrâneo de um rio, através de rochas. 
+
+Exemplo: 
+Poço cárstico por onde se infiltram as águas da chuva ou de rios, apresentando forma afunilada, alargada por dissolução de rochas carbonáticas. 
+
+No entanto o Vertedouro é o oposto do Sumidouro no qual se define como aberturas ou entalhes na parte superior de uma parede, através dos quais o líquido escoa. 
+
+Exemplo:
+Sua principal utilização é na medição de vazão das canalizações abertas e no controle do escoamento em galerias e canais.
+
+O QUE FAZ?
+Os dados geográficos de sumidouro e veterdouro existentes na hidrografia do território nacional brasileiro  podem ser apresentados em mapas com suas respectivas coordenadas geográficas, e serão representados pelo objeto geoespacial ponto que indicam as áreas que possuem afluentes ou emersão das águas
+
+PARA QUE SERVE?
+O Banco do Brasil armazenará os dados de Sumidouro e Vertedouro para que, futuramente utilize em solução tecnológica que posssua funcionalidades de Sistema de Informação Geográfica (SIG) para realização de análises espaciais objetivando validar solicitações de contratações de operações e custeio agrícola e investimentos que possuam informações das coordenadas geodésicas das áreas (glebas) para serem financiadas. Podendo confrontar as áreas de solicitação de financiamento com a proximidade de Sumidouro e Vertedouro antigos ou novos. E dessa forma auxiliando na tomada de decisão do Banco do Brasil.
+O surgimento de destes objetos de negócio próximo a áreas com produção agrícola podem possuir indícios de que houve alguma intervenção humana que causou danos ambientais ou estão sujeitos a danos.
+
+Informações recebidas de órgãos externos sem validação";"Somente Físico";""
+"SIG - Oracle";"TIP_ARQ_CJT_DADO_GER";"TIPO DE ARQUIVO DO CONJUNTO DE DADOS DE GEORREFERENCIAMENTO";"Representa o tipo de arquivo possíveis de serem enviados para carga de um conjunto de dados georreferenciados. Exemplo: arquivo SHAPEFILE, Arquivo KML.";"Lógico e Físico";""
+"SIG - Oracle";"TIP_ARQ_TIP_CJT_DADO_GER";"TIPO DE ARQUIVO DO TIPO DE CONJUNTO DE DADOS DE GEORREFERENCIAMENTO";"Representa os tipos de arquivos possíveis de serem enviados para carga de um tipo de conjunto de dados georreferenciados que foram parametrizados previamente no sistema. A partir desses pode ser importado um ou mais conjunto de dados. Exemplo: Arquivo SHAPEFILE - Base de Município";"Lógico e Físico";""
+"SIG - Oracle";"TIP_ARQ_ENV";"TIPO DE ARQUIVO ENVIADO";"TIPO DE ARQUIVO ENVIADO Define quais os tipos de arquivo que podem ser enviados ao sistema SIG. Exemplos: - Arquivo com Gleba (individual) - Lote de Glebas - Área Enquadrada no Proagro";"Lógico e Físico";""
+"SIG - Oracle";"TIP_CPTR_OBJ_ESPA";"TIPO DE CAPTURA DE OBJETO ESPACIAL";"Entidade somente lógica criada para representar os tipos de captura de um objeto espacial. 1 - Captura Manual - O usuário marca manualmente os pontos desejados através de um dispositivo (ex: celular) 2 - Captura Automática - O usuário percorre a área desejada e o dispositivo (ex: celular) captura os pontos necessários para demarcação do objeto espacial.";"Lógico e Físico";""
+"SIG - Oracle";"TIP_CTGR_TIP_CJT_DADO";"TIPO DE CATEGORIA DO TIPO DE CONJUNTO DE DADOS DE GEORREFERENCIAMENTO";"Representa a categorização dos tipos de conjunto de dados georreferenciados. As categorias são separadas por temas de interesse. Exemplo: Agricultura, Meio Ambiente, Cartografia, Fisiografia.";"Lógico e Físico";""
+"SIG - Oracle";"TIP_CJT_DADO_GER";"TIPO DE CONJUNTO DE DADOS DE GEORREFERENCIAMENTO";"Representa o tipo de conjunto de dados georreferenciados que foi parametrizado previamente no sistema. Após o cadastramento do tipo de conjunto de dados, poderá ser realizada a importação de um ou mais conjunto de dados. Exemplo: Base de Município, Base de Áreas de Proteção Ambiental.";"Lógico e Físico";""
+"SIG - Oracle";"TIP_EST_VGC_CJT_DADO_GER";"TIPO DE ESTADO DA VIGENCIA DO CONJUNTO DE DADOS DE GEORREFERENCIAMENTO";"Representa o tipo de estado em que está o cadastramento da vigência da uma base previamente homologada. O processo pode ser cancelado pelo Gestor da Base em qualquer situação, exceto Em Processamento, e Concluído. Domínios existentes: 1 - Em Cadastramento 2 - Aguardando Despacho 3 - Em Processamento 4 - Concluído 5 - Cancelado";"Lógico e Físico";""
+"SIG - Oracle";"TIP_EST_PRCT";"TIPO DE ESTADO DE PROCESSAMENTO";"Determina o domínio das situações de um processamento: 0 - A processar 1 - Em processamento 2 - Processamento concluído com sucesso 3 - Processamento concluído com erro(s)";"Lógico e Físico";""
+"SIG - Oracle";"TIP_EST_CJT_DADO_GER";"TIPO DE ESTADO DO CONJUNTO DE DADOS DE GEORREFERENCIAMENTO";"Aramazena os tipos de estado do conjunto de dados georreferenciados no processo de homologação de base externa (após demanda à DITEC). Contempla a solicitação de homologação da base, envio de arquivos, validação pelo sistema, e aprovação pelo Gestor SIG. O processo pode ser cancelado pelo Gestor da Base em qualquer situação, exceto Em Processamento, Base Homologada e Base Murchada. Domínios existentes: 1 - Em Cadastramento 2 - Em Processamento 3 - Processado 4 - Aguardando Despacho 5 - Homologado 6 - Murchado 7 - Cancelado";"Lógico e Físico";""
+"SIG - Oracle";"TIP_FMA";"TIPO DE FEICAO";"Identifica os demais tipos de objetos espaciais que compõem um imóvel rural. Exemplos de tipo de feições: Limite de propriedade Limite de propriedade  cerca fechada Edificações Curso d'água  rios, córregos Massa d'água  lagos, açudes Sede Administrativa Postes Área de Preservação/Restrição declarada pelo proprietário Barragem, Represa Vias de circulação  ruas internas, caminhos, trilhas Brejos, Pântanos";"Lógico e Físico";""
+"SIG - Oracle";"TIP_GEM";"TIPO DE GEOMETRIA";"Armazena os tipo de geometrias usados para o GeoMapas rural para feições/glebas. 1 - polígono 2 - linha 3 - ponto";"Lógico e Físico";""
+"SIG - Oracle";"TIP_IFLC_SBPS";"TIPO DE IMPACTO DA SOBREPOSIÇÃO";"Entidade somente lógica criada para conter os valores discretos possíveis na sobreposição de Tipos de Conjunto de Dados de Georreferenciamneto
+
+Ex:
+
+1 - Impeditivo
+2 - Informativo";"Somente Lógico";""
+"SIG - Oracle";"TIP_SLCT_PRCT";"TIPO DE SOLICITACAO DE PROCESSAMENTO";"Identifica o tipo de solicitação de processamento Domínio: 1 - Upload de Gleba em Lote 2 - Conjunto de Dados Georreferenciados Possíveis domínios futuros: - Upload de base externa pelo Gestor";"Lógico e Físico";""
+"SIG - Oracle";"TIP_OBJ_ESPA";"TIPO DO OBJETO ESPACIAL";"Entidade criada, para representar os tipos de um objeto espacial. Exemplos de tipos de áreas espaciais. Bioma, Gleba, APA (Área de Proteção Ambiental)";"Lógico e Físico";""
+"SIG - Oracle";"TRNT_TRCH_FRVR_ORG_EXNO";"TRANSPORTE TRECHO FERROVIÁRIO  DO ÓRGÃO EXTERNO";"TRANSPORTE TRECHO FERROVIÁRIO
+O QUE É?
+
+O sistema de transportes brasileiro define-se basicamente por uma extensa matriz rodoviária, sendo também servido por um sistema limitado de transporte fluvial, ferroviário e aéreo. 
+
+Esta tabela irá armazenar os dados de transporte trecho ferroviário.
+
+Ex:
+1 - Companhia Ferroviária do Nordeste - CFN
+2 - MRS - Logfstica S.A.
+3 - Ferrovia Centro-Atlântica S.A. - FCA
+
+Nota AD: Informações recebidas de órgãos externos, via arquivos,  e, portanto, não sofrerão validação.
+Esta tabela é provisória. O objeto neste momento é reunir e consultar informações (através das ferramentas de geoprocessamento Arcgis e Qgis) para, oportunamente estruturá-las em tabelas relacionais para as devidas análises.";"Somente Físico";""
+"SIG - Oracle";"TRNT_TRCH_HDRC_ORG_EXNO";"TRANSPORTE TRECHO HÍDRICO ORGAO EXTERNO";"TRANSPORTE TRECHO HIDROVIÁRIO
+
+O QUE É?
+
+O sistema de transportes brasileiro define-se basicamente por uma extensa matriz rodoviária, sendo também servido por um sistema limitado de transporte fluvial, ferroviário e aéreo. 
+
+Esta tabela irá armazenar os dados de transporte trecho hidroviário.
+
+Ex:
+1 - Rio Araguaia
+2 - Rio Tocantins
+3 - Rio das Balsas
+4 - Rio Parnafba
+5 - Rio Taquari
+
+
+(...)
+
+
+Nota AD: Informações recebidas de órgãos externos, via arquivos,  e, portanto, não sofrerão validação.
+Esta tabela é provisória. O objeto neste momento é reunir e consultar informações (através das ferramentas de geoprocessamento Arcgis e Qgis) para, oportunamente estruturá-las em tabelas relacionais para as devidas análises.";"Somente Físico";""
+"SIG - Oracle";"TRNT_TRCH_RODO_ORG_EXNO";"TRANSPORTE TRECHO RODOVIÁRIO DO ÓRGÃO EXTERNO";"TRANSPORTE TRECHO RODOVIÁRIO
+
+O QUE É?
+
+O sistema de transportes brasileiro define-se basicamente por uma extensa matriz rodoviária, sendo também servido por um sistema limitado de transporte fluvial, ferroviário e aéreo. 
+
+Esta tabela irá armazenar os dados de transporte trecho rodoviário.
+
+
+
+(...)
+
+
+Nota AD: Informações recebidas de órgãos externos, via arquivos,  e, portanto, não sofrerão validação.
+Esta tabela é provisória. O objeto neste momento é reunir e consultar informações (através das ferramentas de geoprocessamento Arcgis e Qgis) para, oportunamente estruturá-las em tabelas relacionais para as devidas análises.";"Somente Físico";""
+"SIG - Oracle";"TRT_OCR_VLDC_GEM";"TRATAMENTO DE OCORRENCIA DE VALIDACAO DE GEOMETRIA";"Entidade somente física criada  para auxiliar no tratamento de ocorrências técnicas do BD Oracle Spatial na validação de geometrias.
+
+Ex:
+Definição de Geometria inválida no Oracle: 
+SDO_GEOM.VALIDATE_GEOMETRY_WITH_CONTEXT(geometria, tolerância) != TRUE
+Uma mesma geometria pode ser válida para o GeoTools e inválida para o Oracle ou vice versa.
+
+O problema de gemometria inválida deverá demandar um tratamento específico para cada tipo de erro. Estes erros geraram erros/insatisfação pelos usuários na solicitação de recursos (financiamento,  reavaliação de crédito, etc.).
+
+O Oracle possui um  critério do que é uma geometria válida mais rígido do que outras ferramentas do mercado. As Geometrias válidas para ferramentas como GeoTools, QGIS, Google, etc, podem ser consideradas inválidas no tratamento pelo Oracle.
+
+O fato da geometria não ser válida para o Oracle por sí só não é necessariamente um problema, principalmente para casos de usos mais simples. Para que não se pare o processo em produção  dá-se continuidade ao processamento e a equalização da ferramenta e do BD Oracle é feita posteriormente, ou seja, faz-se a alteração da geometria posteriormente.. 
+
+Esta entidade está sendo criada para catalogar estas ocorrências a fim de solucioná-las.";"Somente Físico";""
+"SIG - Oracle";"TRRN_IDGN_ORG_EXNO";"Terreno Indigena Orgão Externo";"O QUE É?
+Terra Indígena (TI) é uma porção do território nacional, de propriedade da União, habitada por um ou mais povos indígenas, por ele(s) utilizada para suas atividades produtivas, imprescindível à preservação dos recursos ambientais necessários a seu bem-estar e necessária à sua reprodução física e cultural, segundo seus usos, costumes e tradições. Trata-se de um tipo específico de posse, de natureza originária e coletiva, que não se confunde com o conceito civilista de propriedade privada.
+Os dados das Terras Indígenas brasileiras são mantidos pela FUNAI (Fundação Nacional do Índio). Sendo catalogadas as áreas demarcadas para utilização pelos indígenas. Os dados em formato shapefile possuem atualizações periódicas e são disponibilizados no próprio portal do órgão, assim como os referidos metadados.
+
+O QUE FAZ?
+A demarcação de terras indígenas contribui para a política de ordenamento fundiário do Governo Federal e dos Entes Federados, seja em razão da redução de conflitos pela terra, seja em razão de que os Estados e Municípios passam a ter melhores condições de cumprir com suas atribuições constitucionais de atendimento digno a seus cidadãos, com atenção para às especificidades dos povos indígenas.
+Isso se dá a partir de políticas específicas, incentivos fiscais e repasse de recursos federais exclusivamente destinados às terras indígenas e às políticas indigenistas desenvolvidas dentro e fora das terras indígenas (como, por exemplo: ICMS ecológico, repasses relacionados à gestão territorial e ambiental de terras indígenas, repasses relacionados à educação escolar indígena, recursos relacionados às políticas habitacionais voltadas às terras indígenas, recursos destinados a ações de etnodesenvolvimento, fomento à produção indígena e assistência técnica agrícola em terras indígenas etc.). Especialmente nos estados e municípios localizados em faixa de fronteira, a demarcação de terras indígenas garante uma maior presença e controle estatal nessas áreas especialmente vulneráveis e, em muitos casos, de remoto acesso.
+
+
+PARA QUE SERVE?
+O Banco do Brasil armazenará os dados de Unidades de Conservação para que, futuramente utilize em solução tecnológica que posssua funcionalidades de Sistema de Informação Geográfica (SIG) para realização de análises espaciais objetivando validar solicitações de contratações de operações e custeio agrícola e investimentos que possuam informações das coordenadas geodésicas das áreas (glebas) para serem financiadas. Podendo confrontrar por exemplo, solicitação de financiamento para uma determinado área que esteja contida em uma área de Unidade de Conservação.
+
+
+Exemplos:
+Cacau do Tarauaca
+Itaóca
+Paracuhuba
+Rio Guaporé
+Sambaqui
+
+Informações recebidas de órgãos externos sem validação";"Somente Físico";""
+"SIG - Oracle";"TIP_MDD";"Tipo de Medida";"Armazena os tipos de medidas possíveis para uma feição/gleba. Exemplos: Tipo de Feição - Tipo de Medida gleba - área Limite de propriedade - extensão Limite de Propriedade - perímetro Edificações - área Curso d'agua, rios córregos - extensão Massa d'agua, lagos, açudes - área Área de Preservação/Restrição declarada pelo proprietário - área Barragem, Represa - extensão Vias de circulação  ruas internas, caminhos, trilhas - extensão Brejos, Pântanos - área";"Lógico e Físico";""
+"SIG - Oracle";"TIP_PSS";"Tipo de Pessoa";"Entidade criada, somente lógica, para representar os tipos de pessoas, clientes do BB. 1 - Física 2 - Jurídica CONCEITO: Relação estabelecida no banco para classificação das pessoas. DOMÍNIO: Pessoa fisica, Pessoa jurídica. MDCC: Pessoa";"Somente Lógico";""
+"SIG - Oracle";"TRCH_MAS_AGUA_ORG_EXNO";"Trecho Massa de Água Orgao Externo";"O QUE É?
+Trecho Massa D'Água  é uma porção de água seja ela maritima, dos rios, lagos, represas que atuam nas margens que a define. A dissipação da água refere-se aos movimentos da água produzidas quando a densidade é alterada pro variações de temperatura e/ou salinidade da região no centro do objeto de analise (exemplo centro da Lagoa do Recanto
+).
+Os dados da classe Trecho de Massa dágua fazem parte da categoria Hidrografia da Base Cartográfica Contínua do Brasil, e são mantidos pelo Instituto Brasileiro de Geografia Estatística. Os dados em formato shapefile possuem atualizações que não são periódicas e são disponibilizados no geoftp do órgão.
+
+O QUE FAZ?
+Os dados geográficos de trecho de massa de água existentes na hidrografia do território nacional brasileiro podem ser apresentados em mapas com suas respectivas coordenadas geográficas, e serão representados pelo objeto geoespacial poligono.
+
+PARA QUE SERVE?
+O Banco do Brasil armazenará os dados de trecho de massa d-água para que, futuramente utilize em solução tecnológica que posssua funcionalidades de Sistema de Informação Geográfica (SIG) para realização de análises espaciais objetivando validar solicitações de contratações de operações e custeio agrícola e investimentos que possuam informações das coordenadas geodésicas das áreas (glebas) para serem financiadas. Dessa forma auxiliando na tomada de decisão do Banco do Brasil.
+Por exemplo, atuação nos setores de apicultura.
+
+Informações recebidas de órgãos externos sem validação";"Somente Físico";""
+"SIG - Oracle";"TRCH_INDC_ORG_EXNO";"Trecho Sujeito Inundação Orgao Externo";"O QUE É?
+Local onde ocorre transbordamento de água, cobrindo certa extensão do terreno.
+TRECHOS SUJEITO A INUNDAÇÃO são mapeamentos realizados pelo IBGE que representam áreas dentro da categoria Hidrografia da Base Cartográfica Contínua do Brasil, ao milionésimo - 1: 1.000.000 (BCIM).
+Essas áreas com trechos sujeitos a inundações são proximas a localidades que possuem hidrografia (rios, córregos, mangues, etc.).
+
+O QUE FAZ?
+Os dados geográficos de QUEDA D'ÁGUA do território nacional brasileiro podem ser apresentados em mapas com suas respectivas coordenadas geográficas, e serão representados por polígonos que indicaram as áreas sujeitas a inundações, e que podem prejudicar plantios de culturas.
+
+PARA QUE SERVE?
+O Banco do Brasil armazenará os dados de Trecho sujeito a Inundação para que, futuramente utilize em solução tecnológica que posssua funcionalidades de Sistema de Informação Geográfica (SIG) para realização de análises espaciais objetivando validar solicitações de contratações de operações e custeio agrícola e investimentos que possuam informações das coordenadas geodésicas das áreas (glebas) para serem financiadas. Podendo confrontar as áreas de solicitação de financiamento com a proximidade de trechos sujeitos a inundações. E dessa forma auxiliando na tomada de decisão do Banco do Brasil.
+
+Exemplos de áreas (poligono):
+11949
+15027
+9547
+11033
+9839
+
+Informações recebidas de órgãos externos sem validação";"Somente Físico";""
+"SIG - Oracle";"TRCH_DREG_ORG_EXNO";"Trecho de Drenagem Órgão Externo";"O QUE É?
+Um trecho de drenagem é um curso natural de água, usualmente de água doce, que flui no sentido de um oceano, um lago, um mar, ou um outro trecho de drenagem. Em alguns casos, um trecho de drenagem simplesmente flui para o solo ou seca completamente antes de chegar a um outro corpo d'água. Pequenos trechos de drenagem também podem ser chamados por outros nomes, incluindo rio, córrego, canal, riacho, riachuelo, e ribeira.
+
+O QUE FAZ?
+A classe Trecho de Drenagem faz parte da categoria Hidrografia da Base Cartográfica Contínua do Brasil, ao milionésimo  1: 1.000.000 (BCIM), é um conjunto de dados geoespaciais de referência, estruturados em bases de dados digitais, permitindo uma visão integrada do território nacional nesta escala
+
+PARA QUE SERVE?
+O Banco do Brasil armazenará os dados de Trecho de Drenagem para que, futuramente utilize em solução tecnológica que posssua funcionalidades de Sistema de Informação Geográfica (SIG) para realização de análises espaciais objetivando validar solicitações de contratações de operações e custeio agrícola e investimentos que possuam informações das coordenadas geodésicas das áreas (glebas) para serem financiadas. Podendo confrontrar por exemplo, solicitação de financiamento para uma determinada área que possui proximidade com algum trecho de drenagem, que está próxima a uma área de unidade de conservação, dentre outros.
+
+Exemplo:
+1 - Rio Itapira
+2 - Lagoa dos Quadros
+3 - Igarapé Fartura
+4 - Córrego Santa Elza
+5 - Córrego Tirical
+6 - Rio Nabileque
+7 - Vazante Guanandizal
+
+
+Nota AD: Informações recebidas de órgãos externos, via arquivos,  e, portanto, não sofrerão validação.
+Esta tabela é provisória. O objeto neste momento é reunir e consultar informações (através das ferramentas de geoprocessamento Arcgis e Qgis) para, oportunamente estruturá-las em tabelas relacionais para as devidas análises.";"Somente Físico";""
+"SIG - Oracle";"USN_HDRC_ELTC_ORG_EXNO";"USINA HIDRICO ELETRICA ORGAO EXTERNO";"Entidade somente físics criada para armazenar os dados das Usinas Hidroelétricas.
+Usina hidroelétrica é uma obra da engenharia que utiliza a força hidráulica das águas para a produção de eletricidade.  
+Também conhecidas como  centrais hidroelétricas, essas grandes estruturas se aproveitam do movimento dos rios para a obtenção da energia
+elétrica. Para isso, no entanto, requer a construção de obras de engenharia complexas, e que podem apresentam um forte impacto no meio ambiente local.
+
+Nota AD: Informações recebidas de órgãos externos, via arquivos,  e, portanto, não sofrerão validação.
+Esta tabela é provisória. O objeto neste momento é reunir e consultar informações (através das ferramentas de geoprocessamento Arcgis e Qgis) para, oportunamente estruturá-las em tabelas relacionais para as devidas análises.";"Somente Físico";""
+"SIG - Oracle";"UTZO_GER_OBJ_NEG_CRD";"UTILIZAÇÃO DO GEORREFERENCIAMENTO EM OBJETO DE NEGÓCIO DE CRÉDITO";"Entidade que guardará as utilizações das referências geográficas em objetos de negócio de crédito por parte dos sistemas corporativos. Ex. Uma geometria poderá ser utilizada em uma proposta ou operação de crédito do sistema COP ou sistema XER. O Número da Utilização da geometria será utilizada pelos sistemas legados para a sua vinculação à coordenada geográfica em questão no objeto de negócio de crédito. Cada vez que uma geometria for utilizada ela receberá um número de utilização. Quando uma geometria não for mais utilizada pelo sistema legado seu registro migrará para a tabela HST_GEM_PLNO. Uma mesma geometria poderá ser utilizado por mais de um sistema simultaneamente, desde que a regra de negócio permita. Devido ao grande volume de geometria/utilização nos sistemas legados a consulta em tempo de execução é inviável, o que justifica a criação dessa entidade. Inserção inicial: previsão de 4 milhões";"Lógico e Físico";""
+"SIG - Oracle";"UOR_BB";"Unidade Organizacional do Banco do Brasil";"Representa as Unidades Organizacionais do Banco do Brasil, com ou sem Autonomia Contábil. Observação: A identificação de uma UOR com Autonomia Contábil é feita pelo Perfil do Item da Arquitetura Organizacional (oriundo do sistema IOR). Ex.: ""Agência Asa Norte"", ""Diretoria de Distribuição e Canais de Varejo"" etc. Aclassificação de nível referente UA UE UN se encontra no modelo da IOR ""Item da arquitetura da iOR"" tipo 1.";"Somente Lógico";""
+"SIG - Oracle";"UND_CSV_ORG_EXNO";"Unidade de Conservação Órgão Externo";"UNIDADES DE CONSERVAÇÃO
+O QUE É?
+As unidades de conservação (UC) são espaços territoriais, incluindo seus recursos ambientais, com características naturais relevantes, que têm a função de assegurar a representatividade de amostras significativas e ecologicamente viáveis das diferentes populações, habitats e ecossistemas do território nacional e das águas jurisdicionais, preservando o patrimônio biológico existente.
+
+As UC dividem-se em dois grupos:
+	Unidades de Proteção Integral: a proteção da natureza é o principal objetivo dessas unidades, por isso as regras e normas são mais restritivas. Nesse grupo é permitido apenas o uso indireto dos recursos naturais; ou seja, aquele que não envolve consumo, coleta ou dano aos recursos naturais. Exemplos de atividades de uso indireto dos recursos naturais são: recreação em contato com a natureza, turismo ecológico, pesquisa científica, educação e interpretação ambiental, entre outras. As categorias de proteção integral são: estação ecológica, reserva biológica, parque, monumento natural e refúgio de vida silvestre.
+	Unidades de Uso Sustentável: são áreas que visam conciliar a conservação da natureza com o uso sustentável dos recursos naturais. Nesse grupo, atividades que envolvem coleta e uso dos recursos naturais são permitidas, mas desde que praticadas de uma forma que a perenidade dos recursos ambientais renováveis e dos processos ecológicos esteja assegurada. As categorias de uso sustentável são: área de relevante interesse ecológico, floresta nacional, reserva de fauna, reserva de desenvolvimento sustentável, reserva extrativista, área de proteção ambiental (APA) e reserva particular do patrimônio natural (RPPN).
+
+O QUE FAZ?
+As Unidades de Conservação asseguram às populações tradicionais o uso sustentável dos recursos naturais de forma racional e ainda propiciam às comunidades do entorno o desenvolvimento de atividades econômicas sustentáveis. Estas áreas estão sujeitas a normas e regras especiais. São legalmente criadas pelos governos federal, estaduais e municipais, após a realização de estudos técnicos dos espaços propostos e, quando necessário, consulta à população.
+Os dados geográficos de Unidades de Conservação do território nacional brasileiro podem ser apresentados em mapas com suas respectivas coordenadas geográficas, e serão representados por polígonos que indicaram a demarcação dessas áreas.
+
+PARA QUE SERVE?
+O Banco do Brasil armazenará os dados de Unidades de Conservação para que, futuramente utilize em solução tecnológica que posssua funcionalidades de Sistema de Informação Geográfica (SIG) para realização de análises espaciais objetivando validar solicitações de contratações de operações e custeio agrícola e investimentos que possuam informações das coordenadas geodésicas das áreas (glebas) para serem financiadas. Podendo confrontrar por exemplo, solicitação de financiamento para uma determinado área que esteja contida em uma área de Unidade de Conservação.
+
+Exemplos:
+1 - PARQUE NACIONAL DA FURNA FEIA
+2 - PARQUE ESTADUAL DE ITAPETINGA
+3 - PARQUE ESTADUAL SERRA DO SOBRADO
+4 - RESERVA EXTRATIVISTA TAQUARI
+5 - MONUMENTO NATURAL CACHOEIRA DO FERRO DOIDO
+6 - RESERVA PARTICULAR DO PATRIM?NIO NATURAL CACHOEIRA
+
+Informações recebidas de órgãos externos sem validação";"Somente Físico";""
+"SIG - Oracle";"UMD";"Unidade de Medida";"Entidade criada, somente lógica, para representar as unidades de medidas. Entidade implementada fisicamente no sistema MCO (DB2MCO.TMCO424). Ex.: Hectare, Metro Quadrado, Quilômetro, etc...";"Somente Lógico";""
+"SIG - Oracle";"USU";"Usuario";"Usuário cadastrado no sistema acesso com chave F, C, etc.";"Somente Lógico";""
+"SIG - Oracle";"VGC_CJT_DADO_GER";"VIGENCIA DO CONJUNTO DE DADOS DE GEORREFERENCIAMENTO";"Representa a vigência da uma base previamente homologada de um conjunto de dados georreferenciados no processo de homologação de base externa (após demanda à DITEC). A base só será disponibilizada para uso após o registro de vigência. Caso após torná-la vigente seja identificado alguma inconsistência, a vigência poderá ser encerrada e a base anterior vigente poderá se tornar vigente outra vez. As bases com a vigência encerrada por 2 anos seguido serão murchadas.";"Lógico e Físico";""
+"SIG - Oracle";"VGTC_ORG_EXNO";"Vegetação Órgão Externo";"O QUE É?
+Os dados de Vegetação do território brasileiro são mantidos pelo IBGE (Instituto Brasileiro de Geografia e Estatística). Esses dados apresentam os tipos de vegetação existentes no Brasil, bem como antropismos, representados por vegetação secundária, reflorestamento, pastagens e tratos agrícolas.
+
+Vegetacão é o termo referente ao conjunto dos vegetais próprios de um terreno, país ou região. Embora, além de tratar da flora terrestre, ou seja, da vegetação nativa, também deve ser incluído na vegetação de um lugar específico às espécies que foram importadas. Esta classificação é composta por plantas de diferentes características e estar sujeita às mais variadas condições geográficas.
+
+O QUE FAZ?
+Os dados geográficos da Vegetação existentes na hidrografia do território nacional brasileiro podem ser apresentados em mapas com suas respectivas coordenadas geográficas, e serão representados pelo objeto geoespacial poligono.
+
+PARA QUE SERVE?
+O Banco do Brasil armazenará os dados da vegetação para que, futuramente utilize em solução tecnológica que posssua funcionalidades de Sistema de Informação Geográfica (SIG) para realização de análises espaciais objetivando validar solicitações de contratações de operações e custeio agrícola e investimentos que possuam informações das coordenadas geodésicas das áreas (glebas) para serem financiadas. Dessa forma auxiliando na tomada de decisão do Banco do Brasil.
+
+Exemplo:
+
+1 - Massa Dagua Costeira - Mar Territorial, 12 milhas
+
+2 - Savana Arborizada
+
+3 - Massa Dagua Continental
+
+4 - Vegetação Ombrófila Aberta Submontana
+
+5 - Floresta Estacional/Formações Pioneiras
+
+Informações recebidas de órgãos externos sem validação";"Somente Físico";""
+"SIG - Oracle";"AREA_EBGD_ORG_EXNO";"Área Embargada Órgão Externo";"Representa as áreas embargadas que foram sinalizadas pelo ICMBio sobre áreas que são impeditivas ou de alertas sobre a necessidade de efetuar negócios de crédito pelos clientes. Tanto o IBGE quanto o ICMBio elegem áreas de interesse ambiental e selecionam as áreas de abrangencia no território nacional, porém são órgao que trabalham complementar pra manter a flora, fauna e conservação do solo. Nesse cenário, ambos os órgãos colaboram com o mapeamento de área que devem seguir a conservação, como são bases semelhantes e que podem manter suas próprias características, a base também é semelhante por questões de padrões governamentais. Desse modo, essa tabela é semelhante a AREA_EBGD_ICMB_ORG_EXNO, porém seus dados (conteúdos) podem ser diferentes, como as ferramentas de processamento de dados geospacial (Arcgis e Qgis) tem limitação de apresentar mais de dois conjunto de área de sobreposição, não é possível unificar as tabelas e manter mais de dois conjunto de dados ativos.
+
+O QUE É?
+O manejo irregular de ambientes naturais pode causar danos irreparáveis à fauna e flora, especialmente em biomas protegidos exatamente por suas características únicas. O desmatamento não autorizado, a caça sem licença, a poluição danosa ao ambiente e à saúde humana são violações que não são solucionadas apenas com a aplicação de multas aos infratores. Importante lembrar que, mais que penalizar, o objetivo do administração pública é a proteção do meio ambiente.
+O embargo é uma sanção aplicada pela Administração, através do órgão ambiental, que tem por objetivo propiciar a regeneração do meio ambiente e dar viabilidade à recuperação da área degradada, quando ocorre em áreas de proteção permanente (APP), matas nativas ou em áreas de reserva legal. Além de uma penalidade, o embargo também é medida preventiva a ser aplicada pelo agente do órgão ambiental, com os mesmos fins. Em ambos os casos, penalidade ou prevenção, deve se restringir exclusivamente ao local onde foi verificada a prática do ilícito.
+
+O QUE FAZ?
+Os dados geográficos de áreas embargadas do território nacional brasileiro podem ser apresentados em mapas com suas respectivas coordenadas geográficas, e serão representados por polígonos que indicaram as áreas embargadas por órgãos ambientais no país.
+Esses dados quando apresentados em formato de mapa identifica e cartografa áreas embargadas pelo IBAMA no Brasil. Reunindo os mais variados tipos de embargos em áreas no país e, dessa forma, podendo disponibilizar características que venham influir nas possibilidades de crédito para o produtor rural.
+
+PARA QUE SERVE?
+O Banco do Brasil armazenará os dados de áreas embargadas para que, futuramente utilize em solução tecnológica que posssua funcionalidades de Sistema de Informação Geográfica (SIG) para realização de análises espaciais objetivando validar solicitações de contratações de operações e custeio agrícola e investimentos que possuam informações das coordenadas geodésicas das áreas (glebas) para serem financiadas, podendo, por exemplo, emitir certificados ambientais para aqueles que não comprarem produtos agrícolas oriundos de áreas embargadas ambientalmente, ou mesmo não fornecer crédito para produtores que possuem áreas embargadas.
+
+Exemplo:
+1-Condominio Porto Lagoa
+2-ASSENTAMENTO BOM JESUS III
+3-FAZENDA CHAPADINHA - DIANOPOLIS - TO
+4-FAZENDA SUMAUMA
+5-Sitio Mocoto
+6-COL BOA VISTA
+7-CAMPO BELO DO SUL
+
+
+Nota AD:  Informações recebidas de órgãos externos, via arquivos,  e, portanto, não sofrerão validação.
+Esta tabela é provisória. O objeto neste momento é reunir e consultar informações (através das ferramentas de geoprocessamento Arcgis e Qgis) para, oportunamente estruturá-las em tabelas relacionais para as devidas análises.";"Somente Físico";""
+"SIG - Oracle";"ORG_RSP_TIP_CJT_DADO";"ÓRGÃO RESPONSÁVEL PELO TIPO DE CONJUNTO DE DADOS DE GEORREFERENCIAMENTO";"Representa o Órgão responsável como fonte geradora pelos tipos de conjunto de dados georreferenciados. Os órgãos responsáveis cadastrados previamente permitirão estar relacionados com o tipo de conjunto de dados de georreferenciamento. Exemplo: 1) Agência Nacional de Águas; 2) Ministério do Meio Ambiente; 3) Serviço Florestal Brasileiro";"Lógico e Físico";""
+"SIG - Oracle";"ACRD_SJ_AREA_ORG_EXNO";"ACORDO SOJA NA AREA DO ORGAO EXTERNO";"A diferença entre as tabelas de Acordo de Soja ""Area"" e ""Ponto"" é devido a ferramenta que não consegue distinguir pontos cartesianos quando eles são de dois pontos (X,Y) e multipontos (área de pontos) e é necessário definir tabelas diferentes para que seja possível ler os pontos e ""plotar"" no mapa para analise.
+
+O QUE É?
+
+A Moratória da Soja é uma iniciativa que tem como objetivo assegurar que a soja, produzida no bioma Amazônia e comercializada pelos seus signatários, esteja livre de desflorestamentos ocorridos após 22 de julho de 2008. A Moratória da Soja é um compromisso vigente desde 2006 que visa eliminar a conversão de floresta em lavouras de soja no bioma Amazônia, valorizando a sustentabilidade ambiental da Cadeia da Soja nos Mercados doméstico e internacional
+
+O QUE FAZ?
+
+Desde o novo Código Florestal, que estabelece a data de 22 de julho de 2008 para definir a área rural consolidada, o Grupo de trabalho da Soja (GTS) passou a adotar esse marco para a Moratória da Soja. Ou seja, Fica suspensa a aquisição e o financiamento da oleaginosa das propriedades rurais que possuem lavoura de soja em desflorestamento ocorridos após essa data. A iniciativa da Moratória da Soja conta com um rigoroso monitoramento por imagens de satélites para identificar as propriedades rurais com lavouras de soja em qualquer desflorestamento ocorrido após 22 de julho de 2008. As propriedades rurais que não estão em conformidade com a Moratória são excluídas do processo de comercialização e financiamento da oleaginosa por parte das empresas signatárias.
+
+PARA QUE SERVE?
+
+Estes alertas são essenciais para o trabalho de fiscalização realizado pelos órgãos ambientais ou para a verificação de compromissos com desmatamento zero nas cadeias de valor entre outras várias utilidades. Essas informações geradas pelo PRODES e colhidas pelos gestores no BB para apoio a contratação de crédito pelos clientes BB. Essas informações são parte de um projeto de enriquecimento de informações para tomada de decisão no BB. A governança e a operação da Moratória são de responsabilidade do Grupo de Trabalho da Soja (GTS) constituído pelas empresas associadas à ABIOVE e à ANEC e por organizações da sociedade civil. Os dados são disponibilizados são geometrias do tipo polígono em formato shapefile e são manipulados e consolidados pela área gestora do Banco do Brasil.
+
+Exemplo:
+
+Fazenda São Lourenço
+Lote 17 B
+Fazenda Brasão
+
+
+Nota AD: Informações recebidas de órgãos externos, via arquivos,  e, portanto, não sofrerão validação.
+Esta tabela recebe dados conforme definição externa nos leiautes. O objeto neste momento é reunir e consultar informações (através das ferramentas de geoprocessamento Arcgis e Qgis) para, oportunamente estruturá-las em tabelas relacionais para as devidas análises.";"Somente Físico";""
+"SIG - Oracle";"ACRD_SJ_PTO_ORG_EXNO";"ACORDO SOJA NO PONTO DO ORGAO EXTERNO";"A diferença entre as tabelas de Acordo de Soja ""Area"" e ""Ponto"" é devido a ferramenta que não consegue distinguir pontos cartesianos quando eles são de dois pontos (X,Y) e multipontos (área de pontos) e é necessário definir tabelas diferentes para que seja possível ler os pontos e ""plotar"" no mapa para analise.
+
+O QUE É?
+
+A Moratória da Soja é uma iniciativa que tem como objetivo assegurar que a soja, produzida no bioma Amazônia e comercializada pelos seus signatários, esteja livre de desflorestamentos ocorridos após 22 de julho de 2008. A Moratória da Soja é um compromisso vigente desde 2006 que visa eliminar a conversão de floresta em lavouras de soja no bioma Amazônia, valorizando a sustentabilidade ambiental da Cadeia da Soja nos Mercados doméstico e internacional
+
+O QUE FAZ?
+
+Desde o novo Código Florestal, que estabelece a data de 22 de julho de 2008 para definir a área rural consolidada, o Grupo de trabalho da Soja (GTS) passou a adotar esse marco para a Moratória da Soja. Ou seja, Fica suspensa a aquisição e o financiamento da oleaginosa das propriedades rurais que possuem lavoura de soja em desflorestamento ocorridos após essa data. A iniciativa da Moratória da Soja conta com um rigoroso monitoramento por imagens de satélites para identificar as propriedades rurais com lavouras de soja em qualquer desflorestamento ocorrido após 22 de julho de 2008. As propriedades rurais que não estão em conformidade com a Moratória são excluídas do processo de comercialização e financiamento da oleaginosa por parte das empresas signatárias.
+
+PARA QUE SERVE?
+
+Estes alertas são essenciais para o trabalho de fiscalização realizado pelos órgãos ambientais ou para a verificação de compromissos com desmatamento zero nas cadeias de valor entre outras várias utilidades. Essas informações geradas pelo PRODES e colhidas pelos gestores no BB para apoio a contratação de crédito pelos clientes BB. Essas informações são parte de um projeto de enriquecimento de informações para tomada de decisão no BB. A governança e a operação da Moratória são de responsabilidade do Grupo de Trabalho da Soja (GTS) constituído pelas empresas associadas à ABIOVE e à ANEC e por organizações da sociedade civil. Os dados são disponibilizados são geometrias do tipo polígono em formato shapefile e são manipulados e consolidados pela área gestora do Banco do Brasil.
+
+Exemplo:
+
+Fazenda São Lourenço
+Lote 17 B
+Fazenda Brasão
+
+Nota AD: Informações recebidas de órgãos externos, via arquivos,  e, portanto, não sofrerão validação.
+Esta tabela recebe dados conforme definição externa nos leiautes. O objeto neste momento é reunir e consultar informações (através das ferramentas de geoprocessamento Arcgis e Qgis) para, oportunamente estruturá-las em tabelas relacionais para as devidas análises.";"Somente Físico";""
+"SIG - Oracle";"AREA_EBGD_DMTT_ORG_EXNO";"Area Embargada de Desmatamento pelo Órgão Externo";"O QUE É?
+A LDI  Lista do Desmatamento Ilegal do Estado do Pará, criada a partir do Decreto Estadual nº 838/2013 que veda a concessão de licenças, autorizações, serviços ou qualquer outro tipo de benefício ou incentivo público por parte dos órgãos e entidades da Administração Pública Estadual aos empreendimentos e atividades situadas em áreas desmatadas ilegalmente no Estado do Pará, a LDI é a ferramenta de consulta oficial do Estado do Pará.
+
+É o instrumento legal de divulgação das áreas desmatadas ilegalmente no Estado, gerida pela Secretaria de Estado de Meio Ambiente e Sustentabilidade - SEMAS/PA para consulta pelos órgãos públicos estaduais e público em geral. A criação da LDI visa combater o desmatamento ilegal realizado no território estadual, favorecer os produtores rurais que exercem suas atividades em conformidade com a legislação ambiental.
+
+O QUE FAZ?
+A LDI é composta a partir de critérios técnicos definidos pelo Comitê Técnico acerca do período de ocorrência, tamanho da área desmatada e dominialidade do imóvel rural. Engloba informações sobre as áreas desmatadas embargadas pela Secretaria de Meio Ambiente do Estado do Pará, secretarias municipais de meio ambiente, além de agregar áreas desmatadas detectadas por satélite, fornecidas pelo Instituto Nacional de Pesquisas Espaciais (INPE) através dos dados do Projeto de Monitoramento do Desmatamento na Amazônia Legal por Satélite (PRODES).
+
+Poderão ser inscritas na Lista do Desmatamento Ilegal  LDI as áreas autuadas ou embargadas pela SEMAS/PA, órgãos municipais de meio ambiente e pelo IBAMA. Para inclusão na Lista do Desmatamento Ilegal - LDI são necessárias as seguintes informações sobre a área: localização, tamanho (em hectares) e as coordenadas geográficas do polígono desmatado, incluindo, quando possível, os arquivos digitais (shapes files); identificação do imóvel rural e responsável pela área onde ocorreu o desmatamento, incluindo o nº do registro no CAR/PA; e situação atual do processo administrativo vinculado à autuação e/ou embargo da área
+
+PARA QUE SERVE?
+Estes alertas são essenciais para o trabalho de fiscalização realizado pelos órgãos ambientais ou para a verificação de compromissos com desmatamento zero nas cadeias de valor entre outras várias utilidades. Essas informações geradas pelos SEMAS/PA e colhidas pelos gestores no BB para apoio a contratação de crédito pelos clientes BB. Essas informações são parte de um projeto de enriquecimento de informações para tomada de decisão no BB.
+
+Essa base é composta por três bases distintas:
+#interna
+ Embargos LDI manual: Feição vetorial dos polígonos embargados por
+procedimento manual da LDI-PA.
+ Embargos LDI automatizado: Feição vetorial dos polígonos embargados por
+procedimento automatizado da LDI-PA.
+ Embargos LDI Sem Sobreposição. Feição vetorial dos polígonos embargados
+e dissolvidos, sem as sobreposições dos imóveis do CAR, visando o correto
+cálculo de área desmatada embargada na LDI-PA
+
+
+Nota AD: Informações recebidas do SEMAS, via arquivo diário,  e, portanto, não sofrerão validação.
+Esta tabela recebe dados conforme definição externa nos leiautes. O objeto neste momento é reunir e consultar informações (através das ferramentas de geoprocessamento) para, oportunamente estruturá-las em tabelas relacionais para as devidas análises.";"Somente Físico";""
+"SIG - Oracle";"AREA_MATA_PBCO_ORG_EXNO";"AREA MATA PUBLICO ORGAO EXTERNO";"O QUE É?
+O Instituto de Pesquisa Ambiental da Amazônia (IPAM) é uma organização científica, não
+governamental, apartidária e sem fins lucrativos que desde 1995 trabalha pelo
+desenvolvimento sustentável da Amazônia. O propósito é consolidar, até 2035, o modelo
+de desenvolvimento tropical da Amazônia, por meio da produção de conhecimento,
+implementação de iniciativas locais e influência em políticas públicas, de forma a impactar
+o desenvolvimento econômico, a igualdade social e a preservação do meio ambiente.
+
+O QUE FAZ?
+O IPAM por meio das mais diversas iniciativas visa atuar em três eixos estratégicos, sendo
+elas: Agropecuária de baixo carbono, produção familiar sustentável e territórios naturais
+protegidos. Dentre as iniciativas, destaca-se o Projeto Destinar Amazônia que identifica e
+georreferencia as florestas públicas não destinadas da Amazônia Legal, aponta suas
+principais ameaças e mapeia o volume da grilagem e do desmatamento ilegal. O projeto
+Destinar Amazônia também inspirou o Destinar Cerrado, que segue as mesmas diretrizes
+do original, identificando áreas vulneráveis no bioma Cerrado.
+As florestas públicas não destinadas devem ser voltadas para conservação ou para uso
+sustentável de seus recursos, em especial pelas populações originárias e tradicionais. É
+importante enfatizar que essas florestas exercem um papel fundamental para o equilíbrio
+climático e hídrico em escala local, regional e global. Porém, infelizmente, as florestas
+públicas não destinadas têm sido alvo de grileiros e do desmatamento ilegal.
+
+PARA QUE SERVE?
+Os dados geográficos desenvolvidos pelo instituto contribuirão para o processo de
+concessão do crédito rural, inclusive com o intuito de evitar que financiamentos rurais
+sejam concedidos em áreas que estejam em desacordo com a legislação ambiental, com as
+normas do Banco Central e, ainda, com os normativos internos do banco.
+Os dados desenvolvidos pelo instituto possibilitarão verificar se a área a ser financiada
+encontra-se registrada ilegalmente como propriedade particular no Sistema Nacional
+de Cadastro Ambiental Rural (CAR) ou é objeto de desmatamento ilegal, visando assim
+garantir que os instrumentos de financiamento não sejam utilizados em empreendimentos
+localizados em áreas desmatadas ou exploradas à margem da lei, seguindo assim a Política
+de Responsabilidade Socioambiental (PRSA) e as Diretrizes de Sustentabilidade para o
+Crédito.
+
+Os dados são disponibilizados são geometrias do tipo polígono em formato shapefile e são
+manipulados e consolidados pela área gestora do Banco do Brasil.";"Somente Físico";""
+"SIG - Oracle";"HST_OBJ_ESPA_CPTD_GLBA";"HISTORICO OBJETO ESPACIAL CAPTURADO GLEBA";"Entidade, sub tipo da entidade espacial OBJETO ESPACIAL, criada para armazenar as informações quando esse objeto espacial for uma GLEBA. Definição de Gleba: Solo cultivável, porção de terra, terreno próprio para cultivo. As suas particularidades, dada a classificação, serão tratadas nas entidades subtipos respectivamente.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"SIG - Oracle";"CAR_ORG_EXNO";"CADASTRO AMBIENTAL RURAL ORGAO EXTERNO";"O QUE É?
+Criado pela Lei nº 12.651/2012, no âmbito do Sistema Nacional de Informação sobre 
+Meio Ambiente - SINIMA, e regulamentado pela Instrução Normativa MMA nº 2, de 5 de maio 
+de 2014, o Cadastro Ambiental Rural  CAR é um registro público eletrônico de âmbito nacional, 
+obrigatório para todos os imóveis rurais, com a finalidade de integrar as informações ambientais 
+das propriedades e posses rurais referentes às Áreas de Preservação Permanente - APP, de uso 
+restrito, de Reserva Legal, de remanescentes de florestas e demais formas de vegetação nativa, 
+e das áreas consolidadas, compondo base de dados para controle, monitoramento, 
+planejamento ambiental e econômico e combate ao desmatamento.
+
+O QUE FAZ?
+A inscrição no CAR é o primeiro passo para obtenção da regularidade ambiental do 
+imóvel, e contempla: dados do proprietário, possuidor rural ou responsável direto pelo imóvel 
+rural; dados sobre os documentos de comprovação de propriedade e ou posse; e informações 
+georreferenciadas do perímetro do imóvel, das áreas de interesse social e das áreas de 
+utilidade pública, com a informação da localização dos remanescentes de vegetação nativa, 
+das Áreas de Preservação Permanente, das áreas de Uso Restrito, das áreas consolidadas e das 
+Reservas Legais.
+
+PARA QUE SERVE?
+Para esse caso, essa base terá a função de validar se a gleba está inserida no CAR do imóvel 
+vinculado a proposta e, abrir a possibilidade de conduzir alguns estudos.";"Somente Físico";""
+"SIG - Oracle";"AUX_ACRD_SJ_AREA_ORG_EXNO";"AUXILIAR ACORDO SOJA NA AREA DO ORGAO EXTERNO";"Tabela auxiliar criada para melhoria de performance no processo de VALIDA do COP, que acessa dados vigentes da tabela na data do dia, então precisaremos de uma tabela auxiliar para guardar todas as bases vigentes anteriormente, porque fizeram parte de processo de crédito concedido. Esses dados são consultados em 2 momentos distintos pelo COP, num processo síncrono (valida 10 bases onde a proposta nao pode passar se der sobreposição) e num processo assíncrono, onde consulta mais de 50, mas não espera resposta pra seguir o fluxo. Com a tabela é muito carregada, esse processo do valida cai por timeout pq são muitos registros. Entao a intenção é deixar a tabela principal com os registros vigentes e a auxiliar com todas que já foram vigentes e são consultadas no processo assíncrono.
+
+A diferença entre as tabelas de Acordo de Soja ""Area"" e ""Ponto"" é devido a ferramenta que não consegue distinguir pontos cartesianos quando eles são de dois pontos (X,Y) e multipontos (área de pontos) e é necessário definir tabelas diferentes para que seja possível ler os pontos e ""plotar"" no mapa para analise.
+
+O QUE É?
+A Moratória da Soja é uma iniciativa que tem como objetivo assegurar que a soja, produzida no bioma Amazônia e comercializada pelos seus signatários, esteja livre de desflorestamentos ocorridos após 22 de julho de 2008. A Moratória da Soja é um compromisso vigente desde 2006 que visa eliminar a conversão de floresta em lavouras de soja no bioma Amazônia, valorizando a sustentabilidade ambiental da Cadeia da Soja nos Mercados doméstico e internacional
+
+O QUE FAZ?
+Desde o novo Código Florestal, que estabelece a data de 22 de julho de 2008 para definir a área rural consolidada, o Grupo de trabalho da Soja (GTS) passou a adotar esse marco para a Moratória da Soja. Ou seja, Fica suspensa a aquisição e o financiamento da oleaginosa das propriedades rurais que possuem lavoura de soja em desflorestamento ocorridos após essa data. A iniciativa da Moratória da Soja conta com um rigoroso monitoramento por imagens de satélites para identificar as propriedades rurais com lavouras de soja em qualquer desflorestamento ocorrido após 22 de julho de 2008. As propriedades rurais que não estão em conformidade com a Moratória são excluídas do processo de comercialização e financiamento da oleaginosa por parte das empresas signatárias.
+
+PARA QUE SERVE?
+Estes alertas são essenciais para o trabalho de fiscalização realizado pelos órgãos ambientais ou para a verificação de compromissos com desmatamento zero nas cadeias de valor entre outras várias utilidades. Essas informações geradas pelo PRODES e colhidas pelos gestores no BB para apoio a contratação de crédito pelos clientes BB. Essas informações são parte de um projeto de enriquecimento de informações para tomada de decisão no BB. A governança e a operação da Moratória são de responsabilidade do Grupo de Trabalho da Soja (GTS) constituído pelas empresas associadas à ABIOVE e à ANEC e por organizações da sociedade civil. Os dados são disponibilizados são geometrias do tipo polígono em formato shapefile e são manipulados e consolidados pela área gestora do Banco do Brasil.
+
+Exemplo:
+Fazenda São Lourenço
+Lote 17 B
+Fazenda Brasão
+
+
+Nota AD: Informações recebidas de órgãos externos, via arquivos,  e, portanto, não sofrerão validação.
+Esta tabela recebe dados conforme definição externa nos leiautes. O objeto neste momento é reunir e consultar informações (através das ferramentas de geoprocessamento Arcgis e Qgis) para, oportunamente estruturá-las em tabelas relacionais para as devidas análises.";"Somente Físico";""
+"SIG - Oracle";"AUX_AREA_MATA_PBCO_ORG_EXNO";"AUXILIAR AREA MATA PUBLICO ORGAO EXTERNO";"Tabela auxiliar criada para melhoria de performance no processo de VALIDA do COP, que acessa dados vigentes da tabela na data do dia, então precisaremos de uma tabela auxiliar para guardar todas as bases vigentes anteriormente, porque fizeram parte de processo de crédito concedido. Esses dados são consultados em 2 momentos distintos pelo COP, num processo síncrono (valida 10 bases onde a proposta nao pode passar se der sobreposição) e num processo assíncrono, onde consulta mais de 50, mas não espera resposta pra seguir o fluxo. Com a tabela é muito carregada, esse processo do valida cai por timeout pq são muitos registros. Entao a intenção é deixar a tabela principal com os registros vigentes e a auxiliar com todas que já foram vigentes e são consultadas no processo assíncrono.
+
+O QUE É?
+O Instituto de Pesquisa Ambiental da Amazônia (IPAM) é uma organização científica, não
+governamental, apartidária e sem fins lucrativos que desde 1995 trabalha pelo
+desenvolvimento sustentável da Amazônia. O propósito é consolidar, até 2035, o modelo
+de desenvolvimento tropical da Amazônia, por meio da produção de conhecimento,
+implementação de iniciativas locais e influência em políticas públicas, de forma a impactar
+o desenvolvimento econômico, a igualdade social e a preservação do meio ambiente.
+
+O QUE FAZ?
+O IPAM por meio das mais diversas iniciativas visa atuar em três eixos estratégicos, sendo
+elas: Agropecuária de baixo carbono, produção familiar sustentável e territórios naturais
+protegidos. Dentre as iniciativas, destaca-se o Projeto Destinar Amazônia que identifica e
+georreferencia as florestas públicas não destinadas da Amazônia Legal, aponta suas
+principais ameaças e mapeia o volume da grilagem e do desmatamento ilegal. O projeto
+Destinar Amazônia também inspirou o Destinar Cerrado, que segue as mesmas diretrizes
+do original, identificando áreas vulneráveis no bioma Cerrado.
+As florestas públicas não destinadas devem ser voltadas para conservação ou para uso
+sustentável de seus recursos, em especial pelas populações originárias e tradicionais. É
+importante enfatizar que essas florestas exercem um papel fundamental para o equilíbrio
+climático e hídrico em escala local, regional e global. Porém, infelizmente, as florestas
+públicas não destinadas têm sido alvo de grileiros e do desmatamento ilegal.
+
+PARA QUE SERVE?
+Os dados geográficos desenvolvidos pelo instituto contribuirão para o processo de
+concessão do crédito rural, inclusive com o intuito de evitar que financiamentos rurais
+sejam concedidos em áreas que estejam em desacordo com a legislação ambiental, com as
+normas do Banco Central e, ainda, com os normativos internos do banco.
+Os dados desenvolvidos pelo instituto possibilitarão verificar se a área a ser financiada
+encontra-se registrada ilegalmente como propriedade particular no Sistema Nacional
+de Cadastro Ambiental Rural (CAR) ou é objeto de desmatamento ilegal, visando assim
+garantir que os instrumentos de financiamento não sejam utilizados em empreendimentos
+localizados em áreas desmatadas ou exploradas à margem da lei, seguindo assim a Política
+de Responsabilidade Socioambiental (PRSA) e as Diretrizes de Sustentabilidade para o
+Crédito.
+
+Os dados são disponibilizados são geometrias do tipo polígono em formato shapefile e são
+manipulados e consolidados pela área gestora do Banco do Brasil.";"Somente Físico";""
+"SIG - Oracle";"AUX_CMDD_GR_ETNC_ORG_EXNO";"AUXILIAR COMUNIDADE GRUPO ETNICO ORGAO EXTERNO";"Tabela auxiliar criada para melhoria de performance no processo de VALIDA do COP, que acessa dados vigentes da tabela na data do dia, então precisaremos de uma tabela auxiliar para guardar todas as bases vigentes anteriormente, porque fizeram parte de processo de crédito concedido. Esses dados são consultados em 2 momentos distintos pelo COP, num processo síncrono (valida 10 bases onde a proposta nao pode passar se der sobreposição) e num processo assíncrono, onde consulta mais de 50, mas não espera resposta pra seguir o fluxo. Com a tabela é muito carregada, esse processo do valida cai por timeout pq são muitos registros. Entao a intenção é deixar a tabela principal com os registros vigentes e a auxiliar com todas que já foram vigentes e são consultadas no processo assíncrono.
+
+COMUNIDADES QUILOMBOLAS
+
+O QUE É?
+As comunidades quilombolas são grupos étnicos, predominantemente constituídos pela população negra rural ou urbana, que se autodefinem a partir das relações com a terra, o parentesco, o território, a ancestralidade, as tradições e práticas culturais próprias.
+
+
+Exemplo:
+PEDRO CUBAS DE CIMA
+LINHARINHO
+PALMAS (AREA 2)
+CAMPO REDONDO
+PARATECA E PAU DARCO
+
+
+(...)
+
+
+Nota AD: Informações recebidas de órgãos externos, via arquivos,  e, portanto, não sofrerão validação.
+Esta tabela é provisória. O objeto neste momento é reunir e consultar informações (através das ferramentas de geoprocessamento Arcgis e Qgis) para, oportunamente estruturá-las em tabelas relacionais para as devidas análises.";"Somente Físico";""
+"SIG - Oracle";"AUX_AUTU_AMBL_ORG_EXNO";"Auxiliar Autuação Ambiental Órgão Externo";"Tabela auxiliar criada para melhoria de performance no processo de VALIDA do COP, que acessa dados vigentes da tabela na data do dia, então precisaremos de uma tabela auxiliar para guardar todas as bases vigentes anteriormente, porque fizeram parte de processo de crédito concedido. Esses dados são consultados em 2 momentos distintos pelo COP, num processo síncrono (valida 10 bases onde a proposta nao pode passar se der sobreposição) e num processo assíncrono, onde consulta mais de 50, mas não espera resposta pra seguir o fluxo. Com a tabela é muito carregada, esse processo do valida cai por timeout pq são muitos registros. Entao a intenção é deixar a tabela principal com os registros vigentes e a auxiliar com todas que já foram vigentes e são consultadas no processo assíncrono.
+
+O QUE É?
+O Auto de Infração Ambiental realizado pelo IBAMA é o procedimento administrativo destinado à apuração e correção de toda ação ou omissão que viole as regras jurídicas de uso, gozo, promoção, proteção e recuperação do meio ambiente.
+O Auto de Infração Ambiental é lavrado a partir da constatação de qualquer irregularidade e registra todas as informações referentes à infração ambiental identificada. O autuado tomará ciência da Autuação Ambiental pessoalmente ou por seu representante legal; por carta registrada, com aviso de recebimento (AR); ou por publicação no Diário Oficial.
+Os autos de infrações deve ser demarcado com um ponto para cada localidade no qual ocorre a infração.
+Os dados de Autos de Infração são disponibilizados pelo IBAMA e contemplam os pontos dos locais de ocorrências e suas respectivas informações de descumprimento da legislação ambiental vigente. Os dados em formato shapefile possuem atualizações periódicas e são disponibilizados no próprio portal do órgão, assim como os referidos metadados.
+
+O QUE FAZ?
+As infrações ambientais podem gerar as seguintes penalidades: advertência; multa simples; multa diária; apreensão de animais, produtos e subprodutos da fauna e flora, e demais produtos e subprodutos objeto da infração, instrumentos, petrechos, equipamentos ou veículos de qualquer natureza utilizados na infração; destruição ou inutilização do produto; suspensão da venda e fabricação do produto; embargo de obra ou atividade e suas respectivas áreas; demolição de obra; e restritiva de direitos.
+No caso de inadimplência no recolhimento dos valores de multa, o processo é encaminhado para cobrança judicial junto à Procuradoria Geral do Estado.
+Além das penalidades citadas, algumas infrações requerem a reparação dos danos causados ao meio ambiente, ou a possibilidade de definição de ações para prevenção de outras degradações, conforme definições estabelecidas no processo administrativo e em acordo com a legislação ambiental.
+
+Os dados geográficos de Autuações Ambientais do território nacional brasileiro podem ser apresentados em mapas com suas respectivas coordenadas geográficas, e serão representados por pontos que indicaram a a localidade dessas infrações
+
+PARA QUE SERVE?
+O Banco do Brasil armazenará os dados de Autuações Ambientais para que, futuramente utilize em solução tecnológica que posssua funcionalidades de Sistema de Informação Geográfica (SIG) para realização de análises espaciais objetivando validar solicitações de contratações de operações e custeio agrícola e investimentos que possuam informações das coordenadas geodésicas das áreas (glebas) para serem financiadas. Podendo confrontrar por exemplo, solicitação de financiamento para uma determinado área que possua Infrações Ambientais.
+
+
+Exemplos:
+1-Apresentar informação enganosa nos sistemas oficiais de controle.
+2-Apresentar informação falsa, nos sistema s oficiais de controle, SISFLORA, em Guias Florestais que acobertaram a emissão de 17,501m3 de madeira e recebimento de 417,225m3 de madeira no período de 2014 à 2016 (até 25/02/16).
+3-POR COMERCIALIZAR PRODUTOS FLORESTAIS, A SABER: 1,919 M² DE MADEIRAS EM TOROS DA ESSÊNCIA IPÊ, SEM A DEVIDA COBERTURA <<< TRUNCADO >>>";"Somente Físico";""
+"SIG - Oracle";"AUX_DMTT_ORG_EXNO";"Auxiliar Desmatamento Órgão Externo";"Tabela auxiliar criada para melhoria de performance no processo de VALIDA do COP, que acessa dados vigentes da tabela na data do dia, então precisaremos de uma tabela auxiliar para guardar todas as bases vigentes anteriormente, porque fizeram parte de processo de crédito concedido. Esses dados são consultados em 2 momentos distintos pelo COP, num processo síncrono (valida 10 bases onde a proposta nao pode passar se der sobreposição) e num processo assíncrono, onde consulta mais de 50, mas não espera resposta pra seguir o fluxo. Com a tabela é muito carregada, esse processo do valida cai por timeout pq são muitos registros. Entao a intenção é deixar a tabela principal com os registros vigentes e a auxiliar com todas que já foram vigentes e são consultadas no processo assíncrono.
+
+O QUE É?
+O MapBiomas Alerta é um sistema de validação e refinamento de alertas de desmatamento, degradação e regeneração de vegetação nativa com imagens de alta resolução. Os dados referem-se exclusivamente ao tema de desmatamento em todos os biomas brasileiros.
+
+
+O QUE FAZ?
+As áreas de alertas são coletadas e usadas como referência para localizar os focos de desmatamento nas imagens diárias de alta resolução (3 m). Cada alerta é checado e delimitado de forma mais precisa. Para cada alerta validado é gerado um laudo onde são identificadas imagens de antes e depois do desmatamento nos mapas anuais de cobertura e uso da terra no Brasil do MapBiomas.
+
+PARA QUE SERVE?
+Estes alertas são essenciais para o trabalho de fiscalização realizado pelos órgãos ambientais ou para a verificação de compromissos com desmatamento zero nas cadeias de valor entre outras várias utilidades.
+
+Essas informações geradas ógrão MapBiomas e colhidas pelos gestores no BB para apoio a contratação de crédito pelos clientes BB. Essas informações são parte de um projeto de enriquecimento de informações para tomada de decisão no BB.
+
+Exemplos:
+SOS-INPE = Atenção. Desmatamento Detectado na Área
+SAD-CAATINGA = Atenção. Desmatamento Detectado na Área
+DETER-CERRADO, GLAD = Atenção. Desmatamento Detectado na Área
+
+Os dados são disponibilizados são geometrias do tipo polígono em formato shapefile e são manipulados e consolidados pela área gestora do Banco do Brasil.
+
+Os dados produzidos são públicos e gratuitos e podem ser acessados na plataforma:  http://alertas.mapbiomas.org
+
+O MapBiomas Alerta é fruto de consultas com os órgãos governamentais usuários de sistemas de alerta (ex. MMA, IBAMA, SFB, ICMBio, MPF, SEMAs, MP-Estadual, Polícia Militar Ambiental e TCU) e os provedores de alertas (ex. INPE, IMAZON, Universidade de Maryland, CENSIPAM, ISA, JICA+JAXA)
+
+Há um documento na SSA 130393 com nome ""ESC - Desmatamentos - MapBiomas v1"" que explica o contexto. 
+
+O projeto de internalização de informações públicas sobre a fauna, floxa e maritma do brasil envolvem as tabelas com sufixo ORG_EXNO que abrange os dados colhidos para a decisão no BB.";"Somente Físico";""
+"SIG - Oracle";"AUX_TRRN_IDGN_ORG_EXNO";"Auxiliar Terreno Indigena Orgão Externo";"Tabela auxiliar criada para melhoria de performance no processo de VALIDA do COP, que acessa dados vigentes da tabela na data do dia, então precisaremos de uma tabela auxiliar para guardar todas as bases vigentes anteriormente, porque fizeram parte de processo de crédito concedido. Esses dados são consultados em 2 momentos distintos pelo COP, num processo síncrono (valida 10 bases onde a proposta nao pode passar se der sobreposição) e num processo assíncrono, onde consulta mais de 50, mas não espera resposta pra seguir o fluxo. Com a tabela é muito carregada, esse processo do valida cai por timeout pq são muitos registros. Entao a intenção é deixar a tabela principal com os registros vigentes e a auxiliar com todas que já foram vigentes e são consultadas no processo assíncrono.
+
+O QUE É?
+Terra Indígena (TI) é uma porção do território nacional, de propriedade da União, habitada por um ou mais povos indígenas, por ele(s) utilizada para suas atividades produtivas, imprescindível à preservação dos recursos ambientais necessários a seu bem-estar e necessária à sua reprodução física e cultural, segundo seus usos, costumes e tradições. Trata-se de um tipo específico de posse, de natureza originária e coletiva, que não se confunde com o conceito civilista de propriedade privada.
+Os dados das Terras Indígenas brasileiras são mantidos pela FUNAI (Fundação Nacional do Índio). Sendo catalogadas as áreas demarcadas para utilização pelos indígenas. Os dados em formato shapefile possuem atualizações periódicas e são disponibilizados no próprio portal do órgão, assim como os referidos metadados.
+
+O QUE FAZ?
+A demarcação de terras indígenas contribui para a política de ordenamento fundiário do Governo Federal e dos Entes Federados, seja em razão da redução de conflitos pela terra, seja em razão de que os Estados e Municípios passam a ter melhores condições de cumprir com suas atribuições constitucionais de atendimento digno a seus cidadãos, com atenção para às especificidades dos povos indígenas.
+Isso se dá a partir de políticas específicas, incentivos fiscais e repasse de recursos federais exclusivamente destinados às terras indígenas e às políticas indigenistas desenvolvidas dentro e fora das terras indígenas (como, por exemplo: ICMS ecológico, repasses relacionados à gestão territorial e ambiental de terras indígenas, repasses relacionados à educação escolar indígena, recursos relacionados às políticas habitacionais voltadas às terras indígenas, recursos destinados a ações de etnodesenvolvimento, fomento à produção indígena e assistência técnica agrícola em terras indígenas etc.). Especialmente nos estados e municípios localizados em faixa de fronteira, a demarcação de terras indígenas garante uma maior presença e controle estatal nessas áreas especialmente vulneráveis e, em muitos casos, de remoto acesso.
+
+
+PARA QUE SERVE?
+O Banco do Brasil armazenará os dados de Unidades de Conservação para que, futuramente utilize em solução tecnológica que posssua funcionalidades de Sistema de Informação Geográfica (SIG) para realização de análises espaciais objetivando validar solicitações de contratações de operações e custeio agrícola e investimentos que possuam informações das coordenadas geodésicas das áreas (glebas) para serem financiadas. Podendo confrontrar por exemplo, solicitação de financiamento para uma determinado área que esteja contida em uma área de Unidade de Conservação.
+
+
+Exemplos:
+Cacau do Tarauaca
+Itaóca
+Paracuhuba
+Rio Guaporé
+Sambaqui
+
+Informações recebidas de órgãos externos sem validação";"Somente Físico";""
+"SIG - Oracle";"AUX_TRCH_INDC_ORG_EXNO";"Auxiliar Trecho Sujeito Inundação Orgao Externo";"Tabela auxiliar criada para melhoria de performance no processo de VALIDA do COP, que acessa dados vigentes da tabela na data do dia, então precisaremos de uma tabela auxiliar para guardar todas as bases vigentes anteriormente, porque fizeram parte de processo de crédito concedido. Esses dados são consultados em 2 momentos distintos pelo COP, num processo síncrono (valida 10 bases onde a proposta nao pode passar se der sobreposição) e num processo assíncrono, onde consulta mais de 50, mas não espera resposta pra seguir o fluxo. Com a tabela é muito carregada, esse processo do valida cai por timeout pq são muitos registros. Entao a intenção é deixar a tabela principal com os registros vigentes e a auxiliar com todas que já foram vigentes e são consultadas no processo assíncrono.
+
+O QUE É?
+Local onde ocorre transbordamento de água, cobrindo certa extensão do terreno.
+TRECHOS SUJEITO A INUNDAÇÃO são mapeamentos realizados pelo IBGE que representam áreas dentro da categoria Hidrografia da Base Cartográfica Contínua do Brasil, ao milionésimo - 1: 1.000.000 (BCIM).
+Essas áreas com trechos sujeitos a inundações são proximas a localidades que possuem hidrografia (rios, córregos, mangues, etc.).
+
+O QUE FAZ?
+Os dados geográficos de QUEDA D'ÁGUA do território nacional brasileiro podem ser apresentados em mapas com suas respectivas coordenadas geográficas, e serão representados por polígonos que indicaram as áreas sujeitas a inundações, e que podem prejudicar plantios de culturas.
+
+PARA QUE SERVE?
+O Banco do Brasil armazenará os dados de Trecho sujeito a Inundação para que, futuramente utilize em solução tecnológica que posssua funcionalidades de Sistema de Informação Geográfica (SIG) para realização de análises espaciais objetivando validar solicitações de contratações de operações e custeio agrícola e investimentos que possuam informações das coordenadas geodésicas das áreas (glebas) para serem financiadas. Podendo confrontar as áreas de solicitação de financiamento com a proximidade de trechos sujeitos a inundações. E dessa forma auxiliando na tomada de decisão do Banco do Brasil.
+
+Exemplos de áreas (poligono):
+11949
+15027
+9547
+11033
+9839
+
+Informações recebidas de órgãos externos sem validação";"Somente Físico";""
+"SIG - Oracle";"AUX_UND_CSV_ORG_EXNO";"Auxiliar Unidade de Conservação Órgão Externo";"Tabela auxiliar criada para melhoria de performance no processo de VALIDA do COP, que acessa dados vigentes da tabela na data do dia, então precisaremos de uma tabela auxiliar para guardar todas as bases vigentes anteriormente, porque fizeram parte de processo de crédito concedido. Esses dados são consultados em 2 momentos distintos pelo COP, num processo síncrono (valida 10 bases onde a proposta nao pode passar se der sobreposição) e num processo assíncrono, onde consulta mais de 50, mas não espera resposta pra seguir o fluxo. Com a tabela é muito carregada, esse processo do valida cai por timeout pq são muitos registros. Entao a intenção é deixar a tabela principal com os registros vigentes e a auxiliar com todas que já foram vigentes e são consultadas no processo assíncrono.
+
+
+UNIDADES DE CONSERVAÇÃO
+O QUE É?
+As unidades de conservação (UC) são espaços territoriais, incluindo seus recursos ambientais, com características naturais relevantes, que têm a função de assegurar a representatividade de amostras significativas e ecologicamente viáveis das diferentes populações, habitats e ecossistemas do território nacional e das águas jurisdicionais, preservando o patrimônio biológico existente.
+
+As UC dividem-se em dois grupos:
+	Unidades de Proteção Integral: a proteção da natureza é o principal objetivo dessas unidades, por isso as regras e normas são mais restritivas. Nesse grupo é permitido apenas o uso indireto dos recursos naturais; ou seja, aquele que não envolve consumo, coleta ou dano aos recursos naturais. Exemplos de atividades de uso indireto dos recursos naturais são: recreação em contato com a natureza, turismo ecológico, pesquisa científica, educação e interpretação ambiental, entre outras. As categorias de proteção integral são: estação ecológica, reserva biológica, parque, monumento natural e refúgio de vida silvestre.
+	Unidades de Uso Sustentável: são áreas que visam conciliar a conservação da natureza com o uso sustentável dos recursos naturais. Nesse grupo, atividades que envolvem coleta e uso dos recursos naturais são permitidas, mas desde que praticadas de uma forma que a perenidade dos recursos ambientais renováveis e dos processos ecológicos esteja assegurada. As categorias de uso sustentável são: área de relevante interesse ecológico, floresta nacional, reserva de fauna, reserva de desenvolvimento sustentável, reserva extrativista, área de proteção ambiental (APA) e reserva particular do patrimônio natural (RPPN).
+
+O QUE FAZ?
+As Unidades de Conservação asseguram às populações tradicionais o uso sustentável dos recursos naturais de forma racional e ainda propiciam às comunidades do entorno o desenvolvimento de atividades econômicas sustentáveis. Estas áreas estão sujeitas a normas e regras especiais. São legalmente criadas pelos governos federal, estaduais e municipais, após a realização de estudos técnicos dos espaços propostos e, quando necessário, consulta à população.
+Os dados geográficos de Unidades de Conservação do território nacional brasileiro podem ser apresentados em mapas com suas respectivas coordenadas geográficas, e serão representados por polígonos que indicaram a demarcação dessas áreas.
+
+PARA QUE SERVE?
+O Banco do Brasil armazenará os dados de Unidades de Conservação para que, futuramente utilize em solução tecnológica que posssua funcionalidades de Sistema de Informação Geográfica (SIG) para realização de análises espaciais objetivando validar solicitações de contratações de operações e custeio agrícola e investimentos que possuam informações das coordenadas geodésicas das áreas (glebas) para serem financiadas. Podendo confrontrar por exemplo, solicitação de financiamento para uma determinado área que esteja contida em uma área de Unidade de Conservação.
+
+Exemplos:
+1 - PARQUE NACIONAL DA FURNA FEIA
+2 - PARQUE ESTADUAL DE ITAPETINGA
+3 - PARQUE ESTADUAL SERRA DO SOBRADO
+4 - RESERVA EXTRATIVISTA TAQUARI
+5 - MONUMENTO NATURAL CACHOEIRA DO FERRO DOIDO
+6 - RESERVA PARTICULAR DO  <<< TRUNCADO >>>";"Somente Físico";""
+"SIG - Oracle";"AUX_AREA_EBGD_ORG_EXNO";"Auxiliar Área Embargada Órgão Externo";"Tabela auxiliar criada para melhoria de performance no processo de VALIDA do COP, que acessa dados vigentes da tabela na data do dia, então precisaremos de uma tabela auxiliar para guardar todas as bases vigentes anteriormente, porque fizeram parte de processo de crédito concedido. Esses dados são consultados em 2 momentos distintos pelo COP, num processo síncrono (valida 10 bases onde a proposta nao pode passar se der sobreposição) e num processo assíncrono, onde consulta mais de 50, mas não espera resposta pra seguir o fluxo. Com a tabela é muito carregada, esse processo do valida cai por timeout pq são muitos registros. Entao a intenção é deixar a tabela principal com os registros vigentes e a auxiliar com todas que já foram vigentes e são consultadas no processo assíncrono.
+
+O QUE É?
+O manejo irregular de ambientes naturais pode causar danos irreparáveis à fauna e flora, especialmente em biomas protegidos exatamente por suas características únicas. O desmatamento não autorizado, a caça sem licença, a poluição danosa ao ambiente e à saúde humana são violações que não são solucionadas apenas com a aplicação de multas aos infratores. Importante lembrar que, mais que penalizar, o objetivo do administração pública é a proteção do meio ambiente.
+O embargo é uma sanção aplicada pela Administração, através do órgão ambiental, que tem por objetivo propiciar a regeneração do meio ambiente e dar viabilidade à recuperação da área degradada, quando ocorre em áreas de proteção permanente (APP), matas nativas ou em áreas de reserva legal. Além de uma penalidade, o embargo também é medida preventiva a ser aplicada pelo agente do órgão ambiental, com os mesmos fins. Em ambos os casos, penalidade ou prevenção, deve se restringir exclusivamente ao local onde foi verificada a prática do ilícito.
+
+O QUE FAZ?
+Os dados geográficos de áreas embargadas do território nacional brasileiro podem ser apresentados em mapas com suas respectivas coordenadas geográficas, e serão representados por polígonos que indicaram as áreas embargadas por órgãos ambientais no país.
+Esses dados quando apresentados em formato de mapa identifica e cartografa áreas embargadas pelo IBAMA no Brasil. Reunindo os mais variados tipos de embargos em áreas no país e, dessa forma, podendo disponibilizar características que venham influir nas possibilidades de crédito para o produtor rural.
+
+PARA QUE SERVE?
+O Banco do Brasil armazenará os dados de áreas embargadas para que, futuramente utilize em solução tecnológica que posssua funcionalidades de Sistema de Informação Geográfica (SIG) para realização de análises espaciais objetivando validar solicitações de contratações de operações e custeio agrícola e investimentos que possuam informações das coordenadas geodésicas das áreas (glebas) para serem financiadas, podendo, por exemplo, emitir certificados ambientais para aqueles que não comprarem produtos agrícolas oriundos de áreas embargadas ambientalmente, ou mesmo não fornecer crédito para produtores que possuem áreas embargadas.
+
+Exemplo:
+1-Condominio Porto Lagoa
+2-ASSENTAMENTO BOM JESUS III
+3-FAZENDA CHAPADINHA - DIANOPOLIS - TO
+4-FAZENDA SUMAUMA
+5-Sitio Mocoto
+6-COL BOA VISTA
+7-CAMPO BELO DO SUL
+
+
+Nota AD:  Informações recebidas de órgãos externos, via arquivos,  e, portanto, não sofrerão validação.
+Esta tabela é provisória. O objeto neste momento é reunir e consultar informações (através das ferramentas de geoprocessamento Arcgis e Qgis) para, oportunamente estruturá-las em tabelas relacionais para as devidas análises.";"Somente Físico";""
+"SIG - Oracle";"AUX_PROJ_RSDC_ICRA_ORG_EXNO";"AUXILIAR PROJETO RESIDENCIA INCRA ORGAO EXTERNO";"O QUE É?
+Consiste num conjunto de ações, em área destinada à reforma agrária, planejadas de natureza interdisciplinar e multi[s]setorial integradas ao desenvolvimento territorial e regional, definidas com base em diagnósticos precisos acerca do público beneficiário e das áreas a serem trabalhadas, orientadas para utilização racional dos espaços físicos e dos recursos naturais existentes,  objetivando a implementação dos sistemas de vivência e produção sustentáveis, na perspectiva do cumprimento da função social da terra e da promoção econômica, social e cultural do trabalhador rural e de seus familiares. 
+
+O QUE FAZ?
+Além da distribuição de terras, os assentamentos da reforma agrária dão condições de moradia e de produção familiar. Garantem a segurança alimentar de brasileiros das zonas rurais que, até então, se encontravam sob risco alimentar e social. 
+
+PARA QUE SERVE?
+Para esse caso, essa base terá a função de validar se a gleba está inserida em algum projeto de Assentamento. Com essa informação é possível estrutura estudos e outras atividades.
+
+Informações recebidas de órgãos externos sem validação
+
+TABELA AUXILIAR CRIADA PARA ARMAZENAR BASES NÃO VIGENTES.";"Somente Físico";""
+"SIG - Oracle";"PROJ_RSDC_ICRA_ORG_EXNO";"PROJETO RESIDENCIA INCRA ORGAO EXTERNO";"O QUE É?
+Consiste num conjunto de ações, em área destinada à reforma agrária, planejadas de natureza interdisciplinar e multi[s]setorial integradas ao desenvolvimento territorial e regional, definidas com base em diagnósticos precisos acerca do público beneficiário e das áreas a serem trabalhadas, orientadas para utilização racional dos espaços físicos e dos recursos naturais existentes,  objetivando a implementação dos sistemas de vivência e produção sustentáveis, na perspectiva do cumprimento da função social da terra e da promoção econômica, social e cultural do trabalhador rural e de seus familiares. 
+
+O QUE FAZ?
+Além da distribuição de terras, os assentamentos da reforma agrária dão condições de moradia e de produção familiar. Garantem a segurança alimentar de brasileiros das zonas rurais que, até então, se encontravam sob risco alimentar e social. 
+
+PARA QUE SERVE?
+Para esse caso, essa base terá a função de validar se a gleba está inserida em algum projeto de Assentamento. Com essa informação é possível estrutura estudos e outras atividades.
+
+Informações recebidas de órgãos externos sem validação";"Somente Físico";""
+"SIG - Oracle";"OBJ_ESPA_CPTD_VIS";"OBJETO ESPACIAL CAPTURADO VISITA DO FUNCIONARIO";"Armazena a localização exata da realização de uma visita do funcionário à uma instituição bancária ou correspondente bancário. Nessa entidade ficarão armazenados as coordenadas geográficas do local visitado
+
+Possui histórico: HST_OBJ_ESPA_CPTD_VIS";"Lógico e Físico";""
+"SIG - Oracle";"TIP_VIS";"TIPO DE VISITA";"O Tipo de visita a ser realizado pelo funcionário ao realizar o check-in:
+
+1 - Dependência 
+2 - Correspondente Bancário";"Somente Lógico";""
+"SIG - Oracle";"HST_OBJ_ESPA_CPTD_VIS";"HISTORICO OBJETO ESPACIAL CAPTURADO VISITA";"Histórico da entidade, sub tipo da entidade espacial OBJETO ESPACIAL, criada para armazenar as informações quando esse objeto espacial for uma GLEBA. Definição de Gleba: Solo cultivável, porção de terra, terreno próprio para cultivo. As suas particularidades, dada a classificação, serão tratadas nas entidades subtipos respectivamente.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"SIG - Oracle";"LOG_TAB_SIS";"Log das Tabelas no Sistema";"Essa tabela tem o Objetivo de guardar o log das operações realizadas sobre qualquer tabela de um sistema.
+
+OBS AD: 
+Nesta tabela para ter a resposta completa sobre O QUE foi feito, será preciso armazenar as 3 colunas:
+
+Código do Conjunto de Dados Georref (Esse código é o código da vigência, que eu te falei);
+
+Código Identificador da Entidade (ID interno que é gerado no momento da internalização do dado proveniente de órgão externo);
+
+Código de Descrição da Entidade (É o identificador próprio da entidade proveniente de órgão externo. Como no caso do CAR, o código do CAR);
+
+No atributo ""Texto do conteudo da Opração"" será concatenado todos os atributos da tabelas em especifico.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"SIG - Oracle";"AREA_PTEC_CTNO_ORG_EXNO";"AREA DE PROTECAO PERMANENTE ORGAO EXTERNO";"APP - 
+Área de Preservação Permanente
+
+APP é uma área protegida por lei, geralmente localizada em locais sensíveis do ponto de vista ambiental. O principal objetivo das APPs é proteger os recursos hídricos, o solo e a biodiversidade. De acordo com o Novo Código Florestal (Lei nº 12.651, de 2012), as APPs incluem:
+>> 
+Margens de rios, lagos e nascentes: Faixas de terra ao longo de corpos d'água que variam de 30 a 500 metros de largura, dependendo da largura do curso d'água.
+>> 
+Encostas íngremes: Áreas com declividade superior a 45 graus.
+>> 
+Topo de morros e montanhas: Áreas elevadas que necessitam de proteção especial.
+>> 
+Veredas: Áreas que contêm nascentes e cursos d'água intermitentes.
+
+
+As funções das APPs incluem:
+>> 
+Proteção de cursos d'água: Evitar assoreamento e poluição das águas.
+>> 
+Controle de erosão: Prevenir a erosão do solo.
+>> 
+Manutenção da biodiversidade: Proteger habitats de diversas espécies.";"Somente Físico";""
+"SIG - Oracle";"RSV_LGAL_ORG_EXNO";"RESERVA LEGAL ORGAO EXTERNO";"Reserva Legal
+
+
+Reserva Legal no contexto do Cadastro Ambiental Rural (CAR) é uma área dentro de uma propriedade rural que deve ser preservada para assegurar o uso sustentável dos recursos naturais. De acordo com o Novo Código Florestal (Lei nº 12.651, de 2012), a Reserva Legal deve corresponder a 20% da área total da propriedade, exceto em áreas da Amazônia Legal.
+
+
+A função da Reserva Legal inclui:
+
+>> 
+Conservação da biodiversidade: Proteção de fauna e flora nativas.
+
+>> Reabilitação ecológica: Auxílio na recuperação dos processos ecológicos.
+
+>> Uso econômico sustentável: Garantia do uso sustentável dos recursos naturais.
+
+
+Essa área deve ser delimitada por meio de um levantamento topográfico georreferenciado e inserida no CAR, que serve como um banco de dados para o controle, monitoramento e planejamento ambiental e econômico.";"Somente Físico";""
+"SIG - Oracle";"HST_LIB_AUTC_VLDC_BASE_EXNO";"Historico Liberação Automática da Validação de Base Externa";"Tratamento de Exceção com Dispensa de Conformidade - SIG Oracle - SSA 2025001638
+Atributo apresenta caracteristica genérica e origem externa ao BB.
+Atrubutos : CD_IDFR_REG_OGM e BL_ARQ_LIB_AUTC
+4.1 - Os objetos devem representar o negócio e não a base de dados desejada.
+6.4 - A chave primária deve conter somente os atributos necessários para garantir a unicidade da ocorrência.
+6.5 - A chave primária deve possuir somente atributos de aplicações do Banco do Brasil.
+10.1 - Deve estar na 1ª Forma Normal - Todos os valores de colunas em uma tabela devem ser atômicos. Concatenação ou repetição de atributos não são permitidos.
+ 
+*********************************************
+Histórico da Liberação Automática da Validação de Base Externa. Esta entidade irá armazenar o histórico da lieração automatica.
+
+
+Tabela origem: LIB_AUTC_VLDC_BASE_EXNO";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"SIG - Oracle";"ITEM_FNCV";"ITEM FINANCIAVEL";"RELACAO DOS ITENS PASSIVEIS DE FINANCIAMENTO EM OPERACOES DE CREDITO JUNTO AO BANCO DO BRASIL. PODEM SER PRODUTOS (AGROPECUARIOS OU NAO), SERVICOS, BENS, CAPITAL DE GIRO, OUTROS.
+
+
+
+NOME FISICO: DB2MCO.TMCO139";"Somente Lógico";""
+"SIG - Oracle";"LNH_OPR";"LINHA DE OPERAÇÕES ATIVAS";"LINHA DE OPERACOES ATIVAS - (A.C.: TMCO292)
+
+DB2MCO.TMCO185";"Somente Lógico";""
+"SIG - Oracle";"LIB_AUTC_VLDC_BASE_EXNO";"Liberação Automática da Validação de Base Externa";"Tratamento de Exceção com Dispensa de Conformidade - SIG Oracle - SSA 2025001638
+Atributo apresenta caracteristica genérica e origem externa ao BB.
+Atrubutos : CD_IDFR_REG_OGM e BL_ARQ_LIB_AUTC
+4.1 - Os objetos devem representar o negócio e não a base de dados desejada.
+6.4 - A chave primária deve conter somente os atributos necessários para garantir a unicidade da ocorrência.
+6.5 - A chave primária deve possuir somente atributos de aplicações do Banco do Brasil.
+10.1 - Deve estar na 1ª Forma Normal - Todos os valores de colunas em uma tabela devem ser atômicos. Concatenação ou repetição de atributos não são permitidos.
+ 
+*********************************************
+
+Essa entidade visa anexar arquivos destinados a justificar ocorrências de sobreposição já analisadas. Essas justificativas poderão ser reaproveitadas em análises futuras. Abaixo, apresentamos os cenários possíveis e as condições específicas de uso:
+
+
+Justificativa Geral para uma Unidade de Conservação Um documento poderá autorizar toda e qualquer sobreposição para uma unidade específica. Por exemplo, quando o documento justificar sobreposições entre o CAR e a Unidade de Conservação APA Ilhas e Várzeas do Rio Paraná, o fluxo da proposta não será bloqueado em relação a essa base. Contudo, sobreposições com qualquer outra base ou um registro diferente da unidade mencionada deverão bloquear o fluxo.
+
+
+
+Sobreposições Condicionadas a Linhas de Crédito ou Atividades É possível estabelecer restrições adicionais.
+
+ Por exemplo:
+Exemplo 1: Um documento poderá autorizar sobreposição para a linha de crédito ""Pronaf Custeio"" vinculada à Unidade de Conservação APA da Serra da Mantiqueira. Nesse caso, se a linha de crédito e a unidade de conservação coincidirem, o fluxo não será bloqueado. Entretanto, sobreposições com outras bases ou registros diferentes da unidade citada, mesmo para a mesma linha de crédito, bloquearão o fluxo.
+
+Exemplo 2: Um documento poderá autorizar sobreposição para a linha de crédito ""Pronaf Custeio"" e a atividade ""Bovinocultura"" na Unidade de Conservação APA Ibiúna. Assim, somente quando ambos os critérios forem atendidos, o fluxo não será bloqueado em relação à base indicada.
+
+
+Autorização Restrita a um Registro Específico Um documento poderá autorizar uma sobreposição limitada a um único CAR.
+ Por exemplo, o CAR XX-XXXXXX-XXXXXXXXXXX poderá justificar sobreposições exclusivamente com Florestas Públicas não Destinadas (FPND). Nesse caso, qualquer sobreposição do CAR especificado com FPND não bloqueará o fluxo, mas todas as demais sobreposições devem gerar bloqueios.
+Obs. Um documento pode ter validade determinada ou indeterminada. Portanto, caso a validade tenha sido alcançada, sua vigência deve cair automaticamente. Porém, caso ele tenha validade indeterminada, sua retirada de vigência somente ocorrerá caso ocorra determinação do gestor, o que justifica a tabela de histórico.
+
+Tabela de historico: HST_LIB_AUTC_VLDC_BASE_EXNO";"Lógico e Físico";""
+"SIG - Oracle";"MATA_OGNL_ORG_EXNO";"MATA ORIGINAL ORGAO EXTERNO";"Matas Originárias (Nativas)
+
+O QUE É?
+As bases selecionadas de matas nativas e corpos dágua são provenientes da coleção de mapas de uso e cobertura da terra do MapBiomas que monitora as transformações na cobertura e no uso da terra nos territórios e seus impactos.
+
+O QUE FAZ?
+As bases mencionadas tratam de catalogar toda a mata nativa e corpos dágua presentes no Brasil. Com base em ciência aberta e colaborativa, o MapBiomas possui uma plataforma que integra imagens de satélite, aprendizado de máquina e computação em nuvem. Todos os dados, mapas, métodos e códigos do MapBiomas são disponibilizados de forma pública e gratuita.
+
+PARA QUE SERVE?
+Os dados disponibilizados serão utilizados para definir se a gleba selecionada por um cliente condiz com o empreendimento declarado por ele para aquela área. Isso será realizado inicialmente na análise do Diagnóstico Geo Socioambiental em que o sistema identifica a(s) gleba(s) e o(s) imóvel(is) financiado(s) e cruza com as bases de dados geográficas exigidas pelo BACEN e pelas políticas de sustentabilidade do BB, gerando as ocorrências que auxiliam na análise da(s) proposta(s) de operação(ões) rural(is) quanto ao aceite da contratação.
+Os dados são disponibilizados são geometrias do tipo polígono em formato shapefile e são manipulados e consolidados pela área gestora do Banco do Brasil.
+
+
+
+Nota AD: Informações recebidas de órgãos externos, via arquivos,  e, portanto, não sofrerão validação.
+Esta tabela é provisória. O objeto neste momento é reunir e consultar informações (através das ferramentas de geoprocessamento Arcgis e Qgis) para, oportunamente estruturá-las em tabelas relacionais para as devidas análises.";"Somente Físico";""
+"SIG - Oracle";"UND_HDRC_ORG_EXNO";"UNIDADE HIDRICA ORGAO EXTERNO";"Unidades Hídricas (Corpos D'água)
+
+O QUE É?
+As bases selecionadas de corpos dágua são provenientes da coleção de mapas de uso e cobertura da terra do MapBiomas que monitora as transformações na cobertura e no uso da terra nos territórios e seus impactos.
+
+O QUE FAZ?
+As bases mencionadas tratam de catalogar toda a mata nativa e corpos dágua presentes no Brasil. Com base em ciência aberta e colaborativa, o MapBiomas possui uma plataforma que integra imagens de satélite, aprendizado de máquina e computação em nuvem. Todos os dados, mapas, métodos e códigos do MapBiomas são disponibilizados de forma pública e gratuita.
+
+PARA QUE SERVE?
+Os dados disponibilizados serão utilizados para definir se a gleba selecionada por um cliente condiz com o empreendimento declarado por ele para aquela área. Isso será realizado inicialmente na análise do Diagnóstico Geo Socioambiental em que o sistema identifica a(s) gleba(s) e o(s) imóvel(is) financiado(s) e cruza com as bases de dados geográficas exigidas pelo BACEN e pelas políticas de sustentabilidade do BB, gerando as ocorrências que auxiliam na análise da(s) proposta(s) de operação(ões) rural(is) quanto ao aceite da contratação.
+Os dados são disponibilizados são geometrias do tipo polígono em formato shapefile e são manipulados e consolidados pela área gestora do Banco do Brasil.
+
+
+
+Nota AD: Informações recebidas de órgãos externos, via arquivos,  e, portanto, não sofrerão validação.
+Esta tabela é provisória. O objeto neste momento é reunir e consultar informações (através das ferramentas de geoprocessamento Arcgis e Qgis) para, oportunamente estruturá-las em tabelas relacionais para as devidas análises.";"Somente Físico";""
+"SIG - Oracle";"AREA_EBGD_ICMB_ORG_EXNO";"Área Embargada ICMBIO Órgão Externo";"Representa as áreas embargadas que foram sinalizadas pelo ICMBio sobre áreas que são impeditivas ou de alertas sobre a necessidade de efetuar negócios de crédito pelos clientes. Tanto o IBGE quanto o ICMBio elegem áreas de interesse ambiental e selecionam as áreas de abrangencia no território nacional, porém são órgao que trabalham complementar pra manter a flora, fauna e conservação do solo. Nesse cenário, ambos os órgãos colaboram com o mapeamento de área que devem seguir a conservação, como são bases semelhantes e que podem manter suas próprias características, a base também é semelhante por questões de padrões governamentais. Desse modo, essa tabela é semelhante a AREA_EBGD_ORG_EXNO, porém seus dados (conteúdos) podem ser diferentes, como as ferramentas de processamento de dados geospacial (Arcgis e Qgis) tem limitação de apresentar mais de dois conjunto de área de sobreposição, não é possível unificar as tabelas e manter mais de dois conjunto de dados ativos.
+
+O QUE É?
+O manejo irregular de ambientes naturais pode causar danos irreparáveis à fauna e flora, especialmente em biomas protegidos exatamente por suas características únicas. O desmatamento não autorizado, a caça sem licença, a poluição danosa ao ambiente e à saúde humana são violações que não são solucionadas apenas com a aplicação de multas aos infratores. Importante lembrar que, mais que penalizar, o objetivo do administração pública é a proteção do meio ambiente.
+O embargo é uma sanção aplicada pela Administração, através do órgão ambiental, que tem por objetivo propiciar a regeneração do meio ambiente e dar viabilidade à recuperação da área degradada, quando ocorre em áreas de proteção permanente (APP), matas nativas ou em áreas de reserva legal. Além de uma penalidade, o embargo também é medida preventiva a ser aplicada pelo agente do órgão ambiental, com os mesmos fins. Em ambos os casos, penalidade ou prevenção, deve se restringir exclusivamente ao local onde foi verificada a prática do ilícito.
+
+O QUE FAZ?
+Os dados geográficos de áreas embargadas do território nacional brasileiro podem ser apresentados em mapas com suas respectivas coordenadas geográficas, e serão representados por polígonos que indicaram as áreas embargadas por órgãos ambientais no país.
+Esses dados quando apresentados em formato de mapa identifica e cartografa áreas embargadas pelo ICMBIO no Brasil. Reunindo os mais variados tipos de embargos em áreas no país e, dessa forma, podendo disponibilizar características que venham influir nas possibilidades de crédito para o produtor rural.
+
+PARA QUE SERVE?
+O Banco do Brasil armazenará os dados de áreas embargadas para que, futuramente utilize em solução tecnológica que posssua funcionalidades de Sistema de Informação Geográfica (SIG) para realização de análises espaciais objetivando validar solicitações de contratações de operações e custeio agrícola e investimentos que possuam informações das coordenadas geodésicas das áreas (glebas) para serem financiadas, podendo, por exemplo, emitir certificados ambientais para aqueles que não comprarem produtos agrícolas oriundos de áreas embargadas ambientalmente, ou mesmo não fornecer crédito para produtores que possuem áreas embargadas.
+
+Exemplo:
+1-Condominio Porto Lagoa
+2-ASSENTAMENTO BOM JESUS III
+3-FAZENDA CHAPADINHA - DIANOPOLIS - TO
+4-FAZENDA SUMAUMA
+5-Sitio Mocoto
+6-COL BOA VISTA
+7-CAMPO BELO DO SUL
+
+
+Nota AD:  Informações recebidas de órgãos externos, via arquivos,  e, portanto, não sofrerão validação.
+Esta tabela é provisória. O objeto neste momento é reunir e consultar informações (através das ferramentas de geoprocessamento Arcgis e Qgis) para, oportunamente estruturá-las em tabelas relacionais para as devidas análises.";"Somente Físico";""
+"SIG - Oracle";"AREA_DMTT_INST_NAC_PSQ_ESPA_ORG_EXNO";"AREA DESMATAMENTO INSTITUTO NACIONAL PESQUISA ESPACIAL ORGAO EXTERNO";"Base MMA  PRODES desmatamento x CAR
+ 
+
+
+O QUE É?
+
+Base disponibilizada pelo Ministério do Meio Ambiente e Mudança do Clima (MMA) que deve ser utilizada para atender novas demandas do Manual de Crédito Rural (MCR) Resolução CMN nº 5.193/2024.
+ 
+
+
+O QUE FAZ?
+
+O MMA monitora junto a base do PRODES desmatamento quais CARs possuem histórico de supressão de vegetação a partir de 31 de julho de 2019. Esse CAR fica impedido de contratar operações rurais salvo apresentação de documentos adequados estipulados no MCR. Medida auxilia na disponibilidade de crédito sustentável.
+
+
+ 
+PARA QUE SERVE?
+
+A utilização da Base irá mitigar o crédito em empreendimentos problemáticos e torna as atuações do banco mais sustentáveis. O cumprimento com as novas demandas do MCR é um esforço de grande proporção que caracteriza cada vez mais o Banco como parceiro do meio ambiente. O impedimento condiciona o mutuário a demonstrar que o imóvel de localização está devidamente adequado quanto a supressão vegetal auxiliando o país quanto a sustentabilidade.";"Somente Físico";""
+"SIG - Oracle";"AREA_DNVL_IMV_RRL_ORG_EXNO";"AREA DESNIVEL IMOVEL RURAL ORGAO EXTERNO";"A Base de declividade
+
+O QUE É?
+A Base de declividade traz informação em percentual sobre a inclinação de uma superfície e ela é essencial para determinar a possibilidade de financiamento de um empreendimento no imóvel rural.
+
+O QUE FAZ?
+Base informa a inclinação do imóvel rural e ajuda a determinar se localização é própria para o empreendimento rural que cliente informa no procedimento de tomada de crédito rural.
+
+PARA QUE SERVE?
+A Resolução 5.267 de 28/11/2025 traz consigo várias determinações que responsabilizam as instituições financeiras quanto a verificação do empreendimento que será realizado na tomada de crédito rural. A base de declividade é fundamental para atender esta demanda pois determina se um empreendimento pode ser realizado na gleba destacada pelo proponente.";"Somente Físico";""
+"SIG - Oracle";"UTZO_SOLO_ORG_EXNO";"UTILIZACAO SOLO ORGAO EXTERNO";"O QUE É?
+A Base de Uso do Solo identifica como está sendo utilizada a superfície terrestre, informando a atividade desenvolvida ou outras formas de ocupação do solo.
+
+O QUE FAZ?
+Detectar o uso do solo é fundamental para diagnosticar e monitorar a utilização devida do solo, sendo possível bloquear financiamentos inconsistentes. Além disso, é possível acompanhar mudanças que são fundamentais para o monitoramento e fiscalização.
+
+PARA QUE SERVE?
+A Resolução 5.267 de 28/11/2025 traz consigo várias determinações que responsabilizam as instituições financeiras quanto a verificação do empreendimento que será realizado na tomada de crédito rural. A base de uso do solo é fundamental para atender esta demanda pois determina se um empreendimento pode ser realizado na gleba destacada pelo proponente.";"Somente Físico";""
+"SIG - Oracle";"BFT_ORG_EXNO";"BENFEITORIA ORGAO EXTERNO";"O QUE É?
+A Base de Benfeitoria permite identificar uma construção, benfeitoria ou servidão, onde há limitações para alocação de uma gleba.
+
+O QUE FAZ?
+Ao identificar uma construção, benfeitoria ou servidão é possível determinar qual utilização será desenvolvida nesta área, auxiliando no devido uso do solo.
+
+PARA QUE SERVE?
+A Resolução 5.267 de 28/11/2025 traz consigo várias determinações que responsabilizam as instituições financeiras quanto a verificação do empreendimento que será realizado na tomada de crédito rural. A base de benfeitoria é fundamental para atender esta demanda pois determina se um empreendimento pode ser realizado na gleba destacada pelo proponente.";"Somente Físico";""
+"SIG - Oracle";"DMTT_INST_NAC_PSQ_ESPA_ORG_EXNO";"DESMATAMENTO INSTITUTO NACIONAL PESQUISA ESPACIAL ORGAO EXTERNO";"O QUE É?
+A Base do PRODES INPE possui informações e geometrias da área de desmatamento identificada pelo PRODES (INPE)
+
+O QUE FAZ?
+Complementa as informações da Base PRODES CAR que possui dados de geométricos dos CARs irregulares. Esta base do PRODES INPE possui geometrias do desmatamento e ajuda a verificar estas áreas nos imoveis rurais.
+
+PARA QUE SERVE?
+Para cumprir com as demandas do Banco Central - Resolução 5.193, é necessário considerarmos a Base disponibilizada pelo Ministério do Meio Ambiente que estuda a Base de desmatamento do PRODES frente aos CARs do SICAR. A base com as geometrias do desmatamento é essencial para complementar o estudo pois serão utilizadas quando mutuários apresentar documentos  presentes na Resolução que podem liberar o imóvel rural para condução de operações.";"Somente Físico";""
+"SIG - Oracle";"ELM_ITE_OPR";"Elemento de Integração Operação";"Código identificador unico da operação IIB no sistema SIG.
+
+Define uma função de negócio implementada no back-end e exposta a sistemas terceiros através da arquitetura de integração.
+
+Origem: DB2CTL.ELM_ITE_OPR";"Somente Lógico";""
+"SIG - Oracle";"PRPT";"Proposta";"PROPOSTA DE TRANSAÇÃO DE EMPRÉSTIMO OU FINANCIAMENTO (OPERAÇÃO DE CRÉDITO) FEITA AO BANCO DO BRASIL POR SEUS CLIENTES.
+
+
+Origem: DB2COP.TCOP183";"Somente Lógico";""
+"SIG - Oracle";"RTRM_PRCT_CAR_BASE_EXNO";"Rastreamento de Processamento de Cadastro Ambiental Rural e Base Externa";"Tabela responsável por armazenar o controle em logs do processamento de verificações geográficas entre objetos espaciais de CAR (Cadastro Ambiental Rural) frente a objetos espaciais de diferentes tipos de bases cartográficas externas.
+
+Armazena os  registros dos diferentes estados de um geoprocessamento assíncrono.
+
+
+O SIG faz uma série de verificações geográficas antes de uma proposta de crédito rural virar uma operação de crédito rural. 
+Basicamente aqui nós estamos verificando se a terra a qual está se destinando o empréstimo do BB vai ter algum tipo de invasão ilegal à áreas de preservação.
+ 
+
+Esses processamentos geográficos são muito pesados, e tivemos a necessidade de fazer eles de forma assíncrona. E para melhorar os processos de auditoria dessas verificações, que são frequentes, vamos passar a persistir em banco de dados os registros das etapas desse geoprocessamento assíncrono.  
+ 
+
+
+
+AD: Funcionará como um registro de acompanhamento (""log"") dos processamentos geográficos realizados para validar ambientalmente uma proposta de crédito rural, permitindo controle, rastreabilidade e auditoria do processo.";"Lógico e Físico";""
+"SIG - Oracle";"TIP_ERRO_CAR_EXNO";"Tipo de Erro de Processamento de Cadastro Ambiental Rural e Base Externa";"Esta tabela de domínio descreve, dentro da gama de erros mapeados, quais foram as causas de erro responsáveis pelo fluxo de desvio de erro durante o geoprocessamento.
+
+
+EXEMPLO
+101 -> ""Registro de car não encontrado para a data da proposta.""
+102 -> ""Código de base externa inválido.""
+501 -> ""Erro de thread durante o geoprocessamento.""
+503 -> ""Erro no SIG durante consulta de sobreposições no banco de dados.""";"Somente Lógico";""

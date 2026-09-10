@@ -46,3 +46,13 @@ export/
 
 # catalogo em cache local (dado do usuario, revela estrutura dos schemas)
 catalogo/
+
+# ---------------------------------------------------------------
+# METADADOS
+# Os CSVs do dicionario de dados sao versionados: sao ~2 MB de texto,
+# e sem eles a plataforma perde as descricoes em qualquer maquina que
+# nao seja esta. Os .erwin sao binario proprietario do erwin Data
+# Modeler, 33 MB, e nenhum codigo daqui os le - ficam na pasta, fora
+# do repositorio.
+# ---------------------------------------------------------------
+*.erwin

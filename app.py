@@ -15,7 +15,7 @@ import pandas as pd
 import saspy
 import streamlit as st
 
-from nucleo import arquivos, cache, catalogo, executor, libnames, parametros, servidores
+from nucleo import arquivos, cache, catalogo, executor, libnames, metadados, parametros, servidores
 from nucleo import modelo as mod
 from nucleo.consulta import (
     Filtro,
@@ -269,6 +269,89 @@ def _alternar(chave: str) -> None:
     st.session_state[chave] = not st.session_state.get(chave, False)
 
 
+@st.cache_data(show_spinner=False)
+def _dicionario() -> pd.DataFrame:
+    """
+    O acervo de metadados, lido uma vez por sessao.
+
+    Sao cerca de 6 mil verbetes em CSV; reler a cada interacao da tela
+    seria desperdicio. Como a pasta e alimentada a mao, quem acrescentar
+    um arquivo precisa recarregar a pagina para ve-lo.
+    """
+    return metadados.carregar()
+
+
+def _busca_no_dicionario(termo: str) -> None:
+    """
+    Segunda metade da busca: o dicionario de dados.
+
+    A busca do cache so alcanca o que ja foi lido do servidor. Esta
+    alcanca tudo que tem verbete, inclusive library que ninguem abriu
+    ainda - e procura por assunto, nao por nome, que e como se procura
+    quando nao se sabe o nome.
+    """
+    acervo = _dicionario()
+
+    if acervo.empty:
+        return
+
+    achados = metadados.buscar(acervo, termo)
+
+    st.caption(
+        f"**Dicionário de dados** · {len(achados)} resultados "
+        f"em {len(acervo)} verbetes"
+    )
+
+    if achados.empty:
+        st.caption(
+            ":grey[Nada no dicionário. O acervo é parcial — cobre os modelos "
+            "já obtidos, não todas as libraries.]"
+        )
+        return
+
+    st.dataframe(
+        achados[["libref", "tabela", "entidade", "descricao", "modelo"]],
+        use_container_width=True,
+        hide_index=True,
+        column_config={
+            "descricao": st.column_config.TextColumn("descrição", width="large"),
+        },
+    )
+
+
+def _verbete(libref: str, tabela: str) -> None:
+    """Entidade e descricao da tabela aberta, quando existem."""
+    achados = metadados.da_tabela(_dicionario(), libref, tabela)
+
+    if achados.empty:
+        return
+
+    primeiro = achados.iloc[0]
+
+    if primeiro["confianca"] == "exato":
+        st.caption(f"**{primeiro['entidade']}**")
+        if primeiro["descricao"]:
+            st.caption(f":grey[{primeiro['descricao']}]")
+    else:
+        # Verbete que nao e desta tabela com certeza. Dizer de onde veio e
+        # essencial: um homonimo em outro schema descreve outra coisa, e
+        # apresenta-lo como se fosse desta tabela seria pior do que calar.
+        st.caption(
+            f"**{primeiro['entidade']}** "
+            f":grey[— do modelo {primeiro['modelo']} ({primeiro['confianca']})]"
+        )
+        if primeiro["descricao"]:
+            st.caption(f":grey[{primeiro['descricao']}]")
+
+    if len(achados) > 1:
+        with st.expander(f"Outros {len(achados) - 1} verbetes com esse nome"):
+            st.dataframe(
+                achados[["modelo", "libref", "tabela", "entidade", "descricao", "confianca"]],
+                use_container_width=True,
+                hide_index=True,
+            )
+
+
 def _aba_dados(sas) -> None:
     servidor = st.session_state.get("servidor", "")
     librefs = _librefs_atribuidas(st.session_state.get("relatorio", pd.DataFrame()))
@@ -297,7 +380,7 @@ def _aba_dados(sas) -> None:
 
     termo = b3.text_input(
         "Buscar",
-        placeholder="Buscar coluna ou rótulo no que já foi lido",
+        placeholder="Buscar por coluna, tabela ou assunto",
         label_visibility="collapsed",
     )
 
@@ -318,6 +401,8 @@ def _aba_dados(sas) -> None:
                 "Nada encontrado no que já foi lido. Isso não prova que não existe — "
                 "abra a library onde suspeita que esteja."
             )
+
+        _busca_no_dicionario(termo)
 
         st.divider()
 
@@ -416,6 +501,8 @@ def _aba_dados(sas) -> None:
 def _detalhe(sas, servidor: str, libref: str, tabela: str) -> None:
     """Painel direito: colunas, filtros, volume e extração."""
     st.markdown(f"##### `{libref}.` **{tabela}**")
+
+    _verbete(libref, tabela)
 
     guardado = cache.ler(servidor, "colunas", f"{libref}.{tabela}") if servidor else None
 

@@ -1,0 +1,326 @@
+﻿Modelo;Tabela;Entidade;Descrição;Tipo Visão;Propriedades Adicionais
+"MST";"AGPT_UOR_BB";"Agrupamento de Unidade Organizacional do Banco do Brasil";"Representa os Grupos de Unidades Organizacionais formados por seu Tipo e Natureza.
+
+Ex.:
+UOR: 000443
+Tipo Agrup: Alto Potencial
+Natureza Agrup: Agrup Fixo
+
+UOR: 000624
+Tipo Agrup: Básico e Poupador
+Natureza Agrup: Agrup Transitório";"Lógico e Físico";""
+"MST";"AUTZ_FCN_UOR_ACTB";"Autorização de Funcionamento da Unidade Organizacional do Banco do Brasil com Autonomia Contábil";"Representa a autorização (outorga) que o BACEN concede ao Banco do Brasil para a instalação de uma Unidade Organizacional do BB com autonomia contábil em determinado Município brasileiro. A partir da data da autorização, o BB tem 360 dias para abri-la ao público.
+Ex.:
+""Autorização (outorga) de instalação de uma Unidade Organizacional do BB com autonomia contábil no município de São Tomás de Aquino (MG)"" etc.";"Lógico e Físico";""
+"MST";"CNPJ_BASE";"CNPJ Base";"Representa a Base do Cadastro Nacional de Pessoa Jurídica da Secretaria de Receita Federal (oriunda do sistema MCI).
+Ex.:
+00.000.000/0001-91 (CNPJ do BB).";"Somente Lógico";""
+"MST";"CCMP_UOR_ACTB";"Camara de Compensação  da Unidade Organizacional com Autonomia Contábil";"Representa as Câmaras de Compensação das quais as Unidades Organizacionais do BB com Autonomia Contábil participam.
+
+Ex.:
+""Manaus"",
+""Salvador"", 
+""Eirunepe"" etc.";"Lógico e Físico";""
+"MST";"CRCT_ATDT_UOR_BB";"Característica do Atendimento Telefônico da Unidade Organizacional do Banco do Brasil";"Representa a característica que a UOR terá com relação ao sistema ATA (Atendimento Telefônico das Agências integrado ao atendimento da CABB).
+
+Exemplo:  1 - Não participa
+                2 - Participa parcialmente
+                3 - Participa integralmente";"Lógico e Físico";""
+"MST";"CNSO_UOR";"Consolidação de Unidade Organizacional";"*************************************************************
+Tratamento de exceção - SSA 129666
+*************************************************************
+
+
+A tabela tem por finalidade armazenar os dados consolidados de dependências próprias do Banco do Brasil para agilizar respostas às consultas, que serão imprescindíveis ao Item ""Dependências Próprias,"" na solução do OPEN BANKING. 
+
+Além de informações do MST/UOR, a tabela também consolida algumas informações do sistema CMB - dados relacionados a serviços oferecidos - e ARG - dados relacionados a endereço.";"Somente Físico";"TABELA REPLICADA: D"
+"MST";"DVS_ESTG_UOR_BB";"Divisão Estratégica da Unidade Organizacional do Banco do Brasil";"Representa estruturas (Pilares Negociais) orientadas para mercados e responsáveis pela gestão de clientes, produtos e canais de atendimento das Unidades Organizacionais do Banco do Brasil (conceito definido pela ECBB-OGN 2009-2013).
+
+As divisões estratégicas se dividem em:
+
+01. ATUAÇÃO NO PAÍS
+
+a) VAREJO: Unidades Organizacionais do Banco do Brasil que prestam serviços financeiros aos clientes pertencentes aos seguintes segmentos de mercado: Alta Renda (PF Private), Alta Renda (PF Estilo), Exclusivo PF, Preferencial PF, Menor Renda PF, Microempreendedores (PF e PJ), Não-correntistas (PF e PJ), Microempresas, Pequenas Empresas, Cooperativas Rurais, Cooperativas Urbanas;
+
+b) ATACADO: Unidades Organizacionais do Banco do Brasil que prestam serviços financeiros aos clientes pertencentes aos seguintes segmentos de mercado: Médias Empresas, Grandes Empresas, Corporate, Investidores Institucionais, Instituições Financeiras;
+
+c) GOVERNO: Unidades Organizacionais do Banco do Brasil que prestam serviços financeiros aos clientes pertencentes aos seguintes segmentos de mercado: Executivo Federal, Executivo Estadual, Executivo Municipal, Judiciário, Legislativo.
+
+02. ATUAÇÃO NO EXTERIOR
+
+a) VAREJO: Unidades Organizacionais do Banco do Brasil que prestam serviços financeiros aos clientes pertencentes aos seguintes segmentos de mercado: Alta Renda (PF Private), Alta Renda (PF Estilo), Correntistas, Não-correntistas;
+
+b) ATACADO: Unidades Organizacionais do Banco do Brasil que prestam serviços financeiros aos clientes pertencentes aos seguintes segmentos de mercado: Grandes, Corporate, Investidores Institucionais, Instituições Financeiras.
+
+Ex.:
+
+UOR BB: 15148 - Agência Presidente Vargas
+Divisão Estratégica: VAREJO
+
+UOR BB: 19943 - Superintendência Comercial IV
+Divisão Estratégica: ATACADO
+
+UOR BB: 10506 - Agência Setor Público São Paulo
+Divisão Estratégica: GOVERNO";"Lógico e Físico";""
+"MST";"EST_AUTZ_FCN_UOR";"Estado da Autorização de Funcionamento de Unidade Organizacional";"Representa os possíveis estados em que uma Autorização de Instalação (outorga) pode se encontrar.
+Ex.:
+
+""Disponível"" (Autorização de instalação que ainda não foi vinculada à uma Unidade Organizacional do BB com autonomia contábil. Neste caso, o prazo de 360 dias para encerramento da Autorização de Instalação continua diminuindo.),
+
+""Vincenda"" (Autorização de instalação atribuída à determinada Unidade Organizacional do BB com autonomia contábil cujo Estado ainda não está ""Em Funcionamento"". Neste caso, o prazo de 360 dias para encerramento da Autorização de instalação continua diminuindo, até que a Unidade tenha seu Estado alterado para ""Em funcionamento"" ou a Data de Vencimento da Autorização de instalação expire),
+
+""Vencida"" (Autorização de instalação cuja Data de Vencimento expirou. Neste caso, o gestor deverá solicitar nova Autorização de instalação ao BACEN),
+
+""Utilizada"" (Autorização de instalação atribuída à determinada Unidade Organizacional do BB com autonomia contábil cujo Estado está ""Em Funcionamento"" (a Unidade está aberta ao público). Neste caso, o prazo de 360 dias para encerramento da Autorização de instalação deixa de existir).";"Lógico e Físico";""
+"MST";"HST_AUTZ_FCN_ACTB";"Histórico da Autorização de Funcionamento da Unidade Organizacional do Banco do Brasil com Autonomia Contábil";"Representa o histórico das atualizações na autorização (outorga) que o BACEN concede ao Banco do Brasil para a instalação de uma Unidade Organizacional do BB com autonomia contábil em determinado Município brasileiro. A partir da data da autorização, o BB tem 360 dias para abri-la ao público.
+Ex.:
+""Autorização (outorga) de instalação de uma Unidade Organizacional do BB com autonomia contábil no município de São Tomás de Aquino (MG)"" etc.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"MST";"HST_CCMP_UOR_ACTB";"Histórico da Camara de Compensação  da Unidade Organizacional com Autonomia Contábil";"Representa o histórico das alterações efetuadas nas Câmaras de Compensação das quais as Unidades Organizacionais do BB com Autonomia Contábil participam.
+
+Ex.:
+""Manaus"",
+""Salvador"", 
+""Eirunepe"" etc.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"MST";"HST_CRCT_ATDT_BB";"Histórico da Característica do Atendimento Telefônico da Unidade Organizacional do Banco do Brasil";"Representa o histórico das características que a UOR terá com relação ao sistema ATA (Atendimento Telefônico das Agências integrado ao atendimento da CABB).
+
+Exemplo:  1 - Não participa
+                2 - Participa parcialmente
+                3 - Participa integralmente";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"MST";"HST_DVS_ESTG_UOR";"Histórico da Divisão Estratégica da Unidade Organizacional do Banco do Brasil";"Representa histórico das alterações nas estruturas (Pilares Negociais) orientadas para mercados e responsáveis pela gestão de clientes, produtos e canais de atendimento das Unidades Organizacionais do Banco do Brasil (conceito definido pela ECBB-OGN 2009-2013).
+
+As divisões estratégicas se dividem em:
+
+01. ATUAÇÃO NO PAÍS
+
+a) VAREJO: Unidades Organizacionais do Banco do Brasil que prestam serviços financeiros aos clientes pertencentes aos seguintes segmentos de mercado: Alta Renda (PF Private), Alta Renda (PF Estilo), Exclusivo PF, Preferencial PF, Menor Renda PF, Microempreendedores (PF e PJ), Não-correntistas (PF e PJ), Microempresas, Pequenas Empresas, Cooperativas Rurais, Cooperativas Urbanas;
+
+b) ATACADO: Unidades Organizacionais do Banco do Brasil que prestam serviços financeiros aos clientes pertencentes aos seguintes segmentos de mercado: Médias Empresas, Grandes Empresas, Corporate, Investidores Institucionais, Instituições Financeiras;
+
+c) GOVERNO: Unidades Organizacionais do Banco do Brasil que prestam serviços financeiros aos clientes pertencentes aos seguintes segmentos de mercado: Executivo Federal, Executivo Estadual, Executivo Municipal, Judiciário, Legislativo.
+
+02. ATUAÇÃO NO EXTERIOR
+
+a) VAREJO: Unidades Organizacionais do Banco do Brasil que prestam serviços financeiros aos clientes pertencentes aos seguintes segmentos de mercado: Alta Renda (PF Private), Alta Renda (PF Estilo), Correntistas, Não-correntistas;
+
+b) ATACADO: Unidades Organizacionais do Banco do Brasil que prestam serviços financeiros aos clientes pertencentes aos seguintes segmentos de mercado: Grandes, Corporate, Investidores Institucionais, Instituições Financeiras.
+
+Ex.:
+
+UOR BB: 15148 - Agência Presidente Vargas
+Divisão Estratégica: VAREJO
+
+UOR BB: 19943 - Superintendência Comercial IV
+Divisão Estratégica: ATACADO
+
+UOR BB: 10506 - Agência Setor Público São Paulo
+Divisão Estratégica: GOVERNO";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"MST";"HST_NTZ_AGPT_UOR";"Histórico da Natureza de Agrupamento de Unidade Organizacional do Banco do Brasil";"Representa o histórico das alterações realizadas nas Naturezas que os Tipos de Agrupamentos podem ter.
+
+Ex.:
+""Agrupamento Fixo"", 
+""Agrupamento Transitório"" etc.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"MST";"HST_UOR_BB_ACTB";"Histórico da Unidade Organizacional do Banco do Brasil com Autonomia Contábil";"Representa o histórico das alterações efetuadas nas Unidades Organizacionais do Banco do Brasil que possuem Autonomia Contábil.
+Ex.:
+""Agência Asa Norte"",
+""CSO Processamento Brasília"",
+""Agência Assunção-Paraguai"",
+etc.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"MST";"HST_AGPT_UOR_BB";"Histórico de Agrupamento de Unidade Organizacional do Banco do Brasil";"Representa o histórico das alterações realizadas nos Grupos de Unidades Organizacionais por Tipo e Natureza.
+
+Ex.:
+UOR: 000443
+Tipo Agrup: Alto Potencial
+Natureza Agrup: Agrup Fixo
+
+UOR: 000624
+Tipo Agrup: Básico e Poupador
+Natureza Agrup: Agrup Transitório";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"MST";"HST_TIP_AGPT_UOR";"Histórico de Tipo de Agrupamento de Unidade Organizacional do Banco do Brasil";"Representa o histórico das alterações efetuadas nos Tipos nos quais as Unidades Organizacionais do Banco do Brasil podem ser agrupadas.
+
+Ex.:
+""Potencial"", 
+""Estruturado"", 
+""Concentrado"", 
+""Mercado Dinâmico"" etc.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"MST";"HST_UOR_BB";"Histórico de Unidade Organizacional do Banco do Brasil";"Representa o histórico da manutenção feita nas Unidades Organizacionais do Banco do Brasil.
+
+Observação: A identificação de uma UOR com Autonomia Contábil é feita pelo Perfil do Item da Arquitetura Organizacional (oriundo do sistema IOR).
+
+Ex.:
+""Agência Asa Norte"", ""Diretoria de Distribuição e Canais de Varejo"" etc.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"MST";"HST_EST_AUTZ_FCN";"Histórico do Estado da Autorização de Funcionamento de Unidade Organizacional";"Representa o histórico das alterações efetuadas nos estados em que uma Autorização de Instalação (outorga) pode se encontrar.
+Ex.:
+
+""Disponível"" (Autorização de instalação que ainda não foi vinculada à uma Unidade Organizacional do BB com autonomia contábil. Neste caso, o prazo de 360 dias para encerramento da Autorização de Instalação continua diminuindo.),
+
+""Vincenda"" (Autorização de instalação atribuída à determinada Unidade Organizacional do BB com autonomia contábil cujo Estado ainda não está ""Em Funcionamento"". Neste caso, o prazo de 360 dias para encerramento da Autorização de instalação continua diminuindo, até que a Unidade tenha seu Estado alterado para ""Em funcionamento"" ou a Data de Vencimento da Autorização de instalação expire),
+
+""Vencida"" (Autorização de instalação cuja Data de Vencimento expirou. Neste caso, o gestor deverá solicitar nova Autorização de instalação ao BACEN),
+
+""Utilizada"" (Autorização de instalação atribuída à determinada Unidade Organizacional do BB com autonomia contábil cujo Estado está ""Em Funcionamento"" (a Unidade está aberta ao público). Neste caso, o prazo de 360 dias para encerramento da Autorização de instalação deixa de existir).";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"MST";"HST_NVL_UOR_BB";"Histórico do Nível da Unidade Organizacional do Banco do Brasil";"Representa histórico das alterações nos níveis de uma Unidade Organizacional, que representa o instrumento de gestão da Rede que agrupa e ordena Unidades Organizacionais do BB a partir de volumes de negócios, potencial de mercado, eficiência na utilização dos recursos, número de funcionários subordinados, entre outros.
+Ex.:
+""Nível I"", ""Nível II"", ""Nível III"", ""Nível IV"", ""Nível V"", ""Nível Especial"".";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"MST";"HST_PRFL_UOR_ACTB";"Histórico do Perfil da Unidade Organizacional do Banco do Brasil com Autonomia Contábil";"Representa o histórico das alterações efetuadas no perfil das Unidades Organizacionais do BB Com Autonomia Contábil, de acordo com o tipo de cliente atendido por elas.
+
+Ex.:
+""Pessoas Físicas"", 
+""Pessoas Jurídicas"", 
+""Governo"", 
+""Pessoas Físicas e Jurídicas"" etc.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"MST";"HST_TIP_PRTC_CPSO";"Histórico do Tipo de Participação em Sistema de Compensação";"Representa o histórico das alterações realizadas nas formas como uma Unidade Organizacional do BB com autonomia contábil pode participar do sistema de compensação.
+
+Ex.:
+""Participa de Sistema Local"", 
+""Executa Sistema Local"", 
+""Participa de Sistema Integrado"" etc.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"MST";"JST_ATL_AUTZ_FCN";"Justificativa de Atualização de Autorização de Funcionamento";"Representa as informações que justificam as atualizações das Autorizações de Instalação (outorgas) das Unidades Organizacionais do Banco do Brasil com Autonomia Contábil.
+Ex.:
+Código do Município: 86900 (São Paulo-SP)
+Número da Autorização: 001
+Timestamp da Atualização: 25-02-2010-17.55.27.000000
+Tipo de Documento: 001 (Nota técnica)
+Código do Documento: 2010/003
+Data de Registro do Documento: 01.02.2010
+Data do Despacho do Documento: 20.02.2010
+Justificativa: 
+Autorização de Instalação concedida pelo BACEN para criação de uma Unidade Organizacional do Banco do Brasil com Autonomia Contábil no município de São Paulo.";"Lógico e Físico";""
+"MST";"NTZ_AGPT_UOR_BB";"Natureza do Agrupamento de Unidade Organizacional do Banco do Brasil";"Representa as Naturezas que os Tipos de Agrupamentos podem ter.
+
+Ex.:
+""Agrupamento Fixo"", 
+""Agrupamento Transitório"" etc.";"Lógico e Físico";""
+"MST";"NVL_UOR_BB";"Nível da Unidade Organizacional do Banco do Brasil";"Representa o instrumento de gestão da Rede que agrupa e ordena Unidades Organizacionais do BB a partir de volumes de negócios, potencial de mercado, eficiência na utilização dos recursos e número de funcionários subordinados, entre outros.
+Ex.:
+""Nível I"", ""Nível II"", ""Nível III"", ""Nível IV"", ""Nível V"", ""Nível Especial"".";"Lógico e Físico";""
+"MST";"PRFL_UOR_ACTB";"Perfil da Unidade Organizacional do Banco do Brasil com Autonomia Contábil";"Representa o perfil das Unidades Organizacionais do BB Com Autonomia Contábil, de acordo com o tipo de cliente atendido por elas.
+
+Ex.:
+""Pessoas Físicas"", 
+""Pessoas Jurídicas"", 
+""Governo"", 
+""Pessoas Físicas e Jurídicas"" etc.";"Lógico e Físico";""
+"MST";"SLCT_ATL";"Solicitação de Atualização";"Representa temporariamente as solicitações de atualizações dos relacionamentos de Unidades Organizacionais. Quando houver a aprovação da solicitação (segunda chave diferente do solicitante) a alteração no registro será efetivada e posteriormente deletado em cascata.
+Origem: Sistema UOR";"Somente Lógico";""
+"MST";"SLCT_ATL_AGPT";"Solicitação de Atualização de Agrupamento de Unidade Organizacional do Banco do Brasil";"Representa temporariamente (até a validação /impostação de uma segunda assinatura) os Grupos de Unidades Organizacionais formados por seu Tipo e Natureza do qual uma UOR participa.
+
+Serve para definir na criação da UOR temporariamente (até a validação /impostação de uma segunda assinatura) os Grupos de Unidades Organizacionais formados por seu Tipo e Natureza do qual uma UOR participa. Depois de validada a informação da entidade a migrada e apagada.
+
+Ex.:
+UOR: 000443
+Tipo Agrup: Alto Potencial
+Natureza Agrup: Agrup Fixo
+
+UOR: 000624
+Tipo Agrup: Básico e Poupador
+Natureza Agrup: Agrup Transitório
+
+Após a validação, o resgistro é apagado.";"Lógico e Físico";""
+"MST";"SLCT_ATL_UOR_BB";"Solicitação de Atualização de Unidade Organizacional do Banco do Brasil";"Representa temporariamente (até a validação /impostação de uma segunda assinatura) as Unidades Organizacionais do Banco do Brasil, com ou sem Autonomia Contábil.
+
+Observação: A identificação de uma UOR com Autonomia Contábil é feita pelo Perfil do Item da Arquitetura Organizacional (oriundo do sistema IOR).
+
+Ex.:
+""Agência Asa Norte"", ""Diretoria de Distribuição e Canais de Varejo"" etc.";"Lógico e Físico";""
+"MST";"SLCT_ATL_UOR_ACTB";"Solicitação de Atualização de Unidade Organizacional do Banco do Brasil com Autonomia Contábil";"Representa temporariamente (até a validação /impostação de uma segunda assinatura) as Unidades Organizacionais do Banco do Brasil que possuem Autonomia Contábil.
+Ex.:
+""Agência Asa Norte"",
+""CSO Processamento Brasília"",
+""Agência Assunção-Paraguai"",
+etc.";"Lógico e Físico";""
+"MST";"TIP_AGPT_UOR_BB";"Tipo de Agrupamento de Unidade Organizacional do Banco do Brasil";"Representa os Tipos nos quais as Unidades Organizacionais do BB podem ser agrupadas.
+
+Ex.:
+""Potencial"", 
+""Estruturado"", 
+""Concentrado"", 
+""Mercado Dinâmico"" etc.";"Lógico e Físico";""
+"MST";"TIP_AGPT_UOR_NTZ";"Tipo de Agrupamento de Unidade Organizacional por Natureza";"Representa os relacionamento entre os Tipos de Agrupamento e as Naturezas dos Tipos de Agrupamento possíveis para uma Unidade Organizacional do Banco do Brasil.
+
+Ex:
+""Agrupamento Fixo""  ""Potencial"",
+""Agrupamento Transitório"" ""Estruturado"";
+""Agrupamento Fixo""  ""Potencial"",
+""Agrupamento Transitório"" ""Potencial"";
+""Agrupamento Fixo""  ""Estruturado"",
+""Agrupamento Transitório"" ""Dinâmico"";
+""Agrupamento Fixo""  ""Mercado Dinâmico"",
+""Agrupamento Transitório"" ""Concentrado"" etc.";"Lógico e Físico";""
+"MST";"TIP_DOC_JST_ATL";"Tipo de Documento de Justificativa de Atualização";"Representa os Tipos de Documentos, físicos ou eletrônicos, considerados como oficiais pelo Banco do Brasil para o registro de decisões, oriundo do sistema UOR.
+Ex.:
+""carta impressa"", 
+""correio eletrônico"", 
+""correio Sisbb"", 
+""nota técnica"", 
+""ofício"", 
+""ato administrativo"" etc.";"Somente Lógico";""
+"MST";"TIP_PRTC_SIS_CPSO";"Tipo de Participação em Sistema de Compensação";"Representa as formas que uma Unidade Organizacional do BB com autonomia contábil pode participar do sistema de compensação.
+
+Ex.:
+""Participa de Sistema Local"", 
+""Executa Sistema Local"", 
+""Participa de Sistema Integrado"" etc.";"Lógico e Físico";""
+"MST";"UOR";"Unidade Organizacional";"Representa as Unidades Organizacionais (UOR) do conglomerado Banco do Brasil (no Brasil e Exterior) ou UOR externas que o BB tenha algum tipo de relacionamento ou interesse em  identificá-las, oriundo do sistema UOR.
+
+Ex.:
+Interna do conglomerado (no Brasil e Exterior):
+""Agência Estilo Asa Norte"",
+""Diretoria de Atacado""
+""Núcleo PF"", 
+""Setor de Recuperação de Ativos Operacionais"",
+""Agência Assunção-Paraguai"",
+""Cassi"",
+""Cobra Tecnologia"",
+""BrasilCap"",
+ etc.
+
+Externa:
+""Ministério da Cultura"", 
+""Secretaria de Fazenda do Distrito Federal"", 
+""Prefeitura de Barretos"", 
+""Agência de Fomento e Políticas Públicas"" etc.";"Somente Lógico";""
+"MST";"UOR_BB";"Unidade Organizacional do Banco do Brasil";"Representa as Unidades Organizacionais do Banco do Brasil, com ou sem Autonomia Contábil.
+
+Observação: A identificação de uma UOR com Autonomia Contábil é feita pelo Perfil do Item da Arquitetura Organizacional (oriundo do sistema IOR).
+
+Ex.:
+""Agência Asa Norte"", ""Diretoria de Distribuição e Canais de Varejo"" etc.
+
+Aclassificação de nível referente UA UE UN se encontra no modelo da IOR
+""Item da arquitetura da iOR"" tipo 1.";"Lógico e Físico";""
+"MST";"UOR_BB_ACTB";"Unidade Organizacional do Banco do Brasil com Autonomia Contábil";"Representa as Unidades Organizacionais do Banco do Brasil que possuem Autonomia Contábil.
+Ex.:
+""Agência Asa Norte"",
+""CSO Processamento Brasília"",
+""Agência Assunção-Paraguai"",
+etc.";"Lógico e Físico";""
+"MST";"AREA_GEO";"Área Geográfica";"Representa as Áreas Geográficas do mundo (oriunda do sistema ARG).
+Ex.:
+""Santa Catarina"", ""Ribeirão Preto"", ""Iraque"", ""Munique"" etc.";"Somente Lógico";""
+"MST";"CAD_UNCO_BC";"Cadastro Unico Banco Central Do Brasil";"******************************************
+Tratamento de exceção com dispensa 2025000912
+Relacionamento 1:1 com entidade UOR
+******************************************
+
+Representa o Cadastro Único Bacen.
+
+Unicad - Informações sobre Entidades de Interesse do Banco Central - é um sistema de cadastro do Banco Central do Brasil cujo objetivo é integrar as diversas bases de informações cadastrais existentes no BCB em um sistema único, completo, abrangente e seguro. Substitui o Cadinf (Cadastro de Instituições Financeiras), o Capef (Cadastro de Pessoas Físicas e Jurídicas - administradores e acionistas das entidades supervisionadas pelo Banco Central) e outros sistemas cadastrais do BCB. O seu desenvolvimento é gerenciado pelo Desig (Departamento de Monitoramento do Sistema Financeiro), que conta com a parceria do Deinf (Departamento de Tecnologia da Informação) e com a colaboração de outros departamentos do BCB - usuários de sistemas de informações cadastrais.
+
+Possui tabela de Histórico: HST_CAD_UNCO_BC";"Lógico e Físico";""
+"MST";"HST_CAD_UNCO_BC";"Histórico do Cadastro Unico Banco Central Do Brasil";"******************************************
+Tratamento de exceção com dispensa 2025000912
+Relacionamento 1:1 com entidade UOR
+******************************************
+
+Unicad - Informações sobre Entidades de Interesse do Banco Central - é um sistema de cadastro do Banco Central do Brasil cujo objetivo é integrar as diversas bases de informações cadastrais existentes no BCB em um sistema único, completo, abrangente e seguro. Substitui o Cadinf (Cadastro de Instituições Financeiras), o Capef (Cadastro de Pessoas Físicas e Jurídicas - administradores e acionistas das entidades supervisionadas pelo Banco Central) e outros sistemas cadastrais do BCB. O seu desenvolvimento é gerenciado pelo Desig (Departamento de Monitoramento do Sistema Financeiro), que conta com a parceria do Deinf (Departamento de Tecnologia da Informação) e com a colaboração de outros departamentos do BCB - usuários de sistemas de informações cadastrais.
+
+
+Tabela de origem:CAD_UNCO_BC";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"MST";"SLCT_ATL_CAD_BC";"Solicitação de Atualização do Cadastro Unico Banco Central Do Brasil";"******************************************
+Tratamento de exceção com dispensa 2025000912
+Relacionamento 1:1 com entidade UOR
+******************************************
+
+Representa temporariamente (até a validação /impostação de uma segunda assinatura) O UNICAD das Unidades Organizacionais do Banco do Brasil.
+
+Unicad - Informações sobre Entidades de Interesse do Banco Central - é um sistema de cadastro do Banco Central do Brasil cujo objetivo é integrar as diversas bases de informações cadastrais existentes no BCB em um sistema único, completo, abrangente e seguro. Substitui o Cadinf (Cadastro de Instituições Financeiras), o Capef (Cadastro de Pessoas Físicas e Jurídicas - administradores e acionistas das entidades supervisionadas pelo Banco Central) e outros sistemas cadastrais do BCB. O seu desenvolvimento é gerenciado pelo Desig (Departamento de Monitoramento do Sistema Financeiro), que conta com a parceria do Deinf (Departamento de Tecnologia da Informação) e com a colaboração de outros departamentos do BCB - usuários de sistemas de informações cadastrais.";"Lógico e Físico";""

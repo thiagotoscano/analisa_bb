@@ -1,0 +1,1788 @@
+﻿Modelo;Tabela;Entidade;Descrição;Tipo Visão;Propriedades Adicionais
+"GRT";"AGPT_BEM_MVL_RRL";"AGRUPAMENTO DE BEM MOVEL RURAL";"Agrupamento de Bens Móveis Rurais com caracteristicas semelhantes, caracterizando a vinculação de valor ao Grupamento.
+
+Ex: 
+Categoria do Bem: Trator Pneus
+Agrupamento: Trator Pneu Simples
+
+Origem: DB2RTA.AGPT_BEM_MVL_RRL";"Somente Lógico";""
+"GRT";"AJST_PC_ADTT_ESPC";"AJUSTE DO PERCENTUAL DE ADIANTAMENTO DA ESPECIE DE GARANTIA";"Entidade que armazena um  conjunto de atributos que definirão o percentual a ser utilizado para cálculo do valor máximo de um bem recebido como garantia.Cada ocorrência desta tabela  estará  associada a um motivo que justifica a aplicação do percentual .";"Lógico e Físico";""
+"GRT";"AREA_GEO";"AREA GEOGRAFICA";"Dados físicos-geográficos de um determinado local em função do interesse estratégico corporativo do Banco.
+
+Entidade oriunda do sistema ARG.";"Somente Lógico";""
+"GRT";"AVLC_GRT";"AVALIACAO DE GARANTIA";"Armazenar informações de bens e garantias vinculados em garantia com avaliações que estão com vencimentos previstos para os próximos 90 dias.
+
+Será utilizada para as  garantias patrimoniais(bem) e não patrimoniais (GNP). (GEARQ)";"Lógico e Físico";""
+"GRT";"AVLC_VLDO_TIP_BFT";"AVALIACAO VALIDA TIPO BENFEITORIA";"VALORES LIMITES PARA QUE UM TIPO DE AVALIACAO DE UM TIPO DE BENFEITORIA SEJA ACEITA.";"Lógico e Físico";""
+"GRT";"ARJ_PGTO";"Arranjo de Pagamento";"Arranjo de Pagamento é o conjunto de regras e procedimentos que disciplina a prestação de determinado serviço de pagamento ao público aceito por mais de um recebedor, mediante acesso direto pelos usuários finais, pagadores e recebedores.
+
+Manual MAXP-OP062-2016
+Manual de Leiautes de Arquivos do SAR - BANCOS
+
+Exemplos:
+
+003 - Mastercard
+004 - Visa
+005 - Diners Club
+006 - American Express
+
+DB2ACL.ARJ_PGTO";"Somente Lógico";""
+"GRT";"BXA_GRVM_BEM";"BAIXA GRAVAME BEM";"Armazenar os dados de baixa de gravame em Operações Liquidadas a partir da baixa de garantia de forma Automatizada, sem interação com o usuário.
+
+Numa segunda etapa do processo, se houver recusa na baixa do gravame, o registro poderá ser atualizado pelo usuário para efetivar a baixa do gravame, após a correção do erro que causou a recusa.
+
+A partir da baixa da garantia de um bem (veículo automotor) e da respectiva Liquidação da Operação no OPR, armazenar os dados do bem e da operação, buscar os dados do Agente BB e do bem Móvel no MCI (Chassi e Renavam) para baixar a informação do gravame do veículo alienado com o Banco no SNG (Sistema Nacional de Gravame), retornando e gravando nesta base a informação da Baixa autorizada ou negada.
+
+A criação desta tabela é necessária para gravar os dados a partir de uma procedure batch das Operações Liquidadas e serão acessados posteriormente através de uma transação online para o envio ao Sistema Nacional de Gravames (SNG).  Esta tabela será utilizada como uma área de transferência de dados do batch para o online, com atributos validados e consistidos no GRT e OPR.";"Lógico e Físico";""
+"GRT";"BEM";"BEM";"ALGO TANGÍVEL OU INTANGÍVEL QUE PODE SER OBJETO DE PROPRIEDADE, POSSE, USO E USUFRUTO DE UM CLIENTE.
+TODOS OS BENS CADASTRADOS NO BANCO DO BRASIL
+
+Origem: MCI.BEM";"Somente Lógico";""
+"GRT";"BEM_CLI_CLC";"BEM COMPUTÁVEL DO CLIENTE DO CÁLCULO DE RECURSO LÍQUIDO";"Entidade criada para guardar os bens computáveis de um determinado cliente durante o cálculo do seu recruso líquido.";"Lógico e Físico";""
+"GRT";"BEM_GRT_CLI_CLC";"BEM DADO EM GARANTIA DO CLIENTE DO CÁLCULO DE RECURSO LIQUIDO";"Entidade criada para guardar os bens computáveis de um determinado cliente durante o cálculo do seu recurso líquido. Bens que foram dados em garantia em outros contratos de crédito.";"Lógico e Físico";""
+"GRT";"CAD_SRF";"CADASTRO RECEITA FEDERAL";"CONCEITO: Cadastro de pessoas pertencente à Receita Federal
+
+ORIGEM: externa";"Somente Lógico";""
+"GRT";"CPTL_SELD_CLC";"CAPITAL SELECIONADO PARA CALCULO";"Contém a relação de Classificações de Capital na qual uma Garantia pode ser classificada para cálculo da exigência de Capital, confome circular BACEN 3.644/13 e 3.648/13
+
+Define como o valor da garantia será calculado para a composição do capital regulatório.
+  
+0 Não elegível para capital regulatório padronizado, IRB ou capital econômico
+1 Elegível apenas para capital regulatório padronizado
+2 Elegível apenas para capital regulatório IRB
+3 Elegível apenas para capital econômico
+4 Elegível para capital regulatório padronizado e IRB
+5 Elegível para capital regulatório IRB e capital econômico
+6 Elegível para capital regulatório padronizado e capital econômico
+7 Elegível para capital regulatório padronizado, IRB e capital econômico";"Lógico e Físico";""
+"GRT";"CTRA_CLI";"CARTEIRA DE CLIENTES";"Grupamento de clientes segmentados atendidos por um Gerente de Contas,
+Tabela do sistema REL.
+
+As carteiras de clientes  são classificadas de acordo com o criterio de Relacionamento:
+- Private
+- Estilo
+- Exclusivo
+- Preferencial
+- Empresas
+- Microempresas
+...";"Somente Lógico";""
+"GRT";"CTRA_PRD_OPR_ASGD";"CARTEIRA DE PRODUTO DA OPERAÇÃO ASSEGURADA POR FUNDO GARANTIDOR DE CREDITO";"Representa a Carteira de Produto que poderá possuir limite crédito assegurado pelo Fundo Garantidor de Crédito. 
+
+Aqui foi criada a entidade para reunir somente aquelas carteiras que terão limite de crédito assegurado pelo Fundo Garantidor de Crédito. Será utilizado inicialmente dois domínios somente.
+
+Cada Carteira de Produtos tem limites diferenciados por Fundo Garantidor de Crédito.
+
+Ex de Domínios:
+- Investimento
+- Capital de Giro";"Lógico e Físico";""
+"GRT";"CTRA_PRD";"CARTEIRA DE PRODUTOS";"Agrupamento de Produtos de acordo com a necessidade do cliente.
+Na implementação a tabela é ""CTRA_PRD""
+
+Sistema PRD";"Somente Lógico";""
+"GRT";"CRTO_IMV_ENVO_BC";"CARTÓRIO DE IMÓVEL PARA ENVIO AO BACEN";"Dados específicos de cartórios de imóveis para envio de dados ao bacen, conforme resolução 4088.
+
+Identificou-se que existem cartórios que não possuem CNPJ e Código MCI, 
+impedindo a recuperação do código CNS. Esse estava ausente na tabela principal, apesar de ser obrigatório o envio do mesmo.
+
+PERIODO DE CONVIVENCIA - SSA 115.971 - ISS3";"Lógico e Físico";"DATA DE VENCIMENTO: 2019/03/12, ORIGEM: MCI, TABELA REPLICADA: R"
+"GRT";"CTGR_GRT_CPTL";"CATEGORIA DA GARANTIA PARA CAPITAL";"Contém a relação de Categorias nas quais uma Garantia pode ser classificada para cálculo da exigência de Capital, confome circular BACEN 3.644/13 e 3.648/13
+
+Define quais categorias de garantias podem ser utilizadas para composição do capital regulatório.
+
+10 Não elegível
+11 Operações ativas vinculadas
+12 Garantia fidejussória
+13 Acordo para compensação e liquidação de obrigações
+14 Colateral financeiro
+15 Colateral não financeiro
+16 Derivativos de crédito";"Lógico e Físico";""
+"GRT";"CLSC_TIP_GR_ESPC";"CLASSIFICACAO DE GARANTIA POR TIPO GRUPO E ESPECIE";"Responsável por armazenar os relacionamentos entre a classificação de garantia e os Tipos, Grupo ou Espécie de Garantia, a fim de gerar diferentes visões que são utilizadas para apuração de estatísticas de ocorrências de operações. 
+
+Entidade associativa produto do relacionamento entre a as entidades CLASSIFICAÇÃO DE GARANTIA, ESPÉCIE DE GARANTIA e TIPO DE GARANTIA, com a finalidade de agrupar as garantias por tipo, grupo (espécie matriz) e espécie para gerar informação gerencial.";"Lógico e Físico";""
+"GRT";"CLSC_IMV";"CLASSIFICACAO DO IMOVEL";"Representa a CLASSIFICACAO DO IMOVEL RURAL
+
+Origem: DB2MCI.IMOVEL_RURAL - Atributo CODIGO CLASSIFICACAO 
+(o domínio da classificação não está implementado no modelo de MCI).
+
+Ex.:
+1 MINIFUNDIO
+2 TERRAS DEVOLUTAS 
+3 EMPRESA RURAL 
+4 LATIFUNDIO
+5 MEGAFUNDIO
+6  PEQUENA PROPRIEDADE  
+7  MEDIA PROPRIEDADE    
+8  GRANDE PROPRIEDADE";"Somente Lógico";""
+"GRT";"CLI";"CLIENTE";"TODA E QUALQUER PESSOA FÍSICA OU JURÍDICA COM QUEM O CONGLOMERADO MANTÉM QUALQUER TIPO DE NEGÓCIO OU RELACIONAMENTO OU QUE DELE TENHA NECESSIDADE DE  INFORMAÇÃO.";"Somente Lógico";""
+"GRT";"CLI_PRPT_GRT";"CLIENTE DA PROPOSTA DE GARANTIA";"Representa os clientes intervenientes da proposta de garantia.";"Lógico e Físico";""
+"GRT";"CLAL_FNCO";"COLATERAL FINANCEIRO";"Ativos financeiros usados como garantia (ações, debêntures e títulos públicos), que são capturados pelo aplicativo Risk Watch, juntamente com informações do sistema MCR, tratados por este aplicativo e disponibilidados para vinculação em garantia";"Lógico e Físico";""
+"GRT";"CMDO_APLD_AJST_PC";"COMANDO APLICADO AO AJUSTE DO PERCENTUAL";"TABELA DO COMANDO APLICADO AO AJUSTE DO PERCENTUAL DE ADIANTAMENTO.
+Conjunto de regras para ajustar o percentual.
+Exemplo:
+- ajustar o percentual  de adiantamento da garantia em 50%";"Lógico e Físico";""
+"GRT";"CMPT_SLCT_GRVM";"COMPLEMENTO SOLICITAÇÃO SERVICO DE GRAVAME";"Representa o complemento da solicitação de serviço de gravame ao Sistema Nacional de Gravame (SNG) gerada apartir de uma operação com garantia de bem móvel ou uma operação sem garantia como Leasing, Consorcio ou de operações já baixadas por ordem judicial. 
+
+As solicitações serão validadas pelo GRT para envio ao SNG.
+
+As solicitações de Inclusão quando autorizadas no SNG geram uma inclusão na entidade Gravame Registrado no SNG
+
+As solicitações de Baixa/Cancelamento quando aceitas no SNG geram uma ação de inclusão na Gravame Baixado no SNG
+
+As solicitações poderão ser incluidas por processamento batch ou manualmente (online).
+
+A justificativa para armazenar dados que são recuperados de outros sistemas é: Trata-se de um processo online de captura e envio de informações para o SNG e se os dados sofrerem alterações não seremos capazes de entender o que causou a demora na efetivação dos gravames.
+Ex: Nos dados do Bem, não tem a placa cadastrada. Daí o sistema tentará efetuar o gravame(sem placa mesmo), e o retorno da Cetip será algo como ""Dados da placa não informado para veículo já emplacado"". Em seguida, o usuário altera o dado no MCI, e como nós não temos nem histórico nem o dado da placa, não entenderíamos o porque da primeira recusa, por exemplo. Para casos extremos, em que o gravame demore vários dias, é necessário entender o que foi corrigido a cada novo envio dos dados para a Cetip. Assim será armazenado a foto do que foi enviado a cada solicitação.";"Somente Físico";""
+"GRT";"CCL_CST_SRVC_GRVM";"CONCILIAÇÃO DE CUSTO DE SERVIÇO DE GRAVAME";"Representa a conciliação de custo de serviço de Gravame. 
+
+O Gestor de Gravames recebe a fatura de Custos do Sistema Nacional de Gravames  referentes aos Serviços executados para a instituição BB e as repassa via sistema para conciliação com as bases do BB.
+
+Nesta entidade estarão contidos os serviços de Gravames recebidos via arquivo acrescidos do resultado do processamento de conciliação com o BB. Os resultados deste processamento apontará divergencias ou conciliações,como por exemplo serviços já pagos anteriormentes , valores divergentes e serviços não localizados e valores que conferem.
+
+Estas informações auxiliará ao Gestor de Gravame identificar e corrigir possiveis incoerências na cobrança ou na parametrização das tabelas de Gravame";"Lógico e Físico";""
+"GRT";"CND_ADT_GRT";"CONDICAO DE ADAPTACAO DA GARANTIA";"Armazenamento das condicoes especificas de customizacao(adaptação) de propostas relativas as garantias, para posterior apuracao de regras considerando as customizacões definidas em negociações com os clientes.
+
+Justificativa para o armazenamento de Número do Contrato e Número único: sabemos que existem sistemas que quando fazem migração de dependências, mudam o número do contrato, pois o número se repete nas dependências(exemplo principal do caso: XER). Também sabemos que nos casos de renovação de operações  e alguns de prorrogação, alguns sistemas alteram o número único e por essa razão entendemos ser necessário armazenar ambos(já vimos esse tipo de situação no COP).
+
+Exemplo de Negócio: a entidade serve para armazenar situações de customização das garantias em uma proposta/contrato.
+Em geral, uma operação de crédito necessita de cobertura das garantias em 100% da proporção da operação. Porém o normativo vigente permite dentro de determinadas alçadas, a alteração dessas condições para uma situação customizada(50 %, por exemplo), desde que a alçada de aprovação seja superior ao normalmente exigido. Nos casos onde ocorrer alteração da
+condição padrão(ou seja, quando uma proposta for customizada para ser menos exigente que o habitual com relação a garantias) é necessário armazenar as condições, de forma que as conduções futuras da operação considerem aquilo que foi previamente aprovado/negociado.";"Lógico e Físico";""
+"GRT";"CND_ESPL_GRVM_UF";"CONDICAO ESPECIAL DE GRAVAME POR UNIDADE FEDERATIVA";"A partir da combinação de unidades federativas do Brasil(UF) e Formas de vinculação de Garantias, o gestor do sistema GRT(Dicre) pode parametrizar a combinação desses fatores para não permitir gravames de veículos e também não aceitar garantias, ou apenas não aceitar gravames. 
+
+Os percentuais constantes nessa tabela servem ao propósito de se dar um tratamento especial para as garantias, nos casos onde ela for aceita, mas de forma opcional. Portanto, a garantia pode ser aceita, mas não ser informado nenhum dos dois percentuais, mas em contrapartida se um dos percentuais for informado, significa que a garantia é aceita.";"Lógico e Físico";""
+"GRT";"CTR_GRT_EXNO";"CONTRATO DA GARANTIA EXTERNA";"Controlar as garantias externas ao Banco do Brasil, com intuito de prestar informações e serviços de armazenamento de garantias a terceiros.
+
+Exemplo: uma cooperativa possui operações com seus cooperados. O BC emitiu resolução, onde a cooperativa precisa registrar suas operações, e o BB está oferencendo sua plataforma para que esse registro possa efetuado.
+
+As informações constantes deste cadastro serão incluidas pela cooperativa (chaveJ) via plataforma. No momento da entrada serão efetuadas algumas validações, mas o conteudo recebido deverá ser guardado na íntegra.";"Lógico e Físico";""
+"GRT";"CTR_OPR";"CONTRATO DE OPERAÇÃO";"Informações sobre os contratos de operação firmados pelos clientes em uma dependencia especifica do Banco do Brasil. Esses contratos estão relacionados ao consumo de um produto comercializado pela IF, assim a entidade fornece uma visão abrangente e relevantes dos contratos de operação possibilitando analise e também disponibilizando os dados para o negocio do GRT. Também armazena dados de contratos que ainda estão na fase de propostas assim sendo possivel ter dados que não estão no OPR.";"Lógico e Físico";""
+"GRT";"CTR_OPR_UNCO";"CONTRATO DE OPERAÇÃO UNICO";"Entidade oriunda do sistema OPR.";"Somente Lógico";""
+"GRT";"CTR_ENV_BXA_BC";"CONTRATO ENVIADO PARA A BAIXA NO BACEN";"À medida que as operações forem liquidadas/baixadas/encerradas, todos os imóveis que foram informados e registrados inicialmente na entidade IMV_ENV_BC, agora devem ser baixados no Bacen. A baixa é feita apenas por contrato. O fato deve ser comunicado à empresa registradora, que repassa a informação ao Bacen.
+
+O GRT é o sistema responsável pela transmissão e informação ao Bacen. É necessário controlar os dados enviados e remessas, pois, em caso de qualquer questionamento, precisa existir respaldo das regras (esse é o motivo de manter-se uma ""fotografia"" do momento do envio).  
+
+A tabela somente física foi criada porque o GRT irá transmitir, além das informações dele, as informações do LSG e ACO. O GRT irá receber dos outros sistemas apenas o número do contrato para registrar a baixa no Bacen.
+
+Circulares Bacen 3730 e 3747.";"Somente Físico";""
+"GRT";"CTR_OPR_CRD";"CONTRATO OPERACAO DE CREDITO";"SISTEMA DE ORIGEM: OPR
+
+Acordo firmado entre o Banco do Brasil, representado por uma de suas dependências, e um ou mais clientes em que se formaliza a venda efetiva de um produto ou serviço  bem como todos os direitos e obrigações inerentes à esta relação comercial. Entende-se como venda efetiva aquela registrada como vendida no sistema que controla a comercialização das modalidades do produto ou serviço pactuado.";"Somente Lógico";""
+"GRT";"CTL_SDO_GRT";"CONTROLE DE SALDO DE GARANTIA";"RESPONSÁVEL POR ARMAZENAR AS INFORMAÇÕES DA CONTA VINCULADA POR GARANTIA, APENAS PARA RECEBIVEIS, TIPO DE GARANTIA 27.";"Lógico e Físico";""
+"GRT";"CTL_MSG";"CONTROLE MENSAGEM";"Controle de mensagens do help.";"Somente Físico";""
+"GRT";"CTC_IEC_MOE";"COTAÇÃO DO INDICADOR ECONÔMICO MOEDA";"Entidade armazena as cotações diárias das moedas podendo variar de acordo com o mercado para o qual elas estão sendo cotadas ( Livre, Flutuante, etc. ) e com a Unidade Gestora responsável pela cotação ( Internacional, Cartão de Crédito, etc. )
+
+Implementada fisicamente em DB2IEC.CTC_IEC_MOE.";"Somente Lógico";""
+"GRT";"CST_AGRP";"CUSTO AGROPECUÁRIO";"O custo agropecuário pode ser um detalhamento do item de orçamento (TMCO298).
+No RTA este detalhamento pode ser enquadrado como Insumo ou Componente de Item de Orçamento (Serviço).
+
+Exemplo:
+1. Defensivo agricola;
+2. Mao de obra bracal;
+3. Trator
+
+Origem: DB2RTA.CST_AGRP";"Somente Lógico";""
+"GRT";"CST_TRAN_SIS_GRVM";"CUSTO DA TRANSAÇÃO NO SISTEMA DE GRAVAME";"Representa os Custos das Transações no SNG a serem utilizadas pela DIRCO na apuração de Custos das transações de Gravame, a serem pagos pelo BB.
+
+Os custos são definidos por Transação e Sigla da UF do Licenciamento.";"Lógico e Físico";""
+"GRT";"CTL_RMS_ARQ";"Controle de remessa do arquivo";"Controla as remessas de arquivo do sistema CVA enviadas aos sistemas processadores dos mesmos.";"Somente Físico";"PROIBIR EXCLUSÃO DE DADOS: s"
+"GRT";"CLC_RCS_LQDO_CLI";"CÁLCULO DO RECURSO LÍQUIDO DO CLIENTE COOBRIGADO NO CONTRATO";"Entidade que guardará os dados referentes aos cálculos de recursos líquidos dos clientes, coobrigados, em operações de crédito.";"Lógico e Físico";""
+"GRT";"DEPE";"DEPENDÊNCIA";"Origem do sistema Mestre (MST)";"Somente Lógico";""
+"GRT";"DTNC_GRT_PRC_FIN";"DESTINACAO DA GARANTIA EM PROCESSO DE FINALIZACAO";"Representa a destinação da caracterização de uma garantia provisória, ou seja, define a vinculação da garantia provisória com a garantia definitiva.";"Lógico e Físico";""
+"GRT";"DPS_DTNC_GRT_PRD";"DISPENSA DESTINACAO DO PROCESSO DE FINALIZACAO DA GARANTIA POR PRODUTO MODALIDADE";"Representa a regra de dispensa da exigência de complementação da garantia provisória (processo de finalização de garantia). A entidade armazenará informações sobre os produtos/modalidades para as quais essa exigência será dispensada.";"Lógico e Físico";""
+"GRT";"DVS_ESTG_UOR_BB";"DIVISAO ESTRATEGICA DA UNIDADE ORGANIZACIONAL DO BANCO DO BRASIL";"Entidade de Origem no MST:
+DB2MST.DVS_ESTG_UOR_BB
+
+Representa estruturas (Pilares Negociais) orientadas para mercados e responsáveis pela gestão de clientes, produtos e canais de atendimento das Unidades Organizacionais do Banco do Brasil (conceito definido pela ECBB-OGN 2009-2013).
+
+As divisões estratégicas se dividem em:
+
+01. ATUAÇÃO NO PAÍS
+
+a) VAREJO: Unidades Organizacionais do Banco do Brasil que prestam serviços financeiros aos clientes pertencentes aos seguintes segmentos de mercado: Alta Renda (PF Private), Alta Renda (PF Estilo), Exclusivo PF, Preferencial PF, Menor Renda PF, Microempreendedores (PF e PJ), Não-correntistas (PF e PJ), Microempresas, Pequenas Empresas, Cooperativas Rurais, Cooperativas Urbanas;
+
+b) ATACADO: Unidades Organizacionais do Banco do Brasil que prestam serviços financeiros aos clientes pertencentes aos seguintes segmentos de mercado: Médias Empresas, Grandes Empresas, Corporate, Investidores Institucionais, Instituições Financeiras;
+
+c) GOVERNO: Unidades Organizacionais do Banco do Brasil que prestam serviços financeiros aos clientes pertencentes aos seguintes segmentos de mercado: Executivo Federal, Executivo Estadual, Executivo Municipal, Judiciário, Legislativo.
+
+02. ATUAÇÃO NO EXTERIOR
+
+a) VAREJO: Unidades Organizacionais do Banco do Brasil que prestam serviços financeiros aos clientes pertencentes aos seguintes segmentos de mercado: Alta Renda (PF Private), Alta Renda (PF Estilo), Correntistas, Não-correntistas;
+
+b) ATACADO: Unidades Organizacionais do Banco do Brasil que prestam serviços financeiros aos clientes pertencentes aos seguintes segmentos de mercado: Grandes, Corporate, Investidores Institucionais, Instituições Financeiras.
+
+Ex.:
+
+UOR BB: 15148 - Agência Presidente Vargas
+Divisão Estratégica: VAREJO
+
+UOR BB: 19943 - Superintendência Comercial IV
+Divisão Estratégica: ATACADO
+
+UOR BB: 10506 - Agência Setor Público São Paulo
+Divisão Estratégica: GOVERNO";"Somente Lógico";""
+"GRT";"DEB_TCRS_CLI_CLC";"DÉBITOS TERCEIROS DO CLIENTE DO CÁLCULO DE RECURSO LÍQUIDO";"Entidade criada para guardar as débitos com terceiros de um determinado cliente durante o cálculo de seu recurso líquido.
+Estes débitos (dívidas) poderão ser informadas ao GRT para o cálculo do recurso líquido, tanto pelo sistema MCI quanto pelo sistema CER (Central de Risco).
+Para ser considerada a divida deve estar parametrizada em TIPO DE DÍVIDA CONTABILIZADA NO CÁLCULO.";"Lógico e Físico";""
+"GRT";"END_CLI";"ENDEREÇO DO CLIENTE";"Representa os Endereços do Cliente, esta entidade é originada no MCI.";"Somente Lógico";""
+"GRT";"ERRO_RTN_PGM";"ERRO DE RETORNO DE PROGRAMA";"Tabula os códigos de erro de retorno e suas descrições de acordo com o programa GRT envolvido na solicitação de atualização.  Ex. Se a GRTS1000 foi chamada pelo COP e retornou o erro de número 04, uma linha desta tabela terá o nome do programa sendo 'GRTS1000', o código do erro igual a 04 e o texto da descrição contendo  'Informe B no Ambiente para Batch e O para On-line'";"Somente Físico";""
+"GRT";"ESPC_BEM";"ESPECIE BEM";"CLASSIFICACAO DE UM BEM SEGUNDO OTICA DA UF CRÉDITO: 
+DUPLICATA MERCANTIL, CAVALO, AÇÃO, CERTIFICADO DEPOSITO EM 
+OURO, COTAS FPM, DEPOSITO DINHEIRO, DIREITOS CREDITORIOS RESULTANTES DE CONTRATO, DIREITO CREDITORIO, CED.CREDITO.";"Somente Lógico";""
+"GRT";"ESPC_GRT_EXCO_ADTT";"ESPECIE DA GARANTIA COM EXCEÇÃO DE ADIANTAMENTO";"Existem algumas garantias que  só a DICRE pode alterar as regras para calculo do percentual. Essa sgarantias serão armazenadas nesta entidade para controle do sistema.";"Lógico e Físico";""
+"GRT";"ESPC_GRT";"ESPECIE DE GARANTIA";"CLASSIFICAÇÃO DE GARANTIA SEGUNDO A OTICA DA UF CREDITO COMO SENDO O MENOR NÍVEL DE DETALHE NECESSÁRIO PARA IDENTIFICAR E CONSTAR NOS INSTRUMENTOS DE CRÉDITO.
+Ref. : (TMCO120 e TMCO318).";"Lógico e Físico";""
+"GRT";"ESPC_GRT_BC";"ESPECIE DE GARANTIA BACEN";"CLASSIFICAÇÃO DE GARANTIA SEGUNDO O BACEN.";"Lógico e Físico";""
+"GRT";"BB_BC_CFMD_BCRO";"ESPECIE DE GARANTIA BB BACEN PARA CONFORMIDADE BANCARIA";"""INFORMAÇÕES DISPONIBILIZADAS PARA O CUMPRIMENTO DE CONFORMIDADE BANCÁRIA REFERENTE A REGULAÇÃO BANCÁRIA DO BANCO CENTRAL, E/OU  PARA ENTRADA DE PROCESSO INTERNO OU METODOLOGIA PARA ATENDIMENTO DESTE E OUTROS PRINCÍPIOS.TABELA A SER CRIADA NO AMBIENTE D3
+
+ENTIDADE ASSOCIATIVA CRIADA PARA TRATAR A CORRESPONDÊNCIA ENTRE AS ESPÉCIES DE GARANTIAS DO BANCO DO BRASIL PARA CONFORMIDADE BANCÁRIA COM AS ESPÉCIES DE GARANTIAS DO BANCO CENTRAL (BACEN) PARA CONFORMIDADE BANCÁRIA.
+
+UMA ESPÉCIE DE GARANTIA BACEN PODE CORRESPONDER A MAIS DE UMA ESPÉCIE DE GARANTIA BB.";"Somente Físico";""
+"GRT";"ESPC_GRT_CFMD_BCRO";"ESPECIE DE GARANTIA PARA CONFORMIDADE BANCARIA";"""INFORMAÇÕES DISPONIBILIZADAS PARA O CUMPRIMENTO DE CONFORMIDADE BANCÁRIA REFERENTE A REGULAÇÃO BANCÁRIA DO BANCO CENTRAL, E/OU  PARA ENTRADA DE PROCESSO INTERNO OU METODOLOGIA PARA ATENDIMENTO DESTE E OUTROS PRINCÍPIOS.TABELA A SER CRIADA NO AMBIENTE D3";"Somente Físico";""
+"GRT";"ESPC_GRT_AREA_GEO";"ESPECIE DE GARANTIA POR AREA GEOGRAFICA";"Representa espécies de garantia aceitas em operações contratadas por qualquer dependência localizada em determinada Área Geográfica.";"Lógico e Físico";""
+"GRT";"ESPC_GRT_UOR";"ESPECIE DE GARANTIA POR UOR";"Representa espécies de garantia aceitas em operações contratadas por uma dependência específica.";"Lógico e Físico";""
+"GRT";"ESPC_BC_CFMD_BCRO";"ESPECIE GARANTIA BACEN PARA CONFORMIDADE BANCARIA";"""INFORMAÇÕES DISPONIBILIZADAS PARA O CUMPRIMENTO DE CONFORMIDADE BANCÁRIA REFERENTE A REGULAÇÃO BANCÁRIA DO BANCO CENTRAL, E/OU  PARA ENTRADA DE PROCESSO INTERNO OU METODOLOGIA PARA ATENDIMENTO DESTE E OUTROS PRINCÍPIOS.TABELA A SER CRIADA NO AMBIENTE D3";"Somente Físico";""
+"GRT";"ESPC_GRT_BB_BC";"ESPECIE GARANTIA BB POR GARANTIA BACEN";"Entidade associativa criada para tratar a correspondência entre as espécies de garantias do Banco do Brasil com as espécies de garantias do Banco Central (BACEN).
+
+Uma espécie de garantia BACEN pode corresponder a mais de uma espécie de garantia BB.";"Lógico e Físico";""
+"GRT";"ESPC_IFC_ABRD";"ESPECIE GARANTIA NA INSTITUIÇÃO FINANCEIRA ABSORVIDA";"AS ESPECIES DAS INSTITUIÇÕES ABSORVIDAS E SUAS CORRELACIONADAS NA TABELA ESPECIE GARANTIA E A SUA FORMA DE VINCULACAO.
+Sendo que para uma especie de garantia de uma instituição absorvida corresponderá apenas uma especie de garantia BB e uma  forma de vinculação.
+
+OBS: As especie nas instituições incorporadas não são univocas sendo diferenciada pelo tipo de garantia, motivo esse do tipo de garantia está na chave primaria.";"Lógico e Físico";""
+"GRT";"ESPECIE_GARANTIA_P";"ESPECIE GARANTIA PESSOAL";"CLASSIFICACAO DE GARANTIAS QUE TEM UM CLIENTE QUE TEM BENS COMPUTAVEIS SUFICIENTES PARA GARANTIR UMA OPERACAO.";"Somente Lógico";""
+"GRT";"ESPECIE_GARANTIA_R";"ESPECIE GARANTIA REAL";"CLASSIFICACAO DE GARANTIAS QUE TEM UM VALOR AGREGADO E PODEM SE TORNA MOEDA CORRENTE.";"Somente Lógico";""
+"GRT";"EST_CTGR_GRT_CPTL";"ESTADO DA CATEGORIA DA GARANTIA PARA CAPITAL";"Código do estado da categoria
+0  Pendente
+1  Confirmado
+2  Cancelado
+(valores discretos)";"Somente Lógico";""
+"GRT";"EST_DPS_DTNC";"ESTADO DA DISPENSA DE DESTINACAO";"Entidade de dominio das situações possiveis para os registros.";"Somente Lógico";""
+"GRT";"ESTADO_DA_ESPECIE_";"ESTADO DA ESPECIE DE GARANTIA";"Identifica o estado atual da especie de garantia, quanto a restrições, inpedimentos e outros.
+Ex:
+00 - Especie sem restrições
+01 - Restrição como garantia pessoal
+02 - Restrição como garantia real
+09 - Restrição como garantia";"Somente Lógico";""
+"GRT";"EST_GRT_REPD";"ESTADO DA GARANTIA REPLICADA";"Entidade de dominio dos estados de garantia replicada.";"Somente Lógico";""
+"GRT";"EST_GRT_SELD_CPTL";"ESTADO DA GARANTIA SELECIONADA PARA CAPITAL";"Código do estado da Garantia Selecionada para Capital
+0  Pendente
+1  Confirmado
+2  Cancelado
+(valores discretos)";"Somente Lógico";""
+"GRT";"EST_OPR_SLCD_CDU";"ESTADO DA OPERAÇÃO SOLICITADA PARA CONDUÇÃO";"Estado da Condução da Operação, que representa a situação da condução de uma determinada operação onde, onde:
+
+1 - Solicitado
+2 - Pendente de Processamento
+3 - Em Processamento
+4 - Erro no Processamento
+5 - Processado";"Lógico e Físico";""
+"GRT";"EST_RGR_PRCT_GRT";"ESTADO DA REGRA DE PROCESSAMENTO DE GARANTIAS";"Tabela destinada a controlar as alterações na situação do controle de processamento de garantias, mapeando os usuários responsáveis por solicitar e/ou confirmar o controle de processamento.";"Lógico e Físico";""
+"GRT";"EST_RMS_BC";"ESTADO DA REMESSA AO BACEN";"Entidade que controla os estados da remessa da informação relativa a imóveis para envio ao bacen.
+
+Por exemplo:
+1 - Pendente de Envio;
+2 - Enviada - Pendente de Resposta;
+3 - Recusada;
+4 - Aceita Com Ocorrências
+5 - Aceita Sem Ocorrências";"Lógico e Físico";""
+"GRT";"EST_RMS_CST_GRVM";"ESTADO DA REMESSA DE CUSTO DE SERVIÇO DE GRAVAME";"Representa o estado da remessa de custo de serviço de Gravame. Este valor será definido pelo Gestor de Gravames após a conferencia dos resultados da conciliação de custos .
+
+Valorização:
+01 'Pendente'
+02 'Confirmada'
+03 'Excluida'";"Somente Lógico";""
+"GRT";"EST_RMS_ENV";"ESTADO DA REMESSA ENVIADA AO SISTEMA DE  GRAVAME";"Representa os possíveis estados para uma remessa de solicitações de serviços de de gravames enviada ao SNG:
+
+As seguintes possibilidades:
+1 - Remessa Enviada
+2 - Remessa em Processamento
+3 - Remessa Processada
+4 - Remessa Processada Com Ocorrências
+5 - Remessa Rejeitada";"Somente Lógico";""
+"GRT";"EST_SLCT_BLQ_GRT";"ESTADO DA SOLICITAÇÃO DE BLOQUEIO DA GARANTIA";"Estados que uma solicitação de bloqueio de garantia permeará.";"Lógico e Físico";""
+"GRT";"EST_SLCT_CDU_OPR";"ESTADO DA SOLICITAÇÃO DE CONDUÇÃO DE OPERAÇÃO DE CRÉDITO PARA CLIENTE";"Estado da Solicitação da Condução, que representa a situação da condução, onde:
+
+1 - Solicitado
+2 - Recusado por Quantidade Mínima de Operações/Canal
+3 - Pendente de Processamento
+4 - Em Processamento
+5 - Erro no Processamento
+6 - Processado";"Lógico e Físico";""
+"GRT";"EST_SLCT_REG_GRVM";"ESTADO DA SOLICITAÇÃO DE REGISTRO DE CONTRATO GRAVAME";"Acompanhamento das solicitações de registro de contrato.";"Lógico e Físico";""
+"GRT";"EST_SLCT_SRVC_GRVM";"ESTADO DA SOLICITAÇÃO DE SERVICO DE GRAVAME";"Representa o estado de uma solicitação de serviço de Gravame, de acordo com o processamento interno do GRT ou resposta de comunicação com o SNG.
+
+Seguem alguns exemplos de conteúdo desta tabela:
+01   'pendente de envio ao SNG'
+02    'negada pelo SNG',
+03    'autorizada no SNG' 
+04    'erro de comunicação no SNG'.
+05    'pendente de resposta no SNG'";"Lógico e Físico";""
+"GRT";"EST_SBTC_GRT_CTR";"ESTADO DA SUBSTITUIÇÃO DA GARANTIA DO CONTRATO";"Entidade que representa os possíveis estados da Substituição da Garantia do Contrato.
+
+Por exemplo: 
+
+1 - Efetuado;
+2 - Pendente;
+3 - Cancelado.";"Somente Lógico";""
+"GRT";"EST_CSV_ESPC_GRT";"ESTADO DE CONSERVAÇÃO DA ESPECIE DE GARANTIA";"Representa os estados de conservação das espécies de garantias utilizados como parâmetros nos ajustes de percentuais de adiantamento.
+
+Domínios:
+
+1 - Ruim
+2 - Regular
+3 - Bom
+4 - Ótimo
+5 - Sem vistoria
+6 - Abandonado";"Somente Lógico";""
+"GRT";"EST_CPTL_SELD_CLC";"ESTADO DO CAPITAL SELECIONADO PARA CALCULO";"Código do estado da Capital Selecionado para Cálculo
+0  Pendente
+1  Confirmado
+2  Cancelado
+(valores discretos)";"Somente Lógico";""
+"GRT";"EST_GR_CPTO";"ESTADO DO GRUPO DE COMPARTILHAMENTO";"DETERMINA O ESTADO DE UM GRUPO DE COMPARTILHAMENTO. EX.: 0 NÃO ESTÁ VINCULADO A UM GRUPO 1 -PENDENTE; 2 - ATIVO.";"Somente Lógico";""
+"GRT";"EST_VNCT";"ESTADO DO VENCIMENTO";"Entidade implementada fisicamente em DB2OPR.EST_VNCT.
+
+CONCEITO: Situação de vencimento em que se encontra um determinado contrato ou subcontrato.
+- CXQ: em caso de subcontrato com cheques vencidos (valores em atraso) e com  cheques a vencer, registrar como vencido; 
+- CXQ: em caso de subcontrato com cheques já registrados em perdas e com  cheques a vencer, registrar como vencido; 
+- CXQ: em caso de subcontrato com cheques em atraso e com cheques registrados em perdas, registrar como vencido. 
+- Ou seja, o subcontrato só será considerado em perdas quando o último cheque for para perdas.
+
+VALIDAÇÃO: 
+TABELA - SALDO DO SUBCONTRATO DE OPERAÇÃO  - CÓDIGO DO ESTADO DE VENCIMENTO DO SUBCONTRATO
+DOMÍNIOS:
+ (valores discretos): 21=Vincenda há mais de 60 dias; 22=Vincenda entre 31 e 60 dias; 23=Vincenda nos próximos 30 dias; 24=Vencida há até 30 dias; 25=Vencida entre 31 e 60 dias; 26=Vencida há mais de 60 dias; 30=Em prejuízo/perdas; 31=Sem cronograma.
+
+TABELA - SALDO DO CONTRATO DE OPERAÇÃO DE RECEBIMENTO  - CÓDIGO DO ESTADO DE VENCIMENTO:
+DOMÍNIOS: EXCLUSIVOS DO CBR
+ (valores discretos): 60=Títulos pagos(conta vinculada); 65=Vincenda nos próximos 30 dias; 66=Vincenda entre 31 e 60 dias; 67=Vincenda há mais de 60 dias;
+70=Vencida há até 15 dias; 71=Vencida entre 16 e 30 dias;72=Vencida entre 31 e 45 dias;73=Vencida entre 46 e 60 dias;74=Vencida entre 61 e 90 dias;75=Vencida há mais de 90 dias
+.";"Somente Lógico";""
+"GRT";"EST_TIP_GRT";"ESTADO TIPO GARANTIA";"Determina o estado de condução do tipo de garantia. Ex.: 0 - Disponível para toda a rede; 1 - Disponível para simulação de risco; etc.";"Somente Lógico";""
+"GRT";"ETTC_SRVC_GRVM";"ESTATISTICA DA SOLICITACAO DE SERVIÇO DE GRAVAME";"Representa a estatistica da solicitação de serviço de gravame. 
+
+Possibilita a consulta aos  totalizadores de todas as transações de serviço de gravame realizadas nos ultimos doze meses. Estes totalizadores referem-se a quantidade e ao valor acumulado dessas transações nos diferentes filtros de pesquisas e situação .
+
+Estas informações são utilizadas pelo Gestor do Gravame.
+
+Esta entidade será atualizada semanalmente por processamento Batch através de Load e Unload. Os dados deverão permanecer disponíveis para consulta durante o prazo mínimo de 7 anos.";"Somente Físico";""
+"GRT";"ETTC_GRT_RGAO_TIP";"ESTATISTICA DE GARANTIAS POR REGIAO E TIPO";"Armanezar dados consolidados, para fins de estatistica, das operações com garantias cadastradas no sistema GRT para informar:
+ O valor total comprometido e o valor total disponivel por tipo de garantia.
+Ex:
+                                      Valor comprometido              Valor Disponivel
+  Garantias Reais:                         10.000,00                       25.000,00
+  Garantias Pessoais                1.000.000,00                  2.500.000,00";"Somente Físico";""
+"GRT";"ETTC_IRR_RGAO_PRD";"ESTATISTICA DE IRREGULARIDADES POR REGIAO PRODUTO E MODALIDADE";"Armanezar dados consolidados, para fins de estatistica, das irregularidades das operações com garantias cadastradas no sistema GRT para informar:
+A quantidade de cada tipo de irregularidade.";"Somente Físico";""
+"GRT";"ETTC_OCR_DEPE";"ESTATISTICA DE OCORRENCIAS POR DEPENDENCIA";"Responsável por armazenar as informações consolidadas, para fins de estatística, das ocorrências de irregularidades de garantias de operações por dependência (Agência, Gerev/Gerem e Superintendência). Para informar: A quantidade de operações com garantias na base GRT, Quantidade de operação  com ocorrências de irregularidades, Quantidade total de bens em garantia,  Quantidade de bens em garantia, Quantidade de bens com ocorrências e os indicadores, valores e percentuais apurados.";"Somente Físico";""
+"GRT";"ETTC_OPR_RGAO_SIS";"ESTATISTICA DE OPERACOES POR REGIAO E SISTEMA";"Armanezar dados consolidados, para fins de estatistica, das operações com garantias cadastradas no sistema GRT para informar:
+ O valor total do saldo devedor das operações com garantia, e
+A quantidade total das operações devedoras.";"Somente Físico";""
+"GRT";"ETTC_OGM_OPR_CLSC";"ESTATISTICA POR ORIGEM DE OPERACOES E CLASSIFICACAO DE GARANTIA";"Armazenar as informações estatísticas relativas ao contrato por carteira de operações ativas vencidas e não vencidas e de carteira interna (Brasil) e externa (exterior). Sumarizando:
+1-O Valor Coberto por Garantia da Carteira Interna em uma classificação de garantia a partir de uma dependência. A classificação é uma combinação de tipo/grupo/espécie de garantia.
+2- O Valor Coberto por Garantia da Carteira Externa em uma classificação de garantia a partir de uma dependência.
+3 - A proporção do Valor Coberto por Garantia da Carteira Interna de uma classificação de garantia pelo Valor Coberto por Garantia da Carteira Interna de todas as classificações, multiplicado por 100.
+4 - A proporção do Valor Coberto por Garantia da Carteira Externa de uma classificação de garantia pelo Valor Coberto por Garantia da Carteira Externa de todas as classificações, multiplicado por 100.";"Somente Físico";""
+"GRT";"ETTC_CBT_GRT_SGM";"ESTATÍSTICA DE COBERTURA DE GARANTIAS POR SEGMENTO DE CLIENTE";"Responsável por armazenar informações de estatísticas de coberturas de garantias por segmentação de cliente.";"Somente Físico";""
+"GRT";"ETO_GRVM_VCLO";"ESTOQUE DE GRAVAMES DE VEICULOS";"Armazenar os dados de gravames de veículos que serão recebidos quinzenalmente por meio de até 3 arquivos, sem manipulação inicial e com um tempo máximo de 12 meses para consulta e tratamento entre a base do BB e bases externas - atualmente B3, futuramente Denatran.
+
+Por se tratar de dados externos, o gestor analisará essas informações e, conforme a sua necessidade, poderá ou não fazer uso delas em suas entidades de negócio. Os dados contidos aqui não serão alterados de outra forma senão por meio dos arquivos recebidos.
+
+Caso seja recebido um outro arquivo com mesma data e credor, os dados deverão substituir os dados anteriores.";"Somente Físico";""
+"GRT";"EXCO_PRCT_GRT_CLI";"EXCEÇÃO DE PROCESSAMENTO DE GARANTIAS POR CLIENTE";"Armazenar os clientes que necessitam de tratamento de exceção nos processamentos de garantias";"Lógico e Físico";""
+"GRT";"EXCO_PRCT_GRT_DEPE";"EXCEÇÃO DE PROCESSAMENTO DE GARANTIAS POR DEPENDÊNCIA";"Armazenar o dependências que necessitam de tratamento de exceção nos processamentos de garantias";"Lógico e Físico";""
+"GRT";"EXCO_PRCT_GRT_ESPC";"EXCEÇÃO DE PROCESSAMENTO DE GARANTIAS POR ESPECIE DE GARANTIA";"Armazenar as operações e espécies de garantia que necessitam de tratamento de exceção nos processamentos de garantias";"Lógico e Físico";""
+"GRT";"EXCO_PRCT_GRT_OPR";"EXCEÇÃO DE PROCESSAMENTO DE GARANTIAS POR OPERAÇÃO";"Armazenaras operações que necessitam de tratamento de exceção nos processamentos de garantias";"Lógico e Físico";""
+"GRT";"EXCO_PRCT_GRT_PRD";"EXCEÇÃO DE PROCESSAMENTO DE GARANTIAS POR PRODUTO MODALIDADE";"Armazenar os produtos e modalidades que necessitam de tratamento de exceção nos processamentos de garantias";"Lógico e Físico";""
+"GRT";"EXCO_PRCT_GRT_TIP";"EXCEÇÃO DE PROCESSAMENTO DE GARANTIAS POR TIPO DE GARANTIA";"Armazenar as operações e tipos de garantia que necessitam de tratamento de exceção nos processamentos de garantias";"Lógico e Físico";""
+"GRT";"FXA_TIT_CBR_VCLD";"FAIXA DE TITULOS DE COBRANCA VINCULADA";"Esta tabela contém a quantidade e o valor dos títulos da cobrança vinculada dividados por faixas a cada data de movimento. Cobrança vinculada é característica da carteira";"Somente Lógico";""
+"GRT";"FASE_REG_CTR";"FASE DO REGISTRO DE CONTRATO";"Mapeia as fases possíveis do registro de contrato
+
+Domínios:
+  0 - Em edição
+ 11 - Registro de Gravame On-Line
+ 12 - Registro de Gravame Batch
+  21 - Registro de Contrato
+  31 - Baixa de Contrato
+  41 - Baixa de Gravame
+  43 - Cancelamento de Gravame
+  99 - Solicitação Cancelada";"Somente Lógico";""
+"GRT";"FTR_PDR_RSCO_BC";"FATOR DE PONDERAÇÃO DE RISCO BACEN";"Clasificação das espécies de garantias segundo a resolução BACEN nr.3.360, que atribui um coeficiente chamado fator de ponderação de risco para cada especie de garantia. Serve para desoneração do Patrimônio Mínimo Exigido pelo BACEN às instituições financeiras como o Banco do Brasil.";"Lógico e Físico";""
+"GRT";"FMA_CDU";"FORMA CONDUÇÃO";"MÉTODO DE COMO SERÁ FEITA A CONDUÇÃO DA GARANTIA : 
+1 - AUTOMÁTICA POR PRIORIDADE;
+2 - AUTOMÁTICA POR PERCENTUAL DE COMPROMETIMENTO;
+3 - MANUAL PELO PERCENTUAL;
+4 - MANUAL POR VALOR FIXO.";"Somente Lógico";""
+"GRT";"FMA_CDU_PRD_MDLD";"FORMA DE CONDUCAO DE GARANTIAS POR PRODUTO MODALIDADE";"É a regra que define qual o comportamento que o sistema GRT deverá adotar na condução das garantias: Condução pelo Teto (Valor contratado) ou por Saldo Devedor nas operações de garatias com o cliente.
+Estas informações serão parametrizadas pelo gestor
+
+Entidade com histórico: HST_FMA_CDU_PRD";"Lógico e Físico";""
+"GRT";"FMA_VCLC";"FORMA DE VINCULACAO";"CLASSIFICACAO DA MANEIRA COMO SE PODE VINCULAR UMA GARANTIA A UM CONTRATO DE OPERAÇAO DE CREDITO:
+ALIENACAO FIDUCIARIA, CAUCAO, PENHOR CEDULAR, PENHOR MERCANTIL, PENHOR RURAL, HIPOTECA CEDULAR, HIPOTECA 
+COMUM, AVAL, FIANCA BANCARIA, CESSAO DE DIREITOS  CREDITORIOS, FIANCA, CESSAO DE CREDITO, ANTICRESE, COMPENSACAO DE CREDITO(S). 
+(SIMILAR A TMCO144).";"Lógico e Físico";""
+"GRT";"FMA_VCLC_BC";"FORMA DE VINCULACAO BACEN";"CLASSIFICACAO DA MANEIRA COMO SE PODE VINCULAR UMA GARANTIA A UM CONTRATO DE OPERAÇAO DE CREDITO:
+SEGUNDO CLASSIFICAÇÃO BACEN";"Lógico e Físico";""
+"GRT";"FMA_BC_CFMD_BCRO";"FORMA DE VINCULACAO BACEN PARA CONFORMIDADE BANCARIA";"""INFORMAÇÕES DISPONIBILIZADAS PARA O CUMPRIMENTO DE CONFORMIDADE BANCÁRIA REFERENTE A REGULAÇÃO BANCÁRIA DO BANCO CENTRAL, E/OU  PARA ENTRADA DE PROCESSO INTERNO OU METODOLOGIA PARA ATENDIMENTO DESTE E OUTROS PRINCÍPIOS.TABELA A SER CRIADA NO AMBIENTE D3";"Somente Físico";""
+"GRT";"FMA_VCLC_ICPT";"FORMA DE VINCULACAO INCOMPATIVEL";"INDICA AS FORMAS DE VINCULAÇÃO QUE NÃO PODEM SER UTILIZADAS JUNTAS EM UMA MESMA OPERAÇÃO DE CRÉDITO.";"Lógico e Físico";""
+"GRT";"FMA_VCLC_CFMD_BCRO";"FORMA DE VINCULACAO PARA CONFORMIDADE BANCARIA";"""INFORMAÇÕES DISPONIBILIZADAS PARA O CUMPRIMENTO DE CONFORMIDADE BANCÁRIA REFERENTE A REGULAÇÃO BANCÁRIA DO BANCO CENTRAL, E/OU  PARA ENTRADA DE PROCESSO INTERNO OU METODOLOGIA PARA ATENDIMENTO DESTE E OUTROS PRINCÍPIOS.TABELA A SER CRIADA NO AMBIENTE D3.
+
+CLASSIFICACAO DA MANEIRA COMO SE PODE VINCULAR UMA GARANTIA A UM CONTRATO DE OPERAÇAO DE CREDITO:
+ALIENACAO FIDUCIARIA, CAUCAO, PENHOR CEDULAR, PENHOR MERCANTIL, PENHOR RURAL, HIPOTECA CEDULAR, HIPOTECA 
+COMUM, AVAL, FIANCA BANCARIA, CESSAO DE DIREITOS  CREDITORIOS, FIANCA, CESSAO DE CREDITO, ANTICRESE, COMPENSACAO DE CREDITO(S). 
+(SIMILAR A TMCO144).";"Somente Físico";""
+"GRT";"FMA_VCLC_ESPC_GRT";"FORMA VINCULACAO DA ESPECIE GARANTIA";"HISTORICO DA CLASSIFICACAO DA MANEIRA COMO PODE A ESPECIE DE GARANTIA SE VINCULAR A UM CONTRATO DE OPERAÇAO DE CREDITO. (TABELA SIMILAR A TMCO256).";"Lógico e Físico";""
+"GRT";"FTO_SLCT_CTR_GRVM";"FOTO SOLICITAÇÃO DE REGISTRO DE CONTRATO DE GRAVAME";"Representa o complemento da solicitação de serviço de gravame ao Sistema Nacional de Gravame (SNG) gerada apartir de uma operação com garantia de bem móvel ou uma operação sem garantia como Leasing, Consorcio ou de operações já baixadas por ordem judicial. As solicitações serão validadas pelo GRT para envio ao SNG. A informações de inclusão de gravame será armazenado no GRT para manter o retrato do momento em que ocorreu o envio deste dado manipulado para o SNG a fim de responder aos questionamentos externos no processo de registro de gravame nascional sobre um determinado bem.
+
+A justificativa para armazenar dados que são recuperados de outros sistemas é: Trata-se de um processo online de captura e envio de informações para o SNG e se os dados sofrerem alterações não seremos capazes de entender o que causou a demora na efetivação dos gravames.
+
+Após o envio ao DETRAN base de gravames podemos ter os seguintes direcionamentos:
+
+1 - As solicitações de Inclusão quando autorizadas no SNG geram uma inclusão na entidade Gravame Registrado
+
+2 - As solicitações de Baixa/Cancelamento quando aceitas no SNG geram uma ação de inclusão na Gravame Baixado no SNG
+
+Ex: Nos dados do Bem, não tem a placa cadastrada. Daí o sistema tentará efetuar o gravame(sem placa mesmo), e o retorno da Cetip será algo como ""Dados da placa não informado para veículo já emplacado"". Em seguida, o usuário altera o dado no MCI, e como nós não temos nem histórico nem o dado da placa, não entenderíamos o porque da primeira recusa, por exemplo. Para casos extremos, em que o gravame demore vários dias, é necessário entender o que foi corrigido a cada novo envio dos dados para a Cetip. Assim será armazenado a foto do que foi enviado a cada solicitação.";"Somente Físico";""
+"GRT";"FGC_OPR";"FUNDO GARANTIDOR DE CREDITO DA OPERAÇÃO";"Representa o Fundo Garantidor de Crédito da operação. Na contratação de uma operação o cliente oferece o fundo como Garantia da operação, em caso de inadimplência o fundo Garante a operação de acordo com os limites definidos na entidade Limite Assegurado pelo Fundo Garantidor de Crédito por Carteira de Produto. 
+
+Ex:
+1 - FGO  Fundo de Garantias de Operações
+2 - FGI  Fundo Garantidor para Investimentos
+3 - FUNPROGER - Fundo de Aval para Geração de Emprego e Renda
+4 - FAMPE  Fundo de Apoio à Micro e Pequena Empresa";"Lógico e Físico";""
+"GRT";"GRT_ASCD_RQSC_GRVM";"GARANTIA ASSOCIADA A REQUISICÃO DE GRAVAME DE RECEBIVEL";"Controle das garantias enviadas junto as requsições de gravames ao sistema ACL e a CIP, para as operações de crédito que possuem agenda de cartões em garantia
+
+**Segundo e-mail cadastrado na SSA 129321 o GRT irá guardar a informação de gravame do ACL devido ao fato de que o ACLE não armazena infromação pelo tempo previsto em lei.";"Lógico e Físico";""
+"GRT";"GRT_CTR";"GARANTIA CONTRATO";"ALGO QUE PODE SER TRANSFORMADO EM MOEDA CORRENTE, PARA CERTIFICAR QUE, CASO O(S) CLIENTE(S), NAO HONRE COM O PAGAMENTO DE UMA OPERACAO DE CREDITO CONTRAIDA COM O BANCO.";"Lógico e Físico";""
+"GRT";"GRT_CTR_OPR";"GARANTIA CONTRATO DE OPERACAO BB";"OPERACAO DE CAPTACAO QUE ESTA GARANTINDO UMA OPERACAO DE CREDITO.";"Somente Lógico";""
+"GRT";"CTL_ETO_GRT";"GARANTIA CONTRATO INSTITUICAO FINANCEIRA ABSORVIDA";"Tabela que mantera o controle da inclusão do estoque de Garantias no sistema GRT, de instituições absorvidas. Contendo a garantia e sua especie na instituição de origem e o contrato a que está vinculado atualmente.
+Quando houver mais de um cliente coobrigado gera mais um registro, outra garantia.";"Lógico e Físico";""
+"GRT";"GRT_CTR_CFMD_BCRO";"GARANTIA CONTRATO PARA CONFORMIDADE BANCARIA";"""INFORMAÇÕES DISPONIBILIZADAS PARA O CUMPRIMENTO DE CONFORMIDADE BANCÁRIA REFERENTE A REGULAÇÃO BANCÁRIA DO BANCO CENTRAL, E/OU  PARA ENTRADA DE PROCESSO INTERNO OU METODOLOGIA PARA ATENDIMENTO DESTE E OUTROS PRINCÍPIOS.TABELA A SER CRIADA NO AMBIENTE D3G4 PARA ATENDER A DEMANDA DO PROJETO 3319 - BASILÉIA II - RISCO DE CRÉDITO - FASE I "" - ENTIDADE DE ORIGEM : - GARANTIA DO CONTRATO.";"Somente Físico";""
+"GRT";"GRT_CTR_ABGD_SBTC";"GARANTIA DO CONTRATO ABRANGIDA NA SUBSTITUIÇÃO";"Representa a correspondência das garantias que foram substituídas no contrato com as garantias existentes no contrato.
+
+Muitas garantias do contrato podem ser substituídas, assim como muitas substituições podem ser feitas em uma garantia .
+
+Entidade associativa da relação N x N das tabelas DB2GRT.GRT_CTR e DB2GRT.SBTC_GRT_CTR.";"Lógico e Físico";""
+"GRT";"GRT_PRC_FIN";"GARANTIA EM PROCESSO DE FINALIZACAO";"Armazena os dados necessários para controle da garantia representada por um bem provisório, seja ele um bem patrimonial (armazenado no MCI) ou não patrimonial (armazenado no GRT como GNP), para posterior caracterização do bem definitivo.";"Lógico e Físico";""
+"GRT";"GRT_EXNO";"GARANTIA EXTERNA";"Controlar as garantias externas ao Banco do Brasil, com intuito de prestar informações e serviços de armazenamento de garantias a terceiros.";"Lógico e Físico";""
+"GRT";"GRT_EXNO_PSSL";"GARANTIA EXTERNA PESSOAL";"Controlar as garantias externas ao Banco do Brasil, com intuito de prestar informações e serviços de armazenamento de garantias a terceiros.
+
+Especifica para armazenar os detalhes das garantias pessoais
+
+As garantias pessoais incidem sobre patrimónios de outras pessoas para além do devedor (pessoas singulares ou pessoas coletivas).";"Somente Lógico";""
+"GRT";"GRT_EXNO_REAL";"GARANTIA EXTERNA REAL";"Controlar as garantias externas ao Banco do Brasil, com intuito de prestar informações e serviços de armazenamento de garantias a terceiros.
+
+Especifica para armazenar os detalhes das garantias reais
+
+As garantias reais incidem sobre bens.";"Somente Lógico";""
+"GRT";"GRT_N_PATL";"GARANTIA NÃO PATRIMONIAL";"Armazena as garantias que não compõem o patrimônio do cliente, como por exemplo: 'Item Financiado'(colheita, abelha, talher), Carta de Fiança Bancária, Nota Promissória, Produto Industrializado, Produto Agropecuário Extrativista, Lavoura, Seguros de Crédito, Título e Direito etc.
+
+TITULO E DIREITOS (SEGURO DE CREDITO E TITULO DE DIREITO0
+PRODUTO PLANTAÇÃO:(Produto Industrial, Produto Agropecuário e Produto Plantação)
+
+GEARQ: Os produtos armazenados nesta estrutura referem-se a ""bens"" que não compoe o patrimonio do Cliente. (MCI).. Chamados de Bens ocultos. no MCI.
+Migração das entidades: ""titulos e Direitos"" e Produto Plantação"" do sistema MCI. -  demanda 117.835
+A utilização real dessas entidades é do sistema GRT. Em função de novas demandas do BasileiaII, o Banco prcisa disponibilizar funcionalidade para atualização das  suas informações, razão pela qual está sendo migrada. Essas Garantias são consideradas Ocultas no MCI, por não fazerem parte dos Bens Patrimoniais discriminados para o cliente.";"Lógico e Físico";""
+"GRT";"GRT_CLI_IFC_INPO";"GARANTIA NÃO PATRIMONIAL DO CLIENTE DE INSTITUIÇÃO FINANCEIRA INCORPORADA";"GARANTIA NÃO PATRIMONIAL DO CLIENTE DE INSTITUIÇÃO FINANCEIRA INCORPORADA
+
+Esta entidade está recebendo da entidade BEM DO CLIENTE DE INSTITUIÇÃO FINANCEIRA INCORPORADA do MCI os bens não patrimoniais 6 e 23 os quais já são mantidos pelo GRT no MCI atualmente.
+
+Informação: Liu";"Lógico e Físico";""
+"GRT";"GRT_N_SGRO_CRD";"GARANTIA NÃO PATRIMONIAL SEGURO DE CRÉDITO";"Armazena dados de garantias não patrimoniais do tipo Seguros de Crédito.(Programas que utilizam Fundos atrelados ao contrato ).
+PROGER -  Programas de Geração de Emprego e Renda do FAT  
+FAMPE - Fundo de Aval para as micro e pequenas empresas";"Lógico e Físico";""
+"GRT";"GRT_N_TIT_DRT";"GARANTIA NÃO PATRIMONIAL TÍTULO E DIREITO";"Armazena dados das garantias não patrimoniais do tipo Título e Direito.
+Exemplos: AÇÃO, CARTA DE FIANÇA, FATURA DE CARTÃO DE CREDITO, NOTA PROMISSORIA.";"Lógico e Físico";""
+"GRT";"GRPL";"GARANTIA PESSOAL";"PESSOA FISICA OU JURIDICA QUE CERTIFICA QUE O(S) CLIENTE(S), HONRÁ O PAGAMENTO DA  OPERACAO DE CREDITO CONTRAIDA COM O BANCO.";"Somente Lógico";""
+"GRT";"GRRL";"GARANTIA REAL";"BEM OFERECIDO PARA CERTIFICAR QUE, CASO O(S) CLIENTE(S), NAO HONRE COM O PAGAMENTO DE UMA OPERACAO DE CREDITO CONTRAIDA COM O BANCO.";"Somente Lógico";""
+"GRT";"GRT_REPD";"GARANTIA REPLICADA";"Representa as garantias originais de uma operação para compor uma proposta de garantia. Este processo ocorre no sentido da preservação das garantias originais na nova proposta de garantia, conforme o tipo de finalidade e com as seguintes definições:
+
+Tipo de Finalidade da Proposta de Garantia
+a) ACP (Alteração de Condições Pactuadas) - são preservadas todas as garantias originais 
+
+b) Renegociação de operação de crédito - são preservadas somente as garantias pessoais";"Lógico e Físico";""
+"GRT";"GRT_SELD_CPTL";"GARANTIA SELECIONADA PARA CAPITAL";"Contém a relação das Garantias Selecionadas para cálculo da exigência de Capital, confome circular BACEN 3.644/13 e 3.648/13";"Lógico e Físico";""
+"GRT";"GRT_UTZD_SMLC";"GARANTIA UTILIZADA NA SIMULACAO";"Tabela contém as garantias que foram utilizadas na simulação da garantia.
+
+AD: As garantias são separadas em tipos e de acordo com cada tipo, alguns campos serão preenchidos ou não, a saber:
+
+1  Garantia real(física, concreta), será preenchido o código do bem;
+2  - Garantia pessoal(física ou jurídica), será preenchido o código do cliente coobrigado;
+3  Garantia de operação BB (crédito ou direito), será preenchido o número do contrato garantidor, o número único garantidor e a dependência garantidora;
+4  Garantias da rede externa, terão dependência garantidora e número único garantidor.";"Lógico e Físico";""
+"GRT";"GRVM_BXAD";"GRAVAME BAIXADO";"Representa os  Gravames Baixados no Sistema Nacional de Gravame (SNG ), devido a liquidação ou cancelamento de uma operação.
+
+A baixa de gravame ocorre apartir de uma solicitação de liquidação ou cancelamento da operação que é enviado ao SNG. 
+
+A baixa gera a transferência das informações de um gravame da Entidade Gravame Registrado para a Gravame Baixado.";"Lógico e Físico";""
+"GRT";"GRVM_REGD";"GRAVAME REGISTRADO";"Representa todos os registros de Gravames Registrados no Banco do Brasil e no Sistema Nacional de Gravame (SNG).
+
+O Gravame pode ser Financeiro :
+São operações que não envolvem o veículo alvo do gravame como garantia, são operações de Leasing, Consórcio ou mesmo de uma operação que já possuiu e baixou, por ordem judicial por exemplo
+
+Gravame da Garantia: 
+Isto significa que ele será gerado apartir de uma operação que envolva Garantias de Bens que exigem geração de Gravame (Gravame da Garantia).";"Lógico e Físico";""
+"GRT";"GR_ANL_RSCO_CRD";"GRUPO DA ANALISE DE RISCO DE CREDITO";"Corresponde aos grupos de espécies que possuem associação aos grupos de análise no sistema ARC.";"Somente Lógico";""
+"GRT";"GR_CPTO_GRT_RCBL";"GRUPO DE COMPARTILHAMENTO DAS GARANTIAS DE RECEBIVEIS";"ARMAZENAR INFORMAÇÕES DE GRUPO DE COMPARTILHAMENTO DAS GARANTIAS DE RECEBÍVEIS, APENAS TIPO DE GARANTIA 27.";"Lógico e Físico";""
+"GRT";"HST_CPTL_SELD_CLC";"HISTORICO CAPITAL SELECIONADO PARA CALCULO";"Contém a relação de Classificações de Capital na qual uma Garantia pode ser classificada para cálculo da exigência de Capital, confome circular BACEN 3.644/13 e 3.648/13
+
+Define como o valor da garantia será calculado para a composição do capital regulatório.
+  
+0 Não elegível para capital regulatório padronizado, IRB ou capital econômico
+1 Elegível apenas para capital regulatório padronizado
+2 Elegível apenas para capital regulatório IRB
+3 Elegível apenas para capital econômico
+4 Elegível para capital regulatório padronizado e IRB
+5 Elegível para capital regulatório IRB e capital econômico
+6 Elegível para capital regulatório padronizado e capital econômico
+7 Elegível para capital regulatório padronizado, IRB e capital econômico";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"GRT";"HST_CTGR_GRT_CPTL";"HISTORICO CATEGORIA DA GARANTIA PARA CAPITAL";"Contém a relação de Categorias nas quais uma Garantia pode ser classificada para cálculo da exigência de Capital, confome circular BACEN 3.644/13 e 3.648/13
+
+Define quais categorias de garantias podem ser utilizadas para composição do capital regulatório.
+
+10 Não elegível
+11 Operações ativas vinculadas
+12 Garantia fidejussória
+13 Acordo para compensação e liquidação de obrigações
+14 Colateral financeiro
+15 Colateral não financeiro
+16 Derivativos de crédito";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"GRT";"HST_CTL_SDO_GRT";"HISTORICO CONTROLE DE SALDO DE GARANTIA";"HISTORICO RESPONSÁVEL POR ARMAZENAR AS INFORMAÇÕES DA CONTA VINCULADA DO CONTROLE DE SALDO DE GARANTIAS,";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_ESPC_GRT_EXCO";"HISTORICO DA ESPECIE DA GARANTIA COM EXCEÇÃO DE ADIANTAMENTO";"Existem algumas garantias que  só a DICRE pode alterar as regras para calculo do percentual. Essa sgarantias serão armazenadas nesta entidade para controle do sistema.";"Somente Físico";""
+"GRT";"HST_ESPC_GRT_BB_BC";"HISTORICO DA ESPECIE GARANTIA BB POR GARANTIA BACEN";"Contém o histórico da tabela ESPECIE DE GARANTIA BB POR GARANTIA BACEN";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_FMA_VCLC";"HISTORICO DA FORMA DE VINCULACAO";"CLASSIFICACAO DA MANEIRA COMO SE PODE VINCULAR UMA GARANTIA A UM CONTRATO DE OPERAÇAO DE CREDITO:
+ALIENACAO FIDUCIARIA, CAUCAO, PENHOR CEDULAR, PENHOR MERCANTIL, PENHOR RURAL, HIPOTECA CEDULAR, HIPOTECA 
+COMUM, AVAL, FIANCA BANCARIA, CESSAO DE DIREITOS  CREDITORIOS, FIANCA, CESSAO DE CREDITO, ANTICRESE, COMPENSACAO DE CREDITO(S). 
+(SIMILAR A TMCO144).";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_GRT_ITEM_FNCD";"HISTORICO DA GARANTIA ITEM FINANCIADO";"Armazena o histórico dos dados necessários para controle da garantia que é o item financiado do contrato para posterior atualização quando da complementação das demais características e informações do 'Item Financiado' e o respectivo registro do bem definitivo no sistema MCI.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_GRT_SGRO_CRD";"HISTORICO DA GARANTIA NÃO PATRIMONIAL SEGURO DE CRÉDITO";"Armazena dados de garantias não patrimoniais do tipo Seguros de Crédito.(Programas que utilizam Fundos atrelados ao contrato ).
+PROGER -  Programas de Geração de Emprego e Renda do FAT  
+FAMPE - Fundo de Aval para as micro e pequenas empresas";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"GRT";"HST_JST_IMPT_BXA";"HISTORICO DA JUSTIFICATIVA DE IMPEDIMENTO DA BAIXA";"Representa a tabela de histórico do Motivo de Impedimento de Baixa do Gravame.
+
+Ou seja, informações que justificam a impossibilidade de cancelar ou liquidar um gravame.
+
+Exemplos:
+1 - Decisão Judicial 
+2 - Operação Fraudelenta
+3 - Decisão Banco do Brasil
+
+Obs Gearq:
+Eventualmente, pode até não haver um gravame correspondente, por exemplo, no caso de uma Decisão Judicial.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_RGR_GRT_PRD";"HISTORICO DA REGRA DE GARANTIA POR PRODUTO MODALIDADE CANAL";"Histórico da tabela que possibilita que o gestor cadastre as regras de garantia que poderão ser utilizadas na combinação de Produto/Modalidade/Canal/Pilar.
+
+
+Histórico de: DB2GRT.GRT_PRD_MDLD_CNL";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_TRAN_SRVC_GRVM";"HISTORICO DA TRANSAÇÃO DE SERVIÇO DE GRAVAME";"Representa o Histórico  de alterações da transação utilizada para comunicação com o SNG (sistema nacional de gravames). 
+
+Os domínios são definidos pelo SNG e a tabela é povoada pelo Gestor do Gravame.
+Para não utilizar domínios externos como chave, será  utilizado como chave domínios gerados pelo GRT (chave artificial) fazendo assim o De/Para com o código externo. 
+
+Transações vigentes:
+001 761 -  registro do gravame financeiro com registro do contrato. 
+002 766 - baixa / quitação do gravame.
+003 762 - cancelamento 
+004 760 - consulta do histórico do veículo. 
+005 799 - correção do nome do financiado
+006 785 -Manutenção do registro do gravame financeiro com registro do contrato. 
+
+Esta entidade foi criada para atender aos requisitos contidos no DRI P6178:
+9.11 UC - Consultar Transação
+9.12 UC - Manter Transação";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_ESPC_GRT_BC";"HISTORICO DE  ESPECIE DE GARANTIA BACEN";"HISTORICO DE GARANTIAS SEGUNDO BACEN.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_AJST_PC_ADTT";"HISTORICO DO AJUSTE DO PERCENTUAL DE ADIANTAMENTO DA ESPECIE DE GARANTIA";"Entidade que armazena um  conjunto de atributos que definirão o percentual a ser utilizado para cálculo do valor máximo de um bem recebido como garantia.Cada ocorrência desta tabela  estará  associada a um motivo que justifica a aplicação do percentual .";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_CLAL_FNCO";"HISTORICO DO COLATERAL FINANCEIRO";"Ativos financeiros usados como garantia (ações, debêntures e títulos públicos), que são capturados pelo aplicativo Risk Watch, juntamente com informações do sistema MCR, tratados por este aplicativo e disponibilidados para vinculação em garantia";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_CMDO_APLD_AJST";"HISTORICO DO COMANDO APLICADO AO AJUSTE";"HISTORICO DA TABELA DO COMANDO APLICADO DO  AJUSTE DO PERCENTUAL DE ADIANTAMENTO.";"Somente Físico";""
+"GRT";"HST_CST_TRAN_GRVM";"HISTORICO DO CUSTO DA TRANSAÇÃO NO SISTEMA DE GRAVAME";"Representa o Histórico de alterações do Custo da Transação no SNG a serem utilizadas pela  DIRCO na apuração de Custos das transações de Gravame, a serem pagos pelo BB.
+
+Os custos são definidos por Transação e Sigla da UF do Licenciamento.
+
+Esta entidade foi criada para atender aos requisitos contidos no DRI P6178:
+9.50 UC - Manter Custo da Transação
+9.51 UC - Consultar Custo da Transação";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_MTV_RSA_SLCT";"HISTORICO DO MOTIVO DE RECUSA DA SOLICITAÇÃO DE SERVICO DE GRAVAME";"Representa o histórico do motivo de recusa da solicitação durante as validações que são realizadas no Sistema GRT para garantir a veracidade e coesão das informações contidas na solicitação antes do envio ao SNG.
+
+Exemplos de possíveis códigos de erros:
+
+01  Cliente não encontrado no MCI
+02  Operação Não encontrada no OPR
+03  Garantia não existente no GRT
+04  Não gera gravame para o tipo de Garantia informado
+05  Faltou informar a UF de licenciamento 
+06  Faltou informar a UF de emplacamento
+
+Esta entidade foi criada para atender aos requisitos contidos no DRI P6178:
+9.15 UC - Consultar Motivos da Recusa
+9.16 UC - Manter Motivos da Recusa";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_MTV_RSA_TRAN";"HISTORICO DO MOTIVO DE RECUSA DA TRANSACAO NO SISTEMA DE GRAVAME";"Representa histórico de alterações do motivo de recusa de uma transação do SNG . 
+Este motivos de recusas são informados pelo SNG após uma comunicação, entre o Banco do Brasil e o SNG.
+
+Esta entidade faz a vinculação entre motivo de recusa e transação do SNG.
+
+Exemplos de valores:
+trasação no SNG                Motivo de recusa
+761 -  registro do gravame  031 Erro na Cetip 
+761 -  registro do gravame  032 Erro na parte fixa da transação 
+761 -  registro do gravame  033 Código de transação inválida
+761 -  registro do gravame  034 Chassi do veículo não informado
+766 -  baixa  do gravame    031 Erro na Cetip 
+766 -  baixa  do gravame    032 Erro na parte fixa da transação
+
+Esta entidade foi criada para atender aos requisitos contidos no DRI P6178:
+9.28 UC - Manter Transação vinculada ao Motivo de Recusa
+9.29 UC - Consultar Transação vinculada ao Motivo de Recusa";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_MTV_RSA_GRVM";"HISTORICO DO MOTIVO DE RECUSA DE SERVIÇO NO SISTEMA DE GRAVAME";"Representa o histórico  de alterações do motivo de recusa do Gravame no SNG (Sistema Nacional de Gravame).
+
+Ex:  031 Erro na Cetip 
+       032 Erro na parte fixa da transação 
+       033 Código de transação inválida 
+       034 Chassi do veículo não informado
+
+9.15 UC - Consultar Motivos da Recusa
+9.16 UC - Manter Motivos da Recusa";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_MTV_AJST_PC";"HISTORICO DO MOTIVO DO AJUSTE DO PERCENTUAL DE ADIANTAMENTO";"TABELA DOS MOTIVOS DO  AJUSTE DOS PERCENTUAIS DE ADIANTAMENTO AUTORIZADOS PELA DICRE.
+Exemplo:
+1 - Regra por produto/modalidade;
+2 - Região beneficiada";"Somente Físico";""
+"GRT";"HST_PZ_RGLC_SLCT";"HISTORICO DO PRAZO DE REGULARIZAÇÃO DE SOLICITAÇÃO DE SERVIÇO";"Representa o Histórico  de alterações  de um prazo limite para regularização de uma solicitação de um serviço de Gravame para determinado o produto e modalidade.
+esta informação é informada pelo gestor de gravame.
+
+Considerar prazos no intervalo de 00 A 99 dias
+
+Exemplo:
+prd mdl  dias
+ 9   1     10
+ 9   1     12
+ 1   1     05
+ 2   1     15
+
+Esta entidade foi criada para atender aos requisitos contidos no DRI P6178:
+9.5 UC - Manter Prazo de Regularização
+9.6 UC - Consultar Prazo de Regularização";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_TIP_IMPT_BXA";"HISTORICO DO TIPO DE IMPEDIMENTO DE BAIXA DE GRAVAME";"Representa histórico  de alterações do motivo de impedimento da Baixa de um Gravame.Ou seja, uma trava para que não ocorra a baixa Manual ou Automática deste Gravame durante o período requisitado.
+
+Exemplos:
+1 - Decisão Judicial
+2 - Operação Fraudelenta
+3 - Decisão Banco do Brasil
+
+Esta entidade foi criada para atender aos requisitos contidos no DRI P6178:
+
+9.44  UC - Manter Motivo de Inibição de Baixa de Gravame 
+9.43  UC - Consultar Motivo de Inibição de Baixa de Gravame";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_TIP_RST_GRVM";"HISTORICO DO TIPO DE RESTRIÇÃO DO GRAVAME";"Representa os tipos de restrição de uma Solicitação deServiço de  Gravame.
+
+Quando houver garantia para o gravame a restrição será definida de acordo com a tabela FMA_VCLC
+
+Quando não houver Garantia será pela Sigla do Sistema
+
+Domínios: 
+1 - Arrendamento  Mercantil / Leasing
+2 - Reserva de Domínio
+3 - Alienação Fiduciária
+9 - Penhor
+
+Esta tabela foi criada para atender a Demanda 105439 Ação 98276 - Projeto 6178 - Automatizar Registro de Gravame.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_ESPC_GRT";"HISTORICO ESPECIE DE GARANTIA";"CLASSIFICAÇÃO DE GARANTIA SEGUNDO 
+A OTICA DA UF CREDITO
+(ARQ.COMPL.TMCO318) :
+DUPLICATA MERCANTIL, CAVALO, ACOES, 
+CERTIFICADO DEPOSITO EM OURO, COTAS 
+FPM, DEPOSITO DINHEIRO, DIREITOS 
+CREDITORIOS RESULTANTES DE CONTRATO, 
+DIREITO CREDITORIO CED.CREDITO, 
+DIREITO OCUP.TERRENOS MARINHA, 
+WARRANTS-CONHECIMENTO DEPOSITO, 
+MENSALIDADE ASSOCIADO AABB, OURO 
+ESCRITURAL, COLHEITA DE MILHO, 
+COLHEITA DE ARROZ, MILHO EM GRÃO, 
+CHACARA, GALPAO COMERCIAL, ARMAZEM, 
+SILO, LOJA, ACUCAR CRISTAL, BORRACHA 
+NATURAL, ETC.
+TABELA EXISTENTE TMCO120.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_GRT_SELD_CPTL";"HISTORICO GARANTIA SELECIONADA PARA CAPITAL";"Contém a relação das Garantias Selecionadas para cálculo da exigência de Capital, confome circular BACEN 3.644/13 e 3.648/13";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"GRT";"HST_JST_PMT_TIP";"HISTORICO JUSTIFICATIVA PERMITIDA POR TIPO DE IRREGULARIDADE";"Representa o histórico da tabela responsável por armazenar as justificativas aceitas para uma determinada ocorrência/irregularidade.
+Uma ocorrências de irregularidade de garantia pode não ter condições de ser regularizada em tempo hábil, para isso são parametrizadas justificativas (estados permitidos) para justificar o porquê da permanência da ocorrência.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_RQSC_GRVM_RCBL";"HISTORICO REQUISIÇÃO DE GRAVAME DE RECEBIVEL";"São as requsições efetuadas pelo GRT de granatias de gravames junto a Câmara Interbancária de Pagamentos (CIP) atraves do sistema ACL o qual faz o aporte do gravame para as operações de crédito que possuem agenda de cartões em garantia. 
+
+As requisições deverão ser armazendas conforme enviadas a CIP para efetuar as demais ações (alteração, baixa e atualização) junto com o cliente.
+
+Histórico da tabela: RQSC_GRVM_RCBL";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_UF_INTM_GRVM";"HISTORICO UNIDADE DA FEDERAÇÃO DE INTERMEDIAÇÃO DO REGISTRO DE CONTRATO DE GRAVAME";"Contém os intermediadores do registro de contrato e as respectivas UFs nas quais estão habilitados para registro.
+
+O cliente intermediador do contrato de gravame. É a pessoa jurídica que participou de uma licitação e adquiriu o direito de captar o registro de gravame e responder a base do DETRAN.
+
+EX:
+SERASA é responsável pelo regstro do contrato de gravame do DETRAN e será responsável pelas unidades da federação DF, GO e MT nos processos de garantias nas operações financeiras
+
+ENTIDADE DE REFERENCIA: UF_INTM_CTR_GRVM";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_CTRA_PRD_OPR";"HISTÓRICO DA CARTEIRA DE PRODUTO DA OPERAÇÃO ASSEGURADA POR FUNDO GARANTIDOR DE CREDITO";"Armazena as atualizações realizadas, ao longo do tempo, nos registros da entidade CARTEIRA DE PRODUTO DA OPERAÇÃO ASSEGURADA POR FUNDO GARANTIDOR DE CREDITO - CTRA_PRD_OPR_ASGD.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s"
+"GRT";"HST_EXCO_PRCT_CLI";"HISTÓRICO DA EXCEÇÃO DE PROCESSAMENTO DE GARANTIAS POR CLIENTE";"Tabela histórico da tabela ""CONTROLE DE PROCESSAMENTO DE GARANTIAS POR CLIENTE""";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_EXCO_PRCT_DEPE";"HISTÓRICO DA EXCEÇÃO DE PROCESSAMENTO DE GARANTIAS POR DEPENDÊNCIA";"Tabela de histórico da tabela ""CONTROLE DE PROCESSAMENTO DE GARANTIAS POR DEPENDÊNCIA""";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_EXCO_PRCT_ESPC";"HISTÓRICO DA EXCEÇÃO DE PROCESSAMENTO DE GARANTIAS POR ESPECIE DE GARANTIA";"Tabela de histórico da tabela ""CONTROLE DE PROCESSAMENTO DE GARANTIAS POR ESPECIE DE GARANTIA""";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_EXCO_PRCT_OPR";"HISTÓRICO DA EXCEÇÃO DE PROCESSAMENTO DE GARANTIAS POR OPERAÇÃO";"Tabela de histórico da taebla ""CONTROLE DE PROCESSAMENTO DE GARANTIAS POR OPERAÇÃO""";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_EXCO_PRCT_PRD";"HISTÓRICO DA EXCEÇÃO DE PROCESSAMENTO DE GARANTIAS POR PRODUTO MODALIDADE";"Tabela de histórico da tabela ""CONTROLE DE PROCESSAMENTO DE GARANTIAS POR PRODUTO MODALIDADE""";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_EXCO_PRCT_TIP";"HISTÓRICO DA EXCEÇÃO DE PROCESSAMENTO DE GARANTIAS POR TIPO DE GARANTIA";"Tabela de histórico da tabela ""CONTROLE DE PROCESSAMENTO DE GARANTIAS POR TIPO DE GARANTIA""";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_GRT_N_PATL";"HISTÓRICO DA GARANTIA NÃO PATRIMONIAL";"Armazena as garantias que não compõem o patrimônio do cliente, como por exemplo: 'Item Financiado'(colheita, abelha, talher), Carta de Fiança Bancária, Nota Promissória, Produto Industrializado, Produto Agropecuário Extrativista, Lavoura, Seguros de Crédito, Título e Direito etc.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_GRT_N_TIT_DRT";"HISTÓRICO DA GARANTIA NÃO PATRIMONIAL TÍTULO E DIREITO";"Armazena dados das garantias não patrimoniais do tipo Título e Direito.
+Exemplos: AÇÃO, CARTA DE FIANÇA, FATURA DE CARTÃO DE CREDITO, NOTA PROMISSORIA.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"GRT";"HST_INST_CRDR_OPR";"HISTÓRICO DA INSTITUIÇÃO CREDORA DA OPERAÇÃO";"Representa o histórico da Instituição Credora da Operação que poderá gerar uma ação de GRAVAME .  As informações da Instituição Credora são atribuídas pelo sistema MCI
+
+Ex.: Interna do conglomerado (no Brasil e Exterior):
+ADMINISTACAO DE CONSORCIOS
+BANCO DO BRASIL S/A
+BB LEASING ARRENDAMENTO MERCANTIL";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_RAVL_GRT";"HISTÓRICO DA REAVALIAÇAO DE GARANTIAS";"Utilizar prazo especial para reavaliação dos bens vinculados em garantia em função de combinações de regras por tipo ou por espécie de garantia:
+
+São prazos especiais para reavaliação de garantia em função do tipo de ga rantia são:
+
+1) Para proponente Pessoa Jurídica:
+a) Por Atividade Econômica; (sobrepõe as alíneas b e c);
+b) Por Natureza Jurídica; (sobrepõe a alínea c);
+c) Por Faixa de valor do faturamento do Proponente.
+
+2) Para demais proponentes:
+a) Por PRD/MDL e por Faixa de Valor de Operação; (sobrepõe as alíneas b e c);
+b) Por Faixa de Valor da Operação; (sobrepõe a alínea c);
+c) Por PRD/MDL
+
+São prazos especiais para reavaliação de garantia em função da espécie de garantia;
+a) Por PRD/MDL e por Faixa de Valor de Operação; (sobrepõe as alíneas b e c)
+b) Por Faixa de Valor da Operação; (sobrepõe a alínea c)
+c) Por PRD/MDL.
+
+OBS: Para verificar validade do prazo de reavaliação, utiliza-se a data atual da avaliação do bem, mais o prazo definido para a espécie de garantia, subtraído da data da vinculação desse bem.
+Caso a resposta seja um valor positivo, o bem está com o prazo de avaliação vigente.
+Caso a resposta seja um valor negativo, o bem está com o prazo de avaliação expirado, devendo ser marcada a inconsistência data de avaliação do bem expirada para a garantia.
+
+OBS.: Deverá ser considerado o menor prazo para o bem que esteja vinculado a mais de uma operação.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_FGC_OPR";"HISTÓRICO DO FUNDO GARANTIDOR DE CREDITO DA OPERAÇÃO";"Armazena as atualizações realizadas, ao longo do tempo, nos registros da entidade FUNDO GARANTIDOR DE CREDITO DA OPERAÇÃO - FGC_OPR.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s"
+"GRT";"HST_LIM_ASGD_FGC";"HISTÓRICO DO LIMITE ASSEGURADO PELO FUNDO GARANTIDOR DE CREDITO POR CARTEIRA DE PRODUTO";"Armazena as atualizações realizadas, ao longo do tempo, nos registros da entidade LIMITE ASSEGURADO PELO FUNDO GARANTIDOR DE CREDITO POR CARTEIRA DE PRODUTO - LIM_ASGD_FGC_CTRA.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_FMA_CDU_PRD";"HISTÓRICO FORMA DE CONDUCAO DE GARANTIAS POR PRODUTO MODALIDADE";"É a regra que define qual o comportamento que o sistema GRT deverá adotar na condução das garantias: Condução pelo Teto (Valor contratado) ou por Saldo Devedor nas operações de garatias com o cliente.
+Estas informações serão parametrizadas pelo gestor
+
+Entidade de referencia: FMA_CDU_PRD_MDLD - FORMA DE CONDUCAO DE GARANTIAS POR PRODUTO MODALIDADE";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_GRT_CTR";"HISTÓRICO GARANTIA CONTRATO";"HISTÓRICO DA GARANTIA DADA EM UM CONTRATO DE OPERAÇÃO DE CRÉDITO.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_GRT_CTR_OPR";"HISTÓRICO GARANTIA CONTRATO DE OPERACAO BB";"HISTÓRICO DE UMA OPERAÇÃO DE CAPTAÇÃO DADA COM GARANTIA EM UMA OPERAÇÃO DE CRÉDITO.";"Somente Físico";""
+"GRT";"HST_GRPL";"HISTÓRICO GARANTIA PESSOAL CONTRATO";"HISTÓRICO DE UMA GARANTIA PESSOAL DADA EM UM CONTRATO DE OPERAÇÃO DE CRÉDITO.";"Somente Físico";""
+"GRT";"HST_GRRL";"HISTÓRICO GARANTIA REAL";"HISTÓRICO DE UMA GARANTIA REAL TIPO BEM OFERECIDA NO CONTRATO DE UMA OPERAÇÃO DE CRÉDITO.";"Somente Físico";""
+"GRT";"HST_ITEM_CMZC_ESPC";"HISTÓRICO ITEM DE COMERCIALIZACAO DA ESPECIE DE GARANTIA";"Histórico da tabela Item de comercialização da Espécie de Garantia.
+Será enviado para o histórico apenas os registros que forem encerrados e será mantido na tabela principal o que entrará em vigência no lugar do anterior.
+
+Ex: Quando um item de comercialização for encerrado, será criado um novo item para a mesma espécie de garantia, migrando para este novo item os dados do item encerrado.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_RGR_ESPC_CLC";"Histórico da Regra de Especie para Cálculo de Recurso Líquido";"Tipos e Espécies de Garantia para Cálculo de Recursos Líquidos, são as consideradas no cálculo dos recursos líquidos.
+
+Exemplos:
+Tipos 1 e 2 (Imóveis Urbanos e Rurais)
+Grupo de Espécies 3 (Trens e Embarcações)
+Espécies 3445 (caminhão) 1916 (Implemento Rodoviário)
+
+As espécies são valores dos bens computáveis para cálculo de recursos líquidos
+
+Entidade de referencia: RGR_ESPC_CLC_RCS";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_RGR_GRT_CLC";"Histórico da Regra de Garantia para Cálculo de Recurso Líquido";"Tipos de Garantia para Cálculo de Recursos Líquidos, são as regras consideradas no critérios de cálculo de recursos líquidos, aplicando os mesmos critérios utilizados para a escolha de garantia real, notadamente quanto à necessidade de se considerar somente bens de fácil comercialização e sem risco de perecimento.
+
+Exemplos:
+Tipos 1 e 2 (Imóveis Urbanos e Rurais)
+
+Entidade de referencia: RGR_GRT_CLC_RCS";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_RGR_GR_ESPC";"Histórico da Regra de Grupo de Especie para Cálculo de Recurso Líquido";"São os grupos de especies para Cálculo de Recursos Líquidos, são as regras consideradas no critérios de cálculo de recursos líquidos de bens de fácil comercialização e sem risco de perecimento. Define qual agrupamento será çevado em consideração nas operações garantidas
+
+Exemplos:
+Tipo Móvel: Grupo 3 \#x1A Aeronaves, Trens e Embarcações;
+
+Entidade de referencia: RGR_GR_ESPC_CLC";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"IDFC_CLI_BC";"IDENTIFICACAO DO CLIENTE PARA O BACEN";"Armazenar todas as informacoes relativas ao clientes de operações com imóveis que foram enviadas para o bacen, na forma que estavam quando foram capturadas nos diversos sistemas sendo um reflexo do momento da recuperação das mesmas, conforme circulares bacen 3730 e 3747";"Somente Físico";""
+"GRT";"IMV_ENV_BC";"IMOVEL ENVIADO PARA O BACEN";"Armazenar todas as informacoes relativas a imoveis que foram enviadas para o bacen, na forma que estavam quando foram capturadas nos diversos sistemas sendo um reflexo do momento da recuperação das mesmas conforme circulares bacen 3730 e 3747";"Somente Físico";""
+"GRT";"ICD_IRR";"INCIDÊNCIA DE IRREGULARIDADE";"Entidade criada somente lógica, para representar os domínios possíveis de criticidade apurada para uma incidência de irregularidade apurada pelo sistema.";"Somente Lógico";""
+"GRT";"IEC_MOE";"INDICADOR ECONOMICO MOEDA";"DADOS CADASTRAIS DOS INDICADORES ECONOMICOS DO TIPO 2 - MOEDA.";"Somente Lógico";""
+"GRT";"INST_CRDR_OPR";"INSTITUIÇÃO CREDORA DA OPERAÇÃO";"Representa a Instituição Credora da Operação que poderá gerar uma ação de GRAVAME .  As informações da Instituição Credora são atribuídas pelo sistema MCI
+
+Ex.: Interna do conglomerado (no Brasil e Exterior):
+ADMINISTACAO DE CONSORCIOS
+BANCO DO BRASIL S/A
+BB LEASING ARRENDAMENTO MERCANTIL";"Lógico e Físico";""
+"GRT";"IFC";"INSTITUIÇÃO FINANCEIRA";"POSSUI AS INSTITUIÇOES FINANCEIRAS COM CÓDIGOS E NOME.
+Entidade do sistema CAF.
+
+
+Nr     Cod    Sigla                       Financeira     
+--    ----    ------------                         ----------     
+01    0001    BCO MULTIPLO     Sim        
+02    0002    BB-BI            Sim        
+03    0003    BB-FIN           Sim        
+04    0004    BB-LEASING       Sim        
+05    0005    BB-DTVM          Sim        
+06    0006    BB-CONSORCIO     Nao        
+07    0007    BB-CARTAO        Nao        
+08    0008    BB-CORRETORA     Nao        
+09    0009    BAF              Nao        
+10    0010    ATIVOS S.A       Nao";"Somente Lógico";""
+"GRT";"IOR";"INSTITUIÇÃO ORGANIZACIONAL";"Pessoa jurídica de direito público ou privado ou conglomerado, que desenvolve alguma atividade administrativa, econômica ou social, segundo orientação de um conjunto de regras e normas (estatuto, contrato social, regulamento, lei, decreto).
+
+ORIGEM: IOR";"Somente Lógico";""
+"GRT";"ITCE_CNL_ATDT";"INTERFACE DO CANAL DE ATENDIMENTO";"Meio disponibilizado pelo Banco para prestar atendimento, realizar transações e negócios. São interfaces de canais de atendimento: SISBB Agência, TAD, Intranet, TCS, GA, Plataforma de Negócio, TAA, URA, SISBB CABB, APJ, AASP, APF, SMS, T-BANK, etc...";"Somente Lógico";""
+"GRT";"INTO_CTR_GRVM";"INTERMEDIADOR DE CONTRATO DE GRAVAME";"Contém o MCI das empresas habilitadas para intermediação do registro de Gravame no Banco do Brasil a fim de manter o controle das operações de credito no BB e no mercado. Será o controle das propostas de operações entre cliente e BB a fim de manter o órgão DETRAN ciente das alienações fiduciárias do veiculo automotivo.
+
+O gravame é um registro que alguns automóveis possuem no Detran (Departamento Estadual de Trânsito) do seu estado de origem. O que determina se o veículo possuirá Gravame ou não é a forma como ele foi comprado. Sempre que existir um financiamento também haverá a restrição nesse órgão público. 
+
+Atualizar, no Certificado de Registro do Veículo (CRV) e nas bases de dados (Sistema Nacional de Gravames, dentre outros), a informação referente à existência de restrição financeira à transferência de propriedade de veículo automotor). O CRV impede fraudes de contratação de credito em varias instituições para um mesmo veículo.";"Lógico e Físico";""
+"GRT";"ITVT_TIT_DRT";"INTERVENIENTE TÍTULO E DIREITO";"Armazena dados dos emitentes e beneficiários de uma garantia não patrimonial do tipo título e direito ou carta de fiança.";"Lógico e Físico";""
+"GRT";"IRR_APRD";"IRREGULARIDADE APURADA";"Responsável por armazenar todas as irregularidades apuradas diariamente na base GRT, conforme catálogo de possíveis situações de erros e/ou alertas que podem ocorrer em uma ou no conjunto de garantias de uma operação de crédito ou proposta ou um bem não patrimonial.
+
+Ex.: 
+Garantias insuficientes
+Garantia inadequada
+Garantia com vida útil vencida
+Garantia totalmente depreciada
+Garantia aguardando gravame
+Garantia indevida p/a modalidade/produto
+Avaliação feita a mais de um ano
+Sem seguro";"Lógico e Físico";""
+"GRT";"ITEM_CMZC_ESPC_GRT";"ITEM DE COMERCIALIZACAO DA ESPECIE DE GARANTIA";"Item de comercialização das Espécies de Garantia que representam operações BB (aplicações fincanceiras ou código do tipo da garantia igual a 9).
+
+Vinculação do item de comercialização com a espécie de garantia para tratar a inclusão de vários fundos de investimento para um mesmo produto e modalidade.
+
+AD:
+Tabela sendo criada por não poder incluir os atributos do relacionamento do Item de Comercialização, na tabela de Espécie de Garantia, por ter que fazer várias modificações em programas já existentes.
+
+O CODIGO DO PRODUTO e CODIGO DA MODALIDADE já se encontram implementados na tabela ESPECIE DE GARANTIA que se relaciona com esta tabela, por isso optamos por não representar estes atributos e consequentemente não replicá-los.";"Lógico e Físico";""
+"GRT";"ITEM_CMZC_MDLD_PRD";"ITEM DE COMERCIALIZACAO DA MODALIDADE DE PRODUTO";"Identificacao de uma modalidade de produto na sua comercializacao. 
+Ex. Subramo, plano de saude, etc
+
+Origem: DB2PRD.ITEM_CMZC_MDLD_PRD
+
+------------------------------------------------------------------------------------------------------------
+ATENÇÃO:
+
+No modelo de origem PRD, esta entidade é composta pelos seguintes atributos na PK:
+CÓDIGO DO PRODUTO
+CÓDIGO DA MODALIDADE
+CODIGO DO ITEM DE COMERCIALIZAÇÃO DA MODALIDADE
+CODIGO DA INSTITUIÇÃO ORGANIZACIONAL
+
+Porém como o CODIGO DO PRODUTO e CODIGO DA MODALIDADE já se encontram implementados na tabela ESPECIE DE GARANTIA que se relaciona com esta tabela, optamos por não representar estes atributos e consequentemente não replicá-los na entidade ITEM DE COMERCIALIZAÇÃO DA ESPECIE DE GARANTIA.";"Somente Lógico";""
+"GRT";"JST_BXA_MNL_GRVM";"JUSTIFICATIVA BAIXA MANUAL DO GRAVAME";"Representa a Justificativa da Baixa Manual de um Gravame, informado pelo responsável pela baixa manual. 
+
+Esta justificativa poderá utilizar várias linhas.
+
+Exemplo:
+Linha01 Baixa de Gravame segundo Oficio 15478
+Linha02 Baixa autorizada pelo gerente José";"Lógico e Físico";""
+"GRT";"JST_IMPT_BXA";"JUSTIFICATIVA DE IMPEDIMENTO DA BAIXA";"Representa o Motivo de Impedimento de Baixa do Gravame.
+
+Ou seja, informações que justificam a impossibilidade de cancelar ou liquidar um gravame.
+
+Exemplos:
+1 - Decisão Judicial 
+2 - Operação Fraudelenta
+3 - Decisão Banco do Brasil
+
+Obs Gearq:
+Eventualmente, pode até não haver um gravame correspondente, por exemplo, no caso de uma Decisão Judicial.";"Lógico e Físico";""
+"GRT";"JST_IRR";"JUSTIFICATIVA DE IRREGULARIDADE";"Uma ocorrência de irregularidade de garantia pode não ter condições de ser regularizada em tempo hábil. Para isso são parametrizadas justificativas (estados permitidos) para comprovar o porquê da permanência da ocorrência de irregularidade.
+SITUAÇÃO QUE UMA IRREGULARIADADE PODE FICAR. EX.:
+AGUARDANDO PERÍCIA;
+AGUARDANDO REAVALIAÇÃO;
+AGUARDANDO MANIFESTAÇÃO DO CLIENTE;
+AGUARDANDO DECISÃO ALÇADA SUPERIOR;
+AGUARDANDO SENTENÇA JUDICIAL;
+HOMOLOGADA POR ALÇADA SUPEIOR;
+HOMOLOGADA POR SENTENÇA JUDICIAL;
+ETC.";"Lógico e Físico";""
+"GRT";"JST_PMT_TIP_IRR";"JUSTIFICATIVA PERMITIDA POR TIPO DE IRREGULARIDADE";"Responsável por armazenar as justificativas aceitas para uma determinada ocorrência/irregularidade.
+Uma ocorrências de irregularidade de garantia pode não ter condições de ser regularizada em tempo hábil, para isso são parametrizadas justificativas (estados permitidos) para justificar o porquê da permanência da ocorrência.";"Lógico e Físico";""
+"GRT";"LDR_ENVO_ARQ";"LIDER ENVIO DE ARQUIVO";"Tabela líder para controle do número de remessa aos sistemas EVT e CIE. Possui também informações sobre datas de processamento de arquivos enviados a estes sistemas.";"Somente Físico";""
+"GRT";"LIM_ASGD_FGC_CTRA";"LIMITE ASSEGURADO PELO FUNDO GARANTIDOR DE CREDITO POR CARTEIRA DE PRODUTO";"Representa o Limite Assegurado pelo Fundo Garantidor de Crédito por Carteira de Produto.
+
+Adaptação do sistema para comtemplar a alteração dos limites máximos da garantia com Fundos Garantidores
+
+A regra valerá apenas para as futuras propostas, devendo ser observados os valores garantidos das operações já contradas.
+
+ex: Operações de investimento /renegociação com renovação das dívidas de capital de giro: no máximo 80% do valor da operação , sendo que o valor máximo seria de R$650 mil por proponentes.";"Lógico e Físico";""
+"GRT";"LIM_VCL_GRTR";"LIMITE DE VÍNCULO DO GARANTIDOR";"Contém o cálculo do valor total de limite necessário a uma operação garantidora para ser utilizado como garantia nos vários contratos. 
+Podem ser realizados vários cálculos de limite de vínculo ao longo do tempo.";"Lógico e Físico";""
+"GRT";"LIM_VCL_GRTR_CTR";"LIMITE DE VÍNCULO DO GARANTIDOR POR CONTRATO";"Contém os componentes de um contrato utilizados na regra do cálculo do limite de vínculo de uma operação garantidora.";"Lógico e Físico";""
+"GRT";"LNH_CMCO_CLI";"LINHA COMUNICACAO DO CLIENTE";"Linha de Comunicação do Cliente
+
+DB2CLI.LNH_CMCO_CLI";"Somente Lógico";""
+"GRT";"LNH_MSG";"LINHA MENSAGEM";"LINHA DE MENSAGEM.";"Somente Físico";""
+"GRT";"LOG_SLCT_ATL_GRT";"LOG DE SOLICITACAO DE ATUALIZACAO DE GARANTIA";"Registrar os acessos promovidos internamente e por outros sistemas às bases de dados das garantias, guardando  as solicitações sobre elas comandadas. Ex. COP chama GRTS1000 para inserir uma garantia, passando parâmetros; ocorrendo erro, o GRT não tem registro do porquê de a garantia não ter sido incluída. Armazenando os dados envolvidos na solicitação de inclusão neste Log,  disponibiliza-se tal informação.
+Taxa de crescimento prevista: 25.000 linhas por dia.
+Tabela particionada pelo primeiro atributo da chave primária, ou seja, o código do prefixo da dependência. 
+Esta tabela conterá os dados referentes ao período: data atual até data atual menos dois anos, sendo que os dados que forem sendo murchados somente serão descartados após três anos.";"Somente Físico";""
+"GRT";"LDR_NMRC_SLCT_GRVM";"LÍDER PARA NUMERAÇÃO DE SOLICITAÇÃO DE SERVIÇO GRAVAME";"A chave primária da tabela DB2GRT.SLCT_SRVC_GRVM é a coluna NR_SLCT_SRVC_GRVM (INTEGER NOT NULL).
+
+Ocorre que o PGM COBOL GRTST070 (persistência dessa tabela) é obrigado a fazer um SELECT MAX(NR_SLCT_SRVC_GRVM) imediatamente antes de um INSERT para gerar o novo valor da coluna.
+
+Essa estratégia não tem tido sucesso devido ao alto nº de SQLCODE -803 (violação de chave primária) na hora do INSERT.
+
+Sistemas de grande volume de acesso, como o MCI, usam uma tabela auxiliar (somente física) e de uma única coluna numérica e auto-incremental. A ideia é fazer o PGM de persistência inserir uma linha nessa tabela auxiliar apenas com a intenção de gerar o novo valor para a chave primária da tabela DB2GRT.SLCT_SRVC_GRVM.
+
+A utilização da coluna auto-incremental na própria tabela DB2GRT.SLCT_SRVC_GRVM seria incompatível com LOAD's via utilitário BMC.
+
+Essa tabela tem o objetivo de evitar os erros de concorrência e de chave duplicada.";"Lógico e Físico";""
+"GRT";"MTDL_ANL_CLI";"METODOLOGIA DE ANÁLISE DE CLIENTE";"Entidade criada, somente lógica, para representar as metodologias/formas de análise de um cliente do conglomerado Banco do Brasil visando estabelecer um contrato de crédito.
+Entidade implementada fisicamente no sistema ANC (DB2ANC.MTDL_ANL_CLI).
+Ex.: 1 - ANC Pessoa Fisica, 2 - Microempresa, 3 - Produtor Rural, 4 -  Empresa,  5 - Projeto, 6 - Bancos e Instituições Financeiras, 7 - Setor Publico, 8 - Entidade Sem Fins Lucrativos, 9 - Cooperativa Rural, 10 - Cooperativa de Credito";"Somente Lógico";""
+"GRT";"MTDL_CLC_PDR_RSCO";"METODOLOGIA DE CALCULO DE  PONDERACAO DE RISCO";"Possui a metodologia utilizada para calculo de ponderacao de risco, bem como, os códigos associados a cada metodologia e as respectivas descricoes das metodologias.";"Somente Lógico";""
+"GRT";"MDLD";"MODALIDADE";"Oorigem do sistema PRD";"Somente Lógico";""
+"GRT";"MDLD_ACT_ESPC";"MODALIDADE ACEITA ESPECIE";"RELACIONAMENTO DA ESPECIE COM A MODALIDADE DE PRODUTO QUE DEFINE SE A ESPECIE DE GARANTIA É OBRIGATORIA OU NAO PODE SE UTILIZADA COMO GARANTIA NA OPERAÇÃO.";"Lógico e Físico";""
+"GRT";"MDLD_PRD";"MODALIDADE DE PRODUTO";"SUBDIVISÃO DE PRODUTO. ESTA VISÃO REPRESENTA A VISÃO BÁSICA DAS MODALIDADES DE PRODUTO, E SERVIRÁ COMO PONTE ENTRE A MODALIDADE VINCULADORA.";"Lógico e Físico";""
+"GRT";"MDLD_PRD_CRT_CRD";"MODALIDADE DE PRODUTO DE CARTÃO DE CRÉDITO";"Representa a Modalidade de Produto de Cartão de Crédito relacionada a Modalidade Produto Base. 
+
+Esta entidade foi criada para atender a demanda119726.
+
+Item 1.2 ""Será criada tabela com manutenção pela Dicar, com a vinculação das modalidades de cartão PJ ao respectivo Teto, para utilização do GRT""
+
+As operações de Teto de Cartão de crédito PJ (BNDES e Cartão Empresarial) são acolhidas via COP utilizando a modalidade do produto Base, e a inclusão da contratação do crédito no Cartão é realizada pelo VIP utilizando a modalidade do produto de Cartão de Crédito. 
+
+As garantias dessas operações estão no GRT com modalidade de produto Base, em condição de proposta. (Atributo INDICADOR PROPOSTA da entia GARANTIA CONTRATO) 
+
+Como não existe comunicação entre estes sistemas as operações são consideradas desscobertas de Garantia. 
+
+Esta Entidade possibilitará ao GRT saber qual produto/ modalidade de Cartão de Crédito foi utilizado pelo VIP na contratação, 
+
+O GRT com a modalidade do Cartão de Crédito + Cliente poderá ir ao OPR para verificar a exitência de operações dessa natureza que estão ativas e assim transformar a Proposta de garantia em Operação, ou seja, alterar o valor ""S"" do INDICADOR PROPOSTA para ""N"".";"Lógico e Físico";""
+"GRT";"MDLD_PRD_CPTV";"MODALIDADE DO PRODUTO CORPORATIVO";"ENTIDADE CORPORATIVA
+ORIGEM _ PRD. 
+
+Criada com o sufixo corporativo por existir uma entidade, no modelo,  implementável com o nome MODALIDAADE DO PRODUTO";"Somente Lógico";""
+"GRT";"MDLD_PRD_ESPC_GRT";"MODALIDADE PRODUTO ESPECIE GARANTIA";"DEFINE REGRAS DIFERENCIADAS PARA A ESPECIE QUANDO UTILIZADA PARA A MODALIDADE DE PRODUTO.";"Lógico e Físico";""
+"GRT";"MDLD_PRD_OBR_FMA";"MODALIDADE PRODUTO OBRIGA FORMA VINCULAÇÃO";"MODALIDADE DE PRODUTO DE CREDITO QUE EXIGE NÃO SÓ A ESPÉCIE DE GARANTIA MAS TAMBÉM QUANTO A  FORMA DE VINCULAÇÃO (PENHOR, HIPOTECA, ETC).";"Lógico e Físico";""
+"GRT";"MOE";"MOEDA";"Cadastro de moedas do sistema IEC";"Somente Lógico";""
+"GRT";"MTV_BXA_GRT";"MOTIVO BAIXA GARANTIA";"JUSTIFICATIVAS ACEITAS PELAS NORMAS DO BANCO PARA LIBERAR UMA GARANTIA DE UMA OPERAÇÃO DE CRÉDITO.";"Lógico e Físico";""
+"GRT";"MTV_GRT_CFMD_BCRO";"MOTIVO BAIXA GARANTIA PARA CONFORMIDADE BANCARIA";"""INFORMAÇÕES DISPONIBILIZADAS PARA O CUMPRIMENTO DE CONFORMIDADE BANCÁRIA REFERENTE A REGULAÇÃO BANCÁRIA DO BANCO CENTRAL, E/OU  PARA ENTRADA DE PROCESSO INTERNO OU METODOLOGIA PARA ATENDIMENTO DESTE E OUTROS PRINCÍPIOS.TABELA A SER CRIADA NO AMBIENTE D3
+
+JUSTIFICATIVAS ACEITAS PELAS NORMAS DO BANCO PARA LIBERAR UMA GARANTIA DE UMA OPERAÇÃO DE CRÉDITO.";"Somente Físico";""
+"GRT";"MTV_RAVL_GRT";"MOTIVO DA REAVALIAÇÃO DA GARANTIA";"JUSTIFICATIVAS ACEITAS PELAS NORMAS DO BANCO PARA REAVALIAR UMA GARANTIA DE UMA OPERAÇÃO DE CRÉDITO.
+
+Entende-se que uma garantia deverá ser reavaliada, quando a mesma possa sofrer depreciação que descubra o valor da operação. Por exemplo:
+
+Motivo de Reavaliação 1 - Veiculos de Passeio Financiados pelo BB
+Produto             : 0053 (+) CDC FINANCIAMENTO
+Modalidade Produto  : 0028 (+) BB CREDITO VEICULO ESPECIAL II
+Espécie             : 2210 VEICULO DE PASSEIO
+
+Motivo de Reavaliação 2 - Imóveis Urbanos financiados pelo Minha Casa Minha Vida no BB
+Produto             : 0436 (+) FINANCIAMENTO IMOBILIARIO
+Modalidade Produto  : 0020 (+) BB CREDITO IMOBILIARIO AQUISICAO PF-PMCMV
+Tipo                :  01 IMOVEL URBANO
+
+Motivo de Reavaliação 3 - Operações da Rede Atacado
+Para este motivo, o gestor parametrizaria os valores mínimos e máximos da operação, afim de atingir o intervalo de contratação da rede atacado
+Valor Mínimo da OPR : R$ 50.000.000,00
+Valor Máximo da OPR : R$ 350.000.000,00";"Lógico e Físico";""
+"GRT";"MTV_RSA_RMS_IMV";"MOTIVO DA RECUSA DE REMESSA DE IMOVEL";"Possui a finalidade de armazenar os motivos de recusa de remessa de imóvel recebido da empresa B3, por meio de arquivo, uma planilha Excel, para serem tratados e novamente enviados à empresa B3, o reenvio dos motivos de recusa tratados podem ocorrer no mesmo dia.
+Trata-se de informações diárias dos imóveis que foram vinculados em garantia em operações de crédito (financiamentos, imobiliárias).
+
+B3 - é uma empresa do mercado financeiro e de tecnologia que presta serviços ao BACEN. 
+Também controla a Bolsa de Valores (B = Bovespa).";"Lógico e Físico";""
+"GRT";"MTV_BXA_GRVM";"MOTIVO DE BAIXA DE GRAVAME";"Representa os motivos de baixa de gravame. 
+
+Valores:
+
+01 Liquidação de operação
+02 Liquidação de garantias
+03 Cancelamento Manual - Contem os esclaredimentos na Justificativa";"Somente Lógico";""
+"GRT";"MTV_DPS_CLC";"MOTIVO DE DISPENSA DE CÁLCULO DE RECURSO LIQUIDO NA GARANTIA DO CONTRATO";"Entidade criada para guardar os motivos de dispensa de cálculo de recurso líquido na vinculação de uma garantia.
+Entende-se de Recurso líquido o valor patrimonial livre de ônus e disponível para lastro de operação de garantia pessoal.
+
+Entidade criada com dispensa de conformidade, conforme a SSA 71560.";"Lógico e Físico";""
+"GRT";"MTV_DPS_CLC_ESPC";"MOTIVO DE DISPENSA DE CÁLCULO DE RECURSO LÍQUIDO ESPECÍFICO POR ESPÉCIE DE GARANTIA";"Entidade criada para guardar as espécies de garantia e os seus percentuais (quando informados) dos motivos de dispensa de cálculo de recurso líquido na vinculação da garantia de uma operação de crédito.
+
+Entidade criada com dispensa de conformidade, conforme a SSA 71560.";"Lógico e Físico";""
+"GRT";"MTV_DPS_CLC_RSCO";"MOTIVO DE DISPENSA DE CÁLCULO DE RECURSO LÍQUIDO ESPECÍFICO POR RISCO DE CLIENTE";"Entidade criada para guardar os tipos de riscos de crédito dos clientes vinculados aos motivos de dispensa de cálculo de recurso líquido na vinculação de uma garantia de uma operação de crédito.
+
+Entidade criada com dispensa de conformidade, conforme a SSA 71560.";"Lógico e Físico";""
+"GRT";"MTV_DPS_CLC_SLIM";"MOTIVO DE DISPENSA DE CÁLCULO DE RECURSO LÍQUIDO ESPECÍFICO POR SUBLIMITE";"Entidade criada para guardar os sublimites de crédito vinculados aos motivos de dispensa de cálculo de recurso líquido da garantia de uma operação de crédito.
+
+Entidade criada com dispensa de conformidade, conforme a SSA 71560.";"Lógico e Físico";""
+"GRT";"MTV_RSA_CCL_CST";"MOTIVO DE RECUSA DA CONCILIAÇÃO DE CUSTOS";"Representa O Motivo de Recusa Da conciliação de Custos dos serviços de gravame.
+
+Quando o processo de conciliação apurar alguma inconsistência será atribuido um dos  3 dominios abaixo:
+
+Ex: 001 Localizado com valor divergente
+      002 Serviço não localizado 
+      003 Serviço Localizado e já cobrado";"Somente Lógico";""
+"GRT";"MTV_RSA_SLCT_SRVC";"MOTIVO DE RECUSA DA SOLICITAÇÃO DE SERVICO DE GRAVAME";"Representa o motivo de recusa da solicitação durante as validações que são realizadas no Sistema GRT para garantir a veracidade e coesão das informações contidas na solicitação antes do envio ao SNG.
+
+Exemplos de possíveis códigos de erros:
+
+01  Cliente não encontrado no MCI
+02  Operação Não encontrada no OPR
+03  Garantia não existente no GRT
+04  Não gera gravame para o tipo de Garantia informado
+05  Faltou informar a UF de licenciamento 
+06  Faltou informar a UF de emplacamento";"Lógico e Físico";""
+"GRT";"MTV_RSA_TRAN_GRVM";"MOTIVO DE RECUSA DA TRANSACAO NO SISTEMA DE GRAVAME";"Representa os motivos de recusas de uma transação do SNG . 
+Este motivos de recusas são informados pelo SNG após uma comunicação, entre o Banco do Brasil e o SNG.
+
+Esta entidade faz a vinculação entre motivo de recusa e transação do SNG.
+
+Exemplos de valores:
+trasação no SNG                Motivo de recusa
+761 -  registro do gravame  031 Erro na Cetip 
+761 -  registro do gravame  032 Erro na parte fixa da transação 
+761 -  registro do gravame  033 Código de transação inválida
+761 -  registro do gravame  034 Chassi do veículo não informado
+766 -  baixa  do gravame    031 Erro na Cetip 
+766 -  baixa  do gravame    032 Erro na parte fixa da transação";"Lógico e Físico";""
+"GRT";"MTV_RSA_SIS_GRVM";"MOTIVO DE RECUSA DE SERVIÇO NO SISTEMA DE GRAVAME";"Representa os motivos de recusa do Gravame no SNG (Sistema Nacional de Gravame).
+
+Ex:  031 Erro na Cetip 
+       032 Erro na parte fixa da transação 
+       033 Código de transação inválida 
+       034 Chassi do veículo não informado";"Lógico e Físico";""
+"GRT";"MTV_AJST_PC_ADTT";"MOTIVO DO AJUSTE DO PERCENTUAL DE ADIANTAMENTO";"TABELA DOS MOTIVOS DO  AJUSTE DOS PERCENTUAIS DE ADIANTAMENTO AUTORIZADOS PELA DICRE.
+Exemplo:
+1 - Regra por produto/modalidade;
+2 - Região beneficiada";"Lógico e Físico";""
+"GRT";"MTV_RTN_RMS_BC";"MOTIVO DO RETORNO DA REMESSA PELO BACEN";"Tabela de controle dos motivos de recusa do processamento dos dados de imóvel pelo bacen, conforme circular bacen 3747.";"Lógico e Físico";""
+"GRT";"MUN";"MUNICIPIO";"Tabela de Municípios.
+No Brasil - Áreas Geográficas emancipadas politicamente, contidas geograficamente em uma UF.
+
+Origem: MUN.ARG";"Somente Lógico";""
+"GRT";"MUN_GRVM";"MUNICIPIO PARA GRAVAME";"Entidade criada para a parametrização dos municípios que necessitam ter alteração de nome no momento de informar ao SNG para gravame de veículos, seja por critério próprio do SNG para abreviação, seja por caracteres especiais no nome do município, tais como aspas ou similar.
+
+Exemplo:
+Nome do Municipio no ARG: SAO SEBASTIAO DO UMBUZEIRO 
+Nome do Municipio no SNG: S SEBASTIAO DO UMBUZEIRO
+
+Nome do Municipio no ARG: VARGEM GRANDE DO RIO PARDO 
+Nome do Municipio no SNG: VARGEM GDE DO RIO PARDO
+
+Nome do Municipio no ARG: VILA BELA DA SANTISSIMA TRINDADE 
+Nome do Municipio no SNG: VILA BELA DA SS TRINDADE
+
+Nome do Municipio no ARG: DIAS D'AVILA 
+Nome do Municipio no SNG: DIAS D_AVILA";"Somente Físico";""
+"GRT";"NTZ_GRT";"NATUREZA GARANTIA";"IDENTIFICA A NATUREZA DA GARANTIA:
+1 - REAL (BEM)
+2 - FIDEJUSSÓRIA (PESSOAL)
+3 - REAL (APLICAÇÕES NO BB) 
+(VALORES DISCRETOS)";"Somente Lógico";""
+"GRT";"OCR_GRT";"OCORRENCIAS DE GARANTIAS";"TABELA QUE MANTEM AS ALTERAÇÕES OCORRIDAS EM UMA DETERMINADA OPERAÇÃO";"Somente Físico";""
+"GRT";"OPR_SLCD_CDU";"OPERACÃO SOLICITADA PARA CONDUÇÃO";"Todas as operações que serão conduzidas via processamento assíncrono devido a quantidade alta de operações de um cliente, ou grande quantidade de garantias ou restrição de tempo de processamento online via canal de solicitação(mobile ou Plataforma, por exemplo).";"Lógico e Físico";""
+"GRT";"OGM_DVD_CLI";"ORIGEM DA DÍVIDA DO CLIENTE";"Entidade criada, somente lógica, para representar as origens das dívidas que um cliente do BB poderá ter com terceiros.
+Ex.: 01 - Instituição Financeira, 02 - Órgão Público, etc...";"Somente Lógico";""
+"GRT";"PRMZ_PRCT_CDU_OPR";"PARAMETRIZAÇÃO DO PROCESSAMENTO DE CONDUÇÃO DE OPERACÃO DO CLIENTE";"A informação do canal, quantidade de operações e quantidade de garantias deve determinar o tipo de processamento que o sistema efetuará para cada caso.
+
+Exemplos:
+
+Canal Sisbb, quantidade de operações 50, quantidade de garantias 50(uma para cada operação). Para esse caso, o tipo de processamento deve ser assíncrono(via lote), e portanto é necessário povoar as tabelas de solicitação de condução de operação de crédito para condução e sua filha.
+
+Canal Sisbb, quantidade de operações 20, quantidade de garantias 200. Para esse caso, o tipo de processamento deve ser assíncrono(via lote), e portanto é necessário povoar as tabelas de solicitação de condução de operação de crédito para condução e sua filha.
+
+Canal Sisbb, quantidade de operações 10, quantidade de garantias 10(uma para cada operação). Para esse caso, o tipo de processamento deve ser online, e portanto NÃO é necessário povoar as tabelas de solicitação de condução de operação de crédito para condução e sua filha.";"Lógico e Físico";""
+"GRT";"PRMZ_PRD_MDLD";"PARAMETRIZAÇÃO PRODUTO MODALIDADE";"Está entidade representa a Parametrização do Produto Modalidade utilizadas pelo Sistema VIP nas operações de  Cartão de Crédito. 
+Representa somente as Modalidades de Produto de Cartão de crédito utilizadas pelo VIP.
+
+Origem dos domínios do sistema VIP - Tab. PRMZ_PRD_MDLD";"Somente Lógico";""
+"GRT";"PJ";"PESSOA JURIDICA";"ENTIDADE NAO NATURAL COM PERSONALIDADE JURIDICA REGIDA POR LEGISLACAO ESPECIFICA
+
+Origem: MCI.PESSOA_JURIDICA";"Somente Lógico";""
+"GRT";"PZ_RGLC_SLCT_SRVC";"PRAZO DE REGULARIZAÇÃO DE SOLICITAÇÃO DE SERVIÇO";"Representa o prazo limite para regularização de uma solicitação de um serviço de Gravame para determinado o produto e modalidade.
+esta informação é informada pelo gestor de gravame.
+
+Considerar prazos no intervalo de 00 A 99 dias
+
+Exemplo:
+prd mdl  dias
+ 9   1     10
+ 9   1     12
+ 1   1     05
+ 2   1     15";"Lógico e Físico";""
+"GRT";"PRD";"PRODUTO";"Origem do sistema PRD";"Somente Lógico";""
+"GRT";"PRD_MDLD_IMV_BC";"PRODUTO MODALIDADE DE IMOVEL PARA O BACEN";"Entidade criada para a parametrização dos produtos/modalidades/espécies que serão considerados nas operações para envio dos dados de imóveis para o bacen, conforme circular bacen 3747.
+
+Exemplo:
+Produto                 : 0436 (+) FINANCIAMENTO IMOBILIARIO                      
+Modalidade Produto : 0029 (+) BB CRED.IMOBILIARIO PRO-COTISTA AQUISICAO FGTS P
+Espécie                 : 0006 (+) Apartamento";"Lógico e Físico";""
+"GRT";"PRD_MDLD_LIBD_CLC";"PRODUTO MODALIDADE LIBERADO DO CÁLCULO";"Entidade criada para a parametrização dos produtos modalidades que serão desconsiderados (liberados) durante o cálculo do recurso líquido de um detreminado cliente coobrigado em um contrato de crédito.
+Estas liberações ocorrerão no momento em que o cálculo buscar as responsabilidades diretas do cliente.";"Lógico e Físico";""
+"GRT";"PGM";"PROGRAMA";"TABELA DO SISTEMA DPR QUE ARMAZENA OS MODULOS DOS SISTEMAS DO BANCO DO BRASIL
+
+PROGRAMA (sequencia de instruções, codificadas em uma determinada linguagem, que pode ser submetido a processamento a um sistema operacional para a realização de uma determinada tarefa) do SISTEMA.";"Somente Lógico";""
+"GRT";"PRPT_GRT";"PROPOSTA DE GARANTIA";"Entidade que representa as proposta de garantias apresentada por um cliente. A proposta de garantia pode estar vinculada a uma proposta de operação ou a uma operação de crédito.";"Lógico e Físico";""
+"GRT";"RAVL_GRT";"REAVALIAÇAO DE GARANTIA";"Utilizar prazo especial para reavaliação dos bens vinculados em garantia em função de combinações de regras por tipo ou por espécie de garantia:
+
+São prazos especiais para reavaliação de garantia em função do tipo de ga rantia são:
+
+1) Para proponente Pessoa Jurídica:
+a) Por Atividade Econômica; (sobrepõe as alíneas b e c);
+b) Por Natureza Jurídica; (sobrepõe a alínea c);
+c) Por Faixa de valor do faturamento do Proponente.
+
+2) Para demais proponentes:
+a) Por PRD/MDL e por Faixa de Valor de Operação; (sobrepõe as alíneas b e c);
+b) Por Faixa de Valor da Operação; (sobrepõe a alínea c);
+c) Por PRD/MDL
+
+São prazos especiais para reavaliação de garantia em função da espécie de garantia;
+a) Por PRD/MDL e por Faixa de Valor de Operação; (sobrepõe as alíneas b e c)
+b) Por Faixa de Valor da Operação; (sobrepõe a alínea c)
+c) Por PRD/MDL.
+
+OBS: Para verificar validade do prazo de reavaliação, utiliza-se a data atual da avaliação do bem, mais o prazo definido para a espécie de garantia, subtraído da data da vinculação desse bem.
+Caso a resposta seja um valor positivo, o bem está com o prazo de avaliação vigente.
+Caso a resposta seja um valor negativo, o bem está com o prazo de avaliação expirado, devendo ser marcada a inconsistência data de avaliação do bem expirada para a garantia.
+
+OBS.: Deverá ser considerado o menor prazo para o bem que esteja vinculado a mais de uma operação.";"Lógico e Físico";""
+"GRT";"RGAO";"REGIAO";"Origem do sistema areas geograficas (ARG)";"Somente Lógico";""
+"GRT";"RGR_APRC_MTV_DPS";"REGRA DE APURACAO DE MOTIVO DE DISPENSA";"Entidade criada, somente lógica, para representar as regras que serao apuradas a partir de um motivo de dispensa.
+Ex.: 1 - Vinculo moral, 2 - Fundo de Aval, 3 - Mecanismo de autoliquidez,";"Somente Lógico";""
+"GRT";"RGR_EST_GRVM_EXNO";"REGRA DE ESTADO DO REGISTRO DO CONTRATO DE GRAVAME DO ORGÃO EXTERNO";"Faz um DE-PARA entre os estados possíveis das solicitações de registro do contrato de gravame entre o BB e entidades externas (empresas intermediadoras do registro). Essa informação dará apoio nas conversas online ou batch com o intermediador de cada estado.";"Lógico e Físico";""
+"GRT";"RGR_GRT_PRD_MDLD";"REGRA DE GARANTIA POR PRODUTO MODALIDADE CANAL";"Possibilita que o gestor cadastre as regras de garantia que poderão ser utilizadas na combinação de Produto/Modalidade/Canal/Pilar.";"Lógico e Físico";""
+"GRT";"RGR_PRCT_GRT";"REGRA DE PROCESSAMENTO DE GARANTIAS";"Tabela destinada a cadastrar regras de exceção para os eventos de garantia. 
+
+Quando o sistema de garantias for processar um determinado evento, esta tabela será consultada para dar o devido tratamento de exceção para o tipo de exceção processada, podendo ser: Cliente, Produto/Modalidade, Dependência, Operação, Tipo de Garantia e/ou Espécie de Garantia.";"Lógico e Físico";""
+"GRT";"RLC_ESPC_GRT_AGRP";"RELACIONAMENTO DA ESPÉCIE DE GARANTIA COM O BEM AGROPECUÁRIO";"Relaciona as espécies de garantia que possuem valoração RTA automática (IN_ATBC_VL_TCN) igual a S(Sim) e seu respectivo bem agropecuário.
+
+
+Exemplo:
+ Espécie GRT: trator de pneus
+ Tipo de Bem Agropecuário RTA: máquina
+ Bem Agropecuário RTA: trator";"Lógico e Físico";""
+"GRT";"RLC_ESPC_CST_AGRP";"RELACIONAMENTO DA ESPÉCIE DE GARANTIA COM O CUSTO AGROPECUÁRIO";"Relaciona as espécies de garantia criando correspondência entre elas e o item de custo agropecuário.
+
+O que é?
+R: A tabela é um ""De-Para - Espécie GRT - Custo Agropecuário RTA"" e está sendo criada para substituir uma parametrização atualmente implementada com código fixo no módulo GRTS0902.
+
+A que se destina?
+R: A tabela se destina a atender o processo de dimensionamento de bens do sistema RTA no fluxo de inclusão de bens móveis no Portal de Crédito ATNI.
+
+Exemplos:
+ESPÉCIE DE GARANTIA: 304 - COLHEITADEIRA AUTO-MOTRIZ-CEREAIS
+
+CODIGO CUSTO AGROPECUARIO:  36166 - COLHEITADEIRA 150 CV CASE AXIAL
+
+NUMERO SEQUENCIAL DO RELACIONAMENTO: 1
+
+CODIGO DO TIPO DE CUSTO AGROPECUARIO: 5
+
+CODIGO DO TIPO DE MÁQUINA: 2
+
+CODIGO DO USUARIO RESP PELA ATUALIZACAO: F1234567
+
+DATA INICIO DO RELACIONAMENTO: 17.09.2019
+
+DATA FIM DO RELACIONAMENTO: NULL
+
+---------------------------------------------------------------------------------------------------------------------- 
+
+ESPÉCIE DE GARANTIA: 304 - COLHEITADEIRA AUTO-MOTRIZ-CEREAIS
+
+CODIGO CUSTO AGROPECUARIO:  37343 - COLHEITADEIRA 150 CV NEW HOLLAND TC-59
+
+NUMERO SEQUENCIAL DO RELACIONAMENTO: 1
+
+CODIGO DO TIPO DE CUSTO AGROPECUARIO: 5
+
+CODIGO DO TIPO DE MÁQUINA: 2
+
+CODIGO DO USUARIO RESP PELA ATUALIZACAO: F1234567
+
+DATA INICIO DO RELACIONAMENTO: 17.09.2019
+
+DATA FIM DO RELACIONAMENTO: NULL";"Lógico e Físico";""
+"GRT";"RLC_ESPC";"RELACIONAMENTO DE ESPECIES";"TABELA DE RELACIONAMENTO DE ESPECIES PASSÍVEIS DE TRANSFORMACAO EM OUTRA ESPECIE (EX: CUSTEIO ALONGADO, ONDE O CONTRATANTE MEDIANTE APRESENTACAO DE DOCUMENTO APROPRIADO, TRANSFORMA UMA LAVOURA EM SEU RESPECTIVO PRODUTO.)";"Lógico e Físico";""
+"GRT";"RMS_CST_SRVC_GRVM";"REMESSA DE CUSTO DA SOLICITAÇÃO DE SERVIÇO DE GRAVAME";"Representa Remessa de custo da solicitação de serviço de Gravame recebida do sistema SNG.
+
+O Gestor de Gravames recebe a fatura de Custos do Sistema Nacional de Gravames  referentes aos Serviços de Gravames  executados para a instituição BB e as repassa via sistema para conciliação com a base de Solicitações de Gravames do BB. 
+
+Ao recebermos o arquivo do gestor com os registros para conciliação geramos um número de remessa para identificar o arquivo recebido e os seus registros.
+
+Após a conferencia das informações o Gestor autoriza ou não o pagamento da fatura ao SNG ao indicar o estado desta.";"Lógico e Físico";""
+"GRT";"RMS_IMV_BC";"REMESSA DE IMOVEL AO BACEN";"Entidade que representa o controle das remessas da informação relativa a imóveis para envio ao bacen.";"Lógico e Físico";""
+"GRT";"RMS_ENV_SIS_GRVM";"REMESSA ENVIADA AO SISTEMA DE GRAVAME";"Representa as informações de uma remessa enviada ao SNG (Sistema Nacional de Gravame).
+
+Em uma remessa podem ser enviadas várias solicitações de serviço de Gravame.
+
+Ex:
+A Remessa 01 contém:
+Inclusão de gravame    cliente1  veiculo1  opr1
+Alteração de gravame  cliente2  veículo2  opr2
+Baixa de gravame        cliente 3 veículo3  opr3";"Lógico e Físico";""
+"GRT";"RQSC_GRVM_RCBL";"REQUISIÇÃO DE GRAVAME DE RECEBIVEL";"São as requsições efetuadas pelo GRT de garantias de gravames junto a Câmara Interbancária de Pagamentos (CIP) atraves do sistema ACL o qual faz o aporte do gravame para as operações de crédito que possuem agenda de cartões em garantia. 
+
+As requisições deverão ser armazendas conforme enviadas a CIP para efetuar as demais ações (alteração, baixa e atualização) junto com o cliente.
+
+Poaaui hiatórico: HST_RQSC_GRVM_RCBL";"Lógico e Físico";""
+"GRT";"RQSC_GRVM_OPR_CRD";"REQUISIÇÃO DE GRAVAME PARA OPERAÇÃO DE CRÉDITO";"Requisição de Gravame para Operação de Crédito.
+
+Pedido feito pelo sistema responsável por garantia de operações de crédito encaminha ao sistema ACL com o objetivo de averiguar a existência de recebíveis do cliente logista para garantia de operação de crédito.
+
+Caso o cliente logista possua os recebíveis para a garantia de operação de crédito, então é realizada a solicitação de registro de gravame na CIP-CAMARA INTERBANCARIA DE PAGTOS.
+
+Com a Resolução do Banco Central Nº 4.734, DE 27 DE JUNHO DE 2019, para a realização das operações de crédito garantidas por recebíveis de arranjo de pagamento, as instituições financeiras devem assegurar que os recebíveis de arranjo de pagamento objeto dessas operações estejam registrados em sistemas de registro (CIP-CAMARA INTERBANCARIA DE PAGTOS).
+
+DB2ACL.RQSC_GRVM_OPR_CRD";"Somente Lógico";""
+"GRT";"RSPB_CLI_CLC";"RESPONSABILIDADE DO CLIENTE DO CÁLCULO DE RECURSO LÍQUIDO";"Entidade criada para guardar as responsabilidades (compromentimentos/dívidas) de um determinado cliente durante o cálculo de seu recurso líquido.";"Lógico e Físico";""
+"GRT";"RGR_ESPC_CLC_RCS";"Regra de Especie para Cálculo de Recurso Líquido";"Tipos e Espécies de Garantia para Cálculo de Recursos Líquidos, são as consideradas no cálculo dos recursos líquidos.
+
+Exemplos:
+Tipos 1 e 2 (Imóveis Urbanos e Rurais)
+Grupo de Espécies 3 (Trens e Embarcações)
+Espécies 3445 (caminhão) 1916 (Implemento Rodoviário)
+
+As espécies são valores dos bens computáveis para cálculo de recursos líquidos
+
+Entidade com histórico: HST_RGR_ESPC_CLC";"Lógico e Físico";""
+"GRT";"RGR_GRT_CLC_RCS";"Regra de Garantia para Cálculo de Recurso Líquido";"Tipos de Garantia para Cálculo de Recursos Líquidos, são as regras consideradas no critérios de cálculo de recursos líquidos, aplicando os mesmos critérios utilizados para a escolha de garantia real, notadamente quanto à necessidade de se considerar somente bens de fácil comercialização e sem risco de perecimento.
+
+Exemplos:
+Tipos 1 e 2 (Imóveis Urbanos e Rurais)
+
+Entidade com histórico: HST_RGR_GRT_CLC";"Lógico e Físico";""
+"GRT";"RGR_GR_ESPC_CLC";"Regra de Grupo de Especie para Cálculo de Recurso Líquido";"São os grupos de especies para Cálculo de Recursos Líquidos, são as regras consideradas no critérios de cálculo de recursos líquidos de bens de fácil comercialização e sem risco de perecimento. Define qual agrupamento será çevado em consideração nas operações garantidas
+
+Exemplos:
+Tipo Móvel: Grupo 3 \#x1A Aeronaves, Trens e Embarcações;
+
+Entidade com histórico: HST_RGR_GR_ESPC";"Lógico e Físico";""
+"GRT";"SGRO_BEM";"SEGURO SOBRE BENS";"O SEGURO E UMA EXIGENCIA DO BANCO DO BRASIL PARA COBRIR EVENTUAIS PERDAS OU DANOS DOS BENS DADOS EM GARANTIAS REAIS.";"Somente Lógico";""
+"GRT";"SGRO_VNCD_GRT";"SEGURO VINCENDO DE GARANTIA";"Armazenar as informações de seguros a vencer de bens vinculados em garantia de operações na base GRT.";"Lógico e Físico";""
+"GRT";"SMLC_GRT";"SIMULACAO DE GARANTIA";"Tabela contém o resultado da simulação de garantias";"Lógico e Físico";""
+"GRT";"SIS";"SISTEMA";"Sistema de informatizado da Instituição.";"Somente Lógico";""
+"GRT";"EST_BXA_GRVM_BEM";"SITUACAO DA BAIXA DO GRAVAME DO BEM";"Representa as situações da baixa de gravame do bem
+
+1 = Pendente de envio 
+2 = Erro Sistema BB
+3 = Dados Insuficientes
+4 = Transação Negada
+5 = Erro Consulta SNG (Sistema Nacional de Gravames)
+6 = Transação Autorizada";"Somente Lógico";""
+"GRT";"EST_GRT_PRC_FIN";"SITUACAO DA GARANTIA EM PROCESSO DE FINALIZACAO";"Entidade que representa o histórico de alterações da situação da garantia provisória (em processo de finalização).";"Lógico e Físico";""
+"GRT";"EST_PRPT_GRT";"SITUACAO DA PROPOSTA DE GARANTIA";"Entidade que representa o histórico da situação da proposta de garantia, onde a cada mudança é armazenado sua alteração.";"Lógico e Físico";""
+"GRT";"SLCT_BLQ_GRT";"SOLICITAÇÃO DE BLOQUEIO DA GARANTIA DE CONTRATO";"Solicitação de Bloqueio de Garantia
+
+Entidade que registrará as solicitações realizadas ao sistema condutor do bloqueio de uma garantia.";"Lógico e Físico";""
+"GRT";"SLCT_CDU_OPR_CRD";"SOLICITAÇÃO DE CONDUÇÃO DE OPERAÇÃO DE CRÉDITO PARA CLIENTE";"Armazena dados relativos a clientes e suas operações com garantias que necessitam de condução e não podem ser executadas de forma online, marcando e controlando a condução via processo assíncrono.";"Lógico e Físico";""
+"GRT";"SLCT_REG_CTR_GRVM";"SOLICITAÇÃO DE REGISTRO DE CONTRATO GRAVAME";"Representa a solicitação de registro de um contrato gerada apartir de uma operação com garantia de bem móvel ou uma operação sem garantia como Leasing, Consorcio ou de operações já baixadas por ordem judicial. 
+
+As solicitações serão validadas pelo GRT para envio ao Sistema Nacional de Gravame (SNG).";"Lógico e Físico";""
+"GRT";"SLCT_SRVC_GRVM";"SOLICITAÇÃO DE SERVICO DE GRAVAME";"Representa a solicitação de serviço de gravame ao Sistema Nacional de Gravame (SNG) gerada apartir de uma operação com garantia de bem móvel ou uma operação sem garantia como Leasing, Consorcio ou de operações já baixadas por ordem judicial. 
+
+As solicitações serão validadas pelo GRT para envio ao SNG.
+
+As solicitações de Inclusão quando autorizadas no SNG geram uma inclusão na entidade Gravame Registrado no SNG
+
+As solicitações de Baixa/Cancelamento quando aceitas no SNG geram uma ação de inclusão na Gravame Baixado no SNG
+
+As solicitações poderão ser incluidas por processamento batch ou manualmente (online).
+
+acordo de convivencia de base - SSA 124203";"Lógico e Físico";""
+"GRT";"SLCT_SRVC_GRVM_RMS";"SOLICITAÇÃO DE SERVICO DE GRAVAME DA REMESSA";"Representa as solicitações de serviços de gravames contidos em uma remessa enviada do SNG.
+
+A Remessa 01 contém:
+
+1 Inclusão de gravame    cliente1  veiculo1  opr1  
+2 Alteração de gravame  cliente2  veículo2  opr2  
+3 Baixa de gravame        cliente 3 veículo3  opr3";"Lógico e Físico";""
+"GRT";"SLCT_SRVC_GRVM_GRT";"SOLICITAÇÃO DE SERVIÇO DE GRAVAME COM GARANTIA";"Representa a solicitação de serviço de Gravame gerada a partir de uma Garantia. 
+
+Neste caso o bem utilizado como garantia é um bem móvel e necessita inclusão de Gravame para o mesmo.";"Somente Lógico";""
+"GRT";"SLCT_SRVC_SEM_GRT";"SOLICITAÇÃO DE SERVIÇO DE GRAVAME SEM GARANTIA";"Representa a solicitação de um Gravame Financeiro gerado a partir de uma operação que não possui garantia, ou a garantia não se refere ao veículo para o qual será gerado Gravame.
+
+As operações podem ser:
+Leasing; 
+Consorcio;
+Pode ser necessário, por diversas razões, efetuar o registro de gravame financeiro, mesmo de uma operação que já possuiu e baixou, por ordem judicial por exemplo. 
+
+Neste caso não existe qualquer referência da operação no sistema Garantia.";"Somente Lógico";""
+"GRT";"SCTR_OPR";"SUBCONTRATO DE OPERAÇÃO DE EMPRESTIMO";"CONTRATOS DE OPERAÇÃO FIRMADOS NUMA DEPENDÊNCIA DO BB POR CLIENTE, QUE CONSOME UM PRODUTO. (NOVO CONTRATO)";"Somente Lógico";""
+"GRT";"SBTC_GRT_CTR";"SUBSTITUIÇÃO DE GARANTIA DO CONTRATO";"Entidade que representa  a substituição das garantias de um contrato.
+
+Exemplo: Uma operação possui como garantia do contrato um caminhão e com o decorrer da dívida esse bem pode ser substituído por uma aplicação financeira ou um carro de passeio, um imóvel, etc.";"Lógico e Físico";""
+"GRT";"TIP_AVLC";"TIPO AVALIACAO";"CLASSIFICACAO DE COMO PODE SER UMA AVALIACAO. POR UM FUNCIONARIO DA AGENCIA, INFORMADO PELO CLIENTE OU FEITO POR UM PERITO.";"Somente Lógico";""
+"GRT";"TIP_BFT";"TIPO BENFEITORIA";"PADRONIZACAO DO TIPO DE BENFEITORIA EXISTENTE EM BEM. EX.:
+CASA PARA EMPREGADO; GRUPO ESCOLAR RURAL; CERCA; 
+ARMAZEM GRANELEIRO; CULTURA PERENE; OFICINA; ETC.";"Somente Lógico";""
+"GRT";"TIP_ACAO_AJST";"TIPO DE ACAO DO AJUSTE";"TABELA DO TIPO DE AÇÃO DO AJUSTE
+Exemplo:  alterar ''UM, ALGUNS OU TODOS'' os percentuais de adiantamento das espécies de garantia de um determinado tipo.";"Somente Lógico";""
+"GRT";"TIP_ACTC";"TIPO DE ACEITAÇÃO";"ENTIDADE CONCEITUAL QUE DETERMINA COMOM A MODALIDADE DE PRODUTO SE RELACIONA COM A ESPECIE DE GARANTIA. SE É OBRIGATORIA (1) OU NÃO PODE SE ACEITA (2).";"Somente Lógico";""
+"GRT";"TIP_ACTC_ESPC_GRT";"TIPO DE ACEITAÇÃO DA ESPÉCIE DE GARANTIA";"Define se a espécie de garantia é aceita na maior parte dos casos, ou se pode ser aceita apenas em situações especiais.
+
+1 - Aceitação Comum (Na maior parte dos casos);
+2 - Aceitação Especial (a depender do tipo da operação, exemplo, o BB somente aceitará milho, frango, alevinos para operações dessa linha).";"Somente Lógico";""
+"GRT";"TIP_ADT_GRVM_TCRS";"TIPO DE ADAPTAÇÃO DO GRAVAME PARA TERCEIROS";"Define o Tipo de de Adaptacao do Gravame para Terceiros, indica se é necessário tratamento especial no gravame quando um terceiro relacionado é vinculado ao gravame.
+
+Exemplos:
+
+1 - Somente o proponente;
+2 - PJ relacionada(conforme exemplo no modelo);
+3 - PJ e PF Relacionada( Caso do empresário individual ou cônjuge);
+4 - Terceiro não relacionado, mas interveniente garante(assina junto a proposta de crédito).";"Somente Lógico";""
+"GRT";"TIP_AVLC_BEM";"TIPO DE AVALIAÇÃO DO BEM";"Código do tipo da avaliação do bem.
+Domínio:
+· 1 LAUDO DE OPINIAO DE VALOR
+· 2 AVALIACAO TECNICA
+· 3 VALOR ATRIBUIDO
+· 4 DOCUMENTOS DE AQUISIÇÃO
+· 5 ATUALIZAÇÃO MASSIFICADA
+· 6 ATRIBUIDO PELO SISTEMA (GRT)
+· 7 ATRIBUIDO PELO SISTEMA (RTA)
+· 8 TABELA MOLICAR
+
+Origem: DB2MCI.TIP_AVLC_BEM";"Somente Lógico";""
+"GRT";"TIP_BXA_GRVM_BEM";"TIPO DE BAIXA DO GRAVAME DO BEM";"Representa os tipos de baixa de gravame de bem
+
+1 - Baixa Automática (batch)
+2 - Baixa Manual GRT (online)
+3 - Baixa Manual Sistemas Intervenientes  (online)";"Somente Lógico";""
+"GRT";"TIP_CTGR_AGPT_BEM";"TIPO DE CATEGORIA DO AGRUPAMENTO DO BEM";"Especifica os tipos de Categorias do Agrupamento de bem que podem existir.
+
+Ex.: 1 - Benfeitoria
+       2 - Máquina
+       3 - Implemento
+
+Origem: DB2RTA.TIP_STGR_AGPT_BEM
+
+Obs: Domínios conforme registros da produção.";"Somente Lógico";""
+"GRT";"TIP_CLSC_GRT";"TIPO DE CLASSIFICACAO DE GARANTIA";"Entidade tem a finalidade de armazenar  os tipos de garatias pelas quais o  gestor pode parametrizar os diferentes tipos de classificações de garantias, alterando seu nome (texto de descrição).
+ 
+        CODIGO DA CLASSIFICACAO DE GARANTIA: Código identificador da Classificação da Garantia.
+A Classificação de Garantia é uma relação entre o Tipo/Grupo/espécie de garantia  parametrizada pelo Gestor.
+
+Compreende os domínios:
+01 - Fundos Garantidores
+02 - Seguros de crédito
+03 - Imóveis
+04 - Títulos e Direitos
+05 - Recebíveis
+06 - Aplicações Finan.
+07 - Semoventes
+08 - Lavouras/prod. estoc.
+09 - Veículos
+10 - Outros bens móveis";"Lógico e Físico";""
+"GRT";"TIP_CLI_PRPT_GRT";"TIPO DE CLIENTE DA PROPOSTA DE GARANTIA";"Entidade criada somente lógica, para representar os domínios possíveis para o tipo de cliente da proposta de garantia.";"Somente Lógico";""
+"GRT";"TIP_CTL_GRT";"TIPO DE CONTROLE DE GARANTIA";"CODIGO DO TIPO DE CONTROLE DE GARANTIAS
+
+Define os tratamentos e validações que o sistema fará em razao do contrato firmado junto a instituicao contratante
+
+1 - Identificacao
+2 - Identificacao e presta informacao
+3 - Identifica , informa e controla(custodiado)";"Somente Lógico";""
+"GRT";"TIP_CRTC_IRR";"TIPO DE CRITICIDADE DA IRREGULARIDADE";"Entidade criada somente lógica, para representar os domínios possíveis de criticidade apurada para uma irregularidade apurada pelo sistema.";"Somente Lógico";""
+"GRT";"TIP_DVD_CTBD_CLC";"TIPO DE DÍVIDA CONTABILIZADA NO CÁLCULO";"Entidade criada para a parametrização dos tipos de dívidas que serão contabilizadas (consideradas) durante o cálculo do recurso líquido de um detreminado cliente coobrigado em um contrato de crédito.";"Lógico e Físico";""
+"GRT";"TIP_EST_INTM_GRVM";"TIPO DE ESTADO DA INTERMEDIAÇÃO DO CONTRATO DE GRAVAME";"Mapeia os tipos de estados possíveis na intermediação do contrato de gravame nas unidades da federação. Define as áreas geográficas que um intermediador pode atuar no registro de gravame; 
+
+Domínios:
+     1 - Pendente de Confirmacao
+     2 - Autorizado
+     3 - Indeferido
+     4 - Desativado";"Somente Lógico";""
+"GRT";"TIP_EST_OPR_SLCD";"TIPO DE ESTADO DA OPERAÇÃO SOLICITADA PARA CONDUÇÃO";"Estado da Condução da Operação, que representa a situação da condução de uma determinada operação onde, onde:
+
+1 - Solicitado
+2 - Pendente de Processamento
+3 - Em Processamento
+4 - Erro no Processamento
+5 - Processado";"Somente Lógico";""
+"GRT";"TIP_EST_RGR_PRCT";"TIPO DE ESTADO DA REGRA DE PROCESSAMENTO DE GARANTIAS";"Mapeia os estados possíveis do controle de processamento existentes no sistema garantias
+
+Domínios:
+     1 - Pendente de Confirmação
+     2 - Autorizada
+     3 - Indeferida
+     4 - Desativada";"Somente Lógico";""
+"GRT";"TIP_EST_RQSC_GRVM";"TIPO DE ESTADO DA REQUISIÇÃO DE GRAVAME DE RECEBIVEIS";"O TIPO DE ESTADO DE ACOMPANHAMENTO DA REQUISICAO DE GRAVAME DE RECEBIVEIS
+
+1 - Solicitada/Em Andamento
+2 - Atendida
+3 - Atendida e Informada ao Solicitante
+4 - Recusada";"Somente Lógico";""
+"GRT";"TIP_EST_SLCT_CDU";"TIPO DE ESTADO DA SOLICITAÇÃO DA CONDUÇÃO";"Estado da Solicitação da Condução, que representa a situação da condução, onde:
+
+1 - Solicitado
+2 - Recusado por Quantidade Mínima de Operações/Canal
+3 - Pendente de Processamento
+4 - Em Processamento
+5 - Erro no Processamento
+6 - Processado";"Somente Lógico";""
+"GRT";"TIP_EST_SLCT_BLQ";"TIPO DE ESTADO DA SOLICITAÇÃO DE BLOQUEIO DA GARANTIA";"Tipos de estados que uma solicitação de bloqueio pode permear.";"Somente Lógico";""
+"GRT";"TIP_EST_SLCT_GRVM";"TIPO DE ESTADO DA SOLICITAÇÃO DO REGISTRO DO CONTRATO DE GRAVAME";"Define os estados possíveis das solicitações de registro do contrato de gravame no Banco do Brasil.";"Lógico e Físico";""
+"GRT";"TIP_EST_VCL_GRT";"TIPO DE ESTADO DO VINCULO DE GARANTIA";"CODIGO DO ESTADO DO VINCULO DA GARANTIA
+
+    0 - Ativo
+    1 - Pendente de Complementacao
+    2 - baixado";"Somente Lógico";""
+"GRT";"TIP_EVT_GRT";"TIPO DE EVENTO DE GARANTIAS";"Mapeia os eventos existentes no sistema garantias, para possíveis tratamentos de piloto ou exceção em processamentos
+
+Domínios:
+     1 - Análise de proposta
+     2 - Despacho de proposta
+     3 - Formalização de proposta
+     4 - Liberação de crédito
+     5 - Precificação de taxa/risco
+     6 - Condução de operação
+     99 - Todos";"Somente Lógico";""
+"GRT";"TIP_EXCO_PRCT_GRT";"TIPO DE EXCEÇÃO NO PROCESSAMENTO DE GARANTIAS";"Mapeia as exeções existentes no sistema garantias, para possíveis tratamentos de processamentos
+
+Domínios:
+     1 - Cliente
+     2 - Produto/Modalidade
+     3 - Dependência
+     4 - Operação
+     5 - Garantia";"Somente Lógico";""
+"GRT";"TIP_FNLD_PRPT_GRT";"TIPO DE FINALIDADE DA PROPOSTA DE GARANTIA";"Entidade criada somente lógica, para representar os domínios possíveis para um tipo de finalidade de uma proposta de garantia.";"Somente Lógico";""
+"GRT";"TIP_FNDO_GRTR";"TIPO DE FUNDO GARANTIDOR";"IDENTIFICA TIPO DE FUNDO QUE PODESER OBJETO DE GARANTIA DE UMA OPERAÇÃO.EXEMPLO: FUNDO DE AVAL, FUNDO DE RISCO";"Somente Lógico";""
+"GRT";"TIP_GRT_N_PATL";"TIPO DE GARANTIA NÃO PATRIMONIAL";"Armazena todos os tipos de garantias que são consideradas Garantias Não Patrimoniais (Bens Ocultos):
+06 - TITULO E DIREITO  
+20 - PRODUTO AGROPECUARIO-EXTRATIVO
+21 - LAVOURA 
+22 - PRODUTO INDUSTRIALIZADO
+23 - SEGUROS DE CREDITO";"Somente Lógico";""
+"GRT";"TIP_IMPT_BXA_GRVM";"TIPO DE IMPEDIMENTO DE BAIXA DE GRAVAME";"Representa os motivos de impedimento da Baixa de um Gravame.Ou seja, uma trava para que não ocorra a baixa Manual ou Automática deste Gravame durante o período requisitado.
+
+Exemplos:
+1 - Decisão Judicial
+2 - Operação Fraudelenta
+3 - Decisão Banco do Brasil";"Lógico e Físico";""
+"GRT";"TIP_IRR";"TIPO DE IRREGULARIDADE";"RESPONSÁVEL POR ARMARZENAR OS TIPOS DE IRREGULARIDADES QUE PODEM OCORRER EM UM CONTRATO, UMA PROPOSTA OU UMA GARANTIA ESPECÍFICA DE UM CONTRATO. EX.: 
+GARANTIAS INSUFICIENTES
+GARANTIA INADEQUADA
+GARANTIA COM VIDA ÚTIL VENCIDA
+GARANTIA TOTALMENTE DEPRECIADA
+GARANTIA AGUARDANDO GRAVAME
+GARANTIA INDEVIDA P/A MODALIDADE/PRODUTO
+AVALIAÇÃO FEITA A MAIS DE UM ANO";"Lógico e Físico";""
+"GRT";"TIP_MTV_RTN_RMS_BC";"TIPO DE MOTIVO DO RETORNO DA REMESSA PELO BACEN";"Tabela de domínio dos motivos de recusa do processamento dos dados de imóvel pelo bacen, conforme circular bacen 3747.";"Lógico e Físico";""
+"GRT";"TIP_MQN";"TIPO DE MÁQUINA";"Tabela lógica destinada a representar os tipos de máquina.
+
+Exemplos:
+     1 - Caminhão
+     2 - Colheitadeira
+     9 - Trator Pneus
+    11 - Pulverizador
+
+Origem: Tipo de Maquina (domínio RTA)";"Somente Lógico";""
+"GRT";"TIP_PERC_RAVL_GRT";"TIPO DE PERIODICIDADE DA REAVALIAÇÃO DE GARANTIAS";"Tipo de periodicidade (prazo) para definir o prazo para reavaliação de uma garantia.
+
+Compreende os seguintes domínios:
+
+1 - Dia
+2 - Mês
+3 - Ano";"Somente Lógico";""
+"GRT";"TIP_PSS";"TIPO DE PESSOA";"Entidade criada, somente lógica, para representar os tipos de pessoas junto a SRF (Secretaria da Receita Federal).
+Ex.: Pessoa Física, Pessoa Jurídica
+
+Entidade do sistema MCI. mais somente logica.";"Somente Lógico";""
+"GRT";"TIP_PRCT_CDU_OPR";"TIPO DE PROCESSAMENTO DA CONDUÇÃO DE OPERAÇÃO DO CLIENTE";"Tipo do Processamento da Condução de Operações
+
+1 - Online
+2 - Assíncrono
+3 - Batch";"Somente Lógico";""
+"GRT";"TIP_RSPB_CLI_CRD";"TIPO DE RESPONSABILIDADE DO CLIENTE EM UM CONTRATO DE CRÉDITO";"Entidade criada, somente lógica, para representar os tipos de responsabilidade de cliente perante à um contrato de crédito (proposta/operação).
+Ex.: Responsábilidade direta (Cliente é o mutuário principal), Responsabilidade indireta (Cliente é coobrigado).";"Somente Lógico";""
+"GRT";"TIP_EST_DTNC_GRT";"TIPO DE SITUACAO DA DESTINACAO DA GARANTIA";"Entidade criada somente lógica, para representar os domínios possíveis para a situação de uma destinação de uma garantia provisória para uma garantia definitiva.";"Somente Lógico";""
+"GRT";"EST_IRR_APRD";"TIPO DE SITUACAO DA IRREGULARIDADE APURADA";"Entidade criada somente lógica, para representar os domínios possíveis para a situação de uma irregularidade apurada.";"Somente Lógico";""
+"GRT";"TIP_EST_PRPT_GRT";"TIPO DE SITUACAO DA PROPOSTA DE GARANTIA";"Entidade criada somente lógica, para representar os domínios possíveis para a situação de uma proposta de garantia.";"Somente Lógico";""
+"GRT";"TIP_EST_PRC_FIN";"TIPO DE SITUACAO DE GARANTIA EM PROCESSO DE FINALIZACAO";"Entidade criada somente lógica, para representar os domínios possíveis para a situação de uma garantia em processo de finalização.
+Uma garantia representada por um bem provisório será constituida em uma ou mais garantias representadas por bens definitivos.";"Somente Lógico";""
+"GRT";"TIP_SLCT_GRVM_RCBL";"TIPO DE SOLICITACAO DE GRAVAME DE RECEBIVEL";"DEFINE O TIPO DE SOLICITACAO DE GRAVAME INICIADA PELO CLIENTE OU AGENCIA OU CENOP.
+
+1 - INCLUSÃO
+2 - BAIXA/LIQUIDACAO
+3 - ATUALIZACAO";"Somente Lógico";""
+"GRT";"TIP_SLCT_BLQ";"TIPO DE SOLICITAÇÃO DE BLOQUEIO DA GARANTIA";"Tipos de solicitação de bloqueio da garantia.";"Somente Lógico";""
+"GRT";"TIP_SLIM_CRD";"TIPO DE SUBLIMITE DE CREDITO";"Entidade criada, somente lógica, para representar os tipos de sublimite de crédito.
+Entidade implementada fisicamente no sistema ANC (DB2ANC.TIP_SLIM_CRD).
+Ex.: 1 - ACL (Antecipação de Crédito a Lojista), 2 - Desconto de Cheques, 3 - Desconto de Duplicatas, 15 - Cheque Especial, 20 - Cartão de Crédito, 37 - Investimento/Leasing Doméstico, etc...";"Somente Lógico";""
+"GRT";"TIP_SBTC_GRT_CTR";"TIPO DE SUBSTITUIÇÃO DA GARANTIA DO CONTRATO";"Entidade que representa o tipo de substituição das garantias de um contrato.
+
+Exemplo: Uma operação possui como garantia do contrato um caminhão e com o decorrer da dívida esse bem pode ser substituído por uma aplicação financeira ou um carro de passeio, um imóvel, etc.";"Somente Lógico";""
+"GRT";"TIP_VCL";"TIPO DE VINCULO";"INDICA SE E O AVALISTA / FIADOR MESMO OU SE É COOBRIGADO.";"Somente Lógico";""
+"GRT";"TIP_DOC";"TIPO DO DOCUMENTO";"Representa os tipos de documentos referentes ao principal recebedor do pagamento ou do vendedor do bem, (correspondente ao CPF ou CNPJ).
+
+Domínios : 
+1- CPF ou 
+2- CNPJ
+
+(Ex : a loja, revenda, concessionária ou o proprietário do veículo)";"Somente Lógico";""
+"GRT";"TIP_EST_RMS_BC";"TIPO DO ESTADO DA REMESSA  DO BACEN";"Tipo do Estado da remessa ao Bacen.
+
+1 - Pendente de Envio;
+
+2 - Enviada - Pendente de Resposta;
+
+3 - Recusada;
+
+4 - Aceita Com Ocorrências;
+
+5 - Aceita Sem Ocorrências;";"Lógico e Físico";""
+"GRT";"TIP_GRT";"TIPO GARANTIA";"CLASSIFICACAO DE GARANTIA QUANTO AO TIPO:
+APLICACAO FINANCEIRA, TITULO / DIREITO, IMOVEL, PRODUTO/ LAVOURA, MOVEL, PESSOAL, SEMOVENTE, UNID. ARMAZENADORA. (SIMILAR A TMCO308.)";"Lógico e Físico";""
+"GRT";"TIP_GRT_CFMD_BCRO";"TIPO GARANTIA PARA CONFORMIDADE BANCARIA";"""INFORMAÇÕES DISPONIBILIZADAS PARA O CUMPRIMENTO DE CONFORMIDADE BANCÁRIA REFERENTE A REGULAÇÃO BANCÁRIA DO BANCO CENTRAL, E/OU  PARA ENTRADA DE PROCESSO INTERNO OU METODOLOGIA PARA ATENDIMENTO DESTE E OUTROS PRINCÍPIOS.TABELA A SER CRIADA NO AMBIENTE D3
+
+CLASSIFICACAO DE GARANTIA QUANTO AO TIPO:
+APLICACAO FINANCEIRA, TITULO / DIREITO, IMOVEL, PRODUTO/ LAVOURA, MOVEL, PESSOAL, SEMOVENTE, UNID. ARMAZENADORA. (SIMILAR A TMCO308.)";"Somente Físico";""
+"GRT";"TIP_RST_GRVM";"TIPO RESTRIÇÃO DO GRAVAME";"Representa os tipos de restrição de uma Solicitação deServiço de  Gravame.
+
+Quando houver garantia para o gravame a restrição será definida de acordo com a tabela FMA_VCLC
+
+Quando não houver Garantia será pela Sigla do Sistema
+
+Domínios: 
+1 - Arrendamento  Mercantil / Leasing
+2 - Reserva de Domínio
+3 - Alienação Fiduciária
+9 - Penhor";"Lógico e Físico";""
+"GRT";"RSCO";"TIPO RISCO CREDITO CLIENTE";"Origem do sistema ANC";"Somente Lógico";""
+"GRT";"TTL_DEPE_TIP_ESPC";"TOTAL DE CONTRATO GARANTIA DEPENDENCIA E TIPO GRUPO ESPECIE";"Armazenar as informações relativas ao total de contrato e suas garantias por dependências agrupando por tipo/grupo/espécie de garantias.";"Somente Físico";""
+"GRT";"TTL_GRT_PRD_MDLD";"TOTAL DE CONTRATO GARANTIA PRODUTO MODALIDADE E DEPENDENCIA";"Armazenar as informações relativas ao total de cobertura de garantias de operações por produto-modalidade de um determinado Gestor.";"Somente Físico";""
+"GRT";"TTL_CTR_DEPE_CLSC";"TOTAL DE CONTRATO GARANTIA PRODUTO MODALIDADE E DEPENDENCIA E CLASSIFICACAO DE GARANTIA";"Armazenar as informações relativas ao total de contratos e suas garantias, por produto-modalidade e classificação de garantias das dependências.";"Somente Físico";""
+"GRT";"TTL_VL_BEM_DEPE";"TOTAL DE VALORES DE BENS POR DEPENDENCIA";"Responsável por armazenar as informações consolidadas dos100 maiores valores de bem por dependência (Agência, Gerev/Gerem e Superintendência). Para informar: Os maiores valores de Bens, Valores totais de todas as operações em que um bem estiver comprometido e Valores totais comprometidos de cada bem nas operações em que estiver vinculado.";"Somente Físico";""
+"GRT";"TTL_VL_COBD_DEPE";"TOTAL DE VALORES DE MAIORES COOBRIGADOS POR DEPENDENCIA";"Responsável por armazenar as informações consolidadas, dos 100 avalistas/fiadores com maiores responsabilidades indiretas por dependência (Agência, Gerev/Gerem e Superintendência). Para informar: 
+Valor total de Operações em que o cliente é Coobrigado;
+Valor total do Comprometimento do Coobrigado em operações;
+Valor total de Recursos Líquidos do Coobrigado.";"Somente Físico";""
+"GRT";"TRAN_GRVM_EXNO";"TRANSACAO DE SERVIÇO DE GRAVAME EXTERNA";"É o Código da transação de serviço de Gravame de domínio do SNG.(Sistema Nacional de Gravame)
+
+Transações vigentes:
+761 -  registro do gravame financeiro com registro do contrato. 
+766 - baixa / quitação do gravame.
+762 - cancelamento 
+760 - consulta do histórico do veículo. 
+799 - correção do nome do financiado
+785 -Manutenção do registro do gravame financeiro com registro do contrato.";"Somente Lógico";""
+"GRT";"TRAN_BXA_GRVM";"TRANSAÇÃO DE BAIXA NO SISTEMA NACIONAL DE GRAVAME";"Representa as Transações identificadas e utilizadas para a troca de mensagens com o SNG (Sistema Nacional de Gravames) para baixa/cancelamento de Gravame.
+
+766 - baixa gravame
+762 - cancelamento gravame";"Somente Lógico";""
+"GRT";"TRAN_SRVC_GRVM";"TRANSAÇÃO DE SERVIÇO DE GRAVAME";"Representa as transações utilizadas para comunicação com o SNG (sistema nacional de gravames). 
+
+Os domínios são definidos pelo SNG e a tabela é povoada pelo Gestor do Gravame.
+Para não utilizar domínios externos como chave, será  utilizado como chave domínios gerados pelo GRT (chave artificial) fazendo assim o De/Para com o código externo. 
+
+Transações vigentes:
+001 761 -  registro do gravame financeiro com registro do contrato. 
+002 766 - baixa / quitação do gravame.
+003 762 - cancelamento 
+004 760 - consulta do histórico do veículo. 
+005 799 - correção do nome do financiado
+006 785 -Manutenção do registro do gravame financeiro com registro do contrato.";"Lógico e Físico";""
+"GRT";"TIP_PRPT";"Tipo de Proposta";"Entidade somente lógica, para representar os domínios do Tipo de Proposta.";"Somente Lógico";""
+"GRT";"UF";"UNIDADE DA FEDERAÇÃO";"Tabela de Estados - no Brasil conveniconamelte chamados de Unidades Federativas.";"Somente Lógico";""
+"GRT";"UF_INTM_CTR_GRVM";"UNIDADE DA FEDERAÇÃO DE INTERMEDIAÇÃO DO REGISTRO DE CONTRATO DE GRAVAME";"Contém os intermediadores do registro de contrato e as respectivas UFs nas quais estão habilitados para registro.
+
+O cliente intermediador do contrato de gravame. É a pessoa jurídica que participou de uma licitação e adquiriu o direito de captar o registro de gravame e responder a base do DETRAN.
+
+EX:
+SERASA é responsável pelo regstro do contrato de gravame do DETRAN e será responsável pelas unidades da federação DF, GO e MT nos processos de garantias nas operações financeiras
+
+ENTIDADE COM HISTORICO: HST_UF_INTM_GRVM";"Lógico e Físico";""
+"GRT";"UF_OGM_EXNO";"UNIDADE DA FEDERAÇÃO ORIGEM EXTERNA";"Tabela de Estados - no Brasil convencionalmente chamados de Unidades Federativas. ORIGEM: sistema ARG.  
+Representa as Siglas dos Estados da Fedração.
+
+Não utlilizar mais essa entidade pois não representa a tabela certa na origem. Utlizar a UNIDADE DA FEDERAÇÃO que tem a representação correta com a de origem.
+
+AD: existe rotina do ARG, que devolve a sigla char(2). Tabela utilizada apenas para representar que o retorno é a sigla enão o codigo.";"Somente Lógico";""
+"GRT";"USU_CTFD";"USUARIO CERTIFICADO";"Contem os usuários que tomaram conhecimento de uma determinada mensagem do sistema. E que há a necessidade de controlar que os mesmos tiveram conhecimento desta.";"Somente Físico";""
+"GRT";"USU";"USUÁRIO";"Código Usuário Responsável pela atualização";"Somente Lógico";""
+"GRT";"UOR_BB_ACTB";"Unidade Organizacional do Banco do Brasil com Autonomia Contábil";"Código identificador de Unidade Organizacional (UOR) do conglomerado Banco do Brasil (no Brasil e Exterior).
+Ex.:
+Interna do conglomerado (no Brasil e Exterior):
+""00033 - Rio de Janeiro"",
+""75110 - Estilo Alvorada-Brasilia"", 
+""15625 - Asa Norte 515""
+""028981 - Agência Estilo Asa Norte"", 
+""018870 - SUPER VAR e GOV DF"" etc.
+""001961 - Agência Assunção-Paraguai"" etc.";"Somente Lógico";""
+"GRT";"AJST_PC_ADTT_CTR";"AJUSTE DO PERCENTUAL DE ADIANTAMENTO DO CONTRATO DE OPERAÇÃO";"Definir o percentual a ser utilizado para cálculo do valor máximo de um bem recebido como garantia por contrato. 
+
+Exemplo: Ao receber um contrato é necessário de uma garantia como um carro por exemplo, desta forma será armazenado as informações necessárias para calcular o valor máximo deste bem  (no caso o carro).
+
+Cada ocorrência desta tabela estará associada a um motivo que justifica a aplicação do percentual.
+
+Possui Histórico: HST_AJST_PC_CTR";"Lógico e Físico";""
+"GRT";"HST_AJST_PC_CTR";"HISTORICO DO AJUSTE DO PERCENTUAL DE ADIANTAMENTO DO CONTRATO DE OPERAÇÃO";"Definir o percentual a ser utilizado para cálculo do valor máximo de um bem recebido como garantia por contrato. 
+
+Exemplo: Ao receber um contrato é necessário de uma garantia como um carro por exemplo, desta forma será armazenado as informações necessárias para calcular o valor máximo deste bem  (no caso o carro).
+
+Cada ocorrência desta tabela estará associada a um motivo que justifica a aplicação do percentual.
+
+
+MOTIVO DA HISTORICO: Para fins de auditoria e para prestar informações de histórico à área negocial (Dicre - Diretoria de Crédito)";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"TIP_CLSC_GRT_BC";"Tipo de Classificação da Garantia Banco Central do Brasil";"Entidade que armazena as correspondências entre a classificação BACEN de códigos e subitens de carteira para a respectiva descrição. Tabela criada para atender a Resolução 4966.
+
+A Resolução CMN n°4966 de 25 de Novembro de 2021 estabelece novas regras de contabilização dos instrumentos financeiros e das relações de proteção (operações de hedge) pelas instituições financeiras e demais instituições autorizadas a funcionar pelo Banco Central do Brasil.";"Lógico e Físico";""
+"GRT";"REG_CCL_CTR_AGDA";"REGISTRO DA CONCILIAÇÃO DE CONTRATOS DA AGENDA DE CARTÃO";"Deverá ficar guardado o registro da conciliação entre os sistemas ACL e GRT para que o gestor Dicre possa conduzir corretamente as operações envolvidas.
+ad: as solicitação é recebida pelo GRT, duas vezes por mes e cada solicitação, possui em media 10 requisição";"Lógico e Físico";""
+"GRT";"TIP_RSTD_CCL_AGDA";"TIPO DE RESULTADO DA CONCILIAÇÃO DE AGENDA DE CARTÃO";"Resultados possíveis da conciliação entre ACL e GRT.
+
+Valores:
+
+1. Se a chave (requisição+ ID) existe na base da CIP e está ativo na base do BB (db2grt.RQSC_GRVM_RCBL com estado  5,6,13,14) então não há ação a tomar;
+
+2. Se a chave (requisição+ ID) existe na base da CIP mas está com estado diferente de ativo ou não existe no BB, então deverá ser encaminhado pedido de cancelamento do respectivo ID ao ACL; (arquivo 23)
+
+3. Se a chave (requisição+ ID) não existe ou não está ativo na CIP mas está ativa na base do BB, então deverá alterar o estado dessa operação em nossa base para o 43 (cancelado conciliação);
+
+4. Se a chave (requisição+ ID) existe na base da CIP, mas apenas o ID CIP existe como ativo no BB vinculado a outra requisição:
+
+5. Se a chave (requisição+ ID) existe na base da CIP, mas apenas o número de requisição existe no BB: (verificar se existe outro ID para a mesma operação)";"Somente Lógico";""
+"GRT";"PRM_GRT_AGDA_CRT";"PARÂMETRO DA GARANTIA DE AGENDA DE CARTÃO";"Determina os parâmetros que são encaminhados à registradora CIP, TAG, CERC (orgão externo) para a gravação do gravame da agenda de cartão que estão em garantia. 
+
+Quem faz a solicitação, alteração, dar baixa no gravame é o sistema ACL. O ACL é quem faz a comunicação entre o GRT e as registradoras. Então o GRT envia os parametros de assuntos que envolve ' Percentual de agenda a constituir', 'Alcance Agenda', ' Aceite Incondicional' e 'Gestão Registradora' que serão enviado no arquivo para o ACL.
+ 
+Esta tabela serve para controlar as garantias de agenda de cartão que será parametrizado pelo Gestor Dicre.
+
+Exemplos:
+Seq   Cód Parametro                       / Nu  / Dta Inic           / Usuario      / Timestamp    / Dta Fim    
+ 1    1 - Perc. de agenda a const.   / 50  / 01/01/2022     / F1694949 / XXXXXXXXX    / 01/01/2023 
+ 2    1 - Perc. de agenda a const.   / 60  / 02/01/2023     / F1694949  / XXXXXXXXX   /            
+ 3    2 - Alcance Agenda                  / 1   / 01/01/2023     / F1694949  / XXXXXXXXX    /            
+ 4    3 - Aceite Incondicional            / 2   / 01/01/2023     / F1694949  / XXXXXXXXX    /            
+ 5    4 - Gestão Registradora          / 1   / 01/01/2023     / F1694949   / XXXXXXXXX   /           ";"Lógico e Físico";""
+"GRT";"TIP_PRM";"TIPO DE PARAMETRO";"Define os tipos de parâmetros.
+
+Dominios: 
+1 - Percentual de agenda a constituir = percentual de agenda futura a ser priorizada para o BB
+
+2 - Alcance Agenda =  define se a agenda alcançará todas as registradora ou ficará apenas na borda da Nuclea
+
+3 - Aceite Incondicional  = indica se o gravame poderá ser aceito caso a agenda seja inferior ao solicitado
+
+4 - Gestão Registradora  = define se a gestão das atualizações dos gravames seria do Banco ou da registradora";"Somente Lógico";""
+"GRT";"CLC_CPDD_COBD";"CALCULO DE CAPACIDADE COOBRIGADO";"É um processo de avaliação que busca determinar a habilidade e capacidade de um cliente em assumir compromissos financeiros conjuntos, como garantias, avais ou outros tipos de responsabilidade, em uma proposta de crédito para terceiros. Essa análise é conduzida com base nos limites estabelecidos para o cliente e nas obrigações conjuntas já realizadas e em vigor. O objetivo é medir o grau de segurança e confiança que o cliente oferece ao sistema financeiro, levando em consideração sua situação financeira atual, historico de crédito, fontes de renda, patrimonio e outros fatores relevantes. A analise também visa proteger o BB garantindo que riscos associados a concessão de crédito sejam adequadamente avaliados e gerenciados.
+
+EX: Cliente procura o Banco do Brasil para contratar crédito rural e oferece como garantia pessoal o aval de um de seus parceiros de negócio. Para validar se a garantia pode ser aceita, é feito um cálculo a ser usado como instrumento de análise por parte do gerente que conduz a contratação da proposta.";"Lógico e Físico";""
+"GRT";"TIP_MTDL_CLC_COBG";"TIPO DE METODOLOGIA DO CALCULO DE COOBRIGAÇÃO";"Indica o tipo do cliente. Essa classificação é importante para distinguir os requisitos aplicáveis a cada tipo de cliente no processo de cálculo da capacidade de coobrigação.
+
+AD: essa metodologia, é efetivada pelo GRT, para apurar informações de COObrigados. Neste momento só existe, 2 calculos sendo utilizados (PF e Produtor rural)
+
+
+EX:
+1 - PF
+2 - Produtor Rural";"Somente Lógico";""
+"GRT";"SLCT_EXEA_GRT_CRD";"Solicitação de Execução de Garantia de Credito";"São as solicitação dos pedidos formais de execução de garantias associadas a operações de crédito que entraram em inadimplência ou outro evento previsto contratualmente. Ela registra a solicitação feita por sistemas responsáveis pelo contrato (como CDC, cartão de crédito ou consignado) para que o bem ou valor dado em garantia seja acionado, ainda que a execução efetiva ocorra em outro sistema responsável pelo ativo (como poupança, investimentos, imóveis, etc.).
+
+Essa entidade serve como ponte entre os sistemas que controlam as operações de crédito e os sistemas que controlam os ativos financeiros ou patrimoniais usados como garantia. Seu objetivo é permitir rastreabilidade, auditoria e acompanhamento do processo de execução, que pode envolver múltiplas etapas e não ocorre em tempo real. Também permite controlar casos em que a solicitação é cancelada antes da execução, ou quando o valor é parcialmente utilizado.
+
+Exemplos:
+
+1. Um cliente com R$ 2.000 em atraso em um empréstimo garantido por uma aplicação em CDB tem a execução solicitada. A solicitação é registrada nesta tabela, e o sistema de investimentos é acionado para resgatar e bloquear o valor.
+
+2. Um contrato de cartão de crédito entra em inadimplência. O sistema do cartão solicita a execução de uma garantia previamente vinculada a uma poupança. A solicitação é registrada e monitorada até o valor ser bloqueado e a dívida quitada.
+
+3. Uma operação de crédito com garantia em imóvel tem execução solicitada após 90 dias de atraso. Como a execução é judicial e demorada, o registro na tabela permite acompanhar desde a solicitação inicial até a finalização ou cancelamento.
+
+
+Essa tabela não executa a garantia diretamente, mas armazena e rastreia os pedidos que iniciam o processo, sendo fundamental para o controle e consistência das informações entre os sistemas.
+
+Possui histórico: HST_SLCT_EXEA_GRT";"Lógico e Físico";""
+"GRT";"TIP_EXEA_GRT";"Tipo de Execução de Garantia";"Os tipos de execução aplicáveis às garantias vinculadas a operações financeiras. Essa tabela organiza as diferentes modalidades de execução que podem ocorrer, permitindo a identificação do motivo pelo qual a garantia está sendo executada.
+
+ Os tipos de execução são:
+
+1- Por inadimplência
+2- Por falecimento";"Somente Lógico";""
+"GRT";"TIP_EST_SLCT_EXEA";"Tipo do Estado da Solicitação de Execução de Garantia";"Definir os estados possíveis para as solicitações de execução de garantias. Essa tabela organiza os estados de processamento de uma solicitação de execução, proporcionando clareza sobre o status atual de cada solicitação. 
+
+Exemplo:
+
+1 - Incluído
+2 - Aguardando execução
+3 - Executado
+4 - Cancelado";"Somente Lógico";""
+"GRT";"##nome_fisico_inexistente##";"CEP";"CEP - Código de Endereçamento Postal utilizado pelos CORREIOS para identificação de localidades e logística de entrega de correspondências.
+
+ORIGEM: DB2ARG.CEP";"Somente Lógico";""
+"GRT";"FTR_VL_ATU_PVVL";"FATOR DO VALOR PRESENTE PROVAVEL DA GARANTIA";"Serve de referência para cálculos de perda esperada, permitindo que os sistemas obtenham o fator adequado. Cada fator VPP (Valor Presente Provável) é aplicável a garantias com determinadas características, definido por um modelo analítico específico. Os atributos-chave incluem identificadores de modelo de cálculo, produto e modalidade de crédito, tipo e espécie de garantia, forma de vinculação da garantia, faixa de valor da garantia, além de critérios de segmentação como localidade (segmentação geográfica) ou faturamento (segmentação por porte).
+
+EXEMPLO:
+Fator de recuperação monetária de um veículo, considerando depreciação, custos de apreensão, custos judiciais e despesas com leilão, além de outros elementos. Esse veículo tem um valor entre R$ 0,00 e R$ XXX.XXX,00, localizado no cep ""XXXXX"", onde 0,9000 pode ser considerado um fator estimado ótimo e 0,1000 um fator estimado ruim.
+
+Possui tabela de historico: HST_FTR_VL_ATU";"Lógico e Físico";""
+"GRT";"HST_FTR_VL_ATU";"HISTÓRICO DO FATOR DO VALOR PRESENTE PROVÁVEL DA GARANTIA";"Histórico da tabela que o fator do Valor Presente Provável da Garantia representa a estimativa de recuperação de um ativo no momento da execução da garantia pelo Banco.
+
+Serve de referência para cálculos de perda esperada, permitindo que os sistemas obtenham o fator adequado. Cada fator VPP (Valor Presente Provável) é aplicável a garantias com determinadas características, definido por um modelo analítico específico. Os atributos-chave incluem identificadores de modelo de cálculo, produto e modalidade de crédito, tipo e espécie de garantia, forma de vinculação da garantia, faixa de valor da garantia, além de critérios de segmentação como localidade (segmentação geográfica) ou faturamento (segmentação por porte).
+
+EXEMPLO:
+Fator de recuperação monetária de um veículo, considerando depreciação, custos de apreensão, custos judiciais e despesas com leilão, além de outros elementos. Esse veículo tem um valor entre R$ 0,00 e R$ XXX.XXX,00, localizado no cep ""XXXXX"", onde 0,9000 pode ser considerado um fator estimado ótimo e 0,1000 um fator estimado ruim.
+
+Histórico de: DB2GRT.FTR_VL_ATU_PVVL_GRT";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"GRT";"TIP_MOD_CLC_FTR";"TIPO DE MODELO DO CALCULO DO FATOR";"Essa tabela representa o tipo de modelo de calculo do VPP (Valor do presente provável) que sera utilizado  para o cálculo do fator.
+
+EXEMPLO:
+1: CRÉDITO IMOBILIÁRIO
+2: FGO
+3: GARANTIA FINANCEIRA
+4: SEGUROS RURAIS
+5: FGI
+6: FGTS";"Somente Lógico";""
+"GRT";"HST_SLCT_GRT_CTR";"HISTÓRICO DE SOLICITACAO DE GARANTIA EXTERNA DE CONTRATO";"Conforme resolução 12 do Bacen, torna-se obrigatório que previdência e capitalizações utilizadas em garantia de operações de crédito de uma Instituição Financeira sejam intermediadas por registradora, responsável por solicitar a uma Entidade Operadora o pedido. Esse pedido não possui um prazo definido de atendimento, podendo demorar de segundos até dias.
+Dessa forma, faz-se necessário registrar essa informação e vinculá-la assim como o retorno da solicitação.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"SLCT_GRT_EXNO_CTR";"SOLICITACAO DE GARANTIA EXTERNA DE CONTRATO";"Conforme resolução 12 do Bacen, torna-se obrigatório que previdência e capitalizações utilizadas em garantia de operações de crédito de uma Instituição Financeira sejam intermediadas por registradora, responsável por solicitar a uma Entidade Operadora o pedido. Esse pedido não possui um prazo definido de atendimento, podendo demorar de segundos até dias.
+Dessa forma, faz-se necessário registrar essa informação e vinculá-la assim como o retorno da solicitação.";"Lógico e Físico";""
+"GRT";"TIP_EST_SLCT_GRT";"TIPO DE SITUAÇÃO DA SOLICITAÇÃO DE GARANTIA EXTERNA DE CONTRATO";"TIPO DE DE SITUAÇÃO DA SOLICITAÇÃO DE GARANTIA EXTERNA DE CONTRATO
+É o código que determina a situação da solicitação do pedido.
+
+Exemplo.:
+P-Pendente 
+A-Aceite 
+R-Recusado
+B-Baixado";"Somente Lógico";""
+"GRT";"GRT_ASCD_DPCT_ESL";"GARANTIA ASSOCIADA A DUPLICATA ESCRITURAL";"Em adequação a resolução Bacen 459 de 25/03/2025, as duplicatas passam a ser registradas por meio eletrônico, com centralização em uma entidade registradora . Dessa forma, quando essa espécie de garantia é utilizada, o GRT deve solicitar, no momento de bloqueio, as duplicatas escriturais a essa entidade.
+O GRT ao solicitar um bloqueio de garantia de duplicatas escriturais deve selecionar um conjunto de garantias do GDE para solicitar o bloqueio. 
+Essas duplicatas possuem critério de prazo de vencimento das duplicatas em dias e valor para validação e devem ser armazenadas para que o processo de bloqueio de garantias possa ser efetuado.
+
+
+Possui histórico: HST_GRT_DPCT_ESL";"Lógico e Físico";""
+"GRT";"HST_GRT_DPCT_ESL";"HISTORICO GARANTIA ASSOCIADA A DUPLICATA ESCRITURAL";"Histórico da tabela GARANTIA ASSOCIADA A DUPLICATA ESCRITURAL/GRT_ASCD_DPCT_ESL
+
+Obs. sobre a Volumetria: A histórico só irá receber os registros que forem dado baixa da tabela principal (apenas as operações que forem liquidadas). 
+
+
+Em adequação a resolução Bacen 459 de 25/03/2025, as duplicatas passam a ser registradas por meio eletrônico, com centralização em uma entidade registradora . Dessa forma, quando essa espécie de garantia é utilizada, o GRT deve solicitar, no momento de bloqueio, as duplicatas escriturais a essa entidade.
+O GRT ao solicitar um bloqueio de garantia de duplicatas escriturais deve selecionar um conjunto de garantias do GDE para solicitar o bloqueio. 
+Essas duplicatas possuem critério de prazo de vencimento das duplicatas em dias e valor para validação e devem ser armazenadas para que o processo de bloqueio de garantias possa ser efetuado.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_SLCT_EXEA_GRT";"Histórico de Solicitação de Execução de Garantia de Credito";"São as solicitação dos pedidos formais de execução de garantias associadas a operações de crédito que entraram em inadimplência ou outro evento previsto contratualmente. Ela registra a solicitação feita por sistemas responsáveis pelo contrato (como CDC, cartão de crédito ou consignado) para que o bem ou valor dado em garantia seja acionado, ainda que a execução efetiva ocorra em outro sistema responsável pelo ativo (como poupança, investimentos, imóveis, etc.).
+
+Essa entidade serve como ponte entre os sistemas que controlam as operações de crédito e os sistemas que controlam os ativos financeiros ou patrimoniais usados como garantia. Seu objetivo é permitir rastreabilidade, auditoria e acompanhamento do processo de execução, que pode envolver múltiplas etapas e não ocorre em tempo real. Também permite controlar casos em que a solicitação é cancelada antes da execução, ou quando o valor é parcialmente utilizado.
+
+Exemplos:
+
+1. Um cliente com R$ 2.000 em atraso em um empréstimo garantido por uma aplicação em CDB tem a execução solicitada. A solicitação é registrada nesta tabela, e o sistema de investimentos é acionado para resgatar e bloquear o valor.
+
+2. Um contrato de cartão de crédito entra em inadimplência. O sistema do cartão solicita a execução de uma garantia previamente vinculada a uma poupança. A solicitação é registrada e monitorada até o valor ser bloqueado e a dívida quitada.
+
+3. Uma operação de crédito com garantia em imóvel tem execução solicitada após 90 dias de atraso. Como a execução é judicial e demorada, o registro na tabela permite acompanhar desde a solicitação inicial até a finalização ou cancelamento.
+
+
+Essa tabela não executa a garantia diretamente, mas armazena e rastreia os pedidos que iniciam o processo, sendo fundamental para o controle e consistência das informações entre os sistemas.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"ALN_ABGT";"Alienação Abrangente";"Hipoteca abrangente é uma modalidade de constituição de garantia de imóvel de forma isolada, sem estar vinculada à uma operação de crédito, constitui apenas um instrumento de garantia, sendo formalizada por escritura pública.
+
+Fluxo: As operações de créditos só serão vinculadas em um outro momento com a hipoteca, portanto é possivel realizar o registro da Hipoteca Abrangente sem possuir uma operação de crédito vinculada
+
+Constituição: A constituição de uma hipoteca é um contrato que garante um crédito, permitindo que o credor realize o seu crédito através do bem hipotecado. Para que a hipoteca seja válida, é necessário que seja registrada no Cartório de Registro de Imóveis. 
+
+Esta tabela possui historico: HST_HPT_ABGT";"Lógico e Físico";""
+"GRT";"BNFC_ALN_ABGT";"Beneficiário da Alienação Abrangente";"Clientes que são beneficiários da hipoteca abrangente
+
+Exemplo: Clientes que podem realizar operações de crédito com base na hipoteca
+
+
+Possui tabela de histórico:HST_BNFC_HPT_ABGT";"Lógico e Físico";""
+"GRT";"HST_ALN_ABGT";"Historico da Alienação Abrangente";"Alienação abrangente é uma modalidade de constituição de garantia de imóvel de forma isolada, sem estar vinculada à uma operação de crédito, constitui apenas um instrumento de garantia, sendo formalizada por escritura pública.
+
+Fluxo: As operações de créditos só serão vinculadas em um outro momento com a alienação, portanto é possivel realizar o registro da Alienação Abrangente sem possuir uma operação de crédito vinculada
+
+Constituição: A constituição de uma alienação é um contrato que garante um crédito, permitindo que o credor realize o seu crédito através do bem alienado. Para que a alienação seja válida, é necessário que seja registrada no Cartório de Registro de Imóveis.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GRT";"HST_BNFC_ALN_ABGT";"Histórico do Beneficiário da Alienação Abrangente";"Clientes que são beneficiários da alienação abrangente
+
+Exemplo: Clientes que podem realizar operações de crédito com base na alienação
+
+
+ Histórico da tabela :BNFC_ALN_ABGT";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"GRT";"HST_IMV_ALN_ABGT";"Histórico do Imóvel da Alienação Abrangente";"Bens inclusos em uma alienação abrangente
+
+Esta tabela tem como função auxiliar nas informações referentes aos imoveis garantidores da alienação
+
+Histórico da tabela :IMV_ALN_ABGT";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"GRT";"IMV_ALN_ABGT";"Imovel da Alienação Abrangente";"Bens inclusos em uma hipoteca abrangente
+
+Esta tabela tem como função auxiliar nas informações referentes aos imoveis garantidores da hipoteca
+
+Possui Tabela de Histórico:HST_IMV_HPT_ABGT";"Lógico e Físico";""

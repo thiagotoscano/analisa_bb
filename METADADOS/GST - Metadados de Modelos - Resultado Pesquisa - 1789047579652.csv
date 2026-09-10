@@ -1,0 +1,562 @@
+﻿Modelo;Tabela;Entidade;Descrição;Tipo Visão;Propriedades Adicionais
+"GST";"ASNT_OCR";"ASSUNTO DA OCORRENCIA";"Tabela básica com os diversos assuntos das ocorrências de um objeto de crédito (proposta ou operação). Ex.: Procedimentos judiciais, Reposição de crédito, Liberação de crédito, Condução de operação, etc... 
+
+DB2MCO.ASNT_OCR";"Somente Lógico";""
+"GST";"ANOT_CADL_PMT";"Anotação Cadastral Permitida";"Armazena informações sobre as anotações cadastrais que serão permitidas para os  tipos de serviços e tipos de pessoas.
+
+Quando a anotação cadastral  deixar  de ser permitida, ela não será excluída da tabela, ocorre apenas a alteração do indicador de vigência.
+
+Algumas anotações cadastrais impedem que o serviço técnico seja prestado, esssa tabela server para permitir que determinados serviços sejam prestados mesmo com a anotação.";"Lógico e Físico";""
+"GST";"ATVD_ECNC_IMPT";"Atividade Econômica com Impedimento";"Armazena informações sobre as Atividades Econômicas que não serão  prestadas em serviços para o BB. As Empresas que tiverem essas atividades econômicas específicas da correlação ficam impedidas de prestarem serviços nas suas jurisdições.
+
+Quando a atividade econômica deixa de estar impedida, ela não é excluída da tabela, ocorre apenas a alteração do indicador de vigência.";"Lógico e Físico";""
+"GST";"BEM_AVLD_SRVC_TCN";"BEM AVALIADO NO SERVIÇO TÉCNICO";"Armazena a associação dos bens avaliados em uma realização de serviço tecnico.";"Lógico e Físico";""
+"GST";"BEM";"Bem";"Referência a tabela DB2MCI.BEM.";"Somente Lógico";""
+"GST";"BEM_FCH_SRVC_TCN";"Bem da ficha de serviço técnico";"Bem objeto da ficha de serviço técnico.";"Somente Lógico";""
+"GST";"CTRA_CLI";"CARTEIRA DE CLIENTES";"Grupamento de clientes segmentados atendidos por um Gerente de Contas,
+
+Entidade implementada fisicamente em DB2REL.CTRA_CLI.";"Somente Lógico";""
+"GST";"CLI";"CLIENTE";"Tabela do sistema MCI.
+CONCEITO: Pessoa que mantém negócios com o Banco do Brasil, consumindo seus produtos/serviços.";"Somente Lógico";""
+"GST";"CMPT_FATO_DOC";"COMPLEMENTO FATO DOCUMENTO";"RELAÇÃO DAS OCORRENCIAS QUE COMPÕE UM DOCUMENTO DE SERVIÇO TÉCNICO.";"Lógico e Físico";""
+"GST";"CND_RLZC_SRVC_TCN";"CONDIÇÃO REALIZAÇÃO SERVIÇO TÉCNICO";"CRITÉRIO QUE DETERMINA A INCLUSÃO DE UMA OPERAÇÃO NO CRONOGRAMA DE EXECUÇÃO DE SERVIÇOS TÉCNICOS.";"Lógico e Físico";""
+"GST";"CMPS_MDLD_PRD";"CONSTITUIÇÃO DO GRUPO MODALIDADE PRODUTO";"Determina a lista de Modalidades de Produtos vigentes que compões um grupo para determinar a execução de serviços técnicos e definir a responsabilidade de clientes.";"Lógico e Físico";""
+"GST";"CC";"CONTA CORRENTE DO SISTEMA";"Entidade de Conta Corrente antiga do DEB.";"Somente Lógico";""
+"GST";"CTR_OPR";"CONTRATO DE OPERAÇÃO";"Tabela do sistema OPR.
+Acordo firmado entre o Banco do Brasil, representado por uma de suas dependências, e um ou mais clientes em que se formaliza a venda efetiva de um produto ou serviço  bem como todos os direitos e obrigações inerentes à esta relação comercial. Entende-se como venda efetiva aquela registrada como vendida no sistema que controla a comercialização das modalidades do produto ou serviço pactuado.";"Somente Lógico";""
+"GST";"CRLC_ATVD_BB_SRF";"CORRELAÇÃO ATIVIDADE ECONOMICA NO BB E NA RECEITA FEDERAL";"Tabela do sistema MCI. 
+
+CONCEITO: Segmento da economia objeto da atuação de uma pessoa jurídica. 
+VALIDAÇÂO: DB2MCI.CRLC_ATVD_BB_SRF";"Somente Lógico";""
+"GST";"CRIT_AGDA_SRVC_TCN";"CRITÉRIO DE AGENDA SERVIÇO TÉCNICO";"Determina os critérios para o agendamento e a realização dos serviços técnicos.";"Lógico e Físico";""
+"GST";"CRIT_CND";"CRITÉRIO PARA CONDIÇÃO";"Indica os critérios de agenda de serviços técnicos e os grupos de modalidade de produto vinculados a uma condição para a realização de serviços técnicos.";"Lógico e Físico";""
+"GST";"CNSL_PFSL";"Conselho de Classe Profissional";"Tabela do sistema TAO. 
+
+CONCEITO: Armazena os conselhos de classe para habilitalçao dos profissionais especializados nas diversas áreas de conhecimento. 
+VALIDAÇÂO: DB2TAO.CNSL_CLS_PFSL";"Somente Lógico";""
+"GST";"CC_BB";"Conta Corrente Banco do Brasil";"Cadastro de Conta Corrente de Pessoa Fisicas e Jurídicas do Banco do Brasil - antiga TDEB307
+ORIGEM; DEB/CC_NOVO
+
+Obs:
+1 -  A tabela Original possui mais um atributo na PK - Instituição Organizacional - que para o BB será sempre 001. 
+Assim convencionou-se não coloca-la no modelo Corporativo.
+
+2 - O datatype da Unidade Organizacional na tabela de Origem é SMALLINT neste modelo já estamos considerando como INTEGER. - BUG DO PREFIXO.";"Somente Lógico";""
+"GST";"DEPE";"DEPENDÊNCIA";"Tabela do sistema MST.
+Armazena todos os prefixos e nomes de dependências do Banco do Brasil.";"Somente Lógico";""
+"GST";"DOC_PRDZ_SRVC_TCN";"DOCUMENTO PRODUZIDO PELO SERVIÇO TÉCNICO";"DOCUMENTO GERADO QUANDO DA EXECUÇÃO DE  UM OU MAIS SERVIÇOS TÉCNICOS AGENDADOS.";"Lógico e Físico";""
+"GST";"EPRD_CND";"EMPREENDIMENTO PARA CONDIÇÃO";"Indica os Tipos de Empreendimentos Financiáveis específicos para uma determinada condição para realização de serviços técnicos.";"Lógico e Físico";""
+"GST";"ESPC_DOC";"ESPECIE DE DOCUMENTO";"Relaciona os documentos";"Somente Lógico";""
+"GST";"ESPC_GRT";"ESPECIE DE GARANTIA";"Tabela do sistema GRT.
+Classificação de garantia segundo a ótica da UF Crédito como sendo omenor nível de detalhe necessário para identificar e constar nos instrumentos de crédito.
+Ref. : (TMCO120 e TMCO318).";"Somente Lógico";""
+"GST";"EST_ORD_SRVC_TCN";"ESTADO DA ORDEM DE SERVICO TÉCNICO";"Representa os estados ocorridos com uma ordem de serviço técnico.";"Lógico e Físico";""
+"GST";"EST_CDU_OPR";"ESTADO DE CONDUÇÃO DA OPERAÇÃO";"Tabela do sistema OPR.
+CONCEITO: Situação em que se encontra o contrato levando em conta  aspectos gerenciais.
+VALIDAÇÃO:  Domínio (valores discretos): 
+1=Ativa/Em andamento; 
+2=Liquidada/Encerrada/Inativa; 
+3=Transferida; 
+4=Pendente de deferimento (Uso exclusivo do VIP); 
+5=Conta sem movimento; 
+6=Conta bloqueada; 
+7=Anulada/Estornada; 
+8=Cancelada/Baixada; 
+9=Recomprada(Uso exclusivo do RDO); 
+10=Deferido-Não formalizado(Uso exclusivo do LSG - Operações de leasing, deferidas, com impacto sobre o limite de crédito do cliente, pendente de formalização); 
+11=Teto cancelado com operação ainda ativa(Uso exclusivo do CXQ/NPR/CDR - Quando efetivamente liquidada, passar o estado de conducao para 2).";"Somente Lógico";""
+"GST";"EST_RLZC_SRVC_TCN";"ESTADO REALIZAÇÃO SERVIÇO TÉCNICO";"RELACIONA OS ESTADOS QUE PODEM OCORRER COM O AGENDAMENTO DO SERVIÇO TÉCNICO.";"Lógico e Físico";""
+"GST";"EST_OPR_CND";"ESTADOS DE OPERAÇÃO PARA CONDIÇÃO";"Indica os Estados das Operações nos sistemas de origem que são determinantes para realização de serviços técnicos, no momento que as operações são selecionadas.";"Lógico e Físico";""
+"GST";"EXEC";"EXECUTANTE TÉCNICO";"PESSOA FÍSICA OU JURÍDICA QUE PRESTA DETERMINADO SERVIÇO TÉCNICO AO BANCO DO BRASIL.
+
+Entidade com histórico: HST_EXEC";"Lógico e Físico";""
+"GST";"EST_FMA_RLC_EXEC";"Estado da Forma de Relacionamento do Executante";"Representa a situação da forma de relacionamento do executante técnico com o Banco do Brasil.";"Lógico e Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"GST";"EST_EXEC";"Estado do Executante de Serviço Tecnico";"Representa a situação de cadastramento do executante.";"Lógico e Físico";""
+"GST";"EST_REG_PFSL";"Estado do Registro Profissional";"Representa as possíveis situações do registro profissional.";"Somente Lógico";""
+"GST";"EXEA_FML_SRVC_TCN";"Execução do Formulário de Serviço Técnico";"É a própria execução do Serviço Técnico que será baseado em um 'interrogatório'/'pesquisa' composto pelas perguntas do formulário. Essa execução tem uma Data.";"Lógico e Físico";""
+"GST";"EXEA_FML_EXEC";"Execução do Formulário do Executante";"É a própria execução de um formulário por um Executante de Serviço Técnico que será baseado em um 'interrogatório'/'pesquisa' composto pelas perguntas do formulário.
+Não tem um Serviço Técnico associado, pois as perguntas são relacionadas ao uso do aplicativo pelo executante.
+
+Exemplo:
+Data da primeira utilização
+Qual o dispositivo habilitado
+Executante possui habilitação para utilizar formulário";"Lógico e Físico";""
+"GST";"FUN";"FUNCIONÁRIO";"Tabela do sistema ARH.
+Define os funcionários do Banco do Brasil.";"Somente Lógico";""
+"GST";"FCH_SRVC_TCN";"Ficha de serviço técnico";"Contém dados da ficha de serviço técnico gerado para a realização do serviço.";"Lógico e Físico";""
+"GST";"FCH_SRVC_TCN_RLZC";"Ficha de serviço técnico da realização do serviço";"Contém os dados do vínculo de uma ficha de serviço técnico com a realização do serviço técnico em que a mesma será utilizada.
+Uma ficha poderá ser utilizada por diversas realizações de serviço.";"Lógico e Físico";""
+"GST";"FLX_FML_SRVC";"Fluxo do Formulário de Serviço Técnico";"Identifica os Fluxos de um Formulário ou Guia de Visita de Serviço Técnico parametrizado pelo Gestor.
+
+Exemplo:
+Cadastro
+Estrutura e Administração
+Produtos e Serviços
+Clientes e Fornecedores
+Outras Informações
+Negócios com Outros Bancos";"Lógico e Físico";""
+"GST";"FMA_RLC_SRVC_EXEC";"Forma de Relacionamento de Serviço Técnico com o Executante";"Representa a forma como um executante pode se relacionar com o Banco do Brasil para executar um tipo de serviço técnico em determinada jurisdição.  O executante presta o serviço através de um programa (relacionamento).
+
+Um mesmo executante pode se relacionar com o Banco por mais de uma forma. Ele pode se relacionar com o banco utilizando a mesma conta em cada uma das formas de relacionamento ou contas diferentes.";"Lógico e Físico";""
+"GST";"FML_SRVC_TCN";"Formulário de Serviço Técnico";"É o conjunto de caracteristícas que definem um formulário a ser executado em um Serviço Técnico do BB.
+
+É a própria execução do Serviço Técnico que será baseado em um 'interrogatório'/'pesquisa' composto pelas perguntas do formulário. Essa execução tem uma Data.";"Lógico e Físico";""
+"GST";"GRT_CND";"GARANTIA PARA CONDIÇÃO";"Indica as Espécies de Garantias específicas para uma determinada condição para realização de serviço técnico.";"Lógico e Físico";""
+"GST";"GR_MDLD_PRD";"GRUPO DE MODALIDADE PRODUTO";"Determina os grupos ou agrupamentos de Modalidades de Produtos do BB para compor a execução de serviços técnicos e a responsabilidade de clientes.";"Lógico e Físico";""
+"GST";"GR_FML_SRVC";"Grupo do Formulário de Serviço Técnico";"Identifica os possíveis grupos em que uma ou mais perguntas pode ou não estar inserida.
+
+Exemplo:
+Fluxo: Estrutura e Administração
+Grupos: Faturamento do Cadastro; Tipo de Administração...";"Lógico e Físico";""
+"GST";"HST_EXEC";"HISTORICO EXECUTANTE TÉCNICO";"PESSOA FÍSICA OU JURÍDICA QUE PRESTA DETERMINADO SERVIÇO TÉCNICO AO BANCO DO BRASIL.
+
+Histórico da entidade: EXEC";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"GST";"HST_ITVT_SRVC_TCN";"HISTORICO INTERVENIENTE DO SERVIÇO TECNICO";"HISTÓRICO DOS INTERVENIENTES QUE ESTÃO RELACIONADOS A UM DETERMINADO SERVIÇO TÉCNICO DE UMA SÚMULA TÉCNICA DIGITAL.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GST";"HST_RLZC_SRVC_TCN";"HISTORICO REALIZAÇÃO SERVIÇO TÉCNICO";"RELACIONA OS SERVIÇOS TÉCNICOS COM O EVENTO GERADOR DO AGENDAMENTO.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GST";"HST_FMA_RLC_SRVC";"Historico Forma de Relacionamento de Serviço Técnico com o Executante";"Representa a forma como um executante pode se relacionar com o Banco do Brasil para executar um tipo de serviço técnico em determinada jurisdição.  O executante presta o serviço através de um programa (relacionamento).
+
+Um mesmo executante pode se relacionar com o Banco por mais de uma forma. Ele pode se relacionar com o banco utilizando a mesma conta em cada uma das formas de relacionamento ou contas diferentes.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"GST";"HST_VRS_FCH_SRVC";"Historico Versão da ficha de serviço técnico";"Contém os dados da versão da ficha do serviço técnico";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"GST";"HST_ANOT_CADL_PMT";"Histórico Anotação Cadastral Permitida";"Armazena o histórico das informações sobre as Anotações Cadastrais que serão permitidas para determinados executantes, conforme lista de exceções indicadas pelo goestor.
+
+Enitdade de referência: ANOT_CADL_PMT";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"GST";"HST_ATVD_ECNC_IMPT";"Histórico Atividade Econômica com Impedimento";"Armazena informações sobre as Atividades Econômicas que não serão  prestadas em serviços para o BB. As Empresas que tiverem essas atividades econômicas ficam impedidas de prestarem serviços nas suas jurisdições
+
+Enitdade de referência: ATVD_ECNC_IMPT";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"GST";"HST_EXEA_FML_EXEC";"Histórico Execução do Formulário do Executante";"Histórico da execução de um formulário por um Executante de Serviço Técnico que será baseado em um 'interrogatório'/'pesquisa' composto pelas perguntas do formulário.
+Não tem um Serviço Técnico associado, pois as perguntas são relacionadas ao uso do aplicativo pelo executante.
+
+Exemplo:
+Data da primeira utilização
+Qual o dispositivo habilitado
+Executante possui habilitação para utilizar formulário";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GST";"HST_FLX_FML_SRVC";"Histórico Fluxo do Formulário de Serviço Técnico";"Histórico da entidade Fluxo do Formulário de Serviço Técnico - FLX_FML_SRVC";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"GST";"HST_FML_SRVC_TCN";"Histórico Formulário de Serviço Técnico";"Histórico da entidade Pergunta do Formulário de Serviço Técnico - FML_SRVC_TCN";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"GST";"HST_GR_FML_SRVC";"Histórico Grupo do Formulário de Visita de Serviço Técnico";"Histórico da entidade Grupo do Formulário de Visita de Serviço Técnico - GR_FML_VIS_SRVC";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"GST";"HST_ITEM_RPST";"Histórico Item da Resposta da Pergunta do Formulário de Serviço Técnico";"Histórico da entidade Item da Resposta da Pergunta do Formulário de Serviço Técnico - ITEM_RPST_QST_FML";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"GST";"HST_JRDC_EXEC_SRVC";"Histórico Jurisdição do Executante no Serviço Tecnico";"Relação dos técnicos/empresas conveniadas autorizadas a prestar serviços às Unidades Organizacionais  do BB. Está entidade serve como regra de serviços que um executante pode desempenhar suas atribuições na analise nos serviços tecnicos. No tipo de jusridição terá suas caracteristicas proprias (parametrizações).
+
+A jurisdição do executante poderá ser por:
+ - Município
+ - Microrregião
+ - Dependência
+ - Dependência/ Carteira
+
+Referente a entidade: JRDC_EXEC_SRVC";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"GST";"HST_JRDC_FMA_RLC";"Histórico Jurisdição para a Forma de Relacionamento e Serviço Técnico";"Define qual a área de atuação(jurisdição) permitida para o executante técnico conforme a forma de relacionamento e tipo de serviço.
+Por exemplo:
+O executante técnico possui a forma de relacionamento do tipo Contrato para a execução do tipo de serviço Fiscalização Rural, a jurisdição permitada será a de município.
+
+Entidade: JRDC_FMA_RLC";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"GST";"HST_OCP_TIP_SRVC";"Histórico Ocupação por Tipo de Serviço Técnico";"Define as habilidades do executante que um determinado tipo de serviço técnico permite.
+Exemplo: O tipo de serviço Fiscalização Rural poderá ser realizado pelos executantes quem tenham formação em Administração ou Agronomia.
+
+Enitdade de referência: OCP_TIP_SRVC";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"GST";"HST_QST_FLX_FML";"Histórico Pergunta do Fluxo do Formulário de Serviço Técnico";"Histórico da entidade Pergunta do Fluxo do Formulário de Serviço Técnico - QST_FLX_FML_VIS";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"GST";"HST_QST_FML_SRVC";"Histórico Pergunta do Formulário de Serviço Técnico";"Histórico da entidade Pergunta do Formulário de Serviço Técnico - QST_FML_SRVC";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"GST";"HST_REG_PFSL_EXEC";"Histórico Registro Profissional do Executante";"Informações do registro profissional do executante no conselho profissional. Certifica que um determinando executante de serviço de fiscalização tem proficiência para desempenho de um serviço
+
+Enitdade de referência: REG_PFSL_EXEC";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GST";"HST_RSTD_EXEA_EXEC";"Histórico Resultado da Execução do Formulário do Executante";"Histórico da entidade Resultado da Execução do Formulário de Serviço Técnico";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GST";"HST_TIP_FML_SRVC";"Histórico Tipo de Formulário de Serviço Técnico";"Histórico da entidade Tipo de Formulário de Serviço Técnico - HST_TIP_FML_SRVC";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"GST";"HST_VCL_QST_ITEM";"Histórico Vinculo da Pergunta e Item da Resposta";"Está entidade identifica a obrigatóriedade de responder questões vinculadas;
+Por exemplo: 
+Questão 01 : Estado Civil do Cliente?
+Item da Resposta 001: Casado 
+Obrigatório responder a Questão 02: Conjugê reside em outro país? 
+Item da Resposta 00001: S 
+Item da Resposta 00002: N";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GST";"HST_QST_TIP_FML";"Histórico da Pergunta do Tipo de Formulário de Serviço Técnico";"Histórico da Pergunta do Tipo de Formulário de Serviço Técnico
+
+Entidade de Referência: Pergunta do Tipo de Formulário de Serviço Técnico - QST_TIP_FML";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GST";"HST_EXEA_FML_SRVC";"Histórico do Execução do Formulário de Serviço Técnico";"Histórico da entdade da execução do Serviço Técnico que será baseado em um 'interrogatório'/'pesquisa' composto pelas perguntas do formulário. Essa execução tem uma Data.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GST";"HST_RSTD_EXEA_FML";"Histórico do Resultado da Execução do Formulário de Serviço Técnico";"Histórico da entidade Resultado da Execução do Formulário de Serviço Técnico";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"GST";"ITVT_SRVC_TCN";"INTERVENIENTE  DO SERVIÇO TÉCNICO";"Esta entidade/tabela visa armazenar todos os intervenientes de um determinado Serviço Técnico quando se tratar de execução para uma operação(Numero único OPR) com itens financiados em diferentes municípios ou grupo agropecuário com clientes em diferentes municípios;
+Esses intervenientes estão, de alguma forma, relacionados ao serviço ou participam de forma colaborativa em alguma etapa da elaboração do mesmo.
+
+
+
+Ex.: Cliente, ATR, ATR Líder";"Lógico e Físico";""
+"GST";"ITEM FINANCIAVEL";"ITEM FINANCIAVEL";"CONCEITO: É aquilo que será financiado pelo mutuário: podem ser bens ou dívidas. Não se incluem nesta entidade os produtos vinculados a financimentos de Leasing ou CDC.
+VALIDAÇÃO: Domínio (DB2MCO.TMCO139/ /DB2MCO.TMCO299) - Alguns exemplos:1=Lavoura de algodão herbáceo - temporário; 2=Lavoura de algodão herbáceo irrigado; 4=Lavoura de amendoim consorciado; 6=Lavoura de arroz irrigado mec. sist. diesel; etc...";"Somente Lógico";""
+"GST";"INF_VRS_FCH_SRVC";"Informação da versão da ficha de serviço técnico";"Contém as informações geradas para a versão da ficha de serviço técnico.
+
+Estas informações são compostas de dados obtidos de diversos sistemas(COP, XER,MCI, MCO, MST, ARG, OPR, GRT)
+Na solução inicial, existem mais de 70 dados recuperados e armazenados.
+
+O consumo destes dados se dará nos canais Intranet, Internet, Plataforma Administrativa e possivelmente Mobile.
+
+A geração desta informação se dará tanto em ambiente online(CICS) quanto em ambiente batch.
+
+Replicação/consolidação de dados em virtude do fluxo de acessos, diversidade de informações e canais envolvidos na solução. Tais dados não terão alteração durante seu ciclo de vida.
+O ciclo de vida é estimado em 3 anos.";"Somente Físico";""
+"GST";"ITEM_RPST_DT";"Item da Resposta da Pergunta do Domínio Data";"Está entidade identifica todos os itens (possíveis respostas) de uma pergunta com valores pré-definidos do tipo DATA.
+
+Por exemplo:
+Pergunta: Data de início da produção da plantação?
+Item da Resposta 00001: 01/01/2017
+Item da Resposta 00002: 01/04/2017
+Item da Resposta 00003: 01/07/2017
+Item da Resposta 00004: 01/10/2017";"Somente Lógico";""
+"GST";"ITEM_RPST_HR";"Item da Resposta da Pergunta do Domínio Horário";"Está entidade identifica todos os itens (possíveis respostas) de uma pergunta com valores pré-definidos do tipo HORÁRIO.
+
+Por exemplo:
+Pergunta: Horário de Vacinação do Gado?
+Item da Resposta 00001: 08:00:00
+Item da Resposta 00002: 10:00:00
+Item da Resposta 00003: 14:00:00
+Item da Resposta 00004: 16:00:00";"Somente Lógico";""
+"GST";"ITEM_RPST_IN";"Item da Resposta da Pergunta do Domínio Indicador";"Está entidade identifica todos os itens (possíveis respostas) de uma pergunta com valores pré-definidos do tipo INDICADOR.
+
+Por exemplo:
+Pergunta: Conjugê reside em outro país?
+Item da Resposta 00001: S - Tipo de Domínio: Indicador
+Item da Resposta 00002: N - Tipo de Domínio: Indicador";"Somente Lógico";""
+"GST";"ITEM_RPST_QT";"Item da Resposta da Pergunta do Domínio Quantidade";"Está entidade identifica todos os itens (possíveis respostas) de uma pergunta com valores pré-definidos do tipo QUANTIDADE.
+
+Por exemplo:
+Pergunta: Quantidade de moradores na residência?
+Item da Resposta 00001: 1 - Tipo de Domínio: Quantidade
+Item da Resposta 00002: 2 - Tipo de Domínio: Quantidade
+Item da Resposta 00003: 3 - Tipo de Domínio: Quantidade
+Item da Resposta 00004: 4 - Tipo de Domínio: Quantidade";"Somente Lógico";""
+"GST";"ITEM_RPST_TX";"Item da Resposta da Pergunta do Domínio Texto";"Está entidade identifica todos os itens (possíveis respostas) de uma pergunta com valores pré-definidos do tipo TEXTO.
+
+Por exemplo:
+Pergunta: UF da propriedade agrícola?
+Item da Resposta 00001: AC
+Item da Resposta 00002: AL
+Item da Resposta 00003: AP
+Item da Resposta 00004: AM
+...";"Somente Lógico";""
+"GST";"ITEM_RPST_TS";"Item da Resposta da Pergunta do Domínio Timestamp";"Está entidade identifica todos os itens (possíveis respostas) de uma pergunta com valores pré-definidos do tipo TIMESTAMP.
+
+Por exemplo:
+Pergunta: Data e horário de início da colheita da produção agrícola?
+Item da Resposta 00001: 2017-01-01 08:00:00 UTC
+Item da Resposta 00002: 2017-01-01 14:00:00 UTC
+Item da Resposta 00003: 2017-01-01 18:00:00 UTC";"Somente Lógico";""
+"GST";"ITEM_RPST_VL";"Item da Resposta da Pergunta do Domínio Valor";"Está entidade identifica todos os itens (possíveis respostas) de uma pergunta com valores pré-definidos do tipo VALOR.
+
+Por exemplo:
+Pergunta: Valor de referência da saca de feijão?
+Item da Resposta 00001: 89,35
+Item da Resposta 00002: 87,96
+Item da Resposta 00003: 91,23
+Item da Resposta 00004: 88,44";"Somente Lógico";""
+"GST";"ITEM_RPST_QST_FML";"Item da Resposta da Pergunta do Formulário de Serviço Técnico";"Está entidade identifica todos os itens (possíveis respostas) de uma pergunta.
+
+Por exemplo:
+Pergunta: Quantidade de moradores na residência?
+Item da Resposta 00001: 1 - Tipo de Domínio: Quantidade
+Item da Resposta 00002: 2 - Tipo de Domínio: Quantidade
+Item da Resposta 00003: 3 - Tipo de Domínio: Quantidade
+Item da Resposta 00004: 4 - Tipo de Domínio: Quantidade
+Item da Resposta 00005: 5 ou mais - Tipo de Domínio: Texto
+
+Pergunta: Conjugê reside em outro país?
+Item da Resposta 00001: S - Tipo de Domínio: Indicador
+Item da Resposta 00002: N - Tipo de Domínio: Indicador";"Lógico e Físico";""
+"GST";"JRDC_EXEC";"JURISDIÇÃO EXECUTANTE";"RELAÇÃO DOS TÉCNICOS/EMPRESAS CONVENIADAS AUTORIZADOS A PRESTAR SERVIÇOS  A UMA DETERMINADA DEPENDÊNCIA DO BANCO DO BRASIL SA.
+PARA OBTER A JUSRISDIÇÃO DO EXECUTANTE POR MUNICÍPIO OU POR UF DEVE-SE UTILIZAR A SUBROTINA MSTN0161, DISPONÍVEL NA BIBLIOTECA COMUM.
+PARÂMETRO INFORMADO: PREFIXO DA DEPENDÊNCIA (N4)
+PARÂMETROS RETORNADOS: UF (A2), CÓDIGO DA LOCALIDADE (I4)   NOME DA LOCALIDADE (A30)
+OBS: A JURISDIÇÃO POR MUNICÍPIO NÃO É A MESMA DO SISTEMA RTA, ONDE SE ENCONTRA A JURISDIÇÃO ESPECIFICADE ATR).";"Lógico e Físico";""
+"GST";"JRDC_EXEC_SRVC";"Jurisdição do Executante do Serviço Técnico";"Relação dos técnicos/empresas conveniadas autorizadas a prestar serviços às Unidades Organizacionais  do BB. Está entidade serve como regra de serviços que um executante pode desempenhar suas atribuições na analise nos serviços tecnicos. No tipo de jusridição terá suas caracteristicas proprias (parametrizações).
+
+A jurisdição do executante poderá ser por:
+ - Município
+ - Microrregião
+ - Dependência
+ - Dependência/ Carteira
+
+Referencia do Histórico: HST_JRDC_EXEC_SRVC";"Lógico e Físico";""
+"GST";"JRDC_EXEC_CTRA";"Jurisdição do Executante por Serviço na Carteira";"Armazena informações da Carteira de Atuação do Executante.";"Somente Lógico";""
+"GST";"JRDC_EXEC_DEPE";"Jurisdição do Executante por Serviço na Dependência";"Armazena informações da Dependência de Atuação do Executante.";"Somente Lógico";""
+"GST";"JRDC_EXEC_MICR";"Jurisdição do Executante por Serviço na Microrregião";"Armazena informações da Microrregião de Atuação do Executante.";"Somente Lógico";""
+"GST";"JRDC_EXEC_SRVC_UF";"Jurisdição do Executante por Serviço na Unidade da Federação";"Armazena informações que definem se a atuação do executante é abranger uma área estadual";"Somente Lógico";""
+"GST";"JRDC_EXEC_SRVC_MUN";"Jurisdição do Executante por Serviço no Município";"Armazena informações do Município de Atuação do Executante.";"Somente Lógico";""
+"GST";"JRDC_FMA_RLC";"Jurisdição para a Forma de Relacionamento e Serviço Técnico";"Define qual a área de atuação(jurisdição) permitida para o executante técnico conforme a forma de relacionamento e tipo de serviço.
+Por exemplo:
+O executante técnico possui a forma de relacionamento do tipo Contrato para a execução do tipo de serviço Fiscalização Rural, a jurisdição permitida será a de município.
+
+
+Entidade com histórico: HST_JRDC_FMA_RLC - necessidade de controlar quando e quem inativou o registro.";"Lógico e Físico";""
+"GST";"KIT_DOC";"KIT DE DOCUMENTOS";"RELACIONA TIPOS DE DOCUMENTOS REQUISITADOS PARA A REALIZAÇÃO DE UM DETERMINADO SERVIÇO TÉCNICO.";"Lógico e Físico";""
+"GST";"LOG_SIS";"Log do sistema";"Cadastro do log de cada uma das ações efetuadas no sistema.";"Somente Físico";""
+"GST";"MICR_GEO";"MICRORREGIAO GEOGRAFICA";"Tabela do sistema ANC.
+ 
+
+CONCEITO: Dados de microrregião. 
+ 
+VALIDAÇÂO: DB2ANC.MICR_GEO";"Somente Lógico";""
+"GST";"MDLD_PRD";"MODALIDADE DE PRODUTO";"Tabela do sistema PRD.
+CONCEITO: Subdivisão de Produto. É a modalidade de produto que o BB disponibiliza para o mercado. É como o BB denomina as formas de comercializar os produtos.";"Somente Lógico";""
+"GST";"MUN";"MUNICÍPIO";"Tabela do sistema ARG.
+CONCEITO: Povoação de primeira categoria num país; no Brasil, toda sede de município, qualquer que seja a sua importância.
+VALIDAÇÃO: DB2ARG.MUN.";"Somente Lógico";""
+"GST";"MUN_CND";"MUNICÍPIO PARA CONDIÇÃO";"Indica os municípios restritos a realização de serviços técnicos para uma condição.";"Lógico e Físico";""
+"GST";"NVL_RSCO_CLI";"NÍVEL DE RISCO DO CLIENTE";"Tabela do sistema ARC.
+Define a classificação de risco de clientes Pessoa Física e Pessoa Jurídica.
+ex.: A, B, C, D, E e F.";"Somente Lógico";""
+"GST";"ORD_SRVC_TCN";"ORDEM DE SERVICO TÉCNICO";"Representa o lote de serviços técnicos em que o executante não será um funcionário do banco do brasil, conforme definido na tabela ""PERFIL EXECUTANTE TIPO SERVIÇO TECNICO"".";"Lógico e Físico";""
+"GST";"OCR_VRS_FCH_SRVC";"Ocorrência da versão da ficha de serviço técnico";"Contém as ocorrências verificadas no momento da geração da versão da ficha de serviço técnico";"Lógico e Físico";""
+"GST";"OCP_TIP_SRVC";"Ocupação por Tipo de Serviço Técnico";"Define as habilidades do executante que um determinado tipo de serviço técnico permite.
+Exemplo: O tipo de serviço Fiscalização Rural poderá ser realizado pelos executantes quem tenham formação em Administração ou Agronomia.
+
+Entidade com histórico: HST_OCP_TIP_SRVC - necessidade de verificar quem e quando o registro se tornou inativo.";"Lógico e Físico";""
+"GST";"OPR_FCH_SRVC_TCN";"Operação da ficha de serviço técnico";"Operação objeto da ficha de serviço técnico";"Somente Lógico";""
+"GST";"PRMZ_LCZC_GEO";"PARAMETRIZAÇÃO DA LOCALIZAÇÃO GEOGRAFICA";"Representa as parametrizações possiveis para a localização geografica da realização do serviço técnico.";"Somente Lógico";""
+"GST";"PRMZ_ITEM_CTE_ATCD";"PARAMETRIZAÇÃO DO ITEM DE CUSTEIO ANTECIPADO";"Representa a parametrização do período que possibilite a realização da serviço no momento adequado do item de custeio antecipado(item/produto/modalidade). E que tem por finalidade auxiliar a alteração da ""data máxima de realização"" dos serviços  que se enquadrem no item e período parametrizado.
+
+Ex:
+
+Item financiado = 1 (LAVOURA DE ALGODAO HERBACEO - EMPORARIO)
+Produto = 1020 (PRONAF AGRICULTURA FAMILIAR)
+Modalidade = 038 (BB PRONAF CUSTEIO - AGRICULTOR FAMILIAR)
+
+Quantidade prazo inicio condução = 59 (dias)   (01/03/2011)
+
+Quantidade prazo fim condução = 119 (dias)    (30/04/2011)
+
+Quantidade de prazo maximo de realização = 181(dias) (01/07/2011)
+
+
+Será feita uma pesquisa no sistema GST das operações a serem fiscalizadas que se enquadrem na parametrização.
+
+operação 1 / prd 1020 / mdld 038 
+
+data da condução 01/03/2011
+data maxima de fiscalização 01/04/2011 
+sofrerá alteração da data máxima para 01/07/2011.
+
+operação 2 / prd 1020 / mdld 038
+
+data da condução 28/02/2011 
+data maxima de fiscalização 01/03/2011
+não sofrerá alteração.
+
+operação 3 / prd 1020 / mdld 038 
+ata da condução 30/04/2011 
+ata maxima de fiscalização 01/05/2011
+sofrerá alteração da data máxima para 01/07/2011
+
+operação 4 / prd 1020 / mdld 038 
+data da condução 01/05/2011 
+data maxima de fiscalização01/06/2011 
+não sofrerá alteração
+
+
+Ex.: Uma lavoura de safra de verão será beneficiada com crédito de custeio antecipado.";"Lógico e Físico";""
+"GST";"PRFL_EXEC_SRVC_TCN";"PERFIL EXECUTANTE TIPO SERVIÇO TECNICO";"Define os perfis de executantes que um determinado Tipo de Serviço Técnico permite.";"Lógico e Físico";""
+"GST";"PEE_DOC";"PREENCHIMENTO DOCUMENTO";"IDENTIFICA O DOCUMENTO GERADO PARA UM OU MAIS SERVIÇOS TÉCNICOS AGENDADOS.";"Lógico e Físico";""
+"GST";"PEE_TIP_DOC";"PREENCHIMENTO TIPO DOCUMENTO";"DEFINE AS CONDIÇÕES PARA AS QUAIS DEVE SER GERADO DETERMINADO TIPO DE DOCUMENTO DE SERVIÇO TÉCNICO";"Lógico e Físico";""
+"GST";"PVDC";"PROVIDENCIA DA OCORRENCIA";"Tabela básica com as diversas Providência previamente estabelecidos que deverão regularizar Ocorrências do processo de condução de uma operação de crédito. Ex.: Transferir saldo contábil entre dependência ; Enviar correio automático para dependência ; Realizar reclassificação contábi ;l Verificar tabela/arquivo retorno sistema TBT ; etc.
+
+- PROVIDENCIA DA OCORRENCIA = DB2MCO.PVDC_OCR
+Tabela associativa entre Ocorrência e Providência, indicando quais as providências deverão ter adotadas para a regularização de uma ocorrência do processo de condução de operação de crédito.
+DB2MCO.PVDC_OCR";"Lógico e Físico";""
+"GST";"QST_FLX_FML_SRVC";"Pergunta do Fluxo do Formulário de Serviço Técnico";"Um fluxo é um agrupamento de perguntas que estão relacionadas entre si baseadas no escopo do fluxo. Por exemplo: em um fluxo de PRODUTOS E SERVIÇOS apenas perguntas relacionadas a esse fluxo podem fazer parte deste. Toda pergunta obrigatóriamente deve estar inserida em um fluxo de formulário. Um formulário só passa a existir quando se tem fluxos associados a ele. Cada pergunta pode ser associada com outras perguntas e fazer parte ou não de um grupo, ou seja, um fluxo pode ter 3 grupos com 5 perguntas cada e ainda ter mais 6 perguntas que não fazem parte de nenhum grupo. Além disso, essa pergunta possui uma ordem de apresentação dentro do grupo e também dentro do fluxo, para aquelas que não possuem grupo.
+
+Exemplo de Fluxos:
+Cadastro
+Estrutura e Administração
+Produtos e Serviços
+Clientes e Fornecedores
+Outras Informações
+Negócios com Outros Bancos";"Lógico e Físico";""
+"GST";"QST_FML_SRVC";"Pergunta do Formulário de Serviço Técnico";"Domínio de perguntas criadas pelo gestor para os formulários de guias de visitas de serviço técnico às quais podem ser reutilizadas em diversos tipos de formulários e podem também possuir uma pergunta vinculada/condicionada à outra pergunta como por exemplo: Endereço do/a Conjugê condicionada ao Prenchimento do Nome do/a Conjugê.
+Cada pergunta pode ser caracterizada, como por exemplo, se o preenchimento da resposta é obrigatório, se a resposta da pergunta vinculada/condicionada é de preenchimento obrigatório, se ela possui um texto de ajuda de preenchimento, se a pergunta está disponivel para utilização nos formulários, se a resposta tem uma quantidade de bytes/casas decimais limitantes para preenchimento, entre outros...";"Lógico e Físico";""
+"GST";"PRTO_PMT_SRVC_PRGR";"Perito Permitido ao Serviço de PROAGRO";"Manter as infomações das periciadoras aptas a realizar o serviço de PROAGRO, essa informação é disponibilizada pelo MAPA(Ministerio da Agricultura, Pecuaria e Abastecimento) é disponibilizado pelo site deles.
+O gestor da DIRAG vai fazer o download dessas informações e passar para a nossa base. 
+Para um perito estar apto a realizar o serviço de PROAGRO, o CNPJ ou CPF deste perito deve estar cadastrado e vigente nesta tabela.";"Somente Físico";""
+"GST";"PGM";"Programa";"PROGRAMA: - (seqüência de instruções, codificadas em uma determinada linguagem, que pode ser submetido a processamento a um sistema operacional para a realização de uma determinada tarefa) do SISTEMA DPR";"Somente Lógico";""
+"GST";"PRPT";"Proposta";"Referência a tabela DB2COP.TCOP183";"Somente Lógico";""
+"GST";"PRPT_FCH_SRVC_TCN";"Proposta da ficha de serviço técnico";"Contém as informações da proposta da Ficha do serviço técnico";"Somente Lógico";""
+"GST";"QST_TIP_FML";"Questão do Tipo de Formulário";"Identifica todas as perguntas que compõem um fluxo de formulário associado à um tipo de formulário e a um tipo de serviço técnico.
+
+Atrasvés desta entidade é possível saber quais as perguntas serão respondidas na execução do formulário de serviço técnico.
+
+Histórico: Histórico da Pergunta do Tipo de Formulário de Serviço Técnico - HST_QST_TIP_FML";"Lógico e Físico";""
+"GST";"RLZC_SRVC_TCN";"REALIZAÇÃO SERVIÇO TÉCNICO";"RELACIONA OS SERVIÇOS TÉCNICOS COM O EVENTO GERADOR DO AGENDAMENTO.";"Lógico e Físico";""
+"GST";"RSM_SRVC_TCN";"RESUMO DO SERVIÇO TÉCNICO";"Resumos de um serviço técnico de objeto de negócio de crédito.
+É gerado via processamento batch para posterior consulta online.";"Somente Físico";""
+"GST";"RSCO_CLI_CND";"RISCO CLIENTE PARA CONDIÇÃO";"Indica os Tipos de risco de clientes específicos para determinar uma condição de realização de serviços técnicos.";"Lógico e Físico";""
+"GST";"REG_PFSL_EXEC";"Registro Profissional do Executante";"Informações do registro profissional do executante no conselho profissional. Certifica que um determinando executante de serviço de fiscalização tem proficiência para desempenho de um serviço
+ex. Crea, CRM
+
+Entidade com histórico:HST_REG_PFSL_EXEC";"Lógico e Físico";""
+"GST";"RSTD_EXEA_FML_SRVC";"Resultado da Execução do Formulário de Serviço Técnico";"É a fotografia do formulário executado.
+Contém exatamente as respostas de cada uma das perguntas.";"Lógico e Físico";""
+"GST";"RSTD_EXEA_FML_EXEC";"Resultado da Execução do Formulário do Executante";"É a fotografia do formulário executado por executante de serviço técnico.
+Contém exatamente as respostas de cada uma das perguntas.
+
+Exemplo:
+Data da primeira utilização
+Qual o dispositivo habilitado
+Executante possui habilitação para utilizar formulário";"Lógico e Físico";""
+"GST";"TIP_CND_SRVC_TCN";"TIPO CONDIÇÃO SERVIÇO TÉCNICO";"DETERMINA O TIPO DE CONDIÇÃO DO SERVIÇO TÉCNICO.
+Exemplo:
+OBRIGATÓRIO; DISPENSADO; AMOSTRAGEM; AGENDAMENTO MANUAL";"Lógico e Físico";""
+"GST";"TIP_CRIT_AGDA";"TIPO CRITÉRIO DE AGENDA";"DETERMINA O TIPO DE CRITÉRIO DE AGENDAMENTO DE SERVIÇO TÉCNICO.
+Exemplo:
+OBRIGATÓRIO; 
+AMOSTRAGEM; 
+ARRASTO; 
+MANUAL; 
+EVENTUAL";"Lógico e Físico";""
+"GST";"TIP_ANOT_CADL";"TIPO DE ANOTACAO CADASTRAL";"Tabela do sistema MCI. 
+
+CONCEITO: Anotação Cadastral conforme natrueza
+VALIDAÇÂO: DB2MCI.TIP_ANOT_CADL";"Somente Lógico";""
+"GST";"TIP_CMSS";"TIPO DE COMISSÃO";"Determina as Comissões dos Funcionário do Banco do Brasil.
+Ex.: 506 e 512.";"Somente Lógico";""
+"GST";"TIP_CTL_ENVO_LCZC";"TIPO DE CONTROLE DO ENVIO DA LOCALIZAÇÃO GEOGRAFICA";"Representa o controle do envio ao COP da localização geográfica para atualização da base de operação.";"Somente Lógico";""
+"GST";"TIP_OCR";"TIPO DE OCORRENCIA";"RELACÃO DAS POSSÍVEIS OCORRENCIAS DE INTERESSE QUE PODEM SER VERIFICADAS NO DECORRER DE UMA PROPOSTA / OPERAÇÃO DE CREDITO ( TB TIPO DE OCORRÊNCIA )
+
+DB2MCO.TMCO316";"Somente Lógico";""
+"GST";"TIP_PSS";"TIPO DE PESSOA";"Tabela do sistema MCI. 
+
+CONCEITO: Anotação Cadastral conforme natrueza
+VALIDAÇÂO: DB2MCI.TIPO_DE_PESSOA";"Somente Lógico";""
+"GST";"TIP_EPRD_FNCV";"TIPO DO EMPREENDIMENTO FINANCIÁVEL";"Tabela do sistema MCO
+CONCEITO: Tipo de projeto (empreendimento) que pode ser contemplado com financiamento bancário.
+VALIDAÇÃO: Domínio - alguns exemplos (DB2MCO.TMCO522):
+Lavoura de batata inglesa, safra de verão, agricultura tradicional, método tradicional de plantio; Lavoura de soja, primeira safra, agricultura tradicional, método tradicional de plantio; Lavoura de arroz irrigado mecanicamente, sistema diesel, safra de verão, agricultura tradicional, método tradicional de plantio; Ostreicultura (Ostras); Lavoura de abóbora japonesa, ciclo indeterminado, agricultura tradicional, método tradicional de plantio; Carcinicultura, engorda - camarão de água doce; Lavoura de algodão arbóreo, ciclo indeterminado, agricultura tradicional, método tradicional de plantio; Bovinocultura de corte, cria/recria; Avicultura de corte - frango caipira; Caprinocultura leiteira; Ovinocultura de corte; Suinocultura, cria; Suinocultura, ciclo completo; Lavoura de abóbora moranga.";"Somente Lógico";""
+"GST";"TIP_EST_ORD_SRVC";"TIPO DO ESTADO DA ORDEM DE SERVIÇO";"Representa os possíveis estado em que uma ordem de serviço receberá até sua conclusão.";"Somente Lógico";""
+"GST";"TIP_DOC_SLCD_SRVC";"TIPO DOCUMENTO SOLICITADO SERVIÇO TÉCNICO";"RELAÇÃO DOS TIPOS DE DOCUMENTOS REQUISITADOS PARA A REALIZAÇÃO DE UM DETERMINADO SERVIÇO TÉCNICO.";"Lógico e Físico";""
+"GST";"TIP_EST_CND";"TIPO ESTADO CONDIÇÃO";"Define os estados de condições para realização de serviços técnicos.";"Lógico e Físico";""
+"GST";"TIP_EST_RLZC_SRVC";"TIPO ESTADO REALIZAÇÃO SERVIÇO";"Define os estados de realizações ou agendamentos de serviços técnicos.";"Lógico e Físico";""
+"GST";"TIP_EVT_OPR";"TIPO EVENTO OPERAÇÃO";"RELACIONA OS EVENTOS QUE JUSTIFICAM A EXECUÇÃO DE ALGUM SERVIÇO TÉCNICO.";"Lógico e Físico";""
+"GST";"TIP_FATO_DOC";"TIPO FATO DOCUMENTO";"RELAÇÃO DOS POSSÍVEIS FATOS DE INTERESSE QUE PODEM SER VERIFICADOS NO DECORRER DE UM PROPOSTA OU OPERAÇÃO.";"Lógico e Físico";""
+"GST";"TIP_GR";"TIPO GRUPO";"Determina os tipos de grupos de modalidade de produto.
+1 - Composição de Responsabilidade
+2 - Realização de Serviço Técnico";"Lógico e Físico";""
+"GST";"TIP_ITVT_SRVC_TCN";"TIPO INTERVENIENTE SERVIÇO TÉCNICO";"Identifica os tipos de intervenientes que podem estar associados à um serviço técnico:
+
+Ex.: Cliente, ATR, ATR Líder";"Somente Lógico";""
+"GST";"TIP_PRFL_EXEC_SRVC";"TIPO PERFIL EXECUTANTE SERVIÇO TECNICO";"IDENTIFICADOR DO PERFIL DO EXECUTANTE DO SERVIÇO TÉCNICO. EX:
+FUNCIONÁRIO BB;  EMPRESA CREDENCIADA; ATNC; EQESP; ETC.";"Lógico e Físico";""
+"GST";"TIP_PERC_AGDA";"TIPO PERIODICIDADE AGENDA";"Define a periodicidade de agendamento de serviços técnicos.
+1 - Uma única vez;
+2 - mensalmente até o vencimento da operação;
+3 - trimestralmente até o vencimento da operação.";"Lógico e Físico";""
+"GST";"TIP_SRVC_TCN_EXGL";"TIPO SERVIÇO TÉCNICO EXIGIVEL";"RELAÇÃO DOS TIPOS DE SERVIÇOS TÉCNICOS POSSÍVEIS DE SEREM EXECUTADOS PARA UMA DETERMINADA OPERAÇÃO/PROPOSTA.";"Lógico e Físico";""
+"GST";"TIP_SRVC_PMT_EXEC";"TIPO SERVIÇO TÉCNICO PERMITIDO EXECUTANTE";"TIPOS DE SERVIÇO TÉCNICO QUE O EXECUTANTE ESTÁ AUTORIZADO A PRESTAR PARA O BANCO DO BRASIL.";"Lógico e Físico";""
+"GST";"TIP_EPCA";"TIPO ÉPOCA";"RELACIONA AS ÉPOCAS QUE JUSTIFICAM A EXECUÇÃO DE ALGUM SERVIÇO TÉCNICO.";"Lógico e Físico";""
+"GST";"TAB_FRMC";"Tabela de Formação";"Tabela do sistema MCI. 
+
+CONCEITO: Habilitação de uma pessoa para desempenhar uma determinada função.
+VALIDAÇÂO: DB2MCI.TAB_FORMACAO";"Somente Lógico";""
+"GST";"TIP_FMA_RLC_EXEC";"Tipo da Forma de Relacionamento do Executante";"Forma de relacionamento do executante com o Banco do Brasil. O executante presta o serviço através de um programa.
+
+Ex:
+1 - Contrato Proagro
+2 - Convênio";"Lógico e Físico";""
+"GST";"TIP_RPST_QST_FML";"Tipo de Domínio de Resposta da Pergunta do Formulário de Serviço Técnico";"Identifica os tipos de Domínios de Respostas PRÉ DEFINIDAS das Perguntas do Formulário de Visita de Serviço Técnico.
+
+Para a pergunta: Data de Início da Plantação
+O domínio da resposta é: Data
+
+Exemplos dos Tipos de Domínio:
+1) Indicador
+2) Texto
+3) Quantidade
+4) Valor
+5) Data
+6) Horário";"Somente Lógico";""
+"GST";"TIP_ELM_FML_HTML";"Tipo de Elemento de Formulário HTML";"Identifica os tipos de elementos de um formulário HTML aos quais as possíveis formas de respostas às perguntas serão disponibilizadas para o preenchimento.
+
+Exemplo 1: para a pergunta ""Data de Nascimento"", de preenchimento livre, é preciso que esta pergunta saiba que a resposta deve ser disponibilizada em um elemento de formulário HTML do tipo <input type=""date"">.
+
+Exemplo 2: para a pergunta ""Quais os tipos de lavoura cultivados na propriedade?"", ao qual permite mais de uma resposta, a pergunta precisa saber que essas respostas serão disponibilizadas em um elemento de formulário HTML do tipo <select>.
+
+Exemplo de tipo de elemento de formulário HTML:
+01) input text
+02) input radio 
+03) select (option)
+04) input range
+05) textarea
+06) input radio
+07) input checkbox
+08) input hidden
+09)input date
+10)input number
+11) input e-mail
+12) input time
+13) input cpf
+14) input cnpj";"Somente Lógico";""
+"GST";"TIP_FML_SRVC_TCN";"Tipo de Formulário de Serviço Técnico";"Um tipo de formulário é composto por fluxos que possuem perguntas.
+Esse tipo de formulário relacionada com um ou mais tipos de serviços técnicos do GST. 
+A diferenciação é caracterizada pelo nome (texto) do tipo de formulário.
+
+Exemplos:
+Serviço Técnico: Visita
+Tipo de Formulário 0000001: Guia de Visita Agrícola
+Tipo de Formulário 0000002: Guia de Visita Pecuária";"Lógico e Físico";""
+"GST";"TIP_JRDC";"Tipo de Jurisdição do Executante";"Área de atuação (jurisdição) do executante para a realização de serviço tecnicos
+
+Ex:
+1 - município
+2 - microrregião
+3 - dependência
+4 - dependência/carteira
+5 - região
+6 - UF";"Lógico e Físico";""
+"GST";"TIP_MTV_ATL_EXEC";"Tipo de Motivo da Atualização do Executante";"Representa os possíveis motivos da atualização do cadastramento.
+
+São as categorias de atualizações do cadastro do executante, pois no desempenho das atividades podem surgir inconsistências que o impençam de prestar um determinado serviço na jusridição competente.";"Lógico e Físico";""
+"GST";"TIP_EST_VRS_FCH";"Tipo de estado da versão da ficha de serviço";"Contém os estados previstos para uma versão da ficha de serviço técnico.
+Ex. A processar, processada, etc";"Somente Lógico";""
+"GST";"TIP_OBJ_FCH_SRVC";"Tipo de objeto da ficha de serviço técnico";"Contém os tipos de objeto passíveis de geração de ficha de serviço técnico.
+Exemplos de tipos de objeto: Proposta de crédito, Operação de crédito(recebrá número único), Bem Imóvel Rural(receberá o código do Bem), etc";"Somente Lógico";""
+"GST";"TIP_EST_FMA_RLC";"Tipo do Estado da Forma de Relacionamento do Executante";"Iidentifica a situação de cadastramento da forma de relacionamento do executante do serviço técnico.
+
+1 - Em cadastramento
+2 - Ativo
+3 - Inativo
+4 - Suspenso
+5 - Impedido";"Somente Lógico";""
+"GST";"TIP_EST_EXEC_SRVC";"Tipo do Estado do  Executante de Serviço Tecnico";"Iidentifica a situação de cadastramento do executante do serviço tecnico
+
+
+1 - Em cadastramento
+2 - Ativo
+3 - Inativo
+4 - Suspenso
+5 - Impedido";"Somente Lógico";""
+"GST";"USU";"USUÁRIO";"Pessoa que interage com o sistema de acordo com o acesso concedido via sistema ACESSO.";"Somente Lógico";""
+"GST";"UOR";"Unidade Organizacional";"Representa a segmentação estrutural da organização. Cada unidade congrega um conjunto de responsabilidades, autoridades, recursos, decisões e atividades, formando uma unidade de comando. O conjunto de unidades organizacionais, com seus vínculos hierárquicos e funcionais, forma a organização. (IN 224)
+
+Representa também as Unidades Organizacionais (UOR)  externas ao BB caso exista algum tipo de relacionamento ou interesse em  identificá-las.
+
+Ex.:
+Interna do conglomerado (no Brasil e Exterior):
+""Agência Estilo Asa Norte"",
+""Diretoria de Atacado""
+""Núcleo PF"", 
+""Setor de Recuperação de Ativos Operacionais"",
+""Agência Assunção-Paraguai"",
+""Cassi"",
+""Cobra Tecnologia"",
+""BrasilCap"",
+ etc.
+
+Externa:
+""Ministério da Cultura"", 
+""Secretaria de Fazenda do Distrito Federal"", 
+""Prefeitura de Barretos"", 
+""Agência de Fomento e Políticas Públicas"" etc.
+
+MDCC: Instituição Organizacional";"Somente Lógico";""
+"GST";"UF";"Unidade da Federação";"Tabela de Estados - no Brasil conveniconamelte chamados de Unidades Federativas.";"Somente Lógico";""
+"GST";"VCL_KIT_CRIT";"VINCULO DO KIT E CRITERIO";"VINCULA O KIT BASICO A UM DETERMINADO CRITERIO";"Lógico e Físico";""
+"GST";"VCL_KIT_DOC";"VINCULO DO KIT E DOCUMENTO";"VINCULA O KIT BASICO  AOS SEUS RESPECTIVOS DOCUMENTOS.";"Lógico e Físico";""
+"GST";"VRS_FCH_SRVC_TCN";"Versão da ficha de serviço técnico";"Contém os dados da versão da ficha do serviço técnico";"Lógico e Físico";""
+"GST";"VCL_QST_ITEM_RPST";"Vinculo da Pergunta e Item da Resposta";"Está entidade identifica a obrigatóriedade de responder questões vinculadas;
+Por exemplo: 
+Questão 01 : Estado Civil do Cliente?
+Item da Resposta 001: Casado 
+Obrigatório responder a Questão 02: Conjugê reside em outro país? 
+Item da Resposta 00001: S 
+Item da Resposta 00002: N";"Lógico e Físico";""

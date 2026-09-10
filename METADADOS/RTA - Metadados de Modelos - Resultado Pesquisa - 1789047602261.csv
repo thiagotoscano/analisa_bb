@@ -1,0 +1,1328 @@
+﻿Modelo;Tabela;Entidade;Descrição;Tipo Visão;Propriedades Adicionais
+"RTA";"ABGC_SIS_PRDC";"Abrangencia de um Sistema de Producao";"Define a abrangência de um Sistema de Produção (Planilha)  para uma determinada regiao(UF).
+Codigos de abrangencia das planilhas:
+0 - Microregiao
+1 - Estado
+2 - Brasil";"Somente Lógico";""
+"RTA";"ABGC_ITEM_ACPT";"Abrangência do Item de Acompanhamento";"Armazena a parametrização da abrangência (por município ou microrregião) da margem de variação dos cálculos para o controle do estado de processamento dos dados impostados pelo Assessor Agropecuário. Essa tabela se subdividirá em: Abrangência Margem Variação Município e Abrangência Margem Variação Microrregião. 
+Modelo utilizado no MCI na tabela clientes: pessoa física e pessoa jurídica.";"Lógico e Físico";""
+"RTA";"ABGC_ACPT_MICR";"Abrangência do Item de Acompanhamento por Microrregião";"Tabela armazena Abrangência Margem Variação. Permite parametrizar quais microrregiões farão parte do cálculo da margem de variação para o controle do estado de processamento dos dados impostados pelo Assessor Agropecuário.";"Lógico e Físico";""
+"RTA";"ABGC_ITEM_ACPT_MUN";"Abrangência do Item de Acompanhamento por Município";"Tabela armazena a Abrangência Margem Variação. Permite parametrizar quais municípios farão parte do cálculo da margem de variação para o controle do estado de processamento dos dados impostados pelo Assessor Agropecuário.";"Lógico e Físico";""
+"RTA";"AGPT_BFT_MICR_GEO";"Agrupamento da Benfeitoria por Microrregiao Geografica";"Agrupamento de Benfeitorias com características semelhantes e por microrregioes geograficas.";"Lógico e Físico";""
+"RTA";"AGPT_BEM_MVL_RRL";"Agrupamento de Bem Movel Rural";"Agrupamento de Bens Móveis Rurais com caracteristicas semelhantes, caracterizando a vinculação de valor ao Grupamento.
+
+Ex: 
+Chave
+Categoria do Bem: Trator Pneus
+Agrupamento: Trator Pneu Simples
+Atributos
+Tipo do Bem: Maquinas
+Texto: Trator Pneus Simples com potencia de 150 a 300 CV
+Codigo da Unidade de Medida: CV
+Data de inicio: 27/01/2015
+Data fim: 31/12/9999";"Lógico e Físico";""
+"RTA";"AGPT_MVL_RRL_MICR";"Agrupamento de Bem Movel Rural por Microrregiao Geografica";"Agrupamento de Bens Móveis Rurais por Microrregiões e com caracteristicas semelhantes, caracterizando a vinculação de valor ao Grupamento.";"Lógico e Físico";""
+"RTA";"AGPT_BFT";"Agrupamento de Benfeitoria";"Agrupamento de Benfeitorias com características semelhantes.
+
+Ex: 
+Chave
+Categoria de Benfeitoria: Residencia
+Agrupamento: Casa sede
+Atributos
+Tipo do Bem: benfeitoria
+Texto: Casa sede (alvenaria)
+Codigo da Unidade de Medida: m²";"Lógico e Físico";""
+"RTA";"AJD_DSPN_MAPA";"Ajuda Disponível do Mapa";"Tabela utilizada para exibição dos textos nas telas de Help. É acessada pelo usuário.";"Lógico e Físico";""
+"RTA";"AJD_EDCO_MAPA";"Ajuda Edição do Mapa";"Tabela na qual são editados os textos na telas de Help. Esta tabela fica disponível somente para o desenvolvedor.";"Lógico e Físico";""
+"RTA";"AJD_LOG_MAPA";"Ajuda Log do Mapa";"Registro de LOG das inclusões/alterações nas ajudas disponíveis.";"Lógico e Físico";""
+"RTA";"AJD_MAPA";"Ajuda do Mapa";"Tabela que conterá a ajuda das telas do sistema RTA.
+Enquanto a ajuda esta sendo alterada ou incluida pelo gestor ela fica armazenada na tabela ajuda_edição. Apos a liberação ou disponibilização da ajuda incluida pelo gestor para o usuário a ajuda é transferida da tabela ajuda edição para a tabela ajuda disponível.";"Somente Lógico";""
+"RTA";"AMB_EPL";"Ambiente de Exploracao";"Local onde o animal será criado:
+Tanque
+Tanque-rede
+Mar
+Rio
+Lago
+Pasto";"Somente Lógico";""
+"RTA";"AVLC_IMV_UTZO_SOLO";"Avaliação do Imovel Rural na Classificação do Uso do Solo";"Armazena os dados da Avaliação do Imóvel Rural quanto a Classificação de utilização de solo.
+Podendo um imovel rural avaliado ter vários tipos de solo e serem classificados de forma diferentes.
+Exemplo.:";"Lógico e Físico";""
+"RTA";"AVLC_IMV_RRL";"Avaliação do Imóvel Rural";"Tabela que armazena caracteristicas agronomicas observadas em laudos tecnicos do imovel avaliado.
+
+Compreende a um enquadramento em um centroide, o uso do solo, capacidade de uso do solo e uma observação quanto a Avaliação do Imóvel.";"Lógico e Físico";""
+"RTA";"CTR_OPR";"CONTRATO DE OPERAÇÃO";"Acordo firmado entre o Banco do Brasil, representado por uma de suas dependências, e um ou mais clientes em que se formaliza a venda efetiva de um produto ou serviço  bem como todos os direitos e obrigações inerentes à esta relação comercial. Entende-se como venda efetiva aquela registrada como vendida no sistema que controla a comercialização das modalidades do produto ou serviço pactuado.
+Entidade de origem DB2OPR.CTR_OPR";"Somente Lógico";""
+"RTA";"CPDD_SPT_MUN";"Capacidade de Suporte por Município";"Registra o valor da capacidade de suporte por município, ou seja, a quantidade de animais possíveis de apascentamento por hectare. É registrado pelo ATR (Assessor Rural). A data de início de vigência é D+1.";"Lógico e Físico";""
+"RTA";"CRCT_CLC";"Caracteristica Calculo";"Alguns insumos podem ter características de cálculo diferenciada, dependendo da escolha do ATR.
+Se o insumo for cadastrado pelo ATR como um insumo normal seu cálculo seguirá a forma normal de cálculo.
+Se o insumo for cadastrado pelo ATR como um insumo especial seu cálculo será feito seguindo uma regra especial, conforme definição do Gestor.
+Exemplo:
+Insumo Milho nos sistemas de produção pecuário.
+Se o milho for cadastrado para Avicultura e Suinocultura na opção específica, terá um calculo observando o percentual de milho próprio e preço através do preço do produto milho no sistema RTA.
+Se o milho for cadastrado na opção convencional de insumo, terá o calculo normal, com o valor do milho sendo apurado com base no custo do milho na região.";"Somente Lógico";""
+"RTA";"CTGR_AGPT_BEM";"Categoria do Agrupamento do Bem";"Armazena todas as Categorias de Agrupamento de Bens Móveis e Benfeitorias, 
+
+Ex.: Trator Pneus
+Trator Esteira
+Casa sede
+Casa funcionários
+Alojamentos
+Refeitorios
+Arame liso 4 fios";"Lógico e Físico";""
+"RTA";"CTGR_TIP_UTZO_SOLO";"Categoria do Tipo de Uso do Solo";"Armazena  e identifica as categorias dos tipos de Uso do solo por atividade agropecuária.
+Ex.: 
+1 - Agricultura
+2 - Pastagem
+4 - Silvicultura";"Lógico e Físico";""
+"RTA";"CEND";"Centroide";"Par de Coordenadas (X,Y) referente ao centro geográfico de uma quadrícula regular de lado igual a 0,1°.  
+O Brasil foi dividido em 72.285 quadrículas de 0,1° com o objetivo de, a partir de suas coordenadas geográficas, identificar a relação de pertinência entre as quadrículas e as áreas geográficas dos municípios brasileiros, bem como calcular a distância entre seus centróides a qualquer outra coordenada geográfica dada.
+
+Identificação do Centroide é feita pela UF e um numero sequencial.
+
+Origem: DB2ARG.CEND";"Somente Lógico";""
+"RTA";"CNR_MC_AGRP";"Cenário do Mercado Agropecuário";"Define o cenário da previsão de preços de produtos agropecuários
+
+Compreende os valores:
+1 - Pessimista
+2 - Mediano
+3 - Otimista";"Somente Lógico";""
+"RTA";"CICL_PRDC_AGRP";"Ciclo Producao Agropecuario";"Exemplo:
+01. SAFRA DAS AGUAS
+02. SAFRA DA SECA
+03. SAFRA DE VERAO
+04. SAFRA DE INVERNO
+05. PRIMEIRA SAFRA
+06. SEGUNDA SAFRA
+07.TERCEIRA SAFRA
+08. SAFRINHA
+09. INDETERMINADO
+10. SAFRA DE UM CICLO
+11. SAFRA DE DOIS CICLOS
+14. PRIMEIRO CORTE
+15. SEGUNDO CORTE
+16. TERCEIRO CORTE
+17. QUARTO CORTE
+18. DEMAIS CORTES
+19. FUNDACAO
+20. RENOVACAO
+
+Implementado fisicamente pelo aplicativo MCO como TMCO479.";"Somente Lógico";""
+"RTA";"CICL_ITVL_ANL_PLTC";"Ciclo de Produção do Intervalo de Tempo da Análise da Lavoura Perene";"Contempla a informação dos Fatores (Indice) de Ajuste de um determinado ciclo de produção de uma lavoura perene pode ter durante seu ciclo produtivo.
+
+Obs.: Dentro de um mesmo ciclo de produção pode haver a alteração dos valores de atratividade e de potencial produtivo.
+
+Fórmula de Cálculo do Valor da Lavoura Perene: (A + B) * C * D
+A = ""Valor Total de Insumo Utilizado"" ;
+B = ""Valor Total de Serviço Utilizado"" ;
+C = ""Índice de Ajuste Potencial Produtivo"";
+D = ""Índice de Ajuste Atratividade"".";"Lógico e Físico";""
+"RTA";"CLS_CPDD_UTZO_SOLO";"Classe de Capacidade de Uso do Solo";"Identifica a capacidade das classes de solo de acordo com a forma de utilização atribuindo uma escala de valor. 
+- Potencial de utilizacao agricola
+- Intensidade de uso das terras
+- Influenciam o valor do imovel (escala de valor)
+
+Em geral, quando alguém se dispõe a adquirir um imóvel rural leva em consideração a sua capacidade de gerar renda. Esta capacidade está profundamente ligada à composição do imóvel quanto às classes de capacidade de uso do solo nele existentes, uma vez que, normalmente, em uma mesma microrregião, imóveis com melhores classes de solo possuem maior capacidade de gerar renda. 
+Nesse sentido, vários autores propuseram tabelas com coeficientes que permitem a comparação de diferentes classes entre si.
+Hoje, o Assessoramento Técnico em Nível de Carteira (ATNC) do Banco do Brasil, utiliza em 98% das suas avaliações as Tabelas de França (74%) e a Tabela de Kosma (24%). Nesse sentido, adotaram-se as duas tabelas no Projeto P9568 (Valoração Automática de Bens Rurais).
+
+Ex.:
+- Classe de Capacidade de Uso de Solo I: 
+Apto para todos os usos
+O cultivo exige apenas práticas Agrículas mais usuais
+Percentual de valor é 100%.
+- Classe de Capacidade de Uso de Solo II: 
+Apto para todos os usos
+Práticas de conservação simples são necessárias se cultivado. 
+Percentual de valor é 80%.
+- Classe de Capacidade de Uso de Solo III: 
+Apto para todos os usos
+Práticas de conservação intensas são necessárias para cultivo.
+Percentual de valor é 61%.
+- Classe de Capacidade de Uso de Solo IV:
+Apto para vários usos, restrições para cultivos
+Percentual de valor é 47%.
+- Classe de Capacidade de Uso de Solo V:
+Apto para pastagem, reflorestamento ou vida silvestre.
+Percentual de valor é 39%.
+- Classe de Capacidade de Uso de Solo VI:
+Apto para pastagem extensiva, reflorestamento ou vida silvestre
+Percentual de valor é 29%.
+- Classe de Capacidade de Uso de Solo VII:
+Apto para reflorestamento ou vida silvestre
+Em geral inadequado para pasto
+Percentual de valor é 20%.
+- Classe de Capacidade de Uso de Solo VIII:
+Apto, às vezes, para produção de vida silvestre ou recreação
+Inapto para produção econômica agrícola, pastagem ou material florestal.
+Percentual de valor é 13%.";"Lógico e Físico";""
+"RTA";"CLS_CPDD_UTZO_MICR";"Classe de Capacidade de Uso do Solo por Microrregiao Geografica";"Identifica a Capacidade das classe de solo por Microrregiões de acordo com a forma de utilização atribuindo uma escala de valor. Agrupando as classes de capacidade de uso do solo conforme os tipos de solo de cada microrregião agropecuária.
+
+Ex: 
+Codigo do tipo de Uso do solo:1 - Agricultura - lavouras anuais
+Codigo da classe de capacidade de Uso do Solo: 
+- Classe de Capacidade de Uso de Solo I: 
+Apto para todos os usos
+O cultivo exige apenas práticas Agrículas mais usuais
+Percentual de valor é 100%.
+Codigo da Microrregiao: Rio Verde GO
+Percentual: 100";"Lógico e Físico";""
+"RTA";"CLI";"Cliente";"Identifica todos com quem o Conglomerado BB mantem qualquer tipo de relacionamento ou que necessite guardar informacoes.
+Entidade somente logica. Estah implementada no Sistema MCI, atraves da tabela DB2MCI.CLIENTE.";"Somente Lógico";""
+"RTA";"CPNT_CST_ITEM_ORC";"Componente de Custo de Item Orcamento";"Custos que compõem um item de Orçamento
+Ex:
+Item de Orçamento: Aração
+Componentes de Custos: Arado, a pessoa que vai conduzir o arado, o animal que vai puxar o arado.";"Lógico e Físico";""
+"RTA";"CMPS_RBNH_MIN";"Composição do Rebanho Mínimo";"Armazena a parametrização composição da quantidade mínima de rebanho por exploração.";"Lógico e Físico";""
+"RTA";"CTL_PRCT";"Controle Processamento";"Tabela utilizada para controlar os arquivos recebidos do micro de cada ATR ou microrregião .";"Lógico e Físico";""
+"RTA";"CTC_MED_IEC";"Cotacao Media IEC";"";"Somente Físico";""
+"RTA";"CST_AGRP";"Custo Agropecuario";"O custo agropecuário pode ser um detalhamento do item de orçamento (TMCO298).
+No RTA este detalhamento pode ser enquadrado como Insumo ou Componente de Item de Orçamento (Serviço).
+
+Exemplo:
+1. Defensivo agricola;
+2. Mao de obra bracal;
+3. Trator";"Lógico e Físico";""
+"RTA";"CST_ANML";"Custo Animal";"Custo Animal";"Somente Lógico";""
+"RTA";"CST_CSMD_CST";"Custo Consumido pelo Custo";"Custos consumidos por um determinado custo. Pode ser em nivel nacional, quando nao informada a sede, ou regional, quando informada a sede.";"Lógico e Físico";""
+"RTA";"CST_DIR_PRD_AGPC";"Custo Direto Produto Agropecuario";"Despesas diretas de um produto, refere-se a custos com recepcao, limpeza, secagem e/ou transporte. Valores expressos sempre para um deteminado periodo (inicio e fim de vegencia do custo)";"Lógico e Físico";""
+"RTA";"CST_DIR_SIS_PRDC";"Custo Direto de Sistema Producao";"Indicativos de utilizacao de custos sem valores especificos.
+Exemplo:
+1. O sistema de producao agropecuaria possui:
+     frete (s/n), arrendamento terra (quilos de produto), proagro (percentual)";"Lógico e Físico";""
+"RTA";"CST_IPMT";"Custo Implemento";"Custo de Implementos agrícolas";"Somente Lógico";""
+"RTA";"CST_ISMO";"Custo Insumo";"Custos do tipo Insumo";"Somente Lógico";""
+"RTA";"CST_MO";"Custo Mao de Obra";"Custo de Mao de Obra";"Somente Lógico";""
+"RTA";"CST_MQN";"Custo Maquina";"Custo agropecuario com maquinas agrícolas";"Somente Lógico";""
+"RTA";"CST_TRNT_SIS_PRDC";"Custo Transporte Sistema Producao";"Custo do Transporte no sistema de producao
+
+OBS: Esta tabela está vinculada à tabela Custo Direto do Sistema de Producao porque a atividade Transporte é um tipo de Custo Direto.
+Como a vinculação é 1 para 1, apenas um tipo de transporte é adotado em um sistema de produção, esta tabela não será criada fisicamente. 
+Em função, disso, os atributos desta tabela passam, no modelo físico, para a tabela de Custo Direto, mesmo sabendo que estamos infringindo a terceira forma normal. 
+Isto evita a necessidade de dois acessos, um na tabela de CST_DIR_SIS_PRDC outro nesta tabela, sempre que formos apurar o Custo Direto de um Sistema de Produção.";"Somente Lógico";""
+"RTA";"DSP_DIV";"Despesa Diversa";"Outras despesas que nao se enquadram nos tipos de custos definidos.";"Lógico e Físico";""
+"RTA";"DSP_DIV_SIS_PRDC";"Despesa Diversa do Sistema de Producao";"Um sistema de produção possui dispesas diversas vinculadas a ele que não são enquadradas como Item de Orcamento ou Insumo.";"Lógico e Físico";""
+"RTA";"DTNC_EPL";"Destinacao da Exploracao";"Define a Destinacao da Exploracao da Atividade pecuária a ser financiada
+Ex: 
+Corte
+Leite
+Mista (Corte e Leite)
+Lã
+Postura";"Somente Lógico";""
+"RTA";"DET_CST_RGAO";"Detalhe custo na Regiao";"Detalhes de um custo específicos para uma microrregião";"Lógico e Físico";""
+"RTA";"DFRL_BASE_MICR";"Diferencial de Base do Produto Amparado na Microrregiao Geografica";"Controla a vigencia do Diferencial de Base do produto amparado, para utilizacao em uma determinada microrregiao geografica.
+O Diferencial de Base ajusta o preco de cotacao do produto amparado, com relacao a referencia de localidade da cotacao do produto principal e a localidade do empreendimento do produto amparado. Essa diferenca poderah ser positiva, negativa ou zero. Como ex. podemos citar o custo de transporte, demanda para o produto, etc.";"Lógico e Físico";""
+"RTA";"DFRL_BASE_UF";"Diferencial de Base do Produto Amparado na UF";"Controla a vigencia do Diferencial de Base do produto amparado, para utilizacao em uma determinada UF.
+O Diferencial de Base ajusta o preco de cotacao do produto amparado, com relacao a referencia de localidade da cotacao do produto principal e a localidade do empreendimento do produto amparado. Essa diferenca poderah ser positiva, negativa ou zero. Como ex. podemos citar o custo de transporte, demanda para o produto, etc.";"Lógico e Físico";""
+"RTA";"DFRL_BASE_BR";"Diferencial de Base do Produto Amparado no Brasil";"Controla a vigencia do Diferencial de Base do produto amparado, para utilizacao em qualquer localidade no Brasil.
+O Diferencial de Base ajusta o preco de cotacao do produto amparado, com relacao a referencia de localidade da cotacao do produto principal e a localidade do empreendimento do produto amparado. Essa diferenca poderah ser positiva, negativa ou zero. Como ex. podemos citar o custo de transporte, demanda para o produto, etc.";"Lógico e Físico";""
+"RTA";"DFRL_BASE_MUN";"Diferencial de Base do Produto Amparado no Municipio";"Controla a vigencia do Diferencial de Base do produto amparado, para utilizacao em um determinado municipio.
+O Diferencial de Base ajusta o preco de cotacao do produto amparado, com relacao a referencia de localidade da cotacao do produto principal e a localidade do empreendimento do produto amparado. Essa diferenca poderah ser positiva, negativa ou zero. Como ex. podemos citar o custo de transporte, demanda para o produto, etc.";"Lógico e Físico";""
+"RTA";"ELM_UTZD_CLC_CEND";"Elemento Utilizado no Cálculo do Centroide";"Tabela associativa entre VL_CEND_AVLC_IMV x IMV_RRL. Indica quais foram os elementos (imóveis rurais), podendo ser um ou mais, utilizados no momento do cálculo do valor do centroide, para fins de auditoria e/ou esclarecer como que se chegou ao valor do cálculo em determinado período.
+
+São baseados em cálculos de imóveis em um determinado período de tempo.
+
+Murchação: 5 anos.";"Lógico e Físico";""
+"RTA";"EPRD_FNCV";"Empreendimento Financiável";"Tabela que detalha um item financiavel
+Ex: Item: Lavoura de Feijão
+       Empreendimento: Lavoura de Feijão Irrigado, safra de verão, irrigado, tradicional
+Proveniente da base MCO - TMCO522";"Somente Lógico";""
+"RTA";"EQV_UND_ANML";"Equivalencia da Unidade Animal";"Registra o valor e a equivalência do animal por microrregião. A data de início de vigência é D+1.";"Lógico e Físico";""
+"RTA";"EPC_TEC_SIS_AGRL";"Especificação Técnica do Sistema Agricola";"Especificação detalhada do sistema produção Agrícola
+Ex: Quantos ciclos o empreendimento tem durante o ano";"Somente Lógico";""
+"RTA";"EPC_TEC_SIS_PECR";"Especificação Técnica do Sistema Pecuaria";"Especificação detalhada do sistema produção Pecuaria
+Ex: Quantos ciclos o empreendimento tem durante o ano
+       Qual o índice de natalidade para a Bovinicultura Leiteira
+       Qual o tipo de embarcação usada na Pesca Marinha";"Somente Lógico";""
+"RTA";"EPC_TEC_SIS_PRDC";"Especificação Técnica do Sistema de Produção Agropecuario";"Especificação detalhada do sistema produção 
+Ex: Quantos ciclos o empreendimento tem durante o ano
+       Qual o índice de natalidade para a Bovinicultura Leiteira
+       Qual o tipo de embarcação usada na Pesca Marinha";"Lógico e Físico";""
+"RTA";"EPC_TCN_CFMD_BCRO";"Especificação Técnica do Sistema de Produção Agropecuario para Conformidade Bancaria";"Informacoes disponibilizadas para o cumprimento de conformidade bancaria referente a regulacao bacaria do Banco Central, e/ou para entrada de processo interno ou metodologias para atendimento deste e outros principios. Tabela a ser criada no ambiente D3G4 para atender a demanda do projeto 3319 - Basileia II - Risco de Credito - Fase I";"Somente Físico";""
+"RTA";"EPC_MQN";"Especificação de Máquina";"Especifica a maquina";"Somente Lógico";""
+"RTA";"EST_PRCT_VLZC_BEM";"Estado do Processamento da Valorização de Bens Móveis e Imóveis";"Campo que informa em que Etapa encontra-se o Processamento. (Segunda assinatura)
+Podendo ser:
+1 - Pendente de validação;
+2 - Validado;
+3 - Não Validado.";"Lógico e Físico";""
+"RTA";"EST_SIS_PRDC";"Estado do sistema de producao agropecuario";"0 - Bloqueado - esperando liberacao da Super
+1 - Liberado
+3 - Bloqueado pelo ATR - o ATR está trabalhando no sistema de produção
+4 - Bloqueado pela Super - A Super identificou algum tipo de erro no sistema de produção que deverá ser corrigido pelo ATR.";"Somente Lógico";""
+"RTA";"ETP_PRCT";"Etapa Processamento";"Serve para informar ao programa em que etapa está determinada solicitação de processamento.
+Etapa Processamento, varia em funcao do codigo controle  processamento (CD_CTL_PRCT).";"Somente Lógico";""
+"RTA";"FXA_PRDD_AGRL";"Faixa Produtividade Agricola";"Exemplo:
+1. lavoura de milho - 1000 a 1200 kg/ha";"Somente Lógico";""
+"RTA";"FXA_PRDC_AGRP";"Faixa Produtividade Agropecuária";"Indica as faixas de produtividade admitidas para determinado item financiavel";"Lógico e Físico";""
+"RTA";"FXA_PRDD_CFMD_BCRO";"Faixa Produtividade Agropecuária para Conformidade Bancaria";"Informacoes disponibilizadas para o cumprimento de conformidade bancaria referente a regulacao bacaria do Banco Central, e/ou para entrada de processo interno ou metodologias para atendimento deste e outros principios. Tabela a ser criada no ambiente D3G4 para atender a demanda do projeto 3319 - Basileia II - Risco de Credito - Fase Il";"Somente Físico";""
+"RTA";"FXA_PRDD_PECR";"Faixa Produtividade Pecuaria";"Exemplo:
+1. bovinicultura de leita - 100 a 200 litros";"Somente Lógico";""
+"RTA";"FXA_IDD_CTGR";"Faixa de Idade da Categoria";"Armazena as faixas de idade para a categoria animal. 
+Exemplo: Bezerro 0 a 6 meses.
+Bezerro de 7 a 12 meses
+
+
+Possui histórico: HST_FXA_IDD_CTGR";"Lógico e Físico";""
+"RTA";"FXA_RNTB_AVS_AGRP";"Faixa de Rentabilidade do Alerta Agropecuário";"Armazena a faixa de rentabilidade do alerta agropecuario calculado atraves da variação do impacto com a criticidade do alerta agropecuário.";"Lógico e Físico";""
+"RTA";"FXA_RSCO_TCN";"Faixa de Risco Tecnico";"Utilizada para definir as faixas de Risco Tecnico existentes no RTA.
+Só poderá ter uma faixa de risco padrão para os mesmos codigo de informação da faixa e codigo tipo faixa.
+
+Exemplos:
+Tipo de Informação: 1 - Rentabilidade Ajustada (RA)
+Tipo de Faixa:            1 - Para indice de Variacao da Produtividade (IVP) <= 30%
+Faixas de  Risco Tecnico
+RA <= 5% E
+5 < RA <= 15% D
+15 < RA <= 30% C
+30 < RA <= 45% B
+RA > 45% A
+
+Tipo de Informação: 1 - Rentabilidade Ajustada (RA)
+Tipo de Faixa:            2  - Para 30% < indice de Variacao da Produtividade (IVP) <= 50%
+Faixas de  Risco Tecnico
+RA <= 15% E
+15 < RA <= 35% D
+35 < RA <= 50% C
+RA > 50% B
+
+Tipo de Informação: 1 - Rentabilidade Ajustada (RA)
+Tipo de Faixa:            3  - Para indice de Variacao da Produtividade (IVP) > 50%
+Risco E, qualquer que seja a rentabilidade ajustada.
+
+
+Tipo de Informação: 2 - Variacao de Produtividade  (VP)
+Tipo de Faixa:            4 - Não Definido
+Faixas de  Risco Tecnico
+VP <= 7,5 A
+7,5 < VP <= 15% B
+15 < VP <= 25% C
+25 < VP <= 35% D
+VP > 35% E";"Lógico e Físico";""
+"RTA";"FXA_RSCO_ITEM";"Faixa de Risco do Item";"Faixa de Risco do Item - faz a relacao entre INFORMACAO COMPLEMENTO ITEM E FAIXA DE RISCO TECNICO
+Identifica quais as faixas de risco e a metodologia de cálculo devem ser utilizadas para o item naquela UF com aquelas características especiais.";"Lógico e Físico";""
+"RTA";"FXA_VRC_IFLC_AVS";"Faixa de Variação do Impacto do Alerta Agropecuário";"Armazena as faixas de variações de perda ou ganho do impacto do alerta agropecuário,";"Lógico e Físico";""
+"RTA";"FXA_DCRT";"Faixa do Discreto";"Utilizada para definir as faixas de valores discretos existentes no RTA.
+Existem vários  atributos no RTA que possuem faixas.
+Ex: Indice de Natalidade, Peso Médio Final, Ganho de Peso, etc.";"Lógico e Físico";""
+"RTA";"FASE_AGRL";"Fase Agricola";"Codigo da Fase Agropecuária
+Exemplo:
+Na Agricultura
+10. Preparo do solo/Plantio
+20. Tratos Culturais
+30. Colheita
+40. Pós-Colheita
+
+Na Pecuaria
+50. Producao
+60. Comercializacao";"Lógico e Físico";""
+"RTA";"FASE_EPL";"Fase Exploracao";"Indica a Fase da Exploracao da Atividade Pecuaria
+Cria
+Recria
+Engorda
+Cria/Recria
+Cria/Recria/Engorda
+Recria/Engorda
+Creche
+Terminacao";"Somente Lógico";""
+"RTA";"FASE_ITEM_ORC";"Fase Item Orcamento";"Define quais os itens de orcamento podem ser utilizados em que fases agropecuárias.";"Lógico e Físico";""
+"RTA";"FTR_CNV_PRD_MICR";"Fator de Conversao do Produto Amparado na Microrregiao Geografica";"Controla a vigencia do Fator de Conversao do Produto Amparado em uma determinada Microrregiao Geografica.
+O Fator de Conversao ajusta a cotacao do produto principal para a cotacao do produto amparado convertendo US$ para R$ e unidade de medida do contrato para a unidade de medida do produto amparado.";"Lógico e Físico";""
+"RTA";"FTR_CNV_PRD_UF";"Fator de Conversao do Produto Amparado na UF";"Controla a vigencia do Fator de Conversao do Produto Amparado em uma determinada UF.
+O Fator de Conversao ajusta a cotacao do produto principal para a cotacao do produto amparado convertendo US$ para R$ e unidade de medida do contrato para a unidade de medida do produto amparado.";"Lógico e Físico";""
+"RTA";"FTR_CNV_PRD_BR";"Fator de Conversao do Produto Amparado no Brasil";"Controla a vigencia do Fator de Conversao do Produto Amparado no Brasil.
+O Fator de Conversao ajusta a cotacao do produto principal para a cotacao do produto amparado convertendo US$ para R$ e unidade de medida do contrato para a unidade de medida do produto amparado.";"Lógico e Físico";""
+"RTA";"FTR_CNV_PRD_MUN";"Fator de Conversao do Produto Amparado no Municipio";"Controla a vigencia do Fator de Conversao do Produto Amparado em um determinado Municipio.
+O Fator de Conversao ajusta a cotacao do produto principal para a cotacao do produto amparado convertendo US$ para R$ e unidade de medida do contrato para a unidade de medida do produto amparado.";"Lógico e Físico";""
+"RTA";"FMA_INCL_AVS_AGRP";"Forma de Inclusão do Alerta Agropecuário";"Entidade somente lógica que armazena os possíveis formas de inclusão do alertaAgropecuário.
+Podendo ser por:
+1 - Coordenada Geográfica
+2 - Município";"Somente Lógico";""
+"RTA";"FTO_PREF_SOLO_EXNO";"Foto Precificação da Classe de Capacidade de Uso do Solo Externa ao Banco do Brasil";"Armazena a valoração/precificação de uma classe de capacidade de uso do solo de clientes externo ao Banco do Brasil,
+
+A capacidade das classes de solo de acordo com a forma de utilização atribuindo uma escala de valor. 
+- Potencial de utilizacao agricola
+- Intensidade de uso das terras
+- Influenciam o valor do imovel (escala de valor)
+
+Em geral, quando alguém se dispõe a adquirir um imóvel rural leva em consideração a sua capacidade de gerar renda. Esta capacidade está profundamente ligada à composição do imóvel quanto às classes de capacidade de uso do solo nele existentes, uma vez que, normalmente, em uma mesma microrregião, imóveis com melhores classes de solo possuem maior capacidade de gerar renda. 
+Nesse sentido, vários autores propuseram tabelas com coeficientes que permitem a comparação de diferentes classes entre si.
+Hoje, o Assessoramento Técnico em Nível de Carteira (ATNC) do Banco do Brasil, utiliza em 98% das suas avaliações as Tabelas de França (74%) e a Tabela de Kosma (24%). Nesse sentido, adotaram-se as duas tabelas no Projeto P9568 (Valoração Automática de Bens Rurais).
+
+Ex.:
+- Classe de Capacidade de Uso de Solo I: 
+Apto para todos os usos
+O cultivo exige apenas práticas Agrículas mais usuais
+Percentual de valor é 100%.
+- Classe de Capacidade de Uso de Solo II: 
+Apto para todos os usos
+Práticas de conservação simples são necessárias se cultivado. 
+Percentual de valor é 80%.
+- Classe de Capacidade de Uso de Solo III: 
+Apto para todos os usos
+Práticas de conservação intensas são necessárias para cultivo.
+Percentual de valor é 61%.
+- Classe de Capacidade de Uso de Solo IV:
+Apto para vários usos, restrições para cultivos
+Percentual de valor é 47%.
+- Classe de Capacidade de Uso de Solo V:
+Apto para pastagem, reflorestamento ou vida silvestre.
+Percentual de valor é 39%.
+- Classe de Capacidade de Uso de Solo VI:
+Apto para pastagem extensiva, reflorestamento ou vida silvestre
+Percentual de valor é 29%.
+- Classe de Capacidade de Uso de Solo VII:
+Apto para reflorestamento ou vida silvestre
+Em geral inadequado para pasto
+Percentual de valor é 20%.
+- Classe de Capacidade de Uso de Solo VIII:
+Apto, às vezes, para produção de vida silvestre ou recreação
+Inapto para produção econômica agrícola, pastagem ou material florestal.
+Percentual de valor é 13%.
+
+* OBS.: A criação das tabelas de valoração externa, os dados que entrarão no sistema por conta da valoração não irão fazer parte do nosso negócio, não irão ser consumidos pelo sistema RTA, servirão apenas para consulta do Gestor. São dados que não irão influenciar o preço de um centroide e sim os centroides valorados que irão gerar o preço dessa valoração, não teremos confiabilidade na informação que virá do órgão externo para utiliza-lo no sistema.
+    As tabelas de valoração externa serão uma foto dos imóveis que foram solicitado a valoração onde toda a composição do preço desse imóvel provem das tabelas do RTA.
+Tabelas envolvidas nesse processo: Tabela PREF_AGPT_BFT_EXO
+	                                          Tabela PREF_CLS_SOLO_EXNO
+                                                          Tabela PREF_IMV_RRL_EXNO.";"Somente Físico";""
+"RTA";"FTO_PREF_BFT_EXNO";"Foto Precificação do Agrupamento  de Benfeitoria Externa ao Banco do Brasil";"Armazena a valoração/precificação de um agrupamento de benfeitoria de clientes externo ao Banco do Brasil,
+Agrupamento de Benfeitorias com características semelhantes.
+Ex: 
+Chave
+Categoria de Benfeitoria: Residencia
+Agrupamento: Casa sede
+Atributos
+Tipo do Bem: benfeitoria
+Texto: Casa sede (alvenaria)
+Codigo da Unidade de Medida: m²
+
+* OBS.: A criação das tabelas de valoração externa, os dados que entrarão no sistema por conta da valoração não irão fazer parte do nosso negócio, não irão ser consumidos pelo sistema RTA, servirão apenas para consulta do Gestor. São dados que não irão influenciar o preço de um centroide e sim os centroides valorados que irão gerar o preço dessa valoração, não teremos confiabilidade na informação que virá do órgão externo para utiliza-lo no sistema.
+    As tabelas de valoração externa serão uma foto dos imóveis que foram solicitado a valoração onde toda a composição do preço desse imóvel provem das tabelas do RTA.
+Tabelas envolvidas nesse processo: Tabela PREF_AGPT_BFT_EXO
+	                                          Tabela PREF_CLS_SOLO_EXNO
+                                                          Tabela PREF_IMV_RRL_EXNO.";"Somente Físico";""
+"RTA";"FTO_PREF_IMV_EXNO";"Foto Precificação do Imóvel Rural Externo ao Banco do Brasil";"Armazena a valoração/precificação de um imóvel rural de clientes externo ao Banco do Brasil, Esses clientes são outras instituições bancarias e não bancarias. Hoje temos a Caixa Econômica como nosso primeiro cliente externo.
+
+* OBS.: A criação das tabelas de valoração externa, os dados que entrarão no sistema por conta da valoração não irão fazer parte do nosso negócio, não irão ser consumidos pelo sistema RTA, servirão apenas para consulta do Gestor. São dados que não irão influenciar o preço de um centroide e sim os centroides valorados que irão gerar o preço dessa valoração, não teremos confiabilidade na informação que virá do órgão externo para utiliza-lo no sistema.
+    As tabelas de valoração externa serão uma foto dos imóveis que foram solicitado a valoração onde toda a composição do preço desse imóvel provem das tabelas do RTA.
+Tabelas envolvidas nesse processo: Tabela PREF_AGPT_BFT_EXO
+	                                          Tabela PREF_CLS_SOLO_EXNO
+                                                          Tabela PREF_IMV_RRL_EXNO.";"Somente Físico";""
+"RTA";"GR_ANML";"Grupo Animal";"Grupamento dos tipos de animais:
+Exemplo:
+1. Matriz;
+2. Novilho ate 1 ano;
+3. Corte.";"Lógico e Físico";""
+"RTA";"GR_ANML_FNCD";"Grupo Animal Financiado";"Agrupamentos dos Itens Financiaveis do tipo Animal em grupos";"Lógico e Físico";""
+"RTA";"GR_CST_AGRP";"Grupo Custo Agropecuario";"Elementos que definem sinteticamente os custos fixos da agropecuaria 
+Exemplo:
+Agricola e Pecuaria
+1. Insumo
+2. Serviços
+3. Demais Despesas
+
+Só Pecuaria
+4. Milho
+5. Culturas forrageiras.";"Somente Lógico";""
+"RTA";"GR_DCRT";"Grupo de Discreto";"Discretos são atributos existentes no sistema RTA que possuem valores específicos e que devem limitar o cadastramento de dados.
+
+Esta tabela tem por finalidade agrupar os tipos de discretos (atributos) existentes no RTA em dois grupos: De Texto ou de Faixa.
+
+OBS: Estes atributos discretos vão estar cadastrados como parâmetros de Controle de Processamento  com um tipo de parâmetro 5 - Atributos Discretos";"Somente Lógico";""
+"RTA";"GR_TX_PRCT";"Grupo de Texto Processamento";"Identifica para quem o texto é destinado.
+1 - Para o ATR
+2 - Para a agencia
+3 - Para os gestores do sistema
+9 - Para os desenvolvedores do sistema";"Somente Lógico";""
+"RTA";"HST_AGPT_BFT_MICR";"Historico Agrupamento da Benfeitoria por Microrregiao Geografica";"Histórico do Agrupamento de Benfeitorias com características semelhantes e por microrregioes geograficas.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"RTA";"HST_AGPT_MVL_MICR";"Historico Agrupamento de Bem Movel Rural por Microrregiao Geografica";"Histórico do Agrupamento de Bens Móveis Rurais por Microrregiões e com caracteristicas semelhantes, caracterizando a vinculação de valor ao Grupamento.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"RTA";"HST_CMPS_RBNH_MIN";"Historico Composição do Rebanho Mínimo";"Armazena a parametrização composição da quantidade mínima de rebanho por exploração.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"RTA";"HST_CST_ANML";"Historico Custo Animal";"Custo animal em um determinado periodo.";"Lógico e Físico";""
+"RTA";"HST_CST_IPMT";"Historico Custo Implemento";"Detalhe do tipo de implemento
+Exemplo:
+1. Arado tipo A
+2. Arado tipo B";"Lógico e Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"RTA";"HST_CST_ISMO";"Historico Custo Insumo";"Custo de insumo em determinado periodo. Visao detalhade de um item de orcamento.
+Exemplo:
+1. Defensivo ABC formula XYZ da marca AAA";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"RTA";"HST_CST_MO";"Historico Custo Mao de Obra";"Custo da mao de obra em um determinado periodo.";"Lógico e Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"RTA";"HST_CST_MQN";"Historico Custo Máquina";"Custo de maquinas em um determinado periodo";"Lógico e Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"RTA";"HST_FXA_RNTB_AVS";"Historico Faixa de Rentabilidade do Alerta Agropecuário";"Armazena a faixa de rentabilidade do alerta agropecuario calculado atraves da variação do impacto com a criticidade do alerta agropecuário.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"RTA";"HST_FXA_RSCO_TCN";"Historico Faixa de Risco Tecnico";"Historico Faixa de Risco Tecnico: Guarda toda e qualquer alteracao feita na tabela de Faixa de Risco Tecnico";"Lógico e Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"RTA";"HST_FXA_RSCO_ITEM";"Historico Faixa de Risco do Item";"Historico Faixa de Risco do Item -  Guarda toda e qualquer alteracao feita na tabela de Faixa de Risco do Item.";"Lógico e Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"RTA";"HST_FXA_VRC_IFLC";"Historico Faixa de Variação do Impacto do Alerta Agropecuário";"Armazena as faixas de variações de perda ou ganho do impacto do alerta agropecuário,";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"RTA";"HST_IFLC_AVS_PRDC";"Historico Impacto do Alerta Agropecuário na Produção";"Armazena os possíveis impactos na produção que um alerta agropecuário podem causar.
+
+EX.:";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"RTA";"HST_INF_CMPT_ITEM";"Historico Informacao Complemento Item";"Historico Informacao Complemento Item - Guarda toda e qualquer alteracao feita na tabela de Informacao Complemento Item.";"Lógico e Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"RTA";"HST_LCZC_AVS_AGRP";"Historico Localização do Alerta Agropecuário";"Armazena aonde o alerta agropecuário foi localizado e as regioes de sua abrangencia.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"RTA";"HST_MTV_AVS_AGRP";"Historico Motivo do Alerta Agropecuário";"Entidade armazena os possíveis motivos de um alerta agropecuário.
+Exemplo: Estiagem; Chuva, Doença, Geada";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"RTA";"HST_MTV_AVS_PTL";"Historico Motivo do Alerta do Protocolo Agropecuário";"Armazena todos os protocolos alertas agropecuários com os possíveis motivos desse alerta. Um protocolo do alerta agropecuário pode conter mais de um motivo de alerta.
+
+Ex.: Protocolo 1, Tipo de Alerta SAFRA, Motivo CHUVA INTENSA
+       Protocolo 1, Tipo de Alerta SAFRA, Motivo CHUVA SEM INTENSIDADE
+
+As Datas de Inicio e fim da tabela de Protocolo representam o inicio e fim do Alerta, independente do Motivo.
+Já na tabela associativa a data inicio e fim representa o inicio e o fim do motivo daquele alerta.
+Exemplo: Foi aberto um Protocolo com o inicio e fim determinado, que estava ocorrendo chuva intensa, mas ouve uma nova visita antes do prazo do protocolo e visto que não tem mais chuva forte, então aquele motivo de chuva forte será finalizado e o de chuva fraca será iniciado e com um prazo final alterado.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"RTA";"HST_PRM_CTL_PRCT";"Historico Parametro Controle Processamento";"Contem o histórico da definicao dos parametros de controle de processamento do sistema e os seus valores.";"Lógico e Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"RTA";"HST_PRD_PPL_RBNH";"Historico Produto Principal do Rebanho Mínimo";"Armazena o produto principal do rebanho mínino por exploração.
+
+Ex.: Boi Gordo";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"RTA";"HST_PTL_AVS_AGRP";"Historico Protocolo do Alerta Agropecuário";"Armazena todos os alertas agropecuários possíveis, com suas identificações.
+Responsável por realizar o armazenamento dos dados básicos do Alerta, sendo que para cada etapa os dados serão armazenados em entidades específicas.
+
+Ex.: Protocolo 1, Tipo de Alerta SAFRA, Motivo CHUVA";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"RTA";"HST_PBCO_ALVO_AVS";"Historico Público Alvo do Alerta Agropecuário";"Armazena o público alvo de um alerta agropecuario.
+
+Exemplo:  Cliente ,  Não Cliente, Concorrente, Parceiro,  Funcionário, Correspondente Bancário";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"RTA";"HST_RSTD_SIS_MUN";"Historico Resultado Sistema Municipio";"Historico do Resultado do cálculo da planilha RTA com base no resultado do sistema de produção e nas particularidades do município, como a produtividade.
+
+Será guardada a posição de último dia de cada mês dos dois últimos anos.
+
+Previsão de Linhas: 4.000.000";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"RTA";"HST_MUN_CFMD_BCRO";"Historico Resultado Sistema Municipio para Conformidade Bancaria";"Informacoes disponibilizadas para o cumprimento de conformidade bancaria referente a regulacao bacaria do Banco Central, e/ou para entrada de processo interno ou metodologias para atendimento deste e outros principios. Tabela a ser criada no ambiente D3G4 para atender a demanda do projeto 3319 - Basileia II - Risco de Credito - Fase I";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"RTA";"HST_RSTD_SIS_PRDC";"Historico Resultado Sistema Producao";"Histórico do Resultado dos calculos da planilha RTA referentes ao sistema de produção exclusivamente (sem influência do município).
+Será guardada a posição de último dia de cada mês dos dois últimos anos.
+
+Previsão de Linhas: 400.000";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"RTA";"HST_SIS_CFMD_BCRO";"Historico Resultado Sistema Producao para Conformidade Bancaria";"Informacoes disponibilizadas para o cumprimento de conformidade bancaria referente a regulacao bacaria do Banco Central, e/ou para entrada de processo interno ou metodologias para atendimento deste e outros principios. Tabela a ser criada no ambiente D3G4 para atender a demanda do projeto 3319 - Basileia II - Risco de Credito - Fase I";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"RTA";"HST_VL_FXA_RSCO";"Historico Valor da Faixa de Risco";"tilizada para definir as faixas de Risco Tecnico existentes no RTA.
+Só poderá ter uma faixa de risco padrão para os mesmos codigo de informação da faixa e codigo tipo faixa.
+
+Exemplos:
+Tipo de Informação: 1 - Rentabilidade Ajustada (RA)
+Tipo de Faixa:            1 - Para indice de Variacao da Produtividade (IVP) <= 30%
+Faixas de  Risco Tecnico
+RA <= 5% E
+5 < RA <= 15% D
+15 < RA <= 30% C
+30 < RA <= 45% B
+RA > 45% A
+
+Tipo de Informação: 1 - Rentabilidade Ajustada (RA)
+Tipo de Faixa:            2  - Para 30% < indice de Variacao da Produtividade (IVP) <= 50%
+Faixas de  Risco Tecnico
+RA <= 15% E
+15 < RA <= 35% D
+35 < RA <= 50% C
+RA > 50% B
+
+Tipo de Informação: 1 - Rentabilidade Ajustada (RA)
+Tipo de Faixa:            3  - Para indice de Variacao da Produtividade (IVP) > 50%
+Risco E, qualquer que seja a rentabilidade ajustada.
+
+
+Tipo de Informação: 2 - Variacao de Produtividade  (VP)
+Tipo de Faixa:            4 - Não Definido
+Faixas de  Risco Tecnico
+VP <= 7,5 A
+7,5 < VP <= 15% B
+15 < VP <= 25% C
+25 < VP <= 35% D
+VP > 35% E";"Lógico e Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"RTA";"HST_CLS_CPDD_UTZO";"Historico da Classe de Capacidade de Uso do Solo por Microrregiao Geografica";"Histórico da Entidade Classe de Capacidade de Utilização do Solo por Microregião.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"RTA";"HST_PRD_AMPD";"Historico de Vigencia do Produto Amparado pelo Produto Principal do Contrato de Garantia de Preco";"Guarda o historico de vigencia da tabela DB2RTA.PRD_AMPD_GRT_PREC  (Produto Amparado pelo Produto Principal do Contrato de Garantia de Preco).
+Entidade somente fisica.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"RTA";"HST_PRD_PPL";"Historico de Vigencia do Produto Principal do Contrato de Garantia de Preco";"Guarda o historico de vigencia da tabela DB2RTA.PRD_PPL_GRT_PREC (Produto Principal do Contrato de Garantia de Preco).
+Entidade somente fisica.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"RTA";"HST_ABGC_ITEM_ACPT";"Histórico Abrangência do Item de Acompanhamento";"Armazena a parametrização da abrangência (por município ou microrregião) da margem de variação dos cálculos para o controle do estado de processamento dos dados impostados pelo Assessor Agropecuário. Essa tabela se subdividirá em: Abrangência Margem Variação Município e Abrangência Margem Variação Microrregião. 
+Modelo utilizado no MCI na tabela clientes: pessoa física e pessoa jurídica.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"RTA";"HST_ABGC_ACPT_MICR";"Histórico Abrangência do Item de Acompanhamento por Microrregião";"Tabela armazena Abrangência Margem Variação. Permite parametrizar quais microrregiões farão parte do cálculo da margem de variação para o controle do estado de processamento dos dados impostados pelo Assessor Agropecuário.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"RTA";"HST_ABGC_ACPT_MUN";"Histórico Abrangência do Item de Acompanhamento por Município";"Tabela armazena a Abrangência Margem Variação. Permite parametrizar quais municípios farão parte do cálculo da margem de variação para o controle do estado de processamento dos dados impostados pelo Assessor Agropecuário.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"RTA";"HST_CPDD_SPT_MUN";"Histórico Capacidade de Suporte por Município";"Registra o valor da capacidade de suporte por município, ou seja, a quantidade de animais possíveis de apascentamento por hectare. É registrado pelo ATR (Assessor Rural). A data de início de vigência é D+1.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"RTA";"HST_EQV_UND_ANML";"Histórico Equivalencia da Unidade Animal";"Registra o valor e a equivalência do animal por microrregião. A data de início de vigência é D+1.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"RTA";"HST_FXA_IDD_CTGR";"Histórico Faixa de Idade da Categoria";"Armazena as faixas de idade para a categoria animal. 
+Exemplo: Bezerro 0 a 6 meses.
+Bezerro de 7 a 12 meses
+
+Tabela de referencia: FXA_IDD_CTGR";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"RTA";"HST_IMV_RRL";"Histórico Imóvel Rural";"Histórico da tabela que Armazena as caracteristicas de um Imovel Rural";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"RTA";"HST_MRG_VRC_ACPT";"Histórico Margem Variação da Abrangência do Item de Acompanhamento";"Armazena as definições das margens de variação percentual que definirão o estado de processamento dos dados impostados pelo Assessor Agropecuário.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"RTA";"HST_MUN_AREA_ABGC";"Histórico Município da Área de Abrangência de Referência Técnica Agropecuária";"Entidade: Municípios de uma Área de Abrangência do Referencial Técnico Agropecuário.
+
+Parametriza a vinculação dos municípios aos grupamentos de informações que serão utilizadas pelos Sistemas de Produção Agropecuários impostados pelo Assessor de Agronegócio.
+
+Entidade de referencia: MUN_AREA_ABGC_REF - Município da Área de Abrangência de Referência Técnica Agropecuária";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"RTA";"HST_OBJ_GLBA_PTL";"Histórico Objeto Espacial Gleba por Protocolo do Alerta Agropecuário";"Entidade que tem por finalidade guardar as alterações da entidade Objeto Espacial Gleba por Protocolo do Alerta Agropecuário.
+
+Entidade de referencia: OBJ_GLBA_PTL_AVS - Objeto Espacial Gleba por Protocolo do Alerta Agropecuário";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"RTA";"HST_UTZO_GER_PTL";"Histórico Utilização do Georreferenciamento do Protocolo do Alerta Agropecuário";"Tabela que tem por finalidade guardar as atualizações ocorridas na entidade Utilização do Georreferenciamento do Protocolo do Alerta Agropecuário.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"RTA";"HST_RSPB_TCN_AREA";"Histórico da Responsabilidade Técnica da Área de Abrangência";"Entidade tem por finalidade guardar as atualizações ao longo do tempo da entidade Responsabilidade Técnica da Área de Abrangência.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"RTA";"HST_AREA_ABGC_REF";"Histórico da Área de Abrangência de Referência Técnica Agropecuária";"A abrangência do referencial técnico agropecuário permite parametrizar o agrupamento de quais informações serão vinculadas  aos Sistemas de Produção Agropecuários impostados pelo Assessor de Agronegócio.
+
+Esta solução visa resolver a abrangência dos técnicos no BB que subsidiem ou validem as informações prestadas no registro do cadastro de produtores rurais e acolhimento e estudo de propostas de crédito rural destinadas à bovinocultura e bubalinocultura, por exemplo. Assim, implementar um modelo que permita o registro on-line de agorpecuários (safra e mercado), por coordenadas geográficas, de forma a mitigar impactos na PCLD, através de informações(alertas) que vão subsidiar as decisões estratégicas da rede(gestores).
+
+Ex: 
+1 - Grupamento Edafoclimático Mercado de Grãos
+2 - Grupamento Edafoclimático Sulcroalcooleiro
+3 - Grupamento Edafoclimático Mercado Leiteiro
+
+Entidade de referencia: AREA_ABGC_REF_TCN";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"RTA";"HST_AVLC_IMV_RRL";"Histórico de Avaliação do Imóvel Rural";"Histórico da Tabela de Avaliação de Imóvel Rural.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"RTA";"HST_SIS_PRDC_AGRP";"Histórico do Sistema de Produção Agropecuario";"Histórico das formas de execucao de um empreendimento.
+Exemplo:
+1. Lavoura de arroz em solo de media fertilidade utilizando plantio direto com baixa tecnologia.
+2. Lavoura familiar de milho";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"RTA";"IFLC_AVS_AGRP_PRDC";"Impacto do Alerta Agropecuário na Produção";"Armazena os possíveis impactos na produção que um alerta agropecuário podem causar.
+
+EX.: Em Rio Verde a CHUVA prejudicou a SAFRA.
+O que impacta também na SAFRINHA.";"Lógico e Físico";""
+"RTA";"IFLC_AVS_CTR_OPR";"Impacto do Alerta Agropecuário no Contrato de Operação de Credito";"Armazena os impactos de um alerta agropecuário em um contrato de operação ativa. São dados que iram subsidiar a geração de relatórios de das operações de creditos com alerta agropecuários. Esses relatórios tem como objetivo de evitar impactos na PCLD e gerar uma reação pró ativa do Gerente para com o cliente.
+
+*OBS.: O foco dessa entidade estão nas operações de custeio rural não liquidadas.
+- Precisamos replicar alguns dados já existentes em outros sistemas para melhorar a performance do aplicativo.";"Lógico e Físico";""
+"RTA";"IPTC_PRD";"Importancia Produto";"Identifica a Importancia da Faixa do produto";"Somente Lógico";""
+"RTA";"IMV_RRL";"Imóvel Rural";"Armazena caracteristicas de um Imovel Rural";"Lógico e Físico";""
+"RTA";"INTC_TIP_INF";"Inconsistencia por Tipo de Informacao";"Esta tabela armazenará as inconsistências do sistema RTA para análise pelo Gestor e/ou Tecnologia.";"Somente Físico";""
+"RTA";"INF";"Informacao";"Usada para armazenar textos informativos para os usuarios do sistema.";"Lógico e Físico";""
+"RTA";"INF_CMPT_ITEM";"Informacao Complemento Item";"Informacao Complemento Item: serve para guardar informações complementares do Item Financiável que são específicas do sistema RTA, apenas utilizadas para o cálculo do Risco Técnico.
+Um determinado item pode ter uma característica específica para cálculo de risco em uma UF e característica diferente em outra UF.
+
+Exemplos de Informações Complementares:
+ Lavoura com produto de Grande/Media/Baixa oscilacao de preço.
+ Lavoura com itens que admitem planilhas estadualizadas.";"Lógico e Físico";""
+"RTA";"INF_FXA";"Informacao da Faixa";"Serve para indicar qual a variável deve ser utilizada para a apuração do Risco dentro de uma determinada faixa
+
+1 - Rentabilidade Ajustada
+2 - Variação de Produtividade";"Somente Lógico";""
+"RTA";"INF_CMPT_ITEM_MICR";"Informação Complemento do Item por Microrregião";"A função desta entidade é armazenar dados dos resultados dos cálculos automatizados do índice de previsão de preços de produtos agropecuários, chamado de fator de tendência, a cada primeiro dia do mês.
+
+O sistema irá recuperar os preços de uma série histórica de produto de uma microrregião, considerando um período especifico a ser determinado pelo gestor, ou em caso de ausência da definição deste, deverá sempre considerar histórico de preços dos últimos 10 anos (120 meses a contar do mês anterior do mês atual de geração do cálculo).
+
+Para os meses com mais um registro de preço, deverá ser feito uma média ponderada dos valores para determinar o resultado final do mês.
+
+Para os meses com preços ausentes, deverá ser replicado o preço subsequente do mês da série histórica, caso não haja alternativa anterior, o sistema poderá considerar o mês anterior.
+
+Após o tratamento da série histórica, o sistema deverá utilizar um método de cálculo estipulado para a geração dos Fator de Tendência, baseado no comportamento de preços (cenário do mercado), utilizando a metodologia de Definição da Variação Estacional (método Hoffmann), em que se utilizam conceitos como Média Geométrica Móvel, logaritmos e exponenciais, e transformam-se os preços mensais em números índices (índices de sazonalidade).
+
+O fator de tendência é média da divisão do preço projetado de cada mês de comercialização do produto pela média de preços reais dos últimos três anos da serie histórica capturada para o cálculo da média móvel do referido mês.";"Lógico e Físico";""
+"RTA";"ISMO_UTZD_SIS_PRDC";"Insumo Utilizado por Sistema Producao";"Custos relativos a insumo de um sistema de producao agropecuario em uma determinada fase.";"Lógico e Físico";""
+"RTA";"ITVL_TMP_ANL_PLTC";"Intervalo de Tempo Para Análise de Lavoura Perene";"Define um intervalo de tempo no qual será feita a análise de ciclo produtivo, a potência de produtividade e atratividade de uma Lavoura perene.";"Lógico e Físico";""
+"RTA";"ITEM_FNCD";"Item Financiado";"Categoria de empreendimento que quando executado por um cliente do banco é passivel de financiamento.
+Exemplos:
+1. Lavoura de milho;
+2. Criação de novilhas.
+ Implementada fisicamente pelo Sistema MCO como DB2MCO.TMCO139.";"Somente Lógico";""
+"RTA";"ITEM_ORC_EXCT_SIS";"Item Orcamento Executado por Sistema Producao";"Execucao de uma operacao em uma determinada fase.
+Exemplo:
+1. Aracao no plantio.
+2. Capina manual nos tratos culturais.";"Lógico e Físico";""
+"RTA";"ITEM_ACPT";"Item de Acompanhamento";"Serão armazenados nessa tabela todos os itens que podem ser monitorados.
+Exemplos: Capacidade de Suporte, Equivalência UA, Valoração e etc.";"Lógico e Físico";""
+"RTA";"ITEM_ORC";"Item de Orcamento";"Implementada fisicamente pelo aplicativo MCO como TMCO140 (TMCO298).
+Itens de Orcamento de um financiamento";"Somente Lógico";""
+"RTA";"LIB_ITEM_PECR";"Liberacao de Item de Pecuária";"Forma, em que prazos e em que percentual, que serao liberados os valores dos custos fixos inerantes à pecuaria.";"Lógico e Físico";""
+"RTA";"LIB_FASE_AGRL";"Liberação de Fase Agrícola";"Parcelas de liberacao previstas para os financiamentos que contemplam o sistema de producao agropecuario.";"Lógico e Físico";""
+"RTA";"LNCD";"Linha de Credito";"Linhas existentes no BB para financiamento de atividades agropecuárias. 
+Tabela proveniente da Base MCO - TMCO292
+Ex: Pronaf C
+       Pronaf D
+       Proger Rural
+       Custeio Agricola - MCR 62";"Somente Lógico";""
+"RTA";"LCZC_AVS_AGRP";"Localização do Alerta Agropecuário";"Armazena aonde o alerta agropecuário foi localizado e as regioes de sua abrangencia.
+
+Tem histórico: HST_LCZC_AVS_AGRP";"Lógico e Físico";""
+"RTA";"MO_UTZD_SIS_PRDC";"Mao de Obra Utilizada por Sistema Producao";"Custos de mao de obra de um sistema de producao agropecuario.
+A principio, a mao de obra de qualquer empreendimento está vinculada a um determinado servico, ou seja, a mão de obra aparece como componente (CPNT_CST_ITEM_ORC) de um item de orcamento (ITEM_EXCT_SIS_PRDC), por isso esta tabela NÂO ESTÁ SENDO UTILIZADA..";"Lógico e Físico";""
+"RTA";"MRG_VRC_ABGC_ACPT";"Margem Variação da Abrangência do Item de Acompanhamento";"Armazena as definições das margens de variação percentual que definirão o estado de processamento dos dados impostados pelo Assessor Agropecuário.";"Lógico e Físico";""
+"RTA";"MTDL_CLC_RSCO";"Metodologia do Calculo de Risco";"Metodologia do Calculo de Risco - Estabelece motodologia diferenciada para o calculo do risco tecnico para um grupo de lavouras com caractersiticas mercadologicas que reflitam maior seguranca no estabelecimento do preco projetado.";"Lógico e Físico";""
+"RTA";"MICR_GEO";"Microrregiao Geografica";"Tabela proveniente do sistema ANC
+Uma microrregião é uma parte do país (estados ou municípios) com característica semelhante para efeito do crédito rural.";"Somente Lógico";""
+"RTA";"MOE_IDXC";"Moeda Indexacao";"Tabela Moeda IEC (Indicador Economico)";"Somente Lógico";""
+"RTA";"MTV_AVS_AGRP";"Motivo do Alerta Agropecuário";"Entidade armazena os possíveis motivos de um alerta agropecuário.
+Exemplo: Estiagem; Chuva, Doença, Geada";"Lógico e Físico";""
+"RTA";"MTV_AVS_PTL_AGRP";"Motivo do Alerta do Protocolo Agropecuário";"Armazena todos os protocolos alertas agropecuários com os possíveis motivos desse alerta. Um protocolo do alerta agropecuário pode conter mais de um motivo de alerta.
+
+Ex.: Protocolo 1, Tipo de Alerta SAFRA, Motivo CHUVA INTENSA
+       Protocolo 1, Tipo de Alerta SAFRA, Motivo CHUVA SEM INTENSIDADE
+
+As Datas de Inicio e fim da tabela de Protocolo representam o inicio e fim do Alerta, independente do Motivo.
+Já na tabela associativa a data inicio e fim representa o inicio e o fim do motivo daquele alerta.
+Exemplo: Foi aberto um Protocolo com o inicio e fim determinado, que estava ocorrendo chuva intensa, mas ouve uma nova visita antes do prazo do protocolo e visto que não tem mais chuva forte, então aquele motivo de chuva forte será finalizado e o de chuva fraca será iniciado e com um prazo final alterado.";"Lógico e Físico";""
+"RTA";"MUN";"Município";"Tabela de Municipios existentes no país
+Proveniente do sistema ARG";"Somente Lógico";""
+"RTA";"MUN_AREA_ABGC_REF";"Município da Área de Abrangência de Referência Técnica Agropecuária";"Entidade: Municípios de uma Área de Abrangência do Referencial Técnico Agropecuário.
+
+Parametriza a vinculação dos municípios aos grupamentos de informações que serão utilizadas pelos Sistemas de Produção Agropecuários impostados pelo Assessor de Agronegócio.
+
+Entidade com histórico: HST_MUN_AREA_ABGC";"Lógico e Físico";""
+"RTA";"NTZ_TX_PRCT";"Natureza Texto Processamento";"Define a natureza do Texto:
+1 - Informativo
+2 - Advertencia
+3 - Impeditivo
+4 - Inconsistencia";"Somente Lógico";""
+"RTA";"NVL_ITE_PRDC";"Nivel Integracao Producao";"Define o nivel de integração do sistema de produção com a cadeia produtiva:
+1 - Integração Total
+2 - Integração Parcial
+3 - Não Integrado (Independente)";"Somente Lógico";""
+"RTA";"NVL_TECC";"Nível Tecnológico";"Nível da Tecnologia utilizada na produção agropecuária
+Valores discretos:
+1. De ponta;
+2. Alta;
+3. Média;
+4. Baixa.";"Somente Lógico";""
+"RTA";"OBJ_ESPA_CPTD_GLBA";"OBJETO ESPACIAL CAPTURADO GLEBA";"Entidade, sub tipo da entidade espacial OBJETO ESPACIAL, criada para armazenar as informações quando esse objeto espacial for uma GLEBA. Definição de Gleba: Solo cultivável, porção de terra, terreno próprio para cultivo. As suas particularidades, dada a classificação, serão tratadas nas entidades subtipos respectivamente.
+
+Entidade Externa de Origem e implementada no ORASIG.OBJ_ESPA_CPTD_GLBA.";"Somente Lógico";""
+"RTA";"OBJT_MTDL_CLC";"Objetivo da Metodologia de Calculo";"Serve para identificar para que serve esta metodologia de calculo de risco:
+1 - Apurar o risco do empreendimento para operações de crédito
+2 - Apurar o risco do empreendimento para efeito de seguro";"Somente Lógico";""
+"RTA";"OBJ_GLBA_PTL_AVS";"Objeto Espacial Gleba por Protocolo do Alerta Agropecuário";"Define os diversos Objetos Espaciais Glebas para cada Protocolo do Alerta Agropecuário.";"Lógico e Físico";""
+"RTA";"ORG_CTC_PREC";"Orgao de Cotacao de Preco";"Identifica os diversos orgaos responsaveis pela cotacao de preco do produto agropecuario. O orgao poderah ser uma Bolsa de Valores, ou uma empresa privada.
+Ex: BM&F(Bolsa de Mercadorias e Futuro) ;  CBOT(Chicago Board of Trade) ; PRIVADO(quando cotado por empresa privada, por ex. a Cargil) ; etc.";"Lógico e Físico";""
+"RTA";"PRM_CTL_PRCT";"Parametro de Controle de Processamento";"Parametro de controle de processamento. Contem a definicao dos parametros de controle de processamento do sistema e os seus valores. 
+-  Controlando as datas de processamento, para que nao possa haver duplicidade de processamento de acordo com os programas e arquivos. 
+-  Controla o processamento dos arquivos de acordo com os programas, para que o mesmo arquivo nao seja processado por um programa mais de uma vez.
+-  Controla o reprocessamento do arquivo, de forma que este arquivo possa ser reprocessado somente do registro em que parou o processamento.";"Lógico e Físico";""
+"RTA";"PC_SIS_PRDC_MUN";"Percentual do Sistema de Producao por Municipio";"Percentual de produção de um determinado vínculo entre o município e o sistema de producao agropecuario. Dentro de um mesmo vínculo pode ocorrer UM ou N percentuais de produção.";"Lógico e Físico";""
+"RTA";"PRDC_AGRP_MICR_GEO";"Producao Agropecuaria da Microrregiao Geográfica";"Producao agropecuaria de uma microrregiao em um determinado ciclos/safra por ano.";"Lógico e Físico";""
+"RTA";"PRDD";"Produtividade";"Quantidade média da produtividade dos sistemas de produção em que serão consolidados os dados da tabela de resultado de sistema de produçao.";"Somente Lógico";""
+"RTA";"PRDD_SIS_PRDC_MUN";"Produtividade Sistema Producao Municipio";"Produtividade do sistema de producao agropecuario em um determinado ano e em um determinado município vinculado.";"Lógico e Físico";""
+"RTA";"PRDD_MUN_CFMD_BCRO";"Produtividade Sistema Producao Municipio para Conformidade Bancaria";"Informacoes disponibilizadas para o cumprimento de conformidade bancaria referente a regulacao bacaria do Banco Central, e/ou para entrada de processo interno ou metodologias para atendimento deste e outros principios. Tabela a ser criada no ambiente D3G4 para atender a demanda do projeto 3319 - Basileia II - Risco de Credito - Fase I";"Somente Físico";""
+"RTA";"PRD_AGRP";"Produto Agropecuario";"Tabela com os produtos agropecuários.
+Provenientes da Base MCO, atraves da tabela DB2MCO.TMCO158.";"Somente Lógico";""
+"RTA";"PRD_AGRP_NAO_RDUL";"Produto Agropecuario Nao Residual";"Mercadoria fabricada em decorrencia de algum processo.
+Exemplos:
+1. Terreno nao é produto;
+2. Carne pelo ponto de vista do pecuarista é produto;
+3. Arroz para o agricultor é produto.
+
+Obs: Esta tabela foi implementada fisicamento como PRD_AGRP e RDUO_PRD_AGRP (Residuo produto agropecuario), devido a implementacao da tabela TMCO158 como PRD_AGRP.";"Somente Lógico";""
+"RTA";"PRD_AGRP_RDUL";"Produto Agropecuario Residual";"Produto Agropecuário que é resíduo do produto principal
+Exemplo:
+Na Lavoura de mandioca, o produto principal é a farinha, mas podemos ter o soro e as raspas como produtos residuais";"Lógico e Físico";""
+"RTA";"PRD_AGRP_ITEM_FNCV";"Produto Agropecuario por Item Financiavel";"Define quais os produtos financiaveis são produzidos por um item financiável.
+Proveniente da base MCO";"Somente Lógico";""
+"RTA";"PRD_AGRP_RDUL_FNCV";"Produto Agropecuário Residual Financiavel";"Indica quais os produtos residuais são passíveis de financiamento";"Lógico e Físico";""
+"RTA";"PRD_AMPD_GRT_PREC";"Produto Amparado pelo Produto Principal do Contrato de Garantia de Preco";"Identifica as caracteristicas do produto que é amparado/garantido  pelo produto principal do contrato de garantia de preco.
+Ex: Produto principal:algodao em pluma ; Produtos amparados: Algodao herbaceo em caroco, algodao herbaceo em pluma, etc.";"Lógico e Físico";""
+"RTA";"PRD_PPL_GRT_PREC";"Produto Principal do Contrato de Garantia de Preco";"Identifica as caracteristicas do Produto Principal(Referenciado) no Contrato de Garantia de Preco. Identifica o codigo do produto, o nome do Orgao que cotou o preco do produto, etc.";"Lógico e Físico";""
+"RTA";"PRD_PPL_RBNH_MIN";"Produto Principal do Rebanho Mínimo";"Armazena o produto principal do rebanho mínino por exploração.
+
+Ex.: Boi Gordo";"Lógico e Físico";""
+"RTA";"PRD_PRDZ_SIS_PRDC";"Produto Produzido Sistema de Producao";"Produtos resultantes do sistema de producao agropercuario.";"Lógico e Físico";""
+"RTA";"PRD_PRDZ_CFMD_BCRO";"Produto Produzido Sistema de Producao para Conformidade Bancaria";"Informacoes disponibilizadas para o cumprimento de conformidade bancaria referente a regulacao bacaria do Banco Central, e/ou para entrada de processo interno ou metodologias para atendimento deste e outros principios. Tabela a ser criada no ambiente D3G4 para atender a demanda do projeto 3319 - Basileia II - Risco de Credito - Fase I";"Somente Físico";""
+"RTA";"PRD_RDUL_SIS_PRDC";"Produto Residual do Sistema de Producao";"Define quais os produtos residuais do item financiado serão gerados para aquele sistema de produção.";"Lógico e Físico";""
+"RTA";"PGM";"Programa";"PROGRAMA: - (seqüência de instruções, codificadas em uma determinada linguagem, que pode ser submetido a processamento a um sistema operacional para a realização de uma determinada tarefa) do SISTEMA
+
+AD: - Na origem o sistema faz parte da PK, neste caso não há necessidade, pois os sistemas são só do BB e nosso padrão de nome já comtempla o sistema nas 3 primeiras posições.";"Somente Lógico";""
+"RTA";"PTL_AVS_AGRP";"Protocolo do Alerta Agropecuário";"Armazena todos os alertas agropecuários possíveis, com suas identificações.
+Responsável por realizar o armazenamento dos dados básicos do Alerta, sendo que para cada etapa os dados serão armazenados em entidades específicas.
+
+Ex.: Protocolo 1, Tipo de Alerta SAFRA, Motivo CHUVA";"Lógico e Físico";""
+"RTA";"PBCO_ALVO_AVS_AGRP";"Público Alvo do Alerta Agropecuário";"Armazena o público alvo de um alerta agropecuario.
+
+Exemplo:  Cliente ,  Não Cliente, Concorrente, Parceiro,  Funcionário, Correspondente Bancário";"Lógico e Físico";""
+"RTA";"QLDD_ACSS_IMV_RRL";"Qualidade do Acesso ao Imovel Rural Avaliado";"Determina o percentual de qualidade de acesso de uma determinada situação de um bem imóvel. Situação da estrada que leva ao imovel. 
+
+Ex.: Se a estrada estiver em boas condições será atribuido como Boa, se estiver asfaltada tudo regular estara Otima.";"Lógico e Físico";""
+"RTA";"RGR_DFNC_VL_ESP";"Regra para Definição de Valor do Espaço Geografico";"Entidade em que é definido a delimitação da área de influência e a quantidade mínima de elementos para cálculo do centroide. 
+
+Esta entidade guarda parâmetros para a valoração de um centroide e com isso enquadrar os imóveis dessa região em uma determinada faixa de valor.
+
+Ex: O centroide tem 2 imóveis avaliados. o suficiente para se atribuir o valor do centroide são 3 imóveis avaliados. Não é possível avaliar um imóvel com o padrão dos dois imóveis.
+
+O centroide tem 5 imóveis avaliados. é o suficiente para a regra estabelecida com 5 para aquele centroide. O próximo imóvel pode ser enquadrado com o valor calculado a partir do centroide.";"Lógico e Físico";""
+"RTA";"REL_PRVR";"Relatorio Provisorio";"Serve para o ATR disponibilizar  informações à Super sobre as condições de plantio ou de criação de um determinado item em sua região de atuação.";"Lógico e Físico";""
+"RTA";"RSPB_TCN_AREA_ABGC";"Responsabilidade Técnica da Área de Abrangência";"Entidade que tem por finalidade guardar os dados de reponsabilidade técncia das áreas de abrangência do Referencial Técnico Agropecuário.";"Lógico e Físico";""
+"RTA";"RSTD_CRNG_SIS_PRDC";"Resultado Cronograma Sistema Producao";"Resultado do cronograma de utilização dos recursos referente ao sistema de produção exclusivamente (sem influência do município)";"Lógico e Físico";""
+"RTA";"RSTD_ORC_SIS_PRDC";"Resultado Orcamento Sistema Producao";"Resultado dos cáculos da planilha do sistema de produção gerando o orcamento";"Lógico e Físico";""
+"RTA";"RSTD_PREC_SIS_PRDC";"Resultado Preco Sistema Producao";"Resultado do cálculo do preco produto  da planilha RTA para um sistema de produção.";"Lógico e Físico";""
+"RTA";"RSTD_PRCT";"Resultado Processamento";"É o resultado do processamento solicitado.";"Lógico e Físico";""
+"RTA";"RSTD_REN_SIS_MUN";"Resultado Renda Sistema Municipio";"Resultado do cálculo da renda nos últimos cinco anos  da planilha RTA para um sistema de produção, num município e com uma determinada taxa de juros.";"Lógico e Físico";""
+"RTA";"RSTD_SIS_PRDC";"Resultado Sistema Producao";"Resultado dos calculos da planilha RTA referentes ao sistema de produção exclusivamente (sem influência do município)";"Lógico e Físico";""
+"RTA";"RSTD_SIS_PRDC_MUN";"Resultado Sistema Producao Municipio";"Resultado do cálculo da planilha RTA com base no resultado do sistema de produção e nas particularidades do município, como a produtividade.";"Lógico e Físico";""
+"RTA";"RSM_SIS_MICR_GEO";"Resumo Sistema Microrregiao Geografica";"Armazenar informações dos resultados e dos status dos sistemas de produção consolidadas por microrregião a fim de prestar informações estatísticas para o gestor.
+As informações dos empreendimentos agrícolas são separadas das informações dos empreendimentos pecuários.
+
+Modelo Estrela datawarehouse";"Lógico e Físico";""
+"RTA";"RSM_SIS_SPCA_UF";"Resumo Sistema Superintendencia Unidade da Federacao";"Armazenar informações dos resultados e dos status dos Sistemas de Produção consolidadas por SUPER a fim de prestar informações estatísticas para o gestor.
+As informações dos empreendimentos agrícolas são separadas das informações dos empreendimentos pecuários.
+
+Modelo Estrela datawarehouse";"Lógico e Físico";""
+"RTA";"RSCO_TCN";"Risco Tecnico";"Contém os possíveis risco que enquadram um sistema de produção agropecuário
+
+Valores discretos:
+A
+B
+C
+D
+E
+
+Quanto maior a letra pior o risco";"Somente Lógico";""
+"RTA";"SIS_SW";"SISTEMA DE SOFTWARE";"Entidade criada somente lógica para representar as siglas do sistemas do conglomerado BB. Entidade implementada fisicamente no sistema DPR (DB2DPR.SIS_SW) Ex.: COP, MCO, DEB, VIP, ACE, ACL, ANC, etc...";"Somente Lógico";""
+"RTA";"SCTR_OPR";"SUBCONTRATO DE OPERACAO";"CONCEITO: Decomposição de um contrato de operação de aplicação, segundo algum critério (item financiado, origem de recurso, etc).";"Somente Lógico";""
+"RTA";"SIS_PRDC_AGRP_LNCD";"Sistema Producao Agropecuario Linha de Credito";"Define para quais as linhas de crédito pode ser financiado o crédito utilizando-se determinado sistema de produção.";"Lógico e Físico";""
+"RTA";"SIS_PRDC_AGRP_MUN";"Sistema Producao Agropecuária por Municipio";"Sistema de producao utilizados para um determinado municipio";"Lógico e Físico";""
+"RTA";"SIS_MUN_CFMD_BCRO";"Sistema Producao Agropecuária por Municipio para Conformidade Bancaria";"Informacoes disponibilizadas para o cumprimento de conformidade bancaria referente a regulacao bacaria do Banco Central, e/ou para entrada de processo interno ou metodologias para atendimento deste e outros principios. Tabela a ser criada no ambiente D3G4 para atender a demanda do projeto 3319 - Basileia II - Risco de Credito - Fase I";"Somente Físico";""
+"RTA";"SIS_PRDC_RLCD_SIS";"Sistema Producao Relacionado Sistema Producao";"Indica relacionamentos entre sistemas de produção. Por exemplo, um sistema de produção UF, estadualizado, pode estar relacionado a vários sistemas de produção, já que serviu de modelo para estes.";"Lógico e Físico";""
+"RTA";"SIS_EPL";"Sistema de Exploracao";"Define o Sistema de Exploração a ser utilizada para o item pecuário a ser financiado
+Ex: 
+Extensiva
+Intensiva
+Semi-Intensiva
+Confinamento";"Somente Lógico";""
+"RTA";"SIS_PRDC_AGRP";"Sistema de Produção Agropecuario";"Formas de execucao de um empreendimento.
+Exemplo:
+1. Lavoura de arroz em solo de media fertilidade utilizando plantio direto com baixa tecnologia.
+2. Lavoura familiar de milho";"Lógico e Físico";""
+"RTA";"SIS_PRDC_CFMD_BCRO";"Sistema de Produção Agropecuario para Conformidade Bancaria";"Informacoes disponibilizadas para o cumprimento de conformidade bancaria referente a regulacao bacaria do Banco Central, e/ou para entrada de processo interno ou metodologias para atendimento deste e outros principios. Tabela a ser criada no ambiente D3G4 para atender a demanda do projeto 3319 - Basileia II - Risco de Credito - Fase I";"Somente Físico";""
+"RTA";"EST_RSTD";"Situacao Resultado";"Situacao do Resultado do Sistema de Producao em função das alterações ocorridas nas informações utilizadas para apurar o resultado do sistema de produção.
+ 
+Estado do Resultado
+0 - Atualizado
+1 - Desatualizado
+2 - Com Erro";"Somente Lógico";""
+"RTA";"EST_SLCT_PRCT";"Situacao Solicitacao Processamento";"Indica a situacao do processamento
+
+
+1 - Recebida
+
+2 - Em processamento
+
+3 - Processada com erro
+
+4 - Processada Ok
+
+5 - Processada com Advertencia
+
+6 - Pré-processamento
+
+
+9 - Cancelada";"Somente Lógico";""
+"RTA";"Situacao_Transfere";"Situacao Transferencia";"Contera o codigo da situacao da transferencia
+1 - Ativa
+2 - Cancelada";"Somente Lógico";""
+"RTA";"EST_";"Situacao da Informacao";"Contera o codigo da situacao da informacao.
+1 - Ativa
+2 - Cancelada
+9 - Encerrada";"Somente Lógico";""
+"RTA";"EST_MTDL";"Situacao da Metodologia de Calculo";"Define o estado da Metodologia de Calculo
+0 - Em cadastramento
+1 - Em uso
+9 - Cancelada";"Somente Lógico";""
+"RTA";"SLCT_PRCT";"Solicitacao de Processamento";"Tabela que contera solicitacoes de processamento.
+Uma rotina pode ser acionada sempre que houver uma solicitacao de processamento gravada.
+Cada solicitação de processamento é identificada pelo tipo, CD-CTL-PRCT, e pelos atributos NR_IDFR_SLCT_UM, NR_IDFR_SLCT_DOIS, NR_IDFR_SLCT_TRES, NR_IDFR_SLCT_QTR, NR_IDFR_SLCT_CNC.";"Lógico e Físico";""
+"RTA";"TIP_ALT_PRM_CTL";"TIPO DE ALTERACAO DO PARAMETRO DE CONTROLE";"Contem os tipos de alteracao possiveis para o parametro de controle de processamento.
+01 - inclusao
+02 - alteracao
+03 - exclusao";"Somente Lógico";""
+"RTA";"Taxa_Jur";"Taxa de Juros";"Taxa de juros que será utilizada no cálculo dos Sistemas de Produção.";"Somente Lógico";""
+"RTA";"TMP";"Tempo";"Data em que serão consolidados os dados da tabela de resultado de sistema de produçao.";"Somente Lógico";""
+"RTA";"TX_INF";"Texto Informacao";"Contem as linhas que compoem o texto informativo.";"Lógico e Físico";""
+"RTA";"TX_RSTD_PRCT";"Texto Resultado Processamento";"É o texto do resultado de processamento dividido em linhas, numeradas sequencialmente.";"Lógico e Físico";""
+"RTA";"TX_DCRT";"Texto do Discreto";"Atributos discretos com texto. Discreto é a denominação de tratamento em campo no sistema RTA.
+Em termos agropecuários, os Discretos são atributos existentes no sistema RTA que possuem delimitação no cadastramento de dados. Essa delimitação dos Discretos no RTA ocorre em dois grupos: de texto ou de faixa de valor. Nesta tabela constam informações relativas aos Discretos cujo preenchimento é delimitado por texto. Essa delimitação tem como função melhor classificar e mensurar os produtos agropecuários sujeitos de crédito e garantias.
+
+
+Ex: Tecnologia
+:
+- Baixa
+- Média/Baixa
+
+- Média
+
+- Média Alta
+
+- Alta
+
+- Ponta";"Lógico e Físico";""
+"RTA";"TIP_AGR";"Tipo Agricultura";"Valores discretos:
+1. Tradicional;
+2. Organica";"Somente Lógico";""
+"RTA";"TIP_ATVD_AGRP";"Tipo Atividade Agropecuaria";"Define o tipo de atividade agropecuaria
+1 - Pecuaria
+2 - Agricultura";"Somente Lógico";""
+"RTA";"TIP_CTL_PRCT";"Tipo Controle Processamento";"Contem a definicao dos tipos de parametros de controle de processamento do sistema
+
+01 - Taxa de Juros
+02 - Parametros do Sistema 
+03 - Solicitacao de Processamento
+04 - Processamento Estadualizada
+05 - Tipos de Atributos Discretos";"Lógico e Físico";""
+"RTA";"TIP_DCRT";"Tipo Discreto";"Define o tipo de atributo discreto
+1 - Texto
+2 - Faixa";"Somente Lógico";""
+"RTA";"TIP_EXB_INF";"Tipo Exibicao Informacao";"Indica o Tipo de exibicao da informacao:
+1 - Exibicao Obrigatoria
+2 - Exibicao Opcional";"Somente Lógico";""
+"RTA";"TIP_GR_IRG";"Tipo Grupo Irrigacao";"Tipo de Grupo de Irrigacao";"Somente Lógico";""
+"RTA";"TIP_RLC";"Tipo Relacionamento";"Indica se o relacionamento entre os sistemas é do tipo :
+
+
+1 - Estadualizada 
+
+2 - Cópia
+
+3 - Cultura Forrageira (no caso de pecuário)
+
+4 - Milho (no caso de pecuário)
+5 - Planilha criada na migração
+6 - Planilha com unicidade na migração";"Somente Lógico";""
+"RTA";"TIP_UMD";"Tipo Unidade de Medida";"Tipo de Unidade de Medida existente como valor discreto na base MCO";"Somente Lógico";""
+"RTA";"TIP_AVS_AGRP";"Tipo de Alerta Agropecuário";"Entidade armazena os possíveis tipo de Alerta de agropecuários.
+Hoje em dia estão disponíveis as seguintes opções:
+
+1 - Safra
+2 - Mercado
+3 - Ameaça/Risco
+4 - Oportunidade";"Lógico e Físico";""
+"RTA";"TIP_BEM";"Tipo de Bem";"Tipifica todos os bens cadastrados no Banco do Brasil.";"Somente Lógico";""
+"RTA";"TIP_CTGR_AGPT_BEM";"Tipo de Categoria do Agrupamento do Bem";"Especifica os tipos de Categorias do Agrupamento de bem que podem existir.
+Ex.: 1 - Agrupamento de Bem Móvel Rural
+       2 - Agrupamento de Benfeitoria";"Lógico e Físico";""
+"RTA";"TIP_CRTC_AVS";"Tipo de Criticidade do Alerta Agropecuário";"Entidade armazena os tipo de criticidade que um alerta Agropecuário pode ter.
+Podendo ser:
+1 - Informativo
+2 - Baixo
+3 - Médio
+4 - Alto";"Lógico e Físico";""
+"RTA";"TIP_CLTV";"Tipo de Cultivo";"Valores discretos:
+1. Convencional;
+2. Minimo;
+3. Plantio Direto.";"Somente Lógico";""
+"RTA";"TIP_CST_AGRP";"Tipo de Custo Agropecuario";"Exemplo:
+1. Mao de obra
+2. Insumo
+3. Maquina
+4. Implemento";"Somente Lógico";""
+"RTA";"TIP_CLC_ITEM_ACPT";"Tipo de Cálculo do Item de Acompanhamento";"Armazena os possíveis tipos de cálculos usados na comparação do valor para definição do estado de processamento. 
+Exemplos: Média simples, média ponderada, etc.";"Lógico e Físico";""
+"RTA";"TIP_CLC_MTV_AVS";"Tipo de Cálculo do Motivo do Alerta Agropecuário";"Entidade armazena os possíveis calculos de dano ou ganho a serem feitos em um motivo de alerta agropecuário.
+Hoje em dias estão disponíveis:
+
+1 - Cálculo de Produtividade do Alerta
+2 - Cálculo de Custo do Alerta
+3 - Cálculo de Preço Produto Agropecuário do Alerta";"Lógico e Físico";""
+"RTA";"TIP_EBC";"Tipo de Embarcacao";"Define o tipo de embarcação utilizado na pesca marinha
+ú Barco 6/8 metros  
+ú Barco 8/10 metros
+ú Barco 10/12 metros
+ú Barco 12/14 metros";"Somente Lógico";""
+"RTA";"TIP_FXA";"Tipo de Faixa";"Utilizado para indicar quando deve ser utilizada a faixa:
+1 - Para indice de Variacao da Produtividade (IVP) <= 30%
+2 - Para 30% < Indice de Variacao da Produtividade (IVP) <= 50%
+3 - Para indice de Variacao da Produtividade (IVP) > 50 % 
+4 - Não Definido";"Somente Lógico";""
+"RTA";"TIP_IPMT";"Tipo de Implemento";"Visao macro de um implemento.
+Exemplo:
+1. Arado";"Somente Lógico";""
+"RTA";"TIP_IPMT_TIP_TCAO";"Tipo de Implemento por Tipo de Tracao";"Define quais os implementos utilizam quais os Tipos de Tracao";"Somente Lógico";""
+"RTA";"TIP_INF";"Tipo de Informação";"Informações que serão consolidadas conforme a seguir :
+
+De Resultado:
+ESTSIS - Estado do Sistema de Produção.
+RSCOTCN - Risco Técnico.
+FTRPRD - Fator Variação Produto (Fator de Tendência)
+PRECPJTD- Preço Projetado.
+CTEAGRL- Referencial de Custeio Agrícola
+CSTTTL - Valor do Custo direto.(Total Financiado)
+IVP - Valor da variação da produtividade (IVP)
+IVR - Valor da variação da rentabilidade (IVR)
+RNTBAJSD - Rentabilidade Ajustada.
+
+De Inconsistências:
+INTCPRDC - Inconsistência no percentual de representatividade da produção.
+INTCPRDD - Inconsistência na produtividade.
+INTCPREC - Inconsistência no preco do produto (nao tem os últimos cinco)
+INTCREP1 - Inconsistência no percentual de representatividade do sistema (nao há sistema de produção mais representativo informado)
+INTCREP2 -  Inconsistência no percentual de representatividade do sistema (o sistema de produção mais representativo não está com situação de liberado para uso)";"Somente Lógico";""
+"RTA";"TIP_IRG";"Tipo de Irrigação";"Tipo de Irrigação utilizada na produção agropecuária
+Valores discretos:
+1. Sem irrigação
+2. Por gravidade;
+3. Elétrica;
+4. Diesel.";"Somente Lógico";""
+"RTA";"TIP_JTRB";"Tipo de Jornada de Trabalho";"Define os tipos de jornada de trabalho
+Semanal
+Diaria
+Mensal";"Somente Lógico";""
+"RTA";"TIP_MQN";"Tipo de Maquina";"Define o tipo de maquina";"Somente Lógico";""
+"RTA";"TIP_MTD_CPDD_SOLO";"Tipo de Método de Avaliação da Classe de Capacidade de Uso do Solo";"Armazena os tipo de métodos que podem ser utilizado para a classificação da capacidade de uso do solo. A princípio existem 2 tipo o FRANÇA e o KOSMA.
+Em geral, quando alguém se dispõe a adquirir um imóvel rural leva em consideração a sua capacidade de gerar renda. Esta capacidade está profundamente ligada à composição do imóvel quanto às classes de capacidade de uso do solo nele existentes, uma vez que, normalmente, em uma mesma microrregião, imóveis com melhores classes de solo possuem maior capacidade de gerar renda. 
+Nesse sentido, vários autores propuseram tabelas com coeficientes que permitem a comparação de diferentes classes entre si.
+Hoje, o Assessoramento Técnico em Nível de Carteira (ATNC) do Banco do Brasil, utiliza em 98% das suas avaliações as Tabelas de França (74%) e a Tabela de Kosma (24%). Nesse sentido, adotaram-se as duas tabelas no Projeto P9568 (Valoração Automática de Bens Rurais).
+
+
+1) Tabela de França
+Sub-Classe de Uso de Solo Escala de Valor (%) Descrição:
+
+I 100 culturas com práticas normais de cultivo.
+IIs 88 culturas com práticas simples de melhoramento de solo.
+IIe  80 culturas com práticas simples de controle de erosão.
+IIe,s 74 culturas com práticas simples de controle de erosão combinadas com práticas simples de melhoramentos de solo.
+IIIs 68 culturas com práticas intensivas de melhoramento de solo.
+IIIw 64 culturas com práticas intensivas de controle de excessos de água temporários.
+IIIe 60 culturas com práticas intensivas de controle da erosão,isoladas ou em combinação com práticas simples de melhoramento de solo.
+IIIe,s 56 culturas com práticas intensivas de controle de erosão combinadas com práticas intensivas de melhoramento do solo.
+IVs 50 culturas ocasionalmente, com práticas complexas de melhoramento do solo.
+IVe 47 culturas ocasionalmente, com práticas complexas de controle de erosão combinadas com práticas simples ou intensivas de melhoramento do solo;recomendável rotação de culturas com pastagens.
+IVe,s 44 culturas ocasionalmente,com práticas complexas de controle de erosão combinadas com práticas complexas de melhoramento do solo.
+Vw 39 culturas apenas eventualmente, mediante a instalação e manutenção de sistemas drenagem artificial e plantio de espécies e variedades adptadas a solos úmidos.
+VIe 32 desconselhável a utilização com culturas, mas compatível com a formação de pastagens, silvicultura e abrigo da vida silvestre.
+VIe,s 26 como a anterior, mas com maiores restrições, principalmente para a silvicultura, em virtude da pouca profundidade do solo.
+VIIe 23 imprópria para culturas,mas adaptáveis para pastagens,florestas e refúgios da vida silvestre,com sérias restrições devido ao alto risco de erosão.
+VIIe,s 17 compatíveis somente com pastagens,florestas e abrigo da vida silvestre, com sérias restrições pelo risco de erosão e solos rasos e pedregosos.
+VIII 13 compatíveis apenas para abrigo da vida silvestre, com severas restrições pelo risco de erosão e solos rasos e pedregosos.
+
+
+2) Tabela de Kosma
+Sub-Classe de Uso de Solo Escala de Valor (%) Descrição:
+
+I 100 Terras para culturas, sem problemas de conservação, fertilidade, exigência de adubação de manutenção, renda líquida de orizicultura.
+II 95 Terras de culturas, com pequenos problemas de conservação, fertilidade, exigência de práticas simples (nivelamento), renda líquida de orizicultura.
+III 75 Terras de culturas, com sérios problemas de conservação, fertilidade, exigência de práticas complexas (terraceamento), renda líquida de orizicultura.
+IV 55 Terras de culturas ocasionais (2 anos) e pastagens (3 anos), sem problemas de conservação, renda líquida de agricultura em 1 ano associada à pastagem em 4 anos.
+V 50 Terras só de pastagens, sem problemas de conservação, renda líquida de pecuária leiteira.
+VI 40 Terras só de pastagens, pequenos problemas de conservação, fertilidade, exigência de práticas simples, renda líquida de pecuária leiteira.
+VII 30 Terras de florestas, sérios problemas de conservação, fertili <<< TRUNCADO >>>";"Somente Lógico";""
+"RTA";"TIP_NTZ_AVLC_IMV";"Tipo de Natureza da Avaliação da Caracteristica do Imóvel Rural";"Armazena o Tipo da Natureza da Identificação da Avaliação da característica do Imovel Rural Avaliado.
+
+O Imovel pode ser avaliado pelas seguintes naturezas:
+1 - Avaliação Técnica
+2 - Negócio Realizado
+3 - Oferta de Venda
+4 - Oferta de Compra
+5 - Laudo de Opinião de Valor";"Lógico e Físico";""
+"RTA";"TIP_GRT_PREC";"Tipo de Operacao de Garantia de Preco";"Identifica os diversos tipos de operacao que representam uma garantia de preco para o produto agropecuario. Este tipo de operacao assegura ao produtor rural o recebimento de um preco  predeterminado para o seu produto.
+Ex: OV-BB (Contrato de Opcao de Venda-negociacao pelo BB) ; FV-BB(Contrato Futuro de Venda-negociacao pelo BB) ; etc.
+Entidade somente logica. Estah implementada no sistema MCO, atraves da DB2MCO.TIP_GRT_PREC.";"Somente Lógico";""
+"RTA";"TIP_PBCO_ALVO_AVS";"Tipo de Público Alvo do Alerta Agropecuário";"Entidade armazena os tipos possíveis de publicos alvos para informar um alerta agropecuário.
+Podendo ser:
+1 - Cliente
+2 - Não Cliente
+3 - Concorrente
+4 - Parceiro
+5 - Funcionário
+6 - Correspondente Bancário";"Lógico e Físico";""
+"RTA";"TIP_RSP_TCN";"Tipo de Responsável Técnico";"Define os tipos de usuários responsáveis pela elaboração ou despacho de sistemas de produção agropecuários do RTA.
+
+Compreende os domínios:
+
+1 - Assessor de Agronegócio (ATR)
+2 - Gerente de Setor do Grupamento ATNC";"Somente Lógico";""
+"RTA";"TIP_TRRN";"Tipo de Terreno";"Valores discretos:
+1. Alta fertilidade
+2. Media fertilidade
+3. Baixa fertilidade";"Somente Lógico";""
+"RTA";"TIP_TRB";"Tipo de Trabalho";"Tipo do Trabalho realizado na produção agropecuária
+Valores discretos:
+1. Terceiros
+2. Familiar;
+3. Mista";"Somente Lógico";""
+"RTA";"TIP_TCAO";"Tipo de Tracao";"Tipo de Tração
+1 - Animal
+2 - Mecanizada";"Somente Lógico";""
+"RTA";"TIP_TRNT";"Tipo de Transporte";"Define o tipo de Transporte utilizado no transporte do produto para o local de armazenagem, antes da comercialização.
+0 - Não Definido
+1 - Próprio
+2 - Terceiros";"Somente Lógico";""
+"RTA";"TIP_UTZO_SOLO";"Tipo de Uso do Solo";"Armazena  e identifica os tipos de Uso do solo por atividade agropecuária.
+Ex.: 
+1 - Agricultura - lavouras anuais
+2 - Agricultura - lavouras perenes
+3 - Pastagem Cultivadas
+4 - Pastagem Nativa
+5 - Silvicultura (florestas comerciais)
+6 - Silvicultura (mata nativa)
+7 - Áreas de preservação (RL, APP)
+8 - Lagos, lagoas
+9 - Benfeitorias e Construções";"Lógico e Físico";""
+"RTA";"TTL_UTZO_EPRD_SIS";"Total de Utilização do Empreendimento do Sistema de Produção Agropecuário";"Armazena os valores calculados do empreendimento de um sistema de produção agropecuário.
+Será feito uma atualização mensal desses dados para geração de relatórios.";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: , PROIBIR EXCLUSÃO DE DADOS: "
+"RTA";"TRNS_DADO_AMB_APVC";"Transferencia Dado Ambiente Aprovacao";"Transferencia de dados de uma determinada microrregiao para ambiente de homologacao";"Lógico e Físico";""
+"RTA";"UTZO_GER_OBJ_NEG";"UTILIZAÇÃO DO GEORREFERENCIAMENTO EM OBJETO DE NEGÓCIO DE CRÉDITO";"Entidade criada somente lógica, para representar as utilizações das referências geográficas em objetos de negócio de crédito por parte dos sistemas corporativos.
+
+Entidade implementada fisicamente no sistema SIG (ORASIG.UTZO_GER_OBJ_NEG_CRD).
+
+Ex. Uma geometria poderá ser utilizada em uma proposta ou operação de crédito do sistema COP ou sistema XER.
+
+O Número da Utilização da geometria será utilizada pelos sistemas legados para a sua vinculação à coordenada geográfica em questão no objeto de negócio de crédito.
+
+Cada vez que uma geometria for utilizada ela receberá um número de utilização.
+Quando uma geometria não for mais utilizada pelo sistema legado seu registro migrará para a tabela HST_GEM_PLNO.
+
+Uma mesma geometria poderá ser utilizado por mais de um sistema simultaneamente, desde que a regra de negócio permita.";"Somente Lógico";""
+"RTA";"UOR";"Unidade Organizacional";"Tabela proveniente do sistema UOR";"Somente Lógico";""
+"RTA";"UF";"Unidade da Federacao";"Unidade da Federação
+Proveniente do sistema ARG";"Somente Lógico";""
+"RTA";"UMD";"Unidade de Medida";"Esta tabela foi implementada fisicamente anteriormento pelo aplicativo MCO como TMCO424.";"Somente Lógico";""
+"RTA";"USU_ATR";"Usuario ATR";"Codigo Usuario ATR Responsavel por criar planilhas de abrangencia determinada.";"Somente Lógico";""
+"RTA";"USU_RSP";"Usuario Responsavel";"Chave do Usuario do sistema RTA responsavel por realizar determinada alteração nos dados do sistema";"Somente Lógico";""
+"RTA";"UTZO_GER_PTL_AVS";"Utilização do Georreferenciamento do Protocolo do Alerta Agropecuário";"Define a utilização da geometria do protocolo do alerta agropecuário para vínculo com a operação de crédito a qual se destina aquela alocação de espaço.";"Lógico e Físico";""
+"RTA";"VL_AGRD_SIS_AAL";"Valor Agregado Sistema de Produção Agropecuário Anual";"Sumarização do preço médio do sistema. Onde é armazenado o valor medio do produto principal e a soma do valor médio dos produtos secundários.";"Lógico e Físico";""
+"RTA";"VL_CST_RGAO";"Valor Custo Regiao";"Valor do Custo Agropecuario na Região da dependencia";"Lógico e Físico";""
+"RTA";"VL_FXA_DCRT";"Valor Faixa do Discreto";"Utilizada para definir os valores das faixas de  discretos existentes no RTA.
+
+Ex: Ganho de Peso
+ú 0,250 a 0,330 válidos para Bovinocultura de corte (recria e
+ú 0,331 a 0,410 recria/engorda.
+ú 0,411 a 0,490
+ú 0,491 a 0,570
+ú 0,571 a 0,650
+
+ú 0,300 a 0,380 válidos para Bovinocultura de corte (engorda)
+ú 0,381 a 0,460
+ú 0,461 a 0,540
+ú 0,541 a 0,620
+ú 0,621 a 0,700
+
+ú 0,800 a 0,950 válidos para Bovinocultura de corte (confinamento)
+ú 0,951 a 1,120
+ú 1,121 a 1,300
+ú 1,301 a 1,500";"Lógico e Físico";""
+"RTA";"VL_PRD_AGRP";"Valor Produto Agropecuario";"Valor comercial do produto em uma regiao em um determinado periodo.";"Lógico e Físico";""
+"RTA";"VL_PRD_AGRP_PND";"Valor Produto Agropecuario Pendente";"Produto Agropecuário cujos preços estão pendentes de liberação.";"Lógico e Físico";""
+"RTA";"VL_ABGC_ITEM_CPDD";"Valor da Abrangência do Item por Capacidade de Suporte";"Armazena o valor da abrangência do item para cada capacidade de Suporte, independente do Municício. Os valores serão calculados através de rotina batch.
+Tabela será deletada diariamente. Não havendo necessidade de tabelas históricos.
+
+A funcionalidade no DPR que representa essa informação é 'Manter informações de rebanho mínimo modal por região'.
+
+
+Ex.: Será calculado para uma determinada abrangência o valor da capacidade do solo, tipo extensivo e agricultura um valor, semi-intensivo e pecuária outro valor e etc.";"Lógico e Físico";""
+"RTA";"VL_ABGC_FXA_CTGR";"Valor da Abrangência por Faixa de Idade da Categoria";"Armazena o valor da abrangência para cada faixa de idade da categoria. Os valores serão calculados através de rotina batch.
+Tabela será deletada diariamente. Não havendo necessidade de tabelas históricos.
+
+A funcionalidade no DPR que representa essa informação é 'Manter informações de rebanho mínimo modal por região'.
+
+Ex:
+Será calculado para uma determinada abrangência o valor do bovino de 0 a 6 meses de idade, bovino de 1 a 2 anos e etc.";"Lógico e Físico";""
+"RTA";"VL_FXA_RSCO_TCN";"Valor da Faixa de Risco Tecnico";"tilizada para definir as faixas de Risco Tecnico existentes no RTA.
+Só poderá ter uma faixa de risco padrão para os mesmos codigo de informação da faixa e codigo tipo faixa.
+
+Exemplos:
+Tipo de Informação: 1 - Rentabilidade Ajustada (RA)
+Tipo de Faixa:            1 - Para indice de Variacao da Produtividade (IVP) <= 30%
+Faixas de  Risco Tecnico
+RA <= 5% E
+5 < RA <= 15% D
+15 < RA <= 30% C
+30 < RA <= 45% B
+RA > 45% A
+
+Tipo de Informação: 1 - Rentabilidade Ajustada (RA)
+Tipo de Faixa:            2  - Para 30% < indice de Variacao da Produtividade (IVP) <= 50%
+Faixas de  Risco Tecnico
+RA <= 15% E
+15 < RA <= 35% D
+35 < RA <= 50% C
+RA > 50% B
+
+Tipo de Informação: 1 - Rentabilidade Ajustada (RA)
+Tipo de Faixa:            3  - Para indice de Variacao da Produtividade (IVP) > 50%
+Risco E, qualquer que seja a rentabilidade ajustada.
+
+
+Tipo de Informação: 2 - Variacao de Produtividade  (VP)
+Tipo de Faixa:            4 - Não Definido
+Faixas de  Risco Tecnico
+VP <= 7,5 A
+7,5 < VP <= 15% B
+15 < VP <= 25% C
+25 < VP <= 35% D
+VP > 35% E";"Lógico e Físico";""
+"RTA";"VL_CEND_AVLC_IMV";"Valor do Centroide para avaliação do Imovel Rural";"Armazena Informações sobre o Valor atribuido a um Centroide em um ponto no centro geométrico de um quadrante, vinculando valor ao centroide. Cada quadrante será guardado no sistema pelas coordenadas do centroide (centro geométrico).
+
+É utilizada para a estimativa do valor de um atributo em locais não amostrados, a partir de pontos amostrados na mesma área ou região.
+
+Ex.: Um quadrante, existe um centroide onde já foram avaliados alguns imoveis, pega-se os imoveis mais proximos desse centroide calcula o valor do mesmo com uma formula especifica, para precificar um imovel não avaliado.";"Lógico e Físico";""
+"RTA";"VL_REF_DVLZ_BEM";"Valores de Referência de Depreciação de um Bem";"Modelo Referencial de Parâmetros para referência de depreciação física dos bens móveis com base nas informações do bem a ser valorado (método de Caires). Metodo de caires: Depreciação da máquina, equipamento ou instalação, ponderando pela sua idade, valor residual, vida útil e fatores de manutenção e trabalho.
+
+Tabela somente física onde será armazenados os valores de referência de depreciação de um bem. Não tem relevancia para o negocio, apenas para apoio ao processo. Tabela estática que representa o Metodo de Caires.
+
+Obs.: O modelo de caires de depreciação  
+
+( ( a - b ) * c ) + b = Valor Depreciado
+
+a = Valor do bem / benfeitoria 
+(Tabela de agrupamento por microrreg.)
+
+b = Valor residual do bem / benfeitoria = a * Percentual
+(Tabela de agrupamento por microrreg.)
+
+c = Idade do Bem / Vida Util -> usa-se um depara que é o conteúdo desta tabela somente física. 
+
+Ex.: Idade do bem / Vida Util = Codigo de Referência de Depreciação do Bem";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: s, PROIBIR EXCLUSÃO DE DADOS: s"
+"RTA";"VRC_PREC";"Variacao do Preco";"Variacao do Preco - Informa para cada item financiavel se a variacao de preco é BAIXA, MEDIA ou ALTA para determinada regiao.
+
+1 - Baixa
+2 - Media
+3 - Alta";"Somente Lógico";""
+"RTA";"VCLC_DCRT";"Vinculacao Discreto";"Vincula atributos com valores discretos a critérios do sistema RTA.
+Por exemplo, o atributo Tecnologia pode ter valores discretos diferentes conforme critérios do RTA:
+
+Valores para quando a Atividade for Pecuária, o Item for Bovinocultura e a destinação da exploração for Leite
+. Baixa
+ú Média/Baixa
+ú Média
+ú Média Alta
+ú Alta
+ú Ponta
+
+Valores para quando a Atividade for Pecuária, o Item for Caprinocultura e a destinação da exploração for Mista (Corte e Leite)
+ú Baixa        
+ú Média
+ú Média Alta
+ú Alta
+ú Ponta
+
+Valores para quando a Atividade for Agrícola, todos os itens, todas as destinações
+ú Baixa        
+ú Média
+ú Alta
+ú Ponta";"Lógico e Físico";""
+"RTA";"AREA_ABGC_REF_TCN";"Área de Abrangência de Referência Técnica Agropecuária";"A abrangência do referencial técnico agropecuário permite parametrizar o agrupamento de quais informações serão vinculadas  aos Sistemas de Produção Agropecuários impostados pelo Assessor de Agronegócio.
+
+Esta solução visa resolver a abrangência dos técnicos no BB que subsidiem ou validem as informações prestadas no registro do cadastro de produtores rurais e acolhimento e estudo de propostas de crédito rural destinadas à bovinocultura e bubalinocultura, por exemplo. Assim, implementar um modelo que permita o registro on-line de agorpecuários (safra e mercado), por coordenadas geográficas, de forma a mitigar impactos na PCLD, através de informações(alertas) que vão subsidiar as decisões estratégicas da rede(gestores).
+
+Ex: 
+1 - Grupamento Edafoclimático Mercado de Grãos
+2 - Grupamento Edafoclimático Sulcroalcooleiro
+3 - Grupamento Edafoclimático Mercado Leiteiro
+
+Entidade com histórico: HST_AREA_ABGC_REF";"Lógico e Físico";""
+"RTA";"REF_ARRD_MUN";"Referencia de Arrendamento do Municipio";"Armazena os valores de referencial de arrendamento por Município. Valores cadastrados pelos assessores de agronegócio, que serão utilizados para calcular o valor de um arrendamento de terra em determinado Município.";"Lógico e Físico";""
+"RTA";"RGR_REF_ARRD";"Regra da Referencia de Arrendamento";"Armazena os parâmetros (DIRAG) que irão permitir aos assessores de agronegócio, incluir os valores de referencial de arrendamento por Município.";"Lógico e Físico";""
+"RTA";"TIP_ABGC_REF_ARRD";"Tipo de Abrangência da Referencia do Arrendamento";"Refere-se ao tipo de abrangência do registro 
+
+Domínios:
+1 - Estadual
+2 - Microrregional
+3 - Municipal";"Somente Lógico";""
+"RTA";"TIP_OPR_CRD";"Tipo de Operação de Crédito";"Tipos que uma operação de crédito pode ser identificada.
+
+Domínios:
+1 - custeio sem prorrogação
+2 - custeio com prorrogação
+3 - investimento";"Somente Lógico";""
+"RTA";"TIP_UMD_ARRD";"Tipo de Unidade de Medida do Arrendamento";"Unidade de medida que será usada para o cálculo do valor pago pelo arrendamento de terras. 
+Unidade referente ao produto usado como forma de pagamento.
+
+
+Exemplos:
+SC 60 KG (sacas de 60 kg) - para diversos produtos > SOJA, MILHO, etc
+
+                            @ (arroba) - para produtos pecuarios - boi gordo, boi magro, etc
+                            
+% (porcentagem> parte da produção) -  produtos > SOJA, MILHO, etc
+
+AD.: O novo atributo será gerado pelo gestor DIRAG(Diretoria de Agro Negócios)";"Somente Lógico";""
+"RTA";"ABTR_ACPT_SFR";"Abertura de Acompanhamento de Safra";"Representa a abertura dos protocolos de acompanhamento de safras de produtos agropecuários que serão avaliados pelos Assessores Técnicos Rurais (ATR)  pelo BB a fim de apurar a situação do plantio o qual possui um investimento do BB.
+
+
+Exemplo:
+
+
+Ano da Safra = 2025 
+
+Sequencial: 1
+Microrregião: 1
+Município: 2
+Estado: 1 - Em edição pelo ATR; 
+Usuário: o próprio ART
+Data de inicio: 01/01/2025";"Lógico e Físico";""
+"RTA";"ACPT_SFR";"Acompanhamento de Safra";"Representa os registros periódicos realizados pelo Assessor Técnico Rural (ATR) durante o acompanhamento de safra de produto agropecuário. 
+
+Os registros são a cada visita detalhando o que foi observado no andamento da safra.";"Lógico e Físico";""
+"RTA";"FASE_ACPT_SFR";"Fase do Acompanhamento de Safra";"É a  evolução da fase do plantio avaliado pelo Assessor Técnico Rural (ATR) durante o acompanhamento da safra de produto agropecuário. 
+
+Onde o percentual que foi avaliado em determinada fase do acompanhamento será registrado.";"Lógico e Físico";""
+"RTA";"LCZC_ACPT_SFR";"Localização do Acompanhamento de Safra";"Determina o registro da localidade da área plantada e de produtividade avaliado pelo Assessor Técnico Rural (ATR) durante o acompanhamento da safra de produto agropecuário. 
+
+Os registros são realizados a cada visita, detalhando o que foi observado e o local.";"Lógico e Físico";""
+"RTA";"MICR_PRD_SFR";"Microrregião do Produto Agropecuário de Safra";"Representa a divisão do território brasileiro em microrregiões as quais representam uma divisão que agrupa municípios, caracterizada por especificidades, e definida pelo BB para representar as áreas de atendimento de produtos agropecuários.
+
+Refere-se a  microrregiões e seus respectivos produtos agropecuários";"Lógico e Físico";""
+"RTA";"MUN_MICR_GEO";"Municípios da Microrregião Geográfica";"AD: Tabela existia no ambiente de produção, porém não estava presente no modelo. Foi criada com o objetivo de compatibilização com o ambiente de produção. ??Objetivo: O time ágil irá prover um ambiente de homologação mais representativo, com maior integridade e e praticidade para que os usuários tenham confiança ao homologar uma solução antes de ir para a produção, mitigando riscos, economizando tempo e reduzindo custos operacionais.
+
+Origem: DB2ANC.MUNC_MICR_GEO";"Somente Lógico";""
+"RTA";"PRV_REF_PRD_SFR";"Previsão de Referência de Produto Agropecuário de Safra";"Representa uma previsão inicial de área plantada e produtividade da safra em um determinada região e município a fim de estimarmos um retorno sobre os investimentos do BB.
+
+
+Exemplo:
+
+
+Ano da Safra = 2025 
+
+Sequencial de Dados de Referência: 1
+Produto = Soja
+Microrregião: 1
+Município: 2
+Área Plantada: 1000 ha
+Rendimento: 200 kl";"Lógico e Físico";""
+"RTA";"REF_PRD_SFR";"Referência de Produto Agropecuário de Safra";"São as informações de dados referência de safras disponibilizado pelo IBGE e que serão utilizados para acompanhar as safras nas microrregiões brasileiras. 
+
+Um produto, por exemplo Soja, tem uma safra que normalmente dura 'X' meses, durante o período de estudo das safras brasileiras o BB pode receber atualizações do IBGE sobre as referencias do plantio. 
+
+O IBGE pode durante o ano atualizar esse dados e a DIRAG faz a captação dos dados e internaliza.
+ 
+
+
+Ex:
+
+
+Ano da Safra = 2025 
+
+Sequencial de Dados de Referência: 1
+Produto = Soja
+Data de inicio de vigência: 01/01/2025 
+Data fim de vigência: 31/01/2025
+
+
+Ano da Safra = 2025 
+
+Sequencial de Dados de Referência: 2
+Produto = Soja
+Data de inicio de vigência: 01/02/2025 
+Data fim de vigência: NULL
+
+Com essas informações o BB poderá ter uma previsão inicial sobre as safras que serão acompanhadas pela DIRAG (Diretoria de Agronegócios).";"Lógico e Físico";""
+"RTA";"RGR_FASE_PRD_SFR";"Regra de Fase do Produto Agropecuário de Safra";"São as regras de cada fase que um produto agropecuário deve ter a avaliação do Assessor Técnico Rural (ATR) durante as visitas aos empreendimentos. 
+
+Cada produto pode ter suas próprias fases que estão representados através do grupo descreto.
+ 
+
+
+Ex:
+
+Produto   Sistema    Código Controle  Grupo Discreto
+
+Soja         RTA           TIPMT                  PLANTADOR
+
+Soja         RTA           TIPMT                  CULTIVADOR SIMPLES
+
+
+ 
+TIPMT:  é processo de controle das plantações.
+ 
+
+
+Com base nos processos de tratamento de dados do RTA é possível mapear dos grupos discretos (fases) que deverá ser seguido durante a safra.";"Lógico e Físico";""
+"RTA";"RGR_PRD_SFR";"Regra de Produto Agropecuário de Safra";"Representa as regras (parâmetros) definidos pela DIRAG (Diretoria de Ageronegócios) sobre os produtos agropecuários que receberão incentivos e financiamentos do BB. 
+Representa as características das safras que são de interesse do BB em ser avaliada por um ATR (Assessor Técnico Rural).
+
+Ex:
+Soja Transgênico - Plantio
+Soja em Grãos - Colheita";"Lógico e Físico";""
+"RTA";"TIP_EST_ABTR_ACPT";"Tipo de Estado de Abertura de Acompanhamento de Safra";"Representa os estados (situação) dos protocolos de acompanhamento de safras de produtos agropecuários que serão avaliados pelos Assessores Técnicos Rurais pelo BB.
+
+Ex:
+1 - Em edição pelo ATR; 
+2 - Encerrado";"Somente Lógico";""
+"RTA";"TIP_EST_ACPT_SFR";"Tipo de Estado do Acompanhamento de Safra";"Representa o estado (situação) o qual o registro do acompanhamento do Asessor Técnico Rural (ATR) está avaliando
+
+1: salvo pelo ATR; 
+2: concluído";"Somente Lógico";""
+"RTA";"TIP_PRDC_AGRP";"Tipo de Produção Agropecuaria";"Representa os tipos de produção agropecuária que tem um contrato de operações no BB e que receberão incentivos e financiamentos durante a safra
+
+A agropecuária representa as diversas atividades que são de interesse do BB de acordo com a especificação da DIRAG em fornecer subsídios desde o cultivo de cereais, frutas e hortaliças até a criação de peixes, gado, aves, suínos e outros animais
+
+Ex:
+1 - Pecuária 
+2 - Agrícola";"Somente Lógico";""
+"RTA";"AGPT_BEM_RLCD_CTL";"Agrupamento de Bem Móvel Rural Relacionado ao Controle de Operação";"Agrupamento de Bens Móveis Rurais com caracteristicas semelhantes, relacionado ao Controle de operações que esta presente no MCO. Oobjetivo dessa tabela é funcionar como um depara dos códigos de empreendimentos financiados gerados pelo MCO e os códigos de agrupamento de bem movel rurarl gerado pelo RTA para que o sistema de contratação de propostas de investimento possa buscar os valores referenciais destes bens e semoventes.
+
+Atualmente, o RTA (Referencial Técnico Agropecuário) possui informações próprias para bens rurais. O MCO (Mestre Controle de Operações) também possui tabelas com informações para bens rurais. O objetivo desta tabela é realizar uma associação entre as informações existentes de bens rurais do RTA e as informações de bens rurais existentes do MCO.
+
+por exemplo, no RTA o bem móvel é retornado pelo MCO como  código de benfeitoria; Instalação para bovinocultura é curral no MCO";"Lógico e Físico";""
