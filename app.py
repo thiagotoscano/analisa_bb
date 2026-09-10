@@ -923,6 +923,52 @@ def _painel_ligacoes(servidor: str) -> None:
     r.ligacoes = novas
 
 
+def _chaves_de_filtro(r: rascunho.Rascunho) -> list[str]:
+    """
+    Identidade estavel de cada linha de filtro.
+
+    As chaves dos campos do Streamlit sao o que guarda o que foi digitado.
+    Se fossem a posicao na lista - nf_col_0, nf_col_1 - remover o filtro do
+    meio faria o de baixo subir uma posicao e HERDAR o preenchimento do que
+    acabou de sair: coluna, operador e valor do removido apareceriam no que
+    ficou. Com uma chave propria por linha, remover uma nao mexe nas outras.
+
+    A lista de chaves manda, e nunca e cortada pelo numero de filtros: uma
+    linha recem acrescentada ainda nao produziu filtro, e cortar por
+    tamanho a apagaria no rerun seguinte - o botao de acrescentar pareceria
+    nao funcionar.
+    """
+    st.session_state.setdefault("filtro_chaves", [])
+    st.session_state.setdefault("filtro_por_chave", {})
+
+    chaves = st.session_state.filtro_chaves
+    guardados = st.session_state.filtro_por_chave
+
+    while len(chaves) < len(r.filtros):
+        st.session_state.filtro_seq = st.session_state.get("filtro_seq", 0) + 1
+        chaves.append(f"f{st.session_state.filtro_seq}")
+
+    # Rascunho recem carregado - modelo reaberto - chega com filtros e sem
+    # chaves. E o unico momento em que a posicao vale como vinculo, porque
+    # a ordem e a do YAML e ainda nao houve edicao nenhuma.
+    for posicao, chave in enumerate(chaves):
+        if chave not in guardados and posicao < len(r.filtros):
+            guardados[chave] = r.filtros[posicao]
+
+    return chaves
+
+
+def _esquecer_filtro(chave: str) -> None:
+    """Apaga a linha e os campos dela, para a chave nao ser reencontrada."""
+    for k in [k for k in st.session_state if k.startswith("nf_") and k.endswith(f"_{chave}")]:
+        del st.session_state[k]
+
+    st.session_state.filtro_chaves = [
+        c for c in st.session_state.get("filtro_chaves", []) if c != chave
+    ]
+    st.session_state.get("filtro_por_chave", {}).pop(chave, None)
+
+
 def _painel_filtros(servidor: str) -> None:
     """
     Os filtros, cada um fixo ou promovido a parametro.
@@ -937,21 +983,38 @@ def _painel_filtros(servidor: str) -> None:
 
     st.markdown("##### Filtros")
 
-    quantos = st.number_input("Quantos filtros", 0, 10, len(r.filtros), key="qtd_filtros")
+    chaves = _chaves_de_filtro(r)
+    guardados = st.session_state.filtro_por_chave
     aliases = list(r.fontes)
-    filtros: list[Filtro] = []
 
-    for i in range(int(quantos)):
-        anterior = r.filtros[i] if i < len(r.filtros) else None
+    # (chave, filtro) em vez de duas listas soltas: e o que garante que a
+    # identidade da linha e o filtro que ela produziu nao se separem. O
+    # filtro pode ser None - a linha existe na tela e ainda nao produziu
+    # condicao nenhuma - e some da consulta sem sumir da tela.
+    montados: list[tuple[str, Filtro | None]] = []
+
+    for i, chave in enumerate(list(chaves)):
+        anterior = guardados.get(chave)
 
         with st.container(border=True):
+            cabecalho, remover = st.columns([5, 1])
+            cabecalho.caption(f"**Filtro {i + 1}**")
+
+            if remover.button("Remover", key=f"nf_rm_{chave}", use_container_width=True):
+                _esquecer_filtro(chave)
+                r.filtros = [
+                    f for c, f in guardados.items()
+                    if c in st.session_state.filtro_chaves
+                ]
+                st.rerun()
+
             c1, c2, c3 = st.columns([2, 2, 3])
 
             alias = c1.selectbox(
                 "Tabela",
                 aliases,
                 index=aliases.index(anterior.alias) if anterior and anterior.alias in aliases else 0,
-                key=f"nf_alias_{i}",
+                key=f"nf_alias_{chave}",
                 format_func=lambda a: f"{a} · {r.fontes[a].tabela}",
             )
 
@@ -960,6 +1023,11 @@ def _painel_filtros(servidor: str) -> None:
 
             if colunas is None:
                 c2.caption(":grey[colunas não lidas]")
+
+                # A linha continua existindo; so nao da para edita-la ate a
+                # tabela ser lida. Guardar a chave mesmo sem filtro e o que
+                # impede a linha de sumir da tela sem ninguem ter pedido.
+                montados.append((chave, anterior))
                 continue
 
             nomes = [str(c) for c in colunas["name"]]
@@ -972,7 +1040,7 @@ def _painel_filtros(servidor: str) -> None:
                 "Coluna",
                 nomes,
                 index=nomes.index(anterior.coluna) if anterior and anterior.coluna in nomes else 0,
-                key=f"nf_col_{i}",
+                key=f"nf_col_{chave}",
             )
 
             tipo = tipos.get(coluna, "texto")
@@ -983,7 +1051,7 @@ def _painel_filtros(servidor: str) -> None:
                 "Condição",
                 opcoes,
                 index=opcoes.index(anterior.operador) if anterior and anterior.operador in opcoes else 0,
-                key=f"nf_op_{i}",
+                key=f"nf_op_{chave}",
             )
 
             bruto = operadores_para(tipo)[operador]
@@ -991,7 +1059,7 @@ def _painel_filtros(servidor: str) -> None:
             ajustavel = st.checkbox(
                 "Ajustável na execução",
                 value=bool(anterior.parametro) if anterior else False,
-                key=f"nf_par_{i}",
+                key=f"nf_par_{chave}",
                 help=(
                     "O valor sai do código e passa a ser pedido no formulário, "
                     "cada vez que alguém executar o modelo."
@@ -1008,7 +1076,7 @@ def _painel_filtros(servidor: str) -> None:
                 parametro = st.text_input(
                     "Nome do parâmetro",
                     value=sugestao,
-                    key=f"nf_nome_{i}",
+                    key=f"nf_nome_{chave}",
                     help="Vira o rótulo do campo no formulário de execução.",
                 )
             elif bruto not in ("is null", "is not null"):
@@ -1016,34 +1084,41 @@ def _painel_filtros(servidor: str) -> None:
 
                 if tipo == "data":
                     padrao = anterior.valor if anterior and isinstance(anterior.valor, date) else date.today()
-                    valor = v1.date_input("Valor", value=padrao, key=f"nf_v_{i}")
+                    valor = v1.date_input("Valor", value=padrao, key=f"nf_v_{chave}")
                     if bruto == "between":
-                        final = v2.date_input("Até", value=padrao, key=f"nf_f_{i}")
+                        final = v2.date_input("Até", value=padrao, key=f"nf_f_{chave}")
                 elif bruto == "in":
                     valor = v1.text_area(
                         "Valores (um por linha)",
                         value=str(anterior.valor or "") if anterior else "",
-                        key=f"nf_v_{i}",
+                        key=f"nf_v_{chave}",
                         height=80,
                     )
                 else:
                     valor = v1.text_input(
                         "Valor",
                         value=str(anterior.valor or "") if anterior else "",
-                        key=f"nf_v_{i}",
+                        key=f"nf_v_{chave}",
                     )
                     if bruto == "between":
                         final = v2.text_input(
                             "Até",
                             value=str(anterior.valor_final or "") if anterior else "",
-                            key=f"nf_f_{i}",
+                            key=f"nf_f_{chave}",
                         )
 
-            filtros.append(
-                Filtro(coluna, tipo, operador, valor, final, alias=alias, parametro=parametro)
+            montados.append(
+                (chave, Filtro(coluna, tipo, operador, valor, final, alias=alias, parametro=parametro))
             )
 
-    r.filtros = filtros
+    st.session_state.filtro_chaves = [c for c, _ in montados]
+    st.session_state.filtro_por_chave = {c: f for c, f in montados if f is not None}
+    r.filtros = [f for _, f in montados if f is not None]
+
+    if st.button("Adicionar filtro", use_container_width=True, key="nf_add"):
+        st.session_state.filtro_seq = st.session_state.get("filtro_seq", 0) + 1
+        st.session_state.filtro_chaves.append(f"f{st.session_state.filtro_seq}")
+        st.rerun()
 
 
 def _amostra(sas, r: rascunho.Rascunho) -> None:
@@ -1205,7 +1280,8 @@ def _painel_existentes() -> None:
                     del st.session_state[chave]
 
                 st.session_state.rascunho = reaberto
-                st.session_state.qtd_filtros = len(reaberto.filtros)
+                st.session_state.filtro_chaves = []
+                st.session_state.filtro_por_chave = {}
                 st.session_state.novo_id = modelo.id
                 st.session_state.novo_nome = modelo.nome
                 st.session_state.nova_desc = modelo.descricao
