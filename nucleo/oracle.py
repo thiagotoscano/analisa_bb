@@ -171,6 +171,38 @@ def _texto(valor) -> str:
     return "" if pd.isna(valor) else str(valor).strip()
 
 
+# Valores que voltam do cache no lugar de True. O cache grava tudo como
+# texto - cache.gravar faz astype(str) - entao um booleano volta como a
+# palavra "False", que em Python e verdadeira. Sem esta normalizacao, uma
+# coluna que o SAS nao traz passa a parecer que traz, e o aviso some.
+VERDADEIROS = {"true", "1", "sim", "verdadeiro"}
+
+
+def como_bool(serie: pd.Series) -> pd.Series:
+    """Coluna booleana, venha ela do pandas ou de texto do cache."""
+    if serie.dtype == bool:
+        return serie
+
+    return serie.astype(str).str.strip().str.lower().isin(VERDADEIROS)
+
+
+def _restaurar(dados: pd.DataFrame) -> pd.DataFrame:
+    """Devolve ao quadro os tipos que a ida ao cache achatou em texto."""
+    if dados.empty:
+        return dados
+
+    recuperado = dados.copy()
+
+    for coluna in ("no_sas", "nulo"):
+        if coluna in recuperado.columns:
+            recuperado[coluna] = como_bool(recuperado[coluna])
+
+    if "ordem" in recuperado.columns:
+        recuperado["ordem"] = pd.to_numeric(recuperado["ordem"], errors="coerce")
+
+    return recuperado
+
+
 def descrever_tipo(linha) -> str:
     """
     O tipo como o DBeaver mostra: NUMBER(18,0), VARCHAR2(60), DATE.
@@ -242,7 +274,7 @@ def listar_colunas(
         guardado = cache.ler(servidor, "colunas_oracle", chave)
 
         if guardado is not None:
-            return guardado.dados
+            return _restaurar(guardado.dados)
 
     _submeter(sas, sql_colunas(libref, tabela, schema))
     bruto = sas.sasdata2dataframe(table="analisa_ora_col", libref="WORK")
@@ -310,8 +342,14 @@ def listar_tabelas(
 
 
 def ocultas(colunas: pd.DataFrame) -> pd.DataFrame:
-    """As colunas que o SAS nao traz pela LIBNAME."""
-    if colunas.empty:
+    """
+    As colunas que o SAS nao traz pela LIBNAME.
+
+    Normaliza antes de negar: o quadro pode ter vindo do cache, onde o
+    booleano virou texto - e negar texto com ~ levanta TypeError, que foi
+    o que aconteceu no primeiro uso real.
+    """
+    if colunas.empty or "no_sas" not in colunas.columns:
         return colunas
 
-    return colunas[~colunas["no_sas"]]
+    return colunas[~como_bool(colunas["no_sas"])]

@@ -227,3 +227,38 @@ def test_catalogo_do_oracle_nao_disputa_chave_com_o_do_sas(cache_limpo):
     do_sas = cache.ler(SERVIDOR, "colunas", "ORASIG.CAR_ORG_EXNO")
 
     assert list(do_sas.dados["name"]) == ["X"]
+
+
+# ============================================================
+# A VOLTA PELO CACHE
+# ============================================================
+
+def test_marcacao_sobrevive_a_ida_e_volta_pelo_cache(cache_limpo):
+    """
+    O cache grava tudo como texto, e o booleano volta como a palavra
+    "False" - que em Python e verdadeira. Sem normalizar na leitura, uma
+    coluna que o SAS nao traz passaria a parecer que traz, e o aviso
+    sumiria justamente na segunda visita a tabela.
+    """
+    ora.listar_colunas(_SasFalso(), "ORASIG", "CAR_ORG_EXNO", servidor=SERVIDOR)
+    doCache = ora.listar_colunas(_SasFalso(), "ORASIG", "CAR_ORG_EXNO", servidor=SERVIDOR)
+
+    assert doCache["no_sas"].dtype == bool
+    assert list(ora.ocultas(doCache)["name"]) == ["OG_CAR"]
+
+
+def test_ocultas_aceita_quadro_com_booleano_em_texto():
+    """
+    O erro do primeiro uso real: ~ sobre texto levanta TypeError e derruba
+    a aba inteira, em vez de mostrar a tabela.
+    """
+    texto = pd.DataFrame(
+        {"name": ["A", "OG_CAR"], "no_sas": ["True", "False"]}
+    )
+
+    assert list(ora.ocultas(texto)["name"]) == ["OG_CAR"]
+
+
+def test_ocultas_nao_quebra_com_quadro_sem_a_coluna():
+    """Cache de uma versao anterior nao pode derrubar a tela."""
+    ora.ocultas(pd.DataFrame({"name": ["A"]}))

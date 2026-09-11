@@ -107,7 +107,19 @@ def ler(servidor: str, tipo: str, chave: str) -> Entrada | None:
 
 
 def gravar(servidor: str, tipo: str, chave: str, dados: pd.DataFrame) -> None:
-    """Guarda um recorte do catalogo com a data de agora."""
+    """
+    Guarda um recorte do catalogo com a data de agora.
+
+    ATENCAO AO TIPO: tudo vira TEXTO aqui (astype(str)), e volta como texto
+    na leitura. E o que mantem o JSON simples e o cache legivel a olho nu,
+    mas significa que o quadro que sai de ler() NAO tem os tipos do quadro
+    que entrou.
+
+    A pegadinha e o booleano: False vira a string "False", que em Python e
+    verdadeira. Quem guarda coluna booleana precisa normalizar na leitura -
+    ver oracle._restaurar, escrito depois de um ~ sobre texto derrubar a
+    aba de dados inteira.
+    """
     caminho = _arquivo(servidor, tipo, chave)
     caminho.parent.mkdir(parents=True, exist_ok=True)
 
