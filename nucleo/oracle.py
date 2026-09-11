@@ -341,6 +341,183 @@ def listar_tabelas(
     return dados
 
 
+# ============================================================
+# CONSULTA POR PASS-THROUGH
+# ============================================================
+
+# Operadores oferecidos na tela, e o que cada um vira no SQL do Oracle.
+# E um conjunto menor que o dos filtros do SAS de proposito: cada um aqui
+# precisa de uma conversao de valor conferida, e operador sem uso nao
+# paga o risco de existir.
+OPERADORES = {
+    "igual a": "=",
+    "diferente de": "<>",
+    "contem": "like",
+    "comeca com": "like inicio",
+    "esta na lista": "in",
+    "maior ou igual a": ">=",
+    "menor ou igual a": "<=",
+    "esta vazio": "is null",
+    "nao esta vazio": "is not null",
+}
+
+SEM_VALOR = {"is null", "is not null"}
+
+
+def literal(valor, tipo: str) -> str:
+    """
+    Valor convertido para literal do Oracle.
+
+    Mesma regra do resto da plataforma: converter pelo tipo declarado, e
+    nunca concatenar texto cru. Aspa simples dentro de texto e dobrada,
+    que e o escape do Oracle - e a unica forma de um apostrofo em nome
+    proprio nao virar erro de sintaxe, ou coisa pior.
+    """
+    if tipo == "numero":
+        try:
+            return repr(float(str(valor).strip().replace(",", ".")))
+        except (TypeError, ValueError) as erro:
+            raise ConsultaOracleInvalida(f"{valor!r} nao e um numero") from erro
+
+    if tipo == "data":
+        texto = str(valor)[:10]
+
+        if not re.match(r"^\d{4}-\d{2}-\d{2}$", texto):
+            raise ConsultaOracleInvalida(f"data invalida: {valor!r}")
+
+        return f"TO_DATE('{texto}', 'YYYY-MM-DD')"
+
+    return "'" + str(valor).replace("'", "''") + "'"
+
+
+def condicao(coluna: str, operador: str, valor, tipo: str = "texto") -> str:
+    """Uma clausula WHERE do Oracle, com o valor ja convertido."""
+    nome = validar(coluna, "coluna")
+    bruto = OPERADORES.get(operador)
+
+    if bruto is None:
+        raise ConsultaOracleInvalida(f"operador desconhecido: {operador!r}")
+
+    if bruto in SEM_VALOR:
+        return f"{nome} {bruto}"
+
+    if bruto == "in":
+        itens = valor if isinstance(valor, (list, tuple, set)) else str(valor or "").replace("\n", ",").split(",")
+        limpos = [i for i in (str(x).strip() for x in itens) if i]
+
+        if not limpos:
+            raise ConsultaOracleInvalida(f"lista vazia em {nome}")
+
+        return f"{nome} in ({', '.join(literal(i, tipo) for i in limpos)})"
+
+    if bruto == "like":
+        return f"{nome} like {literal('%' + str(valor) + '%', 'texto')}"
+
+    if bruto == "like inicio":
+        return f"{nome} like {literal(str(valor) + '%', 'texto')}"
+
+    return f"{nome} {bruto} {literal(valor, tipo)}"
+
+
+def _selecionadas(colunas: pd.DataFrame, escolhidas: list[str]) -> list[str]:
+    """
+    A lista do SELECT, ja com as conversoes no lugar.
+
+    Coluna que o SAS nao traz entra pela expressao de conversao - a
+    geometria vira WKT aqui dentro do Oracle, antes de atravessar. Sem
+    conversao conhecida, ela fica de fora: manda-la crua faria o SAS
+    recusar o resultado inteiro, derrubando tambem as colunas que
+    funcionariam.
+    """
+    partes: list[str] = []
+
+    for nome in escolhidas:
+        linha = colunas[colunas["name"].astype(str).str.upper() == nome.upper()]
+
+        if linha.empty:
+            partes.append(validar(nome, "coluna"))
+            continue
+
+        primeira = linha.iloc[0]
+
+        if como_bool(linha["no_sas"]).iloc[0]:
+            partes.append(validar(str(primeira["name"]), "coluna"))
+        elif _texto(primeira["conversao"]):
+            partes.append(_texto(primeira["conversao"]))
+
+    return partes
+
+
+def montar_consulta(
+    libref: str,
+    tabela: str,
+    colunas: pd.DataFrame,
+    escolhidas: list[str],
+    schema: str = "",
+    condicoes: list[str] | None = None,
+    limite: int | None = 100,
+    destino: str = "resultado_oracle",
+) -> str:
+    """
+    O pass-through que traz os dados, geometria inclusive.
+
+    ROWNUM e o limite do lado do Oracle, e nao outobs do lado do SAS: o
+    objetivo aqui e o banco parar de produzir, nao o SAS parar de gravar
+    depois de ja ter recebido tudo.
+    """
+    lib = validar(libref, "libref")
+    mem = validar(tabela, "tabela")
+    dono = validar(schema or libref, "schema")
+    alvo = validar(destino, "destino")
+
+    partes = _selecionadas(colunas, escolhidas)
+
+    if not partes:
+        raise ConsultaOracleInvalida("nenhuma coluna selecionada")
+
+    filtros = list(condicoes or [])
+
+    if limite is not None:
+        filtros.append(f"ROWNUM <= {int(limite)}")
+
+    onde = "\n         where " + "\n           and ".join(filtros) if filtros else ""
+
+    return f"""
+proc sql;
+    connect using {lib};
+
+    create table work.{alvo} as
+    select * from connection to {lib} (
+        select
+            {(',' + chr(10) + '            ').join(partes)}
+          from {dono}.{mem}{onde}
+    );
+
+    disconnect from {lib};
+quit;
+"""
+
+
+def consultar(
+    sas,
+    libref: str,
+    tabela: str,
+    colunas: pd.DataFrame,
+    escolhidas: list[str],
+    schema: str = "",
+    condicoes: list[str] | None = None,
+    limite: int | None = 100,
+):
+    """Roda o pass-through e devolve (dados, sql)."""
+    sql = montar_consulta(
+        libref, tabela, colunas, escolhidas, schema, condicoes, limite
+    )
+
+    _submeter(sas, sql)
+
+    return sas.sasdata2dataframe(table="resultado_oracle", libref="WORK"), sql
+
+
 def ocultas(colunas: pd.DataFrame) -> pd.DataFrame:
     """
     As colunas que o SAS nao traz pela LIBNAME.

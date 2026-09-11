@@ -635,6 +635,140 @@ def _colunas_no_oracle(sas, servidor: str, libref: str, tabela: str, do_sas) -> 
             )
 
 
+def _consulta_oracle(sas, servidor: str, libref: str, tabela: str) -> None:
+    """
+    Consulta por pass-through, para ver o que a LIBNAME não traz.
+
+    O SQL roda dentro do Oracle, que converte a geometria para WKT antes
+    de entregar ao SAS. É o mesmo caminho do modelo `consulta_car`, e a
+    única forma de ver essas colunas sem sair do app.
+    """
+    if _engine_da(libref) != "oracle":
+        return
+
+    guardado = cache.ler(servidor, "colunas_oracle", f"{libref}.{tabela}") if servidor else None
+
+    if guardado is None:
+        st.info(
+            "Esta é uma tabela Oracle. Leia o catálogo do Oracle na aba "
+            "**Colunas** para consultar por pass-through — é o que permite "
+            "trazer geometria e outros tipos que a LIBNAME não carrega."
+        )
+        return
+
+    catalogo_ora = guardado.dados
+    faltando = oracle.ocultas(catalogo_ora)
+
+    st.caption("**Consulta por pass-through (roda dentro do Oracle)**")
+
+    if not faltando.empty:
+        st.caption(
+            ":grey[Só por aqui aparecem: " + ", ".join(faltando["name"]) + ". "
+            "A geometria vem convertida para WKT.]"
+        )
+
+    todas = [str(n) for n in catalogo_ora["name"]]
+    # As que a LIBNAME nao traz vem marcadas ja na escolha - sao o motivo
+    # de esta consulta existir, entao entram pre-selecionadas
+    padrao = [str(n) for n in faltando["name"]][:1] + [
+        str(n) for n in catalogo_ora[oracle.como_bool(catalogo_ora["no_sas"])]["name"]
+    ][:5]
+
+    escolhidas = st.multiselect(
+        "Colunas",
+        todas,
+        default=padrao,
+        key=f"ora_cons_cols_{libref}_{tabela}",
+        format_func=lambda n: (
+            f"{n} ⚑" if n in set(faltando["name"].astype(str)) else n
+        ),
+        help="As marcadas com ⚑ não chegam pela LIBNAME.",
+    )
+
+    f1, f2, f3 = st.columns([2, 2, 3])
+
+    coluna_f = f1.selectbox(
+        "Filtrar por", ["(sem filtro)"] + todas, key=f"ora_cons_fc_{libref}_{tabela}"
+    )
+
+    condicoes: list[str] = []
+
+    if coluna_f != "(sem filtro)":
+        operador = f2.selectbox(
+            "Condição", list(oracle.OPERADORES), key=f"ora_cons_fo_{libref}_{tabela}"
+        )
+
+        tipo_ora = str(
+            catalogo_ora[catalogo_ora["name"].astype(str) == coluna_f].iloc[0]["tipo"]
+        ).upper()
+        tipo = (
+            "numero" if tipo_ora.startswith(("NUMBER", "FLOAT"))
+            else "data" if tipo_ora.startswith(("DATE", "TIMESTAMP"))
+            else "texto"
+        )
+
+        valor = None
+
+        if oracle.OPERADORES[operador] not in oracle.SEM_VALOR:
+            valor = f3.text_input(
+                "Valor",
+                key=f"ora_cons_fv_{libref}_{tabela}",
+                help="Datas em AAAA-MM-DD. Lista separada por vírgula.",
+            )
+
+        if valor or oracle.OPERADORES[operador] in oracle.SEM_VALOR:
+            try:
+                condicoes.append(oracle.condicao(coluna_f, operador, valor, tipo))
+            except oracle.ConsultaOracleInvalida as erro:
+                st.error(str(erro))
+                condicoes = []
+
+    c1, c2, c3 = st.columns([2, 1, 2])
+
+    tudo = c2.toggle("Tudo", key=f"ora_cons_tudo_{libref}_{tabela}")
+    linhas = c1.number_input(
+        "Linhas", 1, 1_000_000, 100, 100,
+        key=f"ora_cons_n_{libref}_{tabela}",
+        disabled=tudo,
+        label_visibility="collapsed",
+    )
+
+    if not c3.button("Consultar no Oracle", key=f"ora_cons_go_{libref}_{tabela}",
+                     use_container_width=True, disabled=not escolhidas):
+        return
+
+    comeco = time.monotonic()
+
+    with st.spinner("Consultando o Oracle..."):
+        try:
+            dados, sql = oracle.consultar(
+                sas, libref, tabela, catalogo_ora, escolhidas,
+                condicoes=condicoes, limite=None if tudo else int(linhas),
+            )
+        except Exception as erro:
+            st.error(f"{type(erro).__name__}: {erro}  ·  {_decorrido(comeco)}")
+            return
+
+    tempo = _decorrido(comeco)
+
+    with st.expander("SQL executado"):
+        st.code(sql, language="sql")
+
+    if dados.empty:
+        st.warning(f"Consulta concluída em {tempo}, sem nenhuma linha.")
+        return
+
+    st.success(f"{len(dados)} linhas, {len(dados.columns)} colunas · {tempo}.")
+    st.dataframe(dados, use_container_width=True, hide_index=True, height=320)
+    st.download_button(
+        "Baixar CSV",
+        dados.to_csv(index=False).encode("utf-8-sig"),
+        file_name=f"{libref}_{tabela}_oracle.csv",
+        mime="text/csv",
+        key=f"ora_cons_dl_{libref}_{tabela}",
+    )
+
+
 def _tabelas_no_oracle(sas, servidor: str, libref: str) -> None:
     """
     As tabelas do schema, do catálogo do Oracle.
@@ -793,6 +927,9 @@ def _detalhe(sas, servidor: str, libref: str, tabela: str) -> None:
                     )
                 except Exception as erro:
                     st.error(f"{type(erro).__name__}: {erro}")
+
+        st.divider()
+        _consulta_oracle(sas, servidor, libref, tabela)
 
 
 with aba_dados:

@@ -262,3 +262,118 @@ def test_ocultas_aceita_quadro_com_booleano_em_texto():
 def test_ocultas_nao_quebra_com_quadro_sem_a_coluna():
     """Cache de uma versao anterior nao pode derrubar a tela."""
     ora.ocultas(pd.DataFrame({"name": ["A"]}))
+
+
+# ============================================================
+# CONSULTA POR PASS-THROUGH
+# ============================================================
+
+@pytest.fixture
+def catalogo(cache_limpo):
+    return ora.listar_colunas(_SasFalso(), "ORASIG", "CAR_ORG_EXNO")
+
+
+def test_geometria_sai_convertida_no_select(catalogo):
+    """
+    O ponto da funcionalidade: a geometria vira WKT dentro do Oracle,
+    antes de atravessar. Pedir OG_CAR cru faria o SAS recusar o resultado
+    inteiro - e derrubaria junto as colunas que funcionariam.
+    """
+    sql = ora.montar_consulta("ORASIG", "CAR_ORG_EXNO", catalogo, ["CD_CAR", "OG_CAR"])
+
+    assert "SDO_UTIL.TO_WKTGEOMETRY(OG_CAR)" in sql
+    assert "CD_CAR" in sql
+
+
+def test_coluna_comum_vai_pelo_nome(catalogo):
+    sql = ora.montar_consulta("ORASIG", "CAR_ORG_EXNO", catalogo, ["CD_CAR"])
+
+    assert "TO_WKTGEOMETRY" not in sql
+
+
+def test_sem_coluna_escolhida_e_recusado(catalogo):
+    with pytest.raises(ora.ConsultaOracleInvalida, match="nenhuma coluna"):
+        ora.montar_consulta("ORASIG", "CAR_ORG_EXNO", catalogo, [])
+
+
+def test_limite_e_aplicado_no_oracle(catalogo):
+    """
+    ROWNUM faz o banco parar de produzir. outobs faria o SAS parar de
+    gravar depois de ja ter recebido tudo - o custo estaria pago.
+    """
+    sql = ora.montar_consulta("ORASIG", "CAR_ORG_EXNO", catalogo, ["CD_CAR"], limite=50)
+
+    assert "ROWNUM <= 50" in sql
+
+
+def test_sem_limite_nao_ha_rownum(catalogo):
+    sql = ora.montar_consulta("ORASIG", "CAR_ORG_EXNO", catalogo, ["CD_CAR"], limite=None)
+
+    assert "ROWNUM" not in sql
+
+
+def test_condicao_entra_no_where(catalogo):
+    sql = ora.montar_consulta(
+        "ORASIG", "CAR_ORG_EXNO", catalogo, ["CD_CAR"],
+        condicoes=[ora.condicao("CD_CAR", "igual a", "AL-2702009")],
+    )
+
+    assert "where CD_CAR = 'AL-2702009'" in sql
+
+
+# ---- conversao de valor ----
+
+def test_aspa_no_valor_e_dobrada_e_nao_quebra_o_sql():
+    """
+    O escape do Oracle. Sem ele, um apostrofo em nome proprio viraria erro
+    de sintaxe - ou coisa pior, porque o valor vem de formulario.
+    """
+    assert ora.literal("D'Angelo", "texto") == "'D''Angelo'"
+
+
+def test_tentativa_de_injecao_vira_texto_literal():
+    saida = ora.literal("x'; drop table y --", "texto")
+
+    assert saida == "'x''; drop table y --'"
+
+
+def test_numero_nao_vai_entre_aspas():
+    assert ora.literal("1234,56", "numero") == "1234.56"
+
+
+def test_numero_invalido_e_recusado():
+    with pytest.raises(ora.ConsultaOracleInvalida):
+        ora.literal("1; drop", "numero")
+
+
+def test_data_vira_to_date():
+    assert ora.literal("2026-01-31", "data") == "TO_DATE('2026-01-31', 'YYYY-MM-DD')"
+
+
+def test_data_fora_do_formato_e_recusada():
+    with pytest.raises(ora.ConsultaOracleInvalida):
+        ora.literal("31/01/2026", "data")
+
+
+def test_coluna_invalida_na_condicao_e_recusada():
+    with pytest.raises(ora.ConsultaOracleInvalida):
+        ora.condicao("CD_CAR; drop", "igual a", "x")
+
+
+def test_lista_vira_in_com_cada_item_convertido():
+    saida = ora.condicao("CD_CAR", "esta na lista", "A, B", tipo="texto")
+
+    assert saida == "CD_CAR in ('A', 'B')"
+
+
+def test_lista_vazia_e_recusada():
+    with pytest.raises(ora.ConsultaOracleInvalida, match="lista vazia"):
+        ora.condicao("CD_CAR", "esta na lista", "  ")
+
+
+def test_contem_vira_like_com_percentuais():
+    assert ora.condicao("CD_CAR", "contem", "270") == "CD_CAR like '%270%'"
+
+
+def test_operador_sem_valor_nao_pede_valor():
+    assert ora.condicao("CD_CAR", "esta vazio", None) == "CD_CAR is null"
