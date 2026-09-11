@@ -36,10 +36,22 @@ MARCA_LINHAS = "ANALISA_LINHAS"
 # Comandos que nao tem lugar em um modelo publicado. A saida de um modelo
 # vai para WORK e de la para arquivo; escrever em library corporativa e
 # apagar dados nao fazem parte do contrato de uma consulta.
+#
+# O QUE A REGRA MIRA E O ESCOPO, NAO O COMANDO
+#
+# Apagar tabela temporaria em WORK e trabalho normal de um programa que
+# processa em lotes - o Baixar Glebas faz isso seis vezes, entre um lote
+# e o seguinte, e estava sendo recusado por causa disso. WORK morre com a
+# sessao e pertence a quem executa; nao ha o que proteger la.
+#
+# Entao o padrao exige que a library esteja NOMEADA e seja diferente de
+# WORK. PROC DATASETS sem library= tambem passa: sem ela o default e
+# WORK. Quem quiser mexer em library corporativa continua barrado, e
+# quem esquecer de dizer a library nao cria um buraco por descuido.
 PROIBIDOS = [
-    (r"(?i)\bproc\s+datasets\b(?!.*\bnolist\b.*\bcontents\b)", "PROC DATASETS"),
-    (r"(?i)\bdrop\s+table\b", "DROP TABLE"),
-    (r"(?i)\bdelete\s+from\b", "DELETE FROM"),
+    (r"(?i)\bproc\s+datasets\b[^;]*\blib(?:rary)?\s*=\s*(?!work\b)\w+", "PROC DATASETS fora de WORK"),
+    (r"(?i)\bdrop\s+table\s+(?!work\.)(\w+)\.", "DROP TABLE fora de WORK"),
+    (r"(?i)\bdelete\s+from\s+(?!work\.)(\w+)\.", "DELETE FROM fora de WORK"),
     (r"(?i)\btruncate\b", "TRUNCATE"),
     (r"(?i)\bproc\s+sql\b.*\balter\s+table\b", "ALTER TABLE"),
     (r"(?i)^\s*x\s+[\"']", "comando de sistema operacional (X)"),

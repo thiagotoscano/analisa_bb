@@ -134,7 +134,8 @@ class Rascunho:
         Em colunas ficam os nomes COMO CHEGAM: OG_CAR_WKT, e nao OG_CAR.
         E o que o segundo passo enxerga.
         """
-        expressoes, nomes = oracle.selecao(catalogo, escolhidas)
+        escolha = oracle.selecao(catalogo, escolhidas)
+        expressoes = oracle.expressoes_de(catalogo, escolhidas)
 
         if not expressoes:
             raise RascunhoInvalido(
@@ -142,7 +143,7 @@ class Rascunho:
                 f"trazida. Escolha ao menos uma."
             )
 
-        alias = self.acrescentar(libref, tabela, nomes)
+        alias = self.acrescentar(libref, tabela, escolha.nomes)
         fonte = self.fontes[alias]
         fonte.via_oracle = True
         fonte.schema = schema or libref

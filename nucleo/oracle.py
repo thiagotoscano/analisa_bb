@@ -34,6 +34,7 @@ a conversao para WKT - o mesmo caminho do modelo consulta_car.
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 
 import pandas as pd
 
@@ -50,14 +51,29 @@ NOME_ORACLE = re.compile(r"^[A-Za-z][A-Za-z0-9_$#]{0,127}$")
 # reconhecido por outro caminho, mais confiavel: ter dono.
 TIPOS_SEM_SAS = {"XMLTYPE", "BFILE", "LONG RAW", "ANYDATA", "ANYTYPE", "ROWID", "UROWID"}
 
-# Conversoes que trazem, em texto, o que o tipo original nao deixa passar.
-# Chave e o nome do tipo; valor e um molde com {coluna}.
+# O SQL do Oracle nao devolve VARCHAR2 maior que 4.000 bytes. DBMS_LOB.SUBStr
+# pedindo 32.767 de uma vez nao traz o WKT inteiro - falha, ou volta cortado,
+# conforme a configuracao do banco.
+#
+# Por isso a geometria vem em FATIAS: oito pedacos de 4.000, que o SAS junta
+# depois numa coluna $32767. E a tecnica do programa Baixar Glebas, que ja
+# rodava em producao quando esta plataforma nasceu - e que corrigiu o que
+# estava escrito aqui antes.
+FATIA = 4000
+FATIAS = 8
+
+# Conversoes de uma expressao so, para tipos que cabem em 4.000.
 PASSTHROUGH = {
-    "SDO_GEOMETRY": (
-        "DBMS_LOB.SUBSTR(SDO_UTIL.TO_WKTGEOMETRY({coluna}), 32767, 1) AS {coluna}_WKT"
-    ),
     "XMLTYPE": "XMLSERIALIZE(CONTENT {coluna} AS CLOB) AS {coluna}_XML",
 }
+
+# Tipos que precisam do fatiamento e da juncao no SAS.
+FATIADOS = {"SDO_GEOMETRY": "SDO_UTIL.TO_WKTGEOMETRY({coluna})"}
+
+
+def sufixo_convertido(tipo: str) -> str:
+    """O que se acrescenta ao nome da coluna convertida."""
+    return "_WKT" if tipo.upper() == "SDO_GEOMETRY" else "_TXT"
 
 
 class ConsultaOracleInvalida(ValueError):
@@ -245,11 +261,25 @@ def alcanca_o_sas(linha) -> bool:
 
 
 def conversao(linha) -> str:
-    """A expressao de pass-through que traz a coluna, quando ha uma."""
+    """
+    A expressao que converte a coluna, com o nome que ela tera.
+
+    E a conversao em si, nao o SQL de transporte: o fatiamento em
+    pedacos de 4.000 e decidido na hora de montar a consulta, porque e
+    detalhe de como o texto atravessa, e nao do que ele e.
+    """
     tipo = _texto(linha.get("DATA_TYPE")).upper()
+    coluna = _texto(linha.get("COLUMN_NAME"))
+
+    if tipo in FATIADOS:
+        return (
+            FATIADOS[tipo].format(coluna=coluna)
+            + f" AS {coluna}{sufixo_convertido(tipo)}"
+        )
+
     molde = PASSTHROUGH.get(tipo)
 
-    return molde.format(coluna=_texto(linha.get("COLUMN_NAME"))) if molde else ""
+    return molde.format(coluna=coluna) if molde else ""
 
 
 def listar_colunas(
@@ -420,15 +450,7 @@ def condicao(coluna: str, operador: str, valor, tipo: str = "texto") -> str:
 
 
 def _selecionadas(colunas: pd.DataFrame, escolhidas: list[str]) -> list[str]:
-    """
-    A lista do SELECT, ja com as conversoes no lugar.
-
-    Coluna que o SAS nao traz entra pela expressao de conversao - a
-    geometria vira WKT aqui dentro do Oracle, antes de atravessar. Sem
-    conversao conhecida, ela fica de fora: manda-la crua faria o SAS
-    recusar o resultado inteiro, derrubando tambem as colunas que
-    funcionariam.
-    """
+    """As expressoes de conversao das colunas escolhidas, na ordem."""
     partes: list[str] = []
 
     for nome in escolhidas:
@@ -448,12 +470,23 @@ def _selecionadas(colunas: pd.DataFrame, escolhidas: list[str]) -> list[str]:
     return partes
 
 
+def expressoes_de(colunas: pd.DataFrame, escolhidas: list[str]) -> list[str]:
+    """
+    As expressoes de conversao, como a fonte do rascunho as guarda.
+
+    Guardar a conversao, e nao o SQL pronto, e o que permite mudar o
+    transporte sem reescrever modelo publicado - foi assim que o
+    fatiamento em 4.000 entrou sem tocar em nenhum modelo.
+    """
+    return _selecionadas(colunas, escolhidas)
+
+
 def nome_final(expressao: str) -> str:
     """
     O nome com que a expressao chega ao SAS.
 
-    "DBMS_LOB.SUBSTR(...) AS OG_CAR_WKT" chega como OG_CAR_WKT. E o nome
-    que a consulta do segundo passo tem de usar - usar OG_CAR ali daria
+    "SDO_UTIL.TO_WKTGEOMETRY(OG_CAR) AS OG_CAR_WKT" chega como OG_CAR_WKT.
+    E o nome que a consulta seguinte tem de usar - usar OG_CAR ali daria
     "variable not found" apontando uma coluna que o usuario ve na tela.
     """
     partes = re.split(r"(?i)\s+as\s+", expressao.strip())
@@ -461,16 +494,135 @@ def nome_final(expressao: str) -> str:
     return partes[-1].strip().strip('"')
 
 
-def selecao(colunas: pd.DataFrame, escolhidas: list[str]) -> tuple[list[str], list[str]]:
+@dataclass(frozen=True)
+class Selecao:
     """
-    Devolve (expressoes do SELECT, nomes como chegam em WORK).
+    Como uma escolha de colunas vira SQL.
 
-    As duas listas andam juntas e por isso saem juntas: separa-las em duas
-    chamadas e como se perdem de vista.
+    Sao duas listas porque a consulta tem dois niveis. A conversao da
+    geometria acontece na subconsulta, UMA VEZ por linha; o nivel de fora
+    so fatia o resultado pronto. Calcular a conversao em cada fatia faria
+    o Oracle refazer oito vezes a parte mais cara da consulta.
     """
-    expressoes = _selecionadas(colunas, escolhidas)
 
-    return expressoes, [nome_final(e) for e in expressoes]
+    internas: list[str]
+    externas: list[str]
+    nomes: list[str]
+    juntar: list[str]
+
+    @property
+    def fatiada(self) -> bool:
+        return bool(self.juntar)
+
+
+def selecao(colunas: pd.DataFrame, escolhidas: list[str]) -> Selecao:
+    """
+    Monta os dois niveis do SELECT e diz o que o SAS tera de juntar.
+
+    O que decide o formato e o limite de 4.000 bytes do VARCHAR2 no SQL
+    do Oracle: um WKT de gleba passa disso com folga, entao ele vem em
+    oito fatias e e reunido no SAS, onde cabe $32767.
+    """
+    internas: list[str] = []
+    externas: list[str] = []
+    nomes: list[str] = []
+    juntar: list[str] = []
+
+    for expressao in _selecionadas(colunas, escolhidas):
+        final = nome_final(expressao)
+
+        if not _e_fatiada(expressao):
+            internas.append(expressao)
+            externas.append(validar(final, "coluna"))
+            nomes.append(final)
+            continue
+
+        # a conversao fica na subconsulta, com o resultado nomeado
+        internas.append(expressao + "_CLOB")
+        externas += [
+            f"DBMS_LOB.SUBSTR({final}_CLOB, {FATIA}, {1 + i * FATIA}) AS {final}_{i + 1}"
+            for i in range(FATIAS)
+        ]
+        nomes.append(final)
+        juntar.append(final)
+
+    return Selecao(internas, externas, nomes, juntar)
+
+
+def _e_fatiada(expressao: str) -> bool:
+    """Se a expressao produz texto maior do que o SQL do Oracle devolve."""
+    return any(
+        molde.split("(")[0].upper() in expressao.upper() for molde in FATIADOS.values()
+    )
+
+
+def juntar_no_sas(dataset: str, colunas: list[str]) -> str:
+    """
+    O DATA step que remonta o texto fatiado.
+
+    Sem ele, quem recebe a tabela ve OG_CAR_WKT_1 ate _8 e nao a coluna
+    que pediu. cats junta sem inserir espaco, que e o que preserva o WKT.
+    """
+    if not colunas:
+        return ""
+
+    alvo = validar(dataset, "dataset").lower()
+    linhas = [f"data work.{alvo};", ""]
+
+    for coluna in colunas:
+        linhas.append(f"    length {coluna} $32767;")
+
+    linhas += ["", f"    set work.{alvo};", ""]
+
+    for coluna in colunas:
+        pedacos = ", ".join(f"{coluna}_{i + 1}" for i in range(FATIAS))
+        linhas.append(f"    {coluna} = cats({pedacos});")
+
+    linhas.append("")
+
+    for coluna in colunas:
+        pedacos = " ".join(f"{coluna}_{i + 1}" for i in range(FATIAS))
+        linhas.append(f"    drop {pedacos};")
+
+    linhas += ["", "run;"]
+
+    return "\n".join(linhas)
+
+
+def _corpo(
+    libref: str,
+    tabela: str,
+    escolha: Selecao,
+    schema: str,
+    condicoes: list[str] | None,
+    limite: int | None,
+) -> str:
+    """O SELECT de dois niveis, com filtros e limite na subconsulta."""
+    validar(libref, "libref")  # confere, ainda que o nome nao entre aqui
+    mem = validar(tabela, "tabela")
+    dono = validar(schema or libref, "schema")
+
+    if not escolha.externas:
+        raise ConsultaOracleInvalida(f"{mem}: nenhuma coluna selecionada")
+
+    filtros = list(condicoes or [])
+
+    if limite is not None:
+        filtros.append(f"ROWNUM <= {int(limite)}")
+
+    onde = "\n                 where " + "\n                   and ".join(filtros) if filtros else ""
+
+    # niveis diferentes, recuos diferentes: o SQL gerado e lido por gente
+    de_fora = ",\n            ".join(escolha.externas)
+    de_dentro = ",\n                ".join(escolha.internas)
+
+    return f"""        select
+            {de_fora}
+          from (
+            select
+                {de_dentro}
+              from {dono}.{mem}{onde}
+        )"""
 
 
 def montar_passagem(
@@ -481,46 +633,67 @@ def montar_passagem(
     schema: str = "",
     condicoes: list[str] | None = None,
     limite: int | None = None,
+    colunas: pd.DataFrame | None = None,
 ) -> str:
     """
     O pass-through que materializa a tabela em WORK, para a etapa seguinte.
 
-    Diferente de montar_consulta so no proposito: aqui o destino e nomeado
-    por quem chama, porque a consulta do segundo passo vai procurar a
-    tabela por esse nome.
+    Recebe as expressoes ja escolhidas - e o que a fonte do rascunho
+    guarda - e cuida do fatiamento e da juncao por conta propria.
     """
     lib = validar(libref, "libref")
-    mem = validar(tabela, "tabela")
-    dono = validar(schema or libref, "schema")
-
-    # validar confere e devolve em maiuscula; o nome sai em minuscula para
-    # casar com o que Fonte.qualificada escreve na etapa seguinte. O SAS
-    # nao distingue, mas quem le os dois arquivos lado a lado distingue.
     alvo = validar(destino, "destino").lower()
 
-    if not expressoes:
-        raise ConsultaOracleInvalida(f"{mem}: nenhuma coluna selecionada")
+    escolha = _da_expressoes(expressoes)
+    corpo = _corpo(libref, tabela, escolha, schema, condicoes, limite)
 
-    filtros = list(condicoes or [])
-
-    if limite is not None:
-        filtros.append(f"ROWNUM <= {int(limite)}")
-
-    onde = "\n         where " + "\n           and ".join(filtros) if filtros else ""
-
-    return f"""proc sql;
+    bloco = f"""proc sql;
     connect using {lib};
 
     create table work.{alvo} as
     select * from connection to {lib} (
-        select
-            {(',' + chr(10) + '            ').join(expressoes)}
-          from {dono}.{mem}{onde}
+{corpo}
     );
 
     disconnect from {lib};
 quit;
 """
+
+    juncao_sas = juntar_no_sas(alvo, escolha.juntar)
+
+    return bloco + ("\n" + juncao_sas + "\n" if juncao_sas else "")
+
+
+def _da_expressoes(expressoes: list[str]) -> Selecao:
+    """
+    Reconstroi a Selecao a partir das expressoes guardadas na fonte.
+
+    O rascunho guarda a expressao de conversao, nao o SQL pronto - e o
+    fatiamento e detalhe de transporte, decidido na hora de gerar.
+    """
+    internas: list[str] = []
+    externas: list[str] = []
+    nomes: list[str] = []
+    juntar: list[str] = []
+
+    for expressao in expressoes:
+        final = nome_final(expressao)
+
+        if not _e_fatiada(expressao):
+            internas.append(expressao)
+            externas.append(validar(final, "coluna"))
+            nomes.append(final)
+            continue
+
+        internas.append(expressao + "_CLOB")
+        externas += [
+            f"DBMS_LOB.SUBSTR({final}_CLOB, {FATIA}, {1 + i * FATIA}) AS {final}_{i + 1}"
+            for i in range(FATIAS)
+        ]
+        nomes.append(final)
+        juntar.append(final)
+
+    return Selecao(internas, externas, nomes, juntar)
 
 
 def montar_consulta(
@@ -541,36 +714,26 @@ def montar_consulta(
     depois de ja ter recebido tudo.
     """
     lib = validar(libref, "libref")
-    mem = validar(tabela, "tabela")
-    dono = validar(schema or libref, "schema")
-    alvo = validar(destino, "destino")
+    alvo = validar(destino, "destino").lower()
 
-    partes = _selecionadas(colunas, escolhidas)
+    escolha = selecao(colunas, escolhidas)
+    corpo = _corpo(libref, tabela, escolha, schema, condicoes, limite)
 
-    if not partes:
-        raise ConsultaOracleInvalida("nenhuma coluna selecionada")
-
-    filtros = list(condicoes or [])
-
-    if limite is not None:
-        filtros.append(f"ROWNUM <= {int(limite)}")
-
-    onde = "\n         where " + "\n           and ".join(filtros) if filtros else ""
-
-    return f"""
-proc sql;
+    bloco = f"""proc sql;
     connect using {lib};
 
     create table work.{alvo} as
     select * from connection to {lib} (
-        select
-            {(',' + chr(10) + '            ').join(partes)}
-          from {dono}.{mem}{onde}
+{corpo}
     );
 
     disconnect from {lib};
 quit;
 """
+
+    juncao_sas = juntar_no_sas(alvo, escolha.juntar)
+
+    return bloco + ("\n" + juncao_sas + "\n" if juncao_sas else "")
 
 
 def consultar(

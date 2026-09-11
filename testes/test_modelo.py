@@ -377,3 +377,41 @@ def test_nenhum_modelo_publicado_escreve_ERROR_no_fonte():
         "escrevem a palavra por extenso e reprovariam a propria execucao: "
         + ", ".join(culpados)
     )
+
+
+# ============================================================
+# A TRAVA MIRA O ESCOPO, NAO O COMANDO
+# ============================================================
+
+@pytest.mark.parametrize(
+    "codigo,oque",
+    [
+        ("proc datasets library=work nolist; delete lote_atual; quit;", "limpeza de WORK"),
+        ("proc datasets lib=WORK nolist; modify glebas; format wkt $32767.; run;", "modify em WORK"),
+        ("proc datasets nolist; delete x; quit;", "sem library, que e WORK"),
+        ("proc sql; delete from work.lixo where x=1; quit;", "delete em WORK"),
+        ("proc sql; drop table work.tmp; quit;", "drop em WORK"),
+    ],
+)
+def test_limpeza_de_work_e_permitida(codigo, oque):
+    """
+    Apagar tabela temporaria em WORK e trabalho normal de um programa que
+    processa em lotes - o Baixar Glebas faz isso entre um lote e o
+    seguinte, e estava sendo recusado. WORK morre com a sessao e pertence
+    a quem executa; nao ha o que proteger la.
+    """
+    verificar_programa(codigo, "etapa_x")
+
+
+@pytest.mark.parametrize(
+    "codigo,esperado",
+    [
+        ("proc datasets library=DB2COP nolist; delete tcop142; quit;", "PROC DATASETS"),
+        ("proc sql; delete from DB2COP.TCOP142; quit;", "DELETE FROM"),
+        ("proc sql; drop table SIAGRO.DIM_CD_MUN_BC; quit;", "DROP TABLE"),
+    ],
+)
+def test_mexer_em_library_corporativa_continua_barrado(codigo, esperado):
+    """A regra afrouxou de escopo, nao de intencao."""
+    with pytest.raises(ExecucaoInterrompida, match=esperado):
+        verificar_programa(codigo, "etapa_x")

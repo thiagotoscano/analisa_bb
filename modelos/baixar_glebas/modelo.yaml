@@ -1,0 +1,80 @@
+id: baixar_glebas
+nome: Baixar glebas com geometria (WKT)
+versao: "0.1.0"
+servidor: ANL08
+origem: escrito
+
+descricao: >
+  Glebas de um conjunto de utilizações, com a geometria convertida para
+  WKT dentro do Oracle. Conversão do projeto "Baixar Glebas Oficial 1.egp",
+  de Clayton Gomes Igarashi, que hoje roda no Enterprise Guide lendo a
+  lista de um arquivo no servidor.
+
+parametros:
+  - id: utilizacoes
+    titulo: Utilizações a consultar
+    # char(30) em ORASIG.UTZO_GER_OBJ_NEG_CRD. Texto, e nao inteiro: o
+    # programa original compara com TRIM(utz.nr_utzo_ger), que e coluna de
+    # caractere, e a lista chega de planilha onde zero a esquerda importa.
+    tipo: lista_texto
+    coluna_planilha: NR_UTZO_GER
+    origem: [digitacao, planilha]
+    obrigatorio: true
+    max_itens: 20000
+    ajuda: >
+      Números de utilização, um por linha ou separados por vírgula. Pode
+      enviar a mesma planilha usada hoje — a coluna é NR_UTZO_GER. O
+      programa processa em lotes de 900, então listas grandes funcionam;
+      só demoram.
+
+etapas:
+  - id: glebas
+    programa: 01_glebas_wkt.sas
+    descricao: >
+      Valida a lista, divide em lotes de 900 e consulta o Oracle por
+      pass-through, convertendo a geometria para WKT
+
+saidas:
+  - dataset: glebas_wkt
+    rotulo: Glebas com WKT
+    formatos: [csv]
+
+  - dataset: controle_final
+    rotulo: Controle por utilização
+    formatos: [csv]
+
+limites:
+  # A geometria ocupa até 32.767 caracteres por linha; 200 mil linhas já
+  # são cerca de 6 GB trafegando para o Python. Acima disso, o caminho é
+  # o .egp original, que grava direto em arquivo no servidor.
+  max_registros: 200000
+  timeout_seg: 14400
+
+avisos:
+  - >
+    Exige a senha do Oracle SIGRO em "Conexões opcionais", na barra
+    lateral. Sem ela a library ORASIG não é atribuída e a etapa falha no
+    CONNECT.
+  - >
+    O checkpoint de retomada do programa original está desligado e não
+    pode ser ligado aqui: ele grava numa pasta permanente do servidor, e
+    modelo publicado não escreve fora de WORK. Uma execução interrompida
+    recomeça do zero. Para listas muito grandes, o .egp original continua
+    sendo o caminho.
+  - >
+    Conversão ainda não comparada com a execução do Enterprise Guide.
+    Rode com a mesma lista e confira a contagem de glebas e o WKT antes
+    de usar o resultado.
+  - >
+    As credenciais que estavam gravadas no .egp (usuário e senha em %let,
+    em texto claro) devem ser rotacionadas.
+
+observacoes: >
+  Fontes: ORASIG.UTZO_GER_OBJ_NEG_CRD e ORASIG.OBJ_ESPA_CPTD_GLBA, no
+  Exadata. A geometria vem de GEM_DOIS_DIM_OBJ_ESPA, com SRID esperado
+  4674.
+
+  O WKT chega em oito fatias de 4.000 caracteres, reunidas no SAS. Não é
+  preciosismo: o SQL do Oracle não devolve VARCHAR2 maior que 4.000
+  bytes. Foi este programa que ensinou isso à plataforma — nucleo/oracle.py
+  pedia 32.767 de uma vez até esta conversão.

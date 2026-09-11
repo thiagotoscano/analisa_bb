@@ -377,3 +377,84 @@ def test_contem_vira_like_com_percentuais():
 
 def test_operador_sem_valor_nao_pede_valor():
     assert ora.condicao("CD_CAR", "esta vazio", None) == "CD_CAR is null"
+
+
+# ============================================================
+# FATIAMENTO: O LIMITE DE 4.000 DO VARCHAR2
+# ============================================================
+
+def test_geometria_vem_em_oito_fatias(catalogo):
+    """
+    O SQL do Oracle nao devolve VARCHAR2 maior que 4.000 bytes. Pedir
+    32.767 de uma vez nao traz o WKT inteiro - falha, ou volta cortado.
+
+    Foi o programa Baixar Glebas, que ja rodava em producao, que mostrou
+    isso: ele fatia em oito pedacos de 4.000 e junta no SAS.
+    """
+    sql = ora.montar_consulta("ORASIG", "CAR_ORG_EXNO", catalogo, ["OG_CAR"])
+
+    for i in range(1, 9):
+        assert f"AS OG_CAR_WKT_{i}" in sql
+
+    assert "32767" not in sql.split("data work.")[0]
+
+
+def test_as_fatias_sao_contiguas(catalogo):
+    """Comecos em 1, 4001, 8001... sem buraco e sem sobreposicao."""
+    sql = ora.montar_consulta("ORASIG", "CAR_ORG_EXNO", catalogo, ["OG_CAR"])
+
+    for i in range(ora.FATIAS):
+        assert f"DBMS_LOB.SUBSTR(OG_CAR_WKT_CLOB, 4000, {1 + i * 4000})" in sql
+
+
+def test_a_conversao_acontece_uma_vez_so(catalogo):
+    """
+    A conversao fica na subconsulta e as fatias leem o resultado pronto.
+    Converter dentro de cada fatia faria o Oracle refazer oito vezes a
+    parte mais cara da consulta.
+    """
+    sql = ora.montar_consulta("ORASIG", "CAR_ORG_EXNO", catalogo, ["OG_CAR"])
+
+    assert sql.count("SDO_UTIL.TO_WKTGEOMETRY") == 1
+
+
+def test_o_sas_junta_as_fatias(catalogo):
+    """
+    Sem o DATA step, quem recebe a tabela ve OG_CAR_WKT_1 ate _8 e nao a
+    coluna que pediu.
+    """
+    sql = ora.montar_consulta("ORASIG", "CAR_ORG_EXNO", catalogo, ["OG_CAR"])
+
+    assert "length OG_CAR_WKT $32767;" in sql
+    assert "OG_CAR_WKT = cats(OG_CAR_WKT_1, OG_CAR_WKT_2" in sql
+    assert "drop OG_CAR_WKT_1 OG_CAR_WKT_2" in sql
+
+
+def test_consulta_sem_geometria_nao_ganha_data_step(catalogo):
+    """Coluna comum nao paga o custo de um passo que nao precisa."""
+    sql = ora.montar_consulta("ORASIG", "CAR_ORG_EXNO", catalogo, ["CD_CAR"])
+
+    assert "cats(" not in sql
+    assert "data work." not in sql
+
+
+def test_o_nome_final_e_o_que_o_usuario_ve(catalogo):
+    """As fatias sao transporte; o nome que interessa e OG_CAR_WKT."""
+    escolha = ora.selecao(catalogo, ["CD_CAR", "OG_CAR"])
+
+    assert escolha.nomes == ["CD_CAR", "OG_CAR_WKT"]
+    assert escolha.juntar == ["OG_CAR_WKT"]
+
+
+def test_filtro_fica_na_subconsulta(catalogo):
+    """
+    O filtro cita a coluna original, que so existe no nivel de dentro -
+    no de fora ela ja virou fatia.
+    """
+    sql = ora.montar_consulta(
+        "ORASIG", "CAR_ORG_EXNO", catalogo, ["OG_CAR"],
+        condicoes=[ora.condicao("CD_CAR", "igual a", "AL-27")],
+    )
+    dentro = sql[sql.index("from ("):]
+
+    assert "where CD_CAR = 'AL-27'" in dentro

@@ -1,7 +1,7 @@
 /* =====================================================================
    Etapa unica - versoes de um CAR
 
-   Duas diferencas em relacao ao programa do Enterprise Guide:
+   Tres diferencas em relacao ao programa do Enterprise Guide:
 
    1. Sem credencial no codigo. O original abria com
 
@@ -14,6 +14,18 @@
 
    2. Sem o codigo do CAR editado a mao. Ele chega em &cd_car, ja entre
       aspas simples, vindo do formulario.
+
+   3. A geometria vem em OITO FATIAS de 4.000 caracteres, reunidas no SAS.
+
+      O SQL do Oracle nao devolve VARCHAR2 maior que 4.000 bytes: um
+      DBMS_LOB.SUBSTR pedindo 32.767 de uma vez nao traz o WKT inteiro -
+      falha, ou volta cortado. Esta etapa pedia 32.767 de uma vez ate o
+      programa Baixar Glebas, que ja rodava em producao, mostrar o
+      contrario.
+
+      A conversao fica na subconsulta e e calculada UMA VEZ por linha; as
+      fatias so recortam o resultado pronto. Converter dentro de cada
+      fatia faria o Oracle refazer oito vezes a parte mais cara.
 
    O pass-through e obrigatorio: SDO_UTIL.TO_WKTGEOMETRY e DBMS_LOB.SUBSTR
    sao funcoes do Oracle e nao existem no SQL do SAS. Ler a tabela pela
@@ -48,14 +60,40 @@ proc sql;
             CD_IDFR_CAR,
             DT_INC_VGC,
             DT_FIM_VGC,
-            DBMS_LOB.SUBSTR(
-                SDO_UTIL.TO_WKTGEOMETRY(OG_CAR),
-                32767, 1
-            ) as WKT
-        from ORASIG.CAR_ORG_EXNO
-        where CD_CAR = &cd_car
-        order by DT_INC_VGC
+            DBMS_LOB.SUBSTR(WKT_COMPLETO, 4000, 1)     as WKT_1,
+            DBMS_LOB.SUBSTR(WKT_COMPLETO, 4000, 4001)  as WKT_2,
+            DBMS_LOB.SUBSTR(WKT_COMPLETO, 4000, 8001)  as WKT_3,
+            DBMS_LOB.SUBSTR(WKT_COMPLETO, 4000, 12001) as WKT_4,
+            DBMS_LOB.SUBSTR(WKT_COMPLETO, 4000, 16001) as WKT_5,
+            DBMS_LOB.SUBSTR(WKT_COMPLETO, 4000, 20001) as WKT_6,
+            DBMS_LOB.SUBSTR(WKT_COMPLETO, 4000, 24001) as WKT_7,
+            DBMS_LOB.SUBSTR(WKT_COMPLETO, 4000, 28001) as WKT_8
+          from (
+            select
+                CD_CAR,
+                CD_IDFR_CAR,
+                DT_INC_VGC,
+                DT_FIM_VGC,
+                SDO_UTIL.TO_WKTGEOMETRY(OG_CAR) as WKT_COMPLETO
+              from ORASIG.CAR_ORG_EXNO
+             where CD_CAR = &cd_car
+             order by DT_INC_VGC
+        )
     );
 
     disconnect from ORASIG;
 quit;
+
+/* Reune as oito fatias numa coluna so. cats junta sem inserir espaco,
+   que e o que preserva o WKT. */
+data work.car_versoes_wkt;
+
+    length WKT $32767;
+
+    set work.car_versoes_wkt;
+
+    WKT = cats(WKT_1, WKT_2, WKT_3, WKT_4, WKT_5, WKT_6, WKT_7, WKT_8);
+
+    drop WKT_1 WKT_2 WKT_3 WKT_4 WKT_5 WKT_6 WKT_7 WKT_8;
+
+run;
