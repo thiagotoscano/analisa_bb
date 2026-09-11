@@ -99,14 +99,18 @@ class Modelo:
     consulta: dict[str, Any] = field(default_factory=dict)
     """A montagem que gerou o .sas: fontes, ligacoes e filtros."""
 
-    impressao: str = ""
+    impressao: dict[str, str] = field(default_factory=dict)
     """
-    Digest do .sas no momento em que foi gerado.
+    Digest de cada .sas gerado, por nome de arquivo.
 
     Serve para uma pergunta so: o arquivo foi editado a mao depois? Se
     foi, a tela avisa e nao sobrescreve sem ordem. Editar o .sas gerado e
     legitimo - e o formato de todos os modelos - mas perder essa edicao
     em silencio, ao salvar de novo pela tela, nao seria.
+
+    Era um digest so, de quando todo modelo de tela tinha uma etapa. Um
+    modelo com fonte Oracle tem duas, e um dicionario cobre as duas sem
+    obrigar os modelos ja publicados a serem regravados - ver carregar().
     """
 
     def parametro(self, id_: str) -> Parametro | None:
@@ -126,6 +130,20 @@ class Modelo:
 # ============================================================
 # LEITURA
 # ============================================================
+
+def _impressao(bruto: Any) -> dict[str, str]:
+    """
+    Aceita o formato novo e o antigo.
+
+    Ate os modelos de duas etapas, impressao era um digest unico, do
+    unico programa. Um modelo publicado naquele formato continua valido:
+    o valor solto e lido como sendo do 01_consulta.sas.
+    """
+    if isinstance(bruto, dict):
+        return {str(k): str(v) for k, v in bruto.items()}
+
+    return {"01_consulta.sas": str(bruto)} if bruto else {}
+
 
 def _obrigatorio(dados: dict[str, Any], chave: str, onde: str) -> Any:
     if chave not in dados:
@@ -204,7 +222,7 @@ def carregar(diretorio: Path) -> Modelo:
         referencia={str(k): int(v) for k, v in (dados.get("referencia") or {}).items()},
         origem=str(dados.get("origem", "escrito")),
         consulta=dados.get("consulta") or {},
-        impressao=str(dados.get("impressao", "")),
+        impressao=_impressao(dados.get("impressao")),
     )
 
     validar(modelo)

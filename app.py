@@ -1030,6 +1030,9 @@ def _acrescentar_tabela(sas, servidor: str, librefs: list[str]) -> None:
     # e aqui que ele evita levar a tabela errada para dentro do modelo
     _verbete(libref, tabela)
 
+    if _acrescentar_oracle(sas, servidor, libref, tabela):
+        return
+
     colunas = _colunas_de(servidor, libref, tabela)
 
     if colunas is None:
@@ -1060,6 +1063,69 @@ def _acrescentar_tabela(sas, servidor: str, librefs: list[str]) -> None:
         st.rerun()
 
 
+def _acrescentar_oracle(sas, servidor: str, libref: str, tabela: str) -> bool:
+    """
+    O caminho da tabela Oracle trazida por pass-through.
+
+    Devolve True quando assumiu a escolha das colunas, para o caminho
+    normal não desenhar por cima.
+
+    Vale a pena mesmo sem geometria: o catálogo do Oracle é a lista
+    completa, e a da LIBNAME pode estar faltando coluna sem avisar.
+    """
+    if _engine_da(libref) != "oracle":
+        return False
+
+    guardado = cache.ler(servidor, "colunas_oracle", f"{libref}.{tabela}") if servidor else None
+
+    if guardado is None:
+        st.caption(":grey[library Oracle — catálogo não lido]")
+
+        if st.button("Ler catálogo do Oracle", key="ora_cat_novo"):
+            with st.spinner(f"Lendo {libref}.{tabela} no Oracle..."):
+                try:
+                    oracle.listar_colunas(sas, libref, tabela, servidor=servidor)
+                    st.rerun()
+                except Exception as erro:
+                    st.error(f"{type(erro).__name__}: {erro}")
+        return True
+
+    catalogo_ora = guardado.dados
+    faltando = set(oracle.ocultas(catalogo_ora)["name"].astype(str))
+
+    st.caption(
+        ":grey[Tabela Oracle. Ela é trazida por pass-through numa etapa "
+        "própria, antes da consulta — é o que permite incluir geometria, "
+        "convertida para WKT.]"
+    )
+
+    escolhidas = st.multiselect(
+        "Colunas",
+        [str(n) for n in catalogo_ora["name"]],
+        key="novas_colunas_ora",
+        format_func=lambda n: f"{n} ⚑" if n in faltando else n,
+        help="As marcadas com ⚑ só existem por pass-through.",
+    )
+
+    if st.button(
+        "Acrescentar ao modelo", type="primary", use_container_width=True,
+        disabled=not escolhidas,
+    ):
+        try:
+            alias = _rascunho().acrescentar_oracle(
+                libref, tabela, catalogo_ora, escolhidas
+            )
+        except rascunho.RascunhoInvalido as erro:
+            st.error(str(erro))
+            return True
+
+        st.session_state.pop("novas_colunas_ora", None)
+        st.toast(f"{libref}.{tabela} entrou como {alias}, via pass-through")
+        st.rerun()
+
+    return True
+
+
 def _painel_fontes(servidor: str) -> None:
     """As tabelas ja no rascunho: alterar colunas, remover."""
     r = _rascunho()
@@ -1076,6 +1142,16 @@ def _painel_fontes(servidor: str) -> None:
             if c2.button("Remover", key=f"rm_{alias}", use_container_width=True):
                 r.remover(alias)
                 st.rerun()
+
+            if fonte.via_oracle:
+                # Sem multiselect aqui de proposito: as colunas desta fonte
+                # sao os nomes DEPOIS da conversao, e cada uma tem uma
+                # expressao de SELECT por tras. Editar pela lista do SAS
+                # separaria os nomes das expressoes e o pass-through sairia
+                # errado. Para mudar, remove-se e acrescenta-se de novo.
+                c1.caption(":grey[via pass-through do Oracle]")
+                st.caption(":grey[" + ", ".join(fonte.colunas) + "]")
+                continue
 
             colunas = _colunas_de(servidor, fonte.libref, fonte.tabela)
             todas = [str(c) for c in colunas["name"]] if colunas is not None else fonte.colunas
@@ -1623,6 +1699,15 @@ def _aba_criar(sas) -> None:
         st.markdown("##### Consulta gerada")
 
         pronta = True
+        passagem = r.sql_oracle()
+
+        if passagem:
+            st.caption(
+                ":grey[**Etapa 1** — traz as tabelas Oracle para WORK, "
+                "convertendo o que a LIBNAME não carrega.]"
+            )
+            st.code(passagem, language="sql")
+            st.caption(":grey[**Etapa 2** — a consulta.]")
 
         try:
             st.code(r.sql(), language="sql")

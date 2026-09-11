@@ -38,7 +38,9 @@ from typing import Any
 
 import yaml
 
-from nucleo import juncao
+import pandas as pd
+
+from nucleo import juncao, oracle
 from nucleo.catalogo import validar_nome
 from nucleo.consulta import Filtro, operadores_para
 from nucleo.juncao import Fonte, Ligacao
@@ -46,6 +48,8 @@ from nucleo.modelo import DIRETORIO_MODELOS, Modelo
 
 
 PROGRAMA = "01_consulta.sas"
+PROGRAMA_ORACLE = "01_oracle.sas"
+PROGRAMA_JUNCAO = "02_consulta.sas"
 DATASET = "resultado"
 
 ID_VALIDO = re.compile(r"^[a-z][a-z0-9_]{2,31}$")
@@ -111,6 +115,41 @@ class Rascunho:
 
         return alias
 
+    def acrescentar_oracle(
+        self,
+        libref: str,
+        tabela: str,
+        catalogo: pd.DataFrame,
+        escolhidas: list[str],
+        schema: str = "",
+    ) -> str:
+        """
+        Poe uma tabela Oracle que sera trazida por pass-through.
+
+        E o unico caminho para colunas que a LIBNAME nao carrega. O join
+        do SAS nao alcanca uma coluna que nunca chegou ao SAS, entao a
+        conversao tem de acontecer antes, dentro do Oracle - e a tabela
+        entra na consulta como a copia em WORK.
+
+        Em colunas ficam os nomes COMO CHEGAM: OG_CAR_WKT, e nao OG_CAR.
+        E o que o segundo passo enxerga.
+        """
+        expressoes, nomes = oracle.selecao(catalogo, escolhidas)
+
+        if not expressoes:
+            raise RascunhoInvalido(
+                f"{libref}.{tabela}: nenhuma das colunas escolhidas pode ser "
+                f"trazida. Escolha ao menos uma."
+            )
+
+        alias = self.acrescentar(libref, tabela, nomes)
+        fonte = self.fontes[alias]
+        fonte.via_oracle = True
+        fonte.schema = schema or libref
+        fonte.selecao_oracle = expressoes
+
+        return alias
+
     def remover(self, alias: str) -> None:
         """
         Tira uma tabela, e com ela tudo que dependia dela.
@@ -127,6 +166,33 @@ class Rascunho:
         self.filtros = [f for f in self.filtros if f.alias != alias]
 
     # ---------- geracao ----------
+
+    @property
+    def fontes_oracle(self) -> dict[str, Fonte]:
+        """As que precisam ser trazidas antes, por pass-through."""
+        return {a: f for a, f in self.fontes.items() if f.via_oracle}
+
+    def sql_oracle(self, limite: int | None = None) -> str:
+        """
+        A etapa que traz as tabelas Oracle para WORK.
+
+        Uma consulta por tabela, cada uma independente da outra. Vazio
+        quando nao ha fonte Oracle - e o caso da maioria dos modelos, que
+        entao continuam de etapa unica.
+        """
+        blocos = [
+            oracle.montar_passagem(
+                fonte.libref,
+                fonte.tabela,
+                fonte.selecao_oracle,
+                destino=fonte.dataset_oracle,
+                schema=fonte.schema,
+                limite=limite,
+            )
+            for fonte in self.fontes_oracle.values()
+        ]
+
+        return "\n\n".join(blocos)
 
     def sql(self) -> str:
         """O PROC SQL da consulta, com os filtros fixos ja embutidos."""
@@ -233,6 +299,9 @@ class Rascunho:
                     "libref": f.libref,
                     "tabela": f.tabela,
                     "colunas": list(f.colunas),
+                    "via_oracle": f.via_oracle,
+                    "schema": f.schema,
+                    "selecao_oracle": list(f.selecao_oracle),
                 }
                 for f in self.fontes.values()
             ],
@@ -271,6 +340,9 @@ def de_dicionario(dados: dict[str, Any]) -> Rascunho:
             tabela=f["tabela"],
             alias=f["alias"],
             colunas=list(f.get("colunas") or []),
+            via_oracle=bool(f.get("via_oracle", False)),
+            schema=f.get("schema", ""),
+            selecao_oracle=list(f.get("selecao_oracle") or []),
         )
         for f in dados.get("fontes", [])
     }
@@ -362,12 +434,16 @@ def descolou(modelo: Modelo) -> bool:
     if modelo.origem != "tela" or not modelo.impressao:
         return False
 
-    caminho = modelo.diretorio / PROGRAMA
+    for arquivo, digest in modelo.impressao.items():
+        caminho = modelo.diretorio / arquivo
 
-    if not caminho.exists():
-        return True
+        if not caminho.exists():
+            return True
 
-    return impressao_de(caminho.read_text(encoding="utf-8")) != modelo.impressao
+        if impressao_de(caminho.read_text(encoding="utf-8")) != digest:
+            return True
+
+    return False
 
 
 def _cabecalho(nome: str, usuario: str, rascunho: Rascunho) -> str:
@@ -436,7 +512,45 @@ def publicar(
             f"ou confirme a substituicao."
         )
 
-    programa = _cabecalho(nome, usuario, rascunho) + rascunho.sql() + "\n"
+    # Fonte Oracle exige duas etapas: o pass-through traz e converte, a
+    # consulta junta. Nao e limitacao da plataforma, e do problema - um
+    # join do SAS nunca alcancaria uma coluna que o Oracle precisa
+    # converter antes de entregar, e ninguem junta dois bancos numa
+    # consulta so.
+    passagem = rascunho.sql_oracle()
+    fim = "\n"
+
+    if passagem:
+        programas = {
+            PROGRAMA_ORACLE: _cabecalho(
+                f"{nome} - etapa 1: tabelas do Oracle", usuario, rascunho
+            ) + passagem,
+            PROGRAMA_JUNCAO: _cabecalho(
+                f"{nome} - etapa 2: consulta", usuario, rascunho
+            ) + rascunho.sql() + fim,
+        }
+        etapas: list[dict[str, Any]] = [
+            {
+                "id": "oracle",
+                "programa": PROGRAMA_ORACLE,
+                "descricao": "Traz as tabelas Oracle por pass-through",
+            },
+            {
+                "id": "consulta",
+                "programa": PROGRAMA_JUNCAO,
+                "depende": ["oracle"],
+                "descricao": "Consulta montada na tela",
+            },
+        ]
+    else:
+        programas = {PROGRAMA: _cabecalho(nome, usuario, rascunho) + rascunho.sql() + fim}
+        etapas = [
+            {
+                "id": "consulta",
+                "programa": PROGRAMA,
+                "descricao": "Consulta montada na tela",
+            }
+        ]
 
     contrato: dict[str, Any] = {
         "id": id_modelo,
@@ -446,22 +560,18 @@ def publicar(
         "origem": "tela",
         "descricao": descricao or f"Consulta montada na tela por {usuario or 'usuario'}.",
         "parametros": rascunho.parametros(),
-        "etapas": [
-            {
-                "id": "consulta",
-                "programa": PROGRAMA,
-                "descricao": "Consulta montada na tela",
-            }
-        ],
+        "etapas": etapas,
         "saidas": [
             {"dataset": DATASET, "rotulo": nome or id_modelo, "formatos": ["xlsx", "csv"]}
         ],
         "consulta": rascunho.para_dicionario(),
-        "impressao": impressao_de(programa),
+        "impressao": {arq: impressao_de(texto) for arq, texto in programas.items()},
     }
 
     alvo.mkdir(parents=True, exist_ok=True)
-    (alvo / PROGRAMA).write_text(programa, encoding="utf-8")
+
+    for arq, texto in programas.items():
+        (alvo / arq).write_text(texto, encoding="utf-8")
     (alvo / "modelo.yaml").write_text(
         yaml.safe_dump(contrato, allow_unicode=True, sort_keys=False),
         encoding="utf-8",
@@ -486,6 +596,23 @@ def amostrar(sas, rascunho: Rascunho, limite: int | None = 100):
     """
     fixos = [f for f in rascunho.filtros if not f.parametro]
     ignorados = [f.coluna for f in rascunho.filtros if f.parametro]
+
+    # A copia das tabelas Oracle precisa existir em WORK antes da juncao -
+    # o mesmo encadeamento que o modelo publicado vai ter. Aqui o limite
+    # vai ja na passagem, para a amostra nao trazer a tabela inteira do
+    # banco so para descartar depois.
+    passagem = rascunho.sql_oracle(limite=limite)
+
+    if passagem:
+        log_passagem = sas.submit(passagem, results="TEXT").get("LOG", "")
+
+        if "ERROR:" in log_passagem.upper():
+            primeira = next(
+                (l.strip() for l in log_passagem.splitlines()
+                 if l.strip().upper().startswith("ERROR")),
+                "erro sem linha ERROR identificavel",
+            )
+            raise RascunhoInvalido(f"ao trazer do Oracle: {primeira[:300]}")
 
     sql = juncao.montar_sql(
         rascunho.fontes,

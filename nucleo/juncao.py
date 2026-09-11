@@ -65,8 +65,38 @@ class Fonte:
     alias: str
     colunas: list[str] = field(default_factory=list)
 
+    via_oracle: bool = False
+    """
+    A tabela e trazida antes, por pass-through, e a consulta le a copia.
+
+    Existe porque ha colunas que a LIBNAME nao carrega - geometria, no
+    caso desta base. Um join do SAS nunca alcanca essas colunas; o unico
+    caminho e o Oracle converter primeiro. Entao a tabela entra na
+    consulta como WORK.ora_<alias>, e nao como SCHEMA.TABELA.
+    """
+
+    schema: str = ""
+    """Schema no Oracle, quando diferente do nome do libref."""
+
+    selecao_oracle: list[str] = field(default_factory=list)
+    """
+    As expressoes do SELECT do pass-through, ja com as conversoes.
+
+    Guardadas aqui porque so elas sabem a forma original: em colunas ficam
+    os nomes COMO CHEGAM em WORK - OG_CAR_WKT, nao OG_CAR - que e o que a
+    consulta do segundo passo enxerga.
+    """
+
+    @property
+    def dataset_oracle(self) -> str:
+        """Nome da copia em WORK. Curto porque o SAS limita a 32."""
+        return f"ora_{validar_nome(self.alias, 'alias').lower()}"[:32]
+
     @property
     def qualificada(self) -> str:
+        if self.via_oracle:
+            return f"WORK.{self.dataset_oracle}"
+
         lib = validar_nome(self.libref, "libref")
         mem = validar_nome(self.tabela, "tabela")
         return f"{lib}.{mem}"

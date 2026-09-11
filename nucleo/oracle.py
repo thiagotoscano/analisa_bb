@@ -448,6 +448,81 @@ def _selecionadas(colunas: pd.DataFrame, escolhidas: list[str]) -> list[str]:
     return partes
 
 
+def nome_final(expressao: str) -> str:
+    """
+    O nome com que a expressao chega ao SAS.
+
+    "DBMS_LOB.SUBSTR(...) AS OG_CAR_WKT" chega como OG_CAR_WKT. E o nome
+    que a consulta do segundo passo tem de usar - usar OG_CAR ali daria
+    "variable not found" apontando uma coluna que o usuario ve na tela.
+    """
+    partes = re.split(r"(?i)\s+as\s+", expressao.strip())
+
+    return partes[-1].strip().strip('"')
+
+
+def selecao(colunas: pd.DataFrame, escolhidas: list[str]) -> tuple[list[str], list[str]]:
+    """
+    Devolve (expressoes do SELECT, nomes como chegam em WORK).
+
+    As duas listas andam juntas e por isso saem juntas: separa-las em duas
+    chamadas e como se perdem de vista.
+    """
+    expressoes = _selecionadas(colunas, escolhidas)
+
+    return expressoes, [nome_final(e) for e in expressoes]
+
+
+def montar_passagem(
+    libref: str,
+    tabela: str,
+    expressoes: list[str],
+    destino: str,
+    schema: str = "",
+    condicoes: list[str] | None = None,
+    limite: int | None = None,
+) -> str:
+    """
+    O pass-through que materializa a tabela em WORK, para a etapa seguinte.
+
+    Diferente de montar_consulta so no proposito: aqui o destino e nomeado
+    por quem chama, porque a consulta do segundo passo vai procurar a
+    tabela por esse nome.
+    """
+    lib = validar(libref, "libref")
+    mem = validar(tabela, "tabela")
+    dono = validar(schema or libref, "schema")
+
+    # validar confere e devolve em maiuscula; o nome sai em minuscula para
+    # casar com o que Fonte.qualificada escreve na etapa seguinte. O SAS
+    # nao distingue, mas quem le os dois arquivos lado a lado distingue.
+    alvo = validar(destino, "destino").lower()
+
+    if not expressoes:
+        raise ConsultaOracleInvalida(f"{mem}: nenhuma coluna selecionada")
+
+    filtros = list(condicoes or [])
+
+    if limite is not None:
+        filtros.append(f"ROWNUM <= {int(limite)}")
+
+    onde = "\n         where " + "\n           and ".join(filtros) if filtros else ""
+
+    return f"""proc sql;
+    connect using {lib};
+
+    create table work.{alvo} as
+    select * from connection to {lib} (
+        select
+            {(',' + chr(10) + '            ').join(expressoes)}
+          from {dono}.{mem}{onde}
+    );
+
+    disconnect from {lib};
+quit;
+"""
+
+
 def montar_consulta(
     libref: str,
     tabela: str,

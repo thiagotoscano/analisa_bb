@@ -12,6 +12,8 @@ esperou a sessao SAS subir.
 from __future__ import annotations
 
 from datetime import date
+
+import pandas as pd
 import pytest
 
 from nucleo import modelo as mod
@@ -365,3 +367,170 @@ def test_amostra_transforma_erro_do_log_em_mensagem(simples):
 
     with pytest.raises(rsc.RascunhoInvalido, match="does not exist"):
         rsc.amostrar(sas, simples)
+
+
+# ============================================================
+# FONTE ORACLE: MODELO DE DUAS ETAPAS
+# ============================================================
+
+CATALOGO_ORA = pd.DataFrame(
+    {
+        "name": ["CD_CAR", "DT_INC_VGC", "OG_CAR"],
+        "no_sas": [True, True, False],
+        "conversao": [
+            "", "",
+            "DBMS_LOB.SUBSTR(SDO_UTIL.TO_WKTGEOMETRY(OG_CAR), 32767, 1) AS OG_CAR_WKT",
+        ],
+    }
+)
+
+
+@pytest.fixture
+def com_oracle() -> rsc.Rascunho:
+    """Uma tabela Oracle com geometria, junto de uma do DB2."""
+    r = rsc.Rascunho()
+    a = r.acrescentar_oracle(
+        "ORASIG", "CAR_ORG_EXNO", CATALOGO_ORA, ["CD_CAR", "OG_CAR"]
+    )
+    b = r.acrescentar("DB2MCI", "IMOVEL_RURAL", ["CD_REG_CAR", "NOM"])
+    r.ligacoes = [Ligacao(a, b, [("CD_CAR", "CD_REG_CAR")], "todas da esquerda")]
+    return r
+
+
+def test_coluna_entra_com_o_nome_que_tera_em_work(com_oracle):
+    """
+    OG_CAR chega como OG_CAR_WKT. A consulta do segundo passo precisa usar
+    esse nome - usar OG_CAR daria "variable not found" apontando uma coluna
+    que o usuario ve na tela.
+    """
+    assert com_oracle.fontes["t1"].colunas == ["CD_CAR", "OG_CAR_WKT"]
+
+
+def test_a_consulta_le_a_copia_em_work_e_nao_o_schema(com_oracle):
+    sql = com_oracle.sql()
+
+    assert "from WORK.ora_t1 T1" in sql
+    assert "ORASIG.CAR_ORG_EXNO" not in sql
+    assert "T1.OG_CAR_WKT" in sql
+
+
+def test_a_passagem_converte_dentro_do_oracle(com_oracle):
+    passagem = com_oracle.sql_oracle()
+
+    assert "connect using ORASIG" in passagem
+    assert "SDO_UTIL.TO_WKTGEOMETRY(OG_CAR)" in passagem
+    assert "from ORASIG.CAR_ORG_EXNO" in passagem
+
+
+def test_tabela_do_db2_nao_passa_pelo_oracle(com_oracle):
+    assert "IMOVEL_RURAL" not in com_oracle.sql_oracle()
+    assert "DB2MCI.IMOVEL_RURAL" in com_oracle.sql()
+
+
+def test_sem_fonte_oracle_nao_ha_etapa_de_passagem(simples):
+    """A maioria dos modelos continua de etapa unica."""
+    assert simples.sql_oracle() == ""
+
+
+def test_escolha_so_de_colunas_intrazidas_e_recusada():
+    """
+    Nenhuma coluna sobraria para o SELECT, e o pass-through sairia vazio.
+    Melhor recusar na montagem do que gerar SQL que o Oracle recusa.
+    """
+    catalogo = pd.DataFrame(
+        {"name": ["X"], "no_sas": [False], "conversao": [""]}
+    )
+
+    with pytest.raises(rsc.RascunhoInvalido, match="nenhuma das colunas"):
+        rsc.Rascunho().acrescentar_oracle("ORASIG", "T", catalogo, ["X"])
+
+
+# ---- publicacao ----
+
+def test_modelo_com_oracle_sai_com_duas_etapas_encadeadas(com_oracle, tmp_path):
+    alvo = rsc.publicar(com_oracle, "car_imovel", "CAR e imovel", diretorio=tmp_path)
+    carregado = mod.carregar(alvo)
+
+    assert [e.id for e in carregado.etapas] == ["oracle", "consulta"]
+    assert carregado.etapas[1].depende == ("oracle",)
+    assert (alvo / rsc.PROGRAMA_ORACLE).exists()
+    assert (alvo / rsc.PROGRAMA_JUNCAO).exists()
+
+
+def test_a_ordem_das_etapas_poe_o_oracle_antes(com_oracle, tmp_path):
+    """
+    A copia em WORK tem de existir antes da juncao. Quem garante e a ordem
+    topologica do executor, entao vale conferir que ela sai correta.
+    """
+    alvo = rsc.publicar(com_oracle, "car_ordem", "CAR", diretorio=tmp_path)
+    ordem = mod.ordenar(mod.carregar(alvo).etapas)
+
+    assert [e.id for e in ordem] == ["oracle", "consulta"]
+
+
+def test_modelo_sem_oracle_continua_de_uma_etapa(simples, tmp_path):
+    """A mudanca nao pode reescrever o que ja funcionava."""
+    alvo = rsc.publicar(simples, "so_db2", "So DB2", diretorio=tmp_path)
+    carregado = mod.carregar(alvo)
+
+    assert [e.id for e in carregado.etapas] == ["consulta"]
+    assert (alvo / rsc.PROGRAMA).exists()
+    assert not (alvo / rsc.PROGRAMA_ORACLE).exists()
+
+
+def test_as_duas_etapas_entram_na_impressao(com_oracle, tmp_path):
+    alvo = rsc.publicar(com_oracle, "car_impressao", "CAR", diretorio=tmp_path)
+    carregado = mod.carregar(alvo)
+
+    assert set(carregado.impressao) == {rsc.PROGRAMA_ORACLE, rsc.PROGRAMA_JUNCAO}
+    assert not rsc.descolou(carregado)
+
+
+def test_edicao_a_mao_em_qualquer_das_duas_e_detectada(com_oracle, tmp_path):
+    alvo = rsc.publicar(com_oracle, "car_edit", "CAR", diretorio=tmp_path)
+    programa = alvo / rsc.PROGRAMA_ORACLE
+    programa.write_text(programa.read_text(encoding="utf-8") + "\n/* ajuste */\n", encoding="utf-8")
+
+    assert rsc.descolou(mod.carregar(alvo))
+
+
+def test_montagem_com_oracle_sobrevive_ao_yaml(com_oracle, tmp_path):
+    """Reabrir para editar precisa trazer de volta a marca de pass-through."""
+    alvo = rsc.publicar(com_oracle, "car_volta", "CAR", diretorio=tmp_path)
+    reaberto = rsc.de_dicionario(mod.carregar(alvo).consulta)
+
+    assert reaberto.fontes["t1"].via_oracle
+    assert reaberto.sql() == com_oracle.sql()
+    assert reaberto.sql_oracle() == com_oracle.sql_oracle()
+
+
+# ---- amostra ----
+
+def test_amostra_traz_o_oracle_antes_de_juntar(com_oracle):
+    """
+    Sem a passagem, a juncao procuraria WORK.ora_t1 e nao acharia - o erro
+    falaria de um dataset que o usuario nunca viu.
+    """
+    class _Sequencia(_SasFalso):
+        def __init__(self):
+            super().__init__()
+            self.submissoes = []
+
+        def submit(self, codigo, results="TEXT"):
+            self.submissoes.append(codigo)
+            return super().submit(codigo, results)
+
+    sas = _Sequencia()
+    rsc.amostrar(sas, com_oracle, limite=10)
+
+    assert len(sas.submissoes) == 2
+    assert "TO_WKTGEOMETRY" in sas.submissoes[0]
+    assert "ROWNUM <= 10" in sas.submissoes[0]
+    assert "WORK.ora_t1" in sas.submissoes[1]
+
+
+def test_erro_ao_trazer_do_oracle_diz_onde_foi(com_oracle):
+    sas = _SasFalso(log="ERROR: ORA-00942: table or view does not exist")
+
+    with pytest.raises(rsc.RascunhoInvalido, match="ao trazer do Oracle"):
+        rsc.amostrar(sas, com_oracle)
