@@ -259,6 +259,16 @@ with aba_libs:
 # CONSULTAR DADOS
 # ============================================================
 
+def _decorrido(comeco: float) -> str:
+    """Tempo desde o inicio da consulta, em linguagem de quem esperou."""
+    segundos = time.monotonic() - comeco
+
+    if segundos < 60:
+        return f"{segundos:.1f} s"
+
+    return f"{int(segundos // 60)} min {int(segundos % 60):02d} s"
+
+
 def _librefs_atribuidas(relatorio: pd.DataFrame) -> list[str]:
     """Só vale oferecer library que atribuiu."""
     if relatorio.empty:
@@ -1464,16 +1474,6 @@ def _painel_filtros(servidor: str) -> None:
         st.session_state.filtro_seq = st.session_state.get("filtro_seq", 0) + 1
         st.session_state.filtro_chaves.append(f"f{st.session_state.filtro_seq}")
         st.rerun()
-
-
-def _decorrido(comeco: float) -> str:
-    """Tempo desde o inicio da consulta, em linguagem de quem esperou."""
-    segundos = time.monotonic() - comeco
-
-    if segundos < 60:
-        return f"{segundos:.1f} s"
-
-    return f"{int(segundos // 60)} min {int(segundos % 60):02d} s"
 
 
 def _amostra(sas, r: rascunho.Rascunho) -> None:

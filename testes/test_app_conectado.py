@@ -1,0 +1,156 @@
+"""
+Teste de fumaca das abas, com uma sessao SAS falsa.
+
+POR QUE ISSO EXISTE
+
+O outro teste de fumaca para no pedido de conexao, porque as abas so
+nascem depois do st.stop(). Isso deixava passar uma classe inteira de
+defeito: nome usado numa aba e definido mais abaixo no arquivo. O modulo
+importa, o pyflakes nao reclama - o nome existe, so que ainda nao existe
+NAQUELE momento - e o erro aparece no primeiro clique de quem estava
+conectado.
+
+Aconteceu tres vezes. _decorrido definido depois de "with aba_dados:" foi
+a ultima.
+
+Aqui a sessao e falsa e o catalogo vem de um cache montado no teste, mas
+o script do app roda inteiro, com todas as abas desenhadas - que e o que
+faltava.
+"""
+
+from __future__ import annotations
+
+import pandas as pd
+import pytest
+
+from nucleo import cache
+from nucleo import modelo as mod
+
+AppTest = pytest.importorskip(
+    "streamlit.testing.v1", reason="streamlit sem AppTest nesta versao"
+).AppTest
+
+
+SERVIDOR = "TESTE_APP"
+
+
+class _SasFalso:
+    """
+    Nao faz nada: desenhar a tela nao deve falar com o SAS.
+
+    Se algum caminho de renderizacao chamar submit, o teste quebra aqui -
+    e isso e uma descoberta, nao um defeito do teste. Consulta so deve
+    sair quando alguem clica.
+    """
+
+    def submit(self, codigo, results="TEXT"):
+        raise AssertionError(
+            "a tela submeteu SAS so para desenhar; deveria esperar um clique"
+        )
+
+    def sasdata2dataframe(self, table, libref):
+        raise AssertionError("a tela leu dataset so para desenhar")
+
+    def endsas(self):
+        pass
+
+
+@pytest.fixture
+def catalogo_falso():
+    """Uma library DB2 e uma Oracle, com tabela e colunas em cache."""
+    cache.esquecer(SERVIDOR)
+
+    cache.gravar(
+        SERVIDOR, "tabelas", "DB2COP",
+        pd.DataFrame({"memname": ["TCOP142"], "memtype": ["DATA"]}),
+    )
+    cache.gravar(
+        SERVIDOR, "colunas", "DB2COP.TCOP142",
+        pd.DataFrame({
+            "varnum": [1, 2], "name": ["NRO_PROP", "COD_BEM"],
+            "type": ["num", "char"], "length": [8, 20],
+            "format": ["", ""], "label": ["", ""],
+        }),
+    )
+    cache.gravar(
+        SERVIDOR, "tabelas", "ORASIG",
+        pd.DataFrame({"memname": ["CAR_ORG_EXNO"], "memtype": ["DATA"]}),
+    )
+    cache.gravar(
+        SERVIDOR, "colunas", "ORASIG.CAR_ORG_EXNO",
+        pd.DataFrame({
+            "varnum": [1], "name": ["CD_CAR"], "type": ["char"],
+            "length": [60], "format": ["", ], "label": [""],
+        }),
+    )
+    cache.gravar(
+        SERVIDOR, "colunas_oracle", "ORASIG.CAR_ORG_EXNO",
+        pd.DataFrame({
+            "ordem": [1, 2],
+            "name": ["CD_CAR", "OG_CAR"],
+            "tipo": ["VARCHAR2(60)", "MDSYS.SDO_GEOMETRY"],
+            "nulo": [False, False],
+            "no_sas": [True, False],
+            "conversao": [
+                "",
+                "DBMS_LOB.SUBSTR(SDO_UTIL.TO_WKTGEOMETRY(OG_CAR), 32767, 1) AS OG_CAR_WKT",
+            ],
+            "comentario": ["Codigo do CAR", "Geometria"],
+        }),
+    )
+
+    yield
+
+    cache.esquecer(SERVIDOR)
+
+
+def _rodar(libref: str = "DB2COP", tabela: str = "TCOP142"):
+    app = AppTest.from_file(str(mod.RAIZ / "app.py"), default_timeout=120)
+
+    app.session_state["sas"] = _SasFalso()
+    app.session_state["usuario"] = "teste"
+    app.session_state["servidor"] = SERVIDOR
+    app.session_state["conjunto"] = "teste"
+    app.session_state["relatorio"] = pd.DataFrame(
+        [
+            {"libref": "DB2COP", "engine": "db2", "situacao": "atribuida", "detalhe": ""},
+            {"libref": "ORASIG", "engine": "oracle", "situacao": "atribuida", "detalhe": ""},
+        ]
+    )
+    app.session_state["libref"] = libref
+    app.session_state["tabela"] = tabela
+
+    app.run()
+    return app
+
+
+def test_as_abas_desenham_sem_excecao(catalogo_falso):
+    app = _rodar()
+
+    assert not app.exception, [str(e) for e in app.exception]
+
+
+def test_todas_as_abas_esperadas_existem(catalogo_falso):
+    rotulos = [t.label for t in _rodar().tabs]
+
+    for esperado in ("Libraries", "Consultar dados", "Criar modelo",
+                     "Executar modelo", "Arquivos", "Executar SAS", "Log"):
+        assert esperado in rotulos
+
+
+def test_tabela_oracle_desenha_sem_excecao(catalogo_falso):
+    """
+    O caminho do pass-through tem tela propria - colunas do catalogo do
+    Oracle, consulta, aviso do que nao atravessa - e foi onde apareceu o
+    ultimo NameError.
+    """
+    app = _rodar(libref="ORASIG", tabela="CAR_ORG_EXNO")
+
+    assert not app.exception, [str(e) for e in app.exception]
+
+
+def test_a_aba_de_criar_modelo_desenha_sem_excecao(catalogo_falso):
+    app = _rodar()
+
+    assert not app.exception, [str(e) for e in app.exception]
+    assert any("Acrescentar tabela" in str(m.value) for m in app.markdown)
