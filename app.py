@@ -17,7 +17,8 @@ import saspy
 import streamlit as st
 
 from nucleo import arquivos, cache, catalogo, executor, juncao, libnames, metadados
-from nucleo import oracle, parametros, rascunho, servidores
+from nucleo import exportacao, geometria, oracle, parametros, rascunho
+from nucleo import servidores
 from nucleo import modelo as mod
 from nucleo.consulta import (
     Filtro,
@@ -206,6 +207,193 @@ if sas is None:
     st.stop()
 
 
+def _linhas(prefixo: str) -> list[str]:
+    """
+    As linhas de uma lista editavel, cada uma com identidade propria.
+
+    As chaves dos campos do Streamlit sao o que guarda o preenchimento.
+    Se fossem a posicao - fc0, fc1 - remover a linha do meio faria a de
+    baixo subir e HERDAR o que estava na removida. Com chave propria,
+    remover uma nao mexe nas outras.
+
+    Usado pelos filtros das tres telas: consulta SAS, consulta Oracle e
+    criacao de modelo. Eram tres jeitos diferentes de filtrar, e so um
+    deles sabia remover.
+    """
+    return st.session_state.setdefault(f"linhas_{prefixo}", [])
+
+
+def _acrescentar_linha(prefixo: str) -> str:
+    st.session_state.linha_seq = st.session_state.get("linha_seq", 0) + 1
+    chave = f"L{st.session_state.linha_seq}"
+    _linhas(prefixo).append(chave)
+
+    return chave
+
+
+def _remover_linha(prefixo: str, chave: str) -> None:
+    """Tira a linha e os campos dela, para a chave nao ser reencontrada."""
+    for k in [
+        k for k in st.session_state
+        if k.startswith(prefixo) and k.endswith(f"_{chave}")
+    ]:
+        del st.session_state[k]
+
+    st.session_state[f"linhas_{prefixo}"] = [
+        c for c in _linhas(prefixo) if c != chave
+    ]
+
+
+def _barra_da_linha(prefixo: str, chave: str, rotulo: str):
+    """Cabecalho com o botao de remover. Devolve a coluna do conteudo."""
+    conteudo, remover = st.columns([6, 1])
+    conteudo.caption(f"**{rotulo}**")
+
+    if remover.button("Remover", key=f"{prefixo}_rm_{chave}", use_container_width=True):
+        _remover_linha(prefixo, chave)
+        st.rerun()
+
+    return conteudo
+
+
+def _guardar(chave: str, **conteudo) -> None:
+    """
+    Guarda um resultado para ele sobreviver ao proximo clique.
+
+    Sem isto, qualquer botao apertado depois da consulta - baixar, testar
+    geometria - apagaria o resultado da tela: no rerun o botao que rodou a
+    consulta volta a False, e o bloco que desenhava o resultado nem chega
+    a ser executado.
+    """
+    st.session_state[f"res_{chave}"] = conteudo
+
+
+def _resultado(chave: str) -> dict | None:
+    return st.session_state.get(f"res_{chave}")
+
+
+def _baixar(dados: pd.DataFrame, base: str, chave: str) -> None:
+    """
+    O botão de download, com escolha de formato.
+
+    Um só lugar para todos os downloads do app: antes eram cinco chamadas
+    iguais a to_csv, e mudar o separador exigiria acertar as cinco — que é
+    como uma delas fica para trás.
+    """
+    c1, c2 = st.columns([2, 1])
+
+    formato = c1.radio(
+        "Formato",
+        exportacao.FORMATOS,
+        format_func=lambda f: f.rotulo,
+        horizontal=True,
+        key=f"fmt_{chave}",
+        label_visibility="collapsed",
+    )
+
+    c1.caption(f":grey[{formato.ajuda}]")
+
+    c2.download_button(
+        "Baixar",
+        exportacao.converter(dados, formato),
+        file_name=exportacao.nome_arquivo(base, formato),
+        mime=formato.mime,
+        key=f"dl_{chave}",
+        use_container_width=True,
+    )
+
+
+def _qualidade_da_geometria(dados: pd.DataFrame, chave: str) -> None:
+    """
+    Confere a geometria, quando pedido.
+
+    O defeito que isto pega é silencioso: a conversão no Oracle corta o
+    WKT em 32.767 caracteres, e um polígono grande chega cortado no meio.
+    O texto parece geometria, o CSV abre, a coluna está preenchida — e a
+    feição não carrega no QGIS, dias depois.
+
+    Roda por botão, e não junto da consulta: percorrer vértice a vértice
+    milhares de polígonos custa, e quem está só capturando dado não
+    precisa pagar esse custo toda vez.
+    """
+    colunas = geometria.colunas_wkt(dados)
+
+    if not colunas:
+        return
+
+    st.caption(
+        ":grey[Há geometria em WKT nesta consulta: "
+        + ", ".join(f"`{c}`" for c in colunas)
+        + ".]"
+    )
+
+    if st.button("Testar geometria", key=f"geo_btn_{chave}"):
+        _guardar(
+            f"geo_{chave}",
+            conferencias={c: geometria.conferir(dados, c) for c in colunas},
+        )
+
+    guardado = _resultado(f"geo_{chave}")
+
+    if guardado is None:
+        return
+
+    for coluna, conferencia in guardado["conferencias"].items():
+        contagens = geometria.resumir(conferencia)
+
+        st.caption(f"**Qualidade da geometria** · `{coluna}`")
+
+        m1, m2, m3 = st.columns(3)
+        m1.metric("Geometrias", contagens["total"])
+        m2.metric("Sem problema", contagens["ok"])
+        m3.metric("Com problema", contagens["problemas"])
+
+        if contagens["truncadas"]:
+            st.error(
+                f"{contagens['truncadas']} geometria(s) cortadas no limite de "
+                f"{geometria.CORTE} caracteres da conversão. O texto parece "
+                f"geometria mas nenhuma ferramenta de SIG vai aceitá-lo. "
+                f"Polígonos grandes não cabem nesse limite — para esses, o "
+                f"caminho é trazer a geometria simplificada ou por partes."
+            )
+        elif contagens["problemas"]:
+            st.warning(
+                f"{contagens['problemas']} geometria(s) com problema. Veja o "
+                f"detalhe antes de usar o arquivo."
+            )
+        else:
+            st.success(
+                f"As {contagens['total']} geometrias estão íntegras: texto "
+                f"completo, anéis fechados e coordenadas dentro do Brasil."
+            )
+
+        # A verificação é de forma, não de topologia. Dizer isso importa:
+        # "sem problema" aqui não é certificado de geometria válida.
+        st.caption(
+            ":grey[Confere o texto: se está inteiro, se o tipo é WKT, se os "
+            "anéis fecham e se as coordenadas caem no Brasil. Não confere "
+            "auto-interseção nem orientação de anel.]"
+        )
+
+        ruins = conferencia[conferencia["situacao"] != "ok"]
+
+        if not ruins.empty:
+            st.dataframe(ruins, use_container_width=True, hide_index=True, height=200)
+
+        with st.expander(f"Ver as {len(conferencia)} linhas conferidas"):
+            st.dataframe(conferencia, use_container_width=True, hide_index=True)
+
+
+def _decorrido(comeco: float) -> str:
+    """Tempo desde o inicio da consulta, em linguagem de quem esperou."""
+    segundos = time.monotonic() - comeco
+
+    if segundos < 60:
+        return f"{segundos:.1f} s"
+
+    return f"{int(segundos // 60)} min {int(segundos % 60):02d} s"
+
+
 aba_libs, aba_dados, aba_criar, aba_modelo, aba_arq, aba_sas, aba_log = st.tabs(
     ["Libraries", "Consultar dados", "Criar modelo", "Executar modelo",
      "Arquivos", "Executar SAS", "Log"]
@@ -247,27 +435,12 @@ with aba_libs:
     st.dataframe(libraries, use_container_width=True, hide_index=True)
 
     if not libraries.empty:
-        st.download_button(
-            "Baixar inventário (CSV)",
-            libraries.to_csv(index=False).encode("utf-8-sig"),
-            file_name="anl08_libraries.csv",
-            mime="text/csv",
-        )
+        _baixar(libraries, "libraries", "inventario")
 
 
 # ============================================================
 # CONSULTAR DADOS
 # ============================================================
-
-def _decorrido(comeco: float) -> str:
-    """Tempo desde o inicio da consulta, em linguagem de quem esperou."""
-    segundos = time.monotonic() - comeco
-
-    if segundos < 60:
-        return f"{segundos:.1f} s"
-
-    return f"{int(segundos // 60)} min {int(segundos % 60):02d} s"
-
 
 def _librefs_atribuidas(relatorio: pd.DataFrame) -> list[str]:
     """Só vale oferecer library que atribuiu."""
@@ -695,43 +868,52 @@ def _consulta_oracle(sas, servidor: str, libref: str, tabela: str) -> None:
         help="As marcadas com ⚑ não chegam pela LIBNAME.",
     )
 
-    f1, f2, f3 = st.columns([2, 2, 3])
-
-    coluna_f = f1.selectbox(
-        "Filtrar por", ["(sem filtro)"] + todas, key=f"ora_cons_fc_{libref}_{tabela}"
-    )
-
+    prefixo = f"fora_{libref}_{tabela}"
     condicoes: list[str] = []
 
-    if coluna_f != "(sem filtro)":
-        operador = f2.selectbox(
-            "Condição", list(oracle.OPERADORES), key=f"ora_cons_fo_{libref}_{tabela}"
-        )
+    for ordem, chave in enumerate(list(_linhas(prefixo)), start=1):
+        with st.container(border=True):
+            _barra_da_linha(prefixo, chave, f"Filtro {ordem}")
 
-        tipo_ora = str(
-            catalogo_ora[catalogo_ora["name"].astype(str) == coluna_f].iloc[0]["tipo"]
-        ).upper()
-        tipo = (
-            "numero" if tipo_ora.startswith(("NUMBER", "FLOAT"))
-            else "data" if tipo_ora.startswith(("DATE", "TIMESTAMP"))
-            else "texto"
-        )
+            f1, f2, f3 = st.columns([2, 2, 3])
 
-        valor = None
+            coluna_f = f1.selectbox("Coluna", todas, key=f"{prefixo}_col_{chave}")
 
-        if oracle.OPERADORES[operador] not in oracle.SEM_VALOR:
-            valor = f3.text_input(
-                "Valor",
-                key=f"ora_cons_fv_{libref}_{tabela}",
-                help="Datas em AAAA-MM-DD. Lista separada por vírgula.",
+            operador = f2.selectbox(
+                "Condição", list(oracle.OPERADORES), key=f"{prefixo}_op_{chave}",
             )
 
-        if valor or oracle.OPERADORES[operador] in oracle.SEM_VALOR:
-            try:
-                condicoes.append(oracle.condicao(coluna_f, operador, valor, tipo))
-            except oracle.ConsultaOracleInvalida as erro:
-                st.error(str(erro))
-                condicoes = []
+            tipo_ora = str(
+                catalogo_ora[catalogo_ora["name"].astype(str) == coluna_f].iloc[0]["tipo"]
+            ).upper()
+            tipo = (
+                "numero" if tipo_ora.startswith(("NUMBER", "FLOAT"))
+                else "data" if tipo_ora.startswith(("DATE", "TIMESTAMP"))
+                else "texto"
+            )
+            f1.caption(f":grey[{tipo}]")
+
+            valor = None
+
+            if oracle.OPERADORES[operador] not in oracle.SEM_VALOR:
+                valor = f3.text_input(
+                    "Valor",
+                    key=f"{prefixo}_v_{chave}",
+                    help="Datas em AAAA-MM-DD. Lista separada por vírgula.",
+                )
+
+            if valor or oracle.OPERADORES[operador] in oracle.SEM_VALOR:
+                try:
+                    condicoes.append(oracle.condicao(coluna_f, operador, valor, tipo))
+                except oracle.ConsultaOracleInvalida as erro:
+                    st.error(str(erro))
+
+    if st.button("Adicionar filtro", key=f"{prefixo}_add"):
+        _acrescentar_linha(prefixo)
+        st.rerun()
+
+    if condicoes:
+        st.caption(":grey[Condições: " + " e ".join(condicoes) + "]")
 
     c1, c2, c3 = st.columns([2, 1, 2])
 
@@ -743,26 +925,32 @@ def _consulta_oracle(sas, servidor: str, libref: str, tabela: str) -> None:
         label_visibility="collapsed",
     )
 
-    if not c3.button("Consultar no Oracle", key=f"ora_cons_go_{libref}_{tabela}",
-                     use_container_width=True, disabled=not escolhidas):
+    chave = f"ora_{libref}_{tabela}"
+
+    if c3.button("Consultar no Oracle", key=f"ora_cons_go_{libref}_{tabela}",
+                 use_container_width=True, disabled=not escolhidas):
+        comeco = time.monotonic()
+
+        with st.spinner("Consultando o Oracle..."):
+            try:
+                dados, sql = oracle.consultar(
+                    sas, libref, tabela, catalogo_ora, escolhidas,
+                    condicoes=condicoes, limite=None if tudo else int(linhas),
+                )
+                _guardar(chave, dados=dados, sql=sql, tempo=_decorrido(comeco))
+            except Exception as erro:
+                st.error(f"{type(erro).__name__}: {erro}  ·  {_decorrido(comeco)}")
+                return
+
+    guardado = _resultado(chave)
+
+    if guardado is None:
         return
 
-    comeco = time.monotonic()
-
-    with st.spinner("Consultando o Oracle..."):
-        try:
-            dados, sql = oracle.consultar(
-                sas, libref, tabela, catalogo_ora, escolhidas,
-                condicoes=condicoes, limite=None if tudo else int(linhas),
-            )
-        except Exception as erro:
-            st.error(f"{type(erro).__name__}: {erro}  ·  {_decorrido(comeco)}")
-            return
-
-    tempo = _decorrido(comeco)
+    dados, tempo = guardado["dados"], guardado["tempo"]
 
     with st.expander("SQL executado"):
-        st.code(sql, language="sql")
+        st.code(guardado["sql"], language="sql")
 
     if dados.empty:
         st.warning(f"Consulta concluída em {tempo}, sem nenhuma linha.")
@@ -770,13 +958,11 @@ def _consulta_oracle(sas, servidor: str, libref: str, tabela: str) -> None:
 
     st.success(f"{len(dados)} linhas, {len(dados.columns)} colunas · {tempo}.")
     st.dataframe(dados, use_container_width=True, hide_index=True, height=320)
-    st.download_button(
-        "Baixar CSV",
-        dados.to_csv(index=False).encode("utf-8-sig"),
-        file_name=f"{libref}_{tabela}_oracle.csv",
-        mime="text/csv",
-        key=f"ora_cons_dl_{libref}_{tabela}",
-    )
+
+    # a conferencia vem ANTES do download, que e o unico momento em que
+    # ela ainda pode evitar alguem levar embora um arquivo quebrado
+    _qualidade_da_geometria(dados, chave)
+    _baixar(dados, f"{libref}_{tabela}_oracle", f"ora_cons_{libref}_{tabela}")
 
 
 def _tabelas_no_oracle(sas, servidor: str, libref: str) -> None:
@@ -858,34 +1044,50 @@ def _detalhe(sas, servidor: str, libref: str, tabela: str) -> None:
             for _, l in colunas.iterrows()
         }
 
-        quantos = st.number_input("Quantos filtros", 0, 8, 0)
+        prefixo = f"fsas_{libref}_{tabela}"
         filtros: list[Filtro] = []
 
-        for i in range(int(quantos)):
-            f1, f2, f3, f4 = st.columns([2, 2, 2, 2])
+        for ordem, chave in enumerate(list(_linhas(prefixo)), start=1):
+            with st.container(border=True):
+                _barra_da_linha(prefixo, chave, f"Filtro {ordem}")
 
-            coluna = f1.selectbox("Coluna", todas, key=f"fc{i}")
-            tipo = tipos.get(coluna, "texto")
-            f1.caption(f":grey[{tipo}]")
+                f1, f2, f3, f4 = st.columns([2, 2, 2, 2])
 
-            operador = f2.selectbox("Condição", list(operadores_para(tipo)), key=f"fo{i}")
-            bruto = operadores_para(tipo)[operador]
+                coluna = f1.selectbox("Coluna", todas, key=f"{prefixo}_col_{chave}")
+                tipo = tipos.get(coluna, "texto")
+                f1.caption(f":grey[{tipo}]")
 
-            valor = final = None
+                operador = f2.selectbox(
+                    "Condição", list(operadores_para(tipo)),
+                    key=f"{prefixo}_op_{chave}",
+                )
+                bruto = operadores_para(tipo)[operador]
 
-            if bruto not in ("is null", "is not null"):
-                if tipo == "data":
-                    valor = f3.date_input("Valor", value=date.today(), key=f"fv{i}")
-                    if bruto == "between":
-                        final = f4.date_input("Até", value=date.today(), key=f"ff{i}")
-                elif bruto == "in":
-                    valor = f3.text_area("Valores", key=f"fv{i}", height=68)
-                else:
-                    valor = f3.text_input("Valor", key=f"fv{i}")
-                    if bruto == "between":
-                        final = f4.text_input("Até", key=f"ff{i}")
+                valor = final = None
 
-            filtros.append(Filtro(coluna, tipo, operador, valor, final))
+                if bruto not in ("is null", "is not null"):
+                    if tipo == "data":
+                        valor = f3.date_input(
+                            "Valor", value=date.today(), key=f"{prefixo}_v_{chave}",
+                        )
+                        if bruto == "between":
+                            final = f4.date_input(
+                                "Até", value=date.today(), key=f"{prefixo}_f_{chave}",
+                            )
+                    elif bruto == "in":
+                        valor = f3.text_area(
+                            "Valores", key=f"{prefixo}_v_{chave}", height=68,
+                        )
+                    else:
+                        valor = f3.text_input("Valor", key=f"{prefixo}_v_{chave}")
+                        if bruto == "between":
+                            final = f4.text_input("Até", key=f"{prefixo}_f_{chave}")
+
+                filtros.append(Filtro(coluna, tipo, operador, valor, final))
+
+        if st.button("Adicionar filtro", key=f"{prefixo}_add"):
+            _acrescentar_linha(prefixo)
+            st.rerun()
 
         try:
             onde = montar_where(filtros)
@@ -920,23 +1122,29 @@ def _detalhe(sas, servidor: str, libref: str, tabela: str) -> None:
         modo = e2.radio("Extração", ["Amostra", "Tudo"], horizontal=True)
         limite = int(e3.number_input("Linhas", 1, 100_000, 100)) if modo == "Amostra" else None
 
+        chave_ext = f"ext_{libref}_{tabela}"
+
         if st.button("Extrair", type="primary", disabled=onde is None):
             with st.spinner("Extraindo..."):
                 try:
-                    dados = catalogo.extrair(
-                        sas, libref, tabela,
-                        colunas=escolhidas or None, onde=onde or "", limite=limite,
-                    )
-                    st.success(f"{len(dados)} registros, {len(dados.columns)} colunas.")
-                    st.dataframe(dados, use_container_width=True, hide_index=True)
-                    st.download_button(
-                        "Baixar CSV",
-                        dados.to_csv(index=False).encode("utf-8-sig"),
-                        file_name=f"{libref}_{tabela}.csv",
-                        mime="text/csv",
+                    _guardar(
+                        chave_ext,
+                        dados=catalogo.extrair(
+                            sas, libref, tabela,
+                            colunas=escolhidas or None, onde=onde or "", limite=limite,
+                        ),
                     )
                 except Exception as erro:
                     st.error(f"{type(erro).__name__}: {erro}")
+
+        extraido = _resultado(chave_ext)
+
+        if extraido is not None:
+            dados = extraido["dados"]
+            st.success(f"{len(dados)} registros, {len(dados.columns)} colunas.")
+            st.dataframe(dados, use_container_width=True, hide_index=True)
+            _qualidade_da_geometria(dados, chave_ext)
+            _baixar(dados, f"{libref}_{tabela}", chave_ext)
 
         st.divider()
         _consulta_oracle(sas, servidor, libref, tabela)
@@ -1280,28 +1488,20 @@ def _painel_ligacoes(servidor: str) -> None:
 
 def _chaves_de_filtro(r: rascunho.Rascunho) -> list[str]:
     """
-    Identidade estavel de cada linha de filtro.
+    As linhas de filtro do rascunho, sobre o mecanismo comum.
 
-    As chaves dos campos do Streamlit sao o que guarda o que foi digitado.
-    Se fossem a posicao na lista - nf_col_0, nf_col_1 - remover o filtro do
-    meio faria o de baixo subir uma posicao e HERDAR o preenchimento do que
-    acabou de sair: coluna, operador e valor do removido apareceriam no que
-    ficou. Com uma chave propria por linha, remover uma nao mexe nas outras.
-
-    A lista de chaves manda, e nunca e cortada pelo numero de filtros: uma
-    linha recem acrescentada ainda nao produziu filtro, e cortar por
-    tamanho a apagaria no rerun seguinte - o botao de acrescentar pareceria
-    nao funcionar.
+    O que esta tela tem a mais que as outras duas: um filtro aqui tem
+    valor GUARDADO - o que o modelo salvou - e nao so o que esta no
+    campo da tela. Por isso o mapa chave->filtro, que as consultas
+    simples nao precisam: nelas o proprio widget guarda o valor.
     """
-    st.session_state.setdefault("filtro_chaves", [])
     st.session_state.setdefault("filtro_por_chave", {})
 
-    chaves = st.session_state.filtro_chaves
+    chaves = _linhas("nf")
     guardados = st.session_state.filtro_por_chave
 
     while len(chaves) < len(r.filtros):
-        st.session_state.filtro_seq = st.session_state.get("filtro_seq", 0) + 1
-        chaves.append(f"f{st.session_state.filtro_seq}")
+        _acrescentar_linha("nf")
 
     # Rascunho recem carregado - modelo reaberto - chega com filtros e sem
     # chaves. E o unico momento em que a posicao vale como vinculo, porque
@@ -1311,17 +1511,6 @@ def _chaves_de_filtro(r: rascunho.Rascunho) -> list[str]:
             guardados[chave] = r.filtros[posicao]
 
     return chaves
-
-
-def _esquecer_filtro(chave: str) -> None:
-    """Apaga a linha e os campos dela, para a chave nao ser reencontrada."""
-    for k in [k for k in st.session_state if k.startswith("nf_") and k.endswith(f"_{chave}")]:
-        del st.session_state[k]
-
-    st.session_state.filtro_chaves = [
-        c for c in st.session_state.get("filtro_chaves", []) if c != chave
-    ]
-    st.session_state.get("filtro_por_chave", {}).pop(chave, None)
 
 
 def _painel_filtros(servidor: str) -> None:
@@ -1352,16 +1541,7 @@ def _painel_filtros(servidor: str) -> None:
         anterior = guardados.get(chave)
 
         with st.container(border=True):
-            cabecalho, remover = st.columns([5, 1])
-            cabecalho.caption(f"**Filtro {i + 1}**")
-
-            if remover.button("Remover", key=f"nf_rm_{chave}", use_container_width=True):
-                _esquecer_filtro(chave)
-                r.filtros = [
-                    f for c, f in guardados.items()
-                    if c in st.session_state.filtro_chaves
-                ]
-                st.rerun()
+            _barra_da_linha("nf", chave, f"Filtro {i + 1}")
 
             c1, c2, c3 = st.columns([2, 2, 3])
 
@@ -1466,13 +1646,12 @@ def _painel_filtros(servidor: str) -> None:
                 (chave, Filtro(coluna, tipo, operador, valor, final, alias=alias, parametro=parametro))
             )
 
-    st.session_state.filtro_chaves = [c for c, _ in montados]
+    st.session_state["linhas_nf"] = [c for c, _ in montados]
     st.session_state.filtro_por_chave = {c: f for c, f in montados if f is not None}
     r.filtros = [f for _, f in montados if f is not None]
 
     if st.button("Adicionar filtro", use_container_width=True, key="nf_add"):
-        st.session_state.filtro_seq = st.session_state.get("filtro_seq", 0) + 1
-        st.session_state.filtro_chaves.append(f"f{st.session_state.filtro_seq}")
+        _acrescentar_linha("nf")
         st.rerun()
 
 
@@ -1501,22 +1680,29 @@ def _amostra(sas, r: rascunho.Rascunho) -> None:
 
     limite = None if tudo else int(linhas)
 
-    if not c3.button("Executar amostra", use_container_width=True):
+    if c3.button("Executar amostra", use_container_width=True):
+        comeco = time.monotonic()
+
+        with st.spinner("Consultando o SAS..."):
+            try:
+                dados, ignorados = rascunho.amostrar(sas, r, limite)
+                _guardar("amostra", dados=dados, ignorados=ignorados,
+                         tempo=_decorrido(comeco))
+            except rascunho.RascunhoInvalido as erro:
+                st.error(f"{erro}  ·  {_decorrido(comeco)}")
+                return
+            except Exception as erro:
+                st.error(f"{type(erro).__name__}: {erro}  ·  {_decorrido(comeco)}")
+                return
+
+    guardado = _resultado("amostra")
+
+    if guardado is None:
         return
 
-    comeco = time.monotonic()
-
-    with st.spinner("Consultando o SAS..."):
-        try:
-            dados, ignorados = rascunho.amostrar(sas, r, limite)
-        except rascunho.RascunhoInvalido as erro:
-            st.error(f"{erro}  ·  {_decorrido(comeco)}")
-            return
-        except Exception as erro:
-            st.error(f"{type(erro).__name__}: {erro}  ·  {_decorrido(comeco)}")
-            return
-
-    tempo = _decorrido(comeco)
+    dados = guardado["dados"]
+    ignorados = guardado["ignorados"]
+    tempo = guardado["tempo"]
 
     if ignorados:
         st.info(
@@ -1538,13 +1724,8 @@ def _amostra(sas, r: rascunho.Rascunho) -> None:
 
     st.success(f"{len(dados)} linhas, {len(dados.columns)} colunas · {tempo}.")
     st.dataframe(dados, use_container_width=True, hide_index=True, height=300)
-    st.download_button(
-        "Baixar CSV",
-        dados.to_csv(index=False).encode("utf-8-sig"),
-        file_name="amostra_modelo.csv",
-        mime="text/csv",
-        use_container_width=True,
-    )
+    _qualidade_da_geometria(dados, "amostra_modelo")
+    _baixar(dados, "amostra_modelo", "amostra_modelo")
 
 
 def _publicar(servidor_ativo: str, usuario: str) -> None:
@@ -1652,7 +1833,7 @@ def _painel_existentes() -> None:
                     del st.session_state[chave]
 
                 st.session_state.rascunho = reaberto
-                st.session_state.filtro_chaves = []
+                st.session_state["linhas_nf"] = []
                 st.session_state.filtro_por_chave = {}
                 st.session_state.novo_id = modelo.id
                 st.session_state.novo_nome = modelo.nome
@@ -1916,13 +2097,8 @@ def _aba_modelo(sas) -> None:
 
                 st.dataframe(dados.head(200), use_container_width=True, hide_index=True)
 
-                st.download_button(
-                    "Baixar CSV",
-                    dados.to_csv(index=False).encode("utf-8-sig"),
-                    file_name=f"{por_dataset.get(rotulo, rotulo)}.csv",
-                    mime="text/csv",
-                    key=f"dl_{rotulo}",
-                )
+                _qualidade_da_geometria(dados, f"saida_{rotulo}")
+                _baixar(dados, por_dataset.get(rotulo, rotulo), f"saida_{rotulo}")
 
 
 with aba_modelo:

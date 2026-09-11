@@ -154,3 +154,50 @@ def test_a_aba_de_criar_modelo_desenha_sem_excecao(catalogo_falso):
 
     assert not app.exception, [str(e) for e in app.exception]
     assert any("Acrescentar tabela" in str(m.value) for m in app.markdown)
+
+
+# ============================================================
+# FILTROS: ACRESCENTAR E REMOVER
+# ============================================================
+
+def _botoes(app, rotulo: str):
+    return [b for b in app.button if getattr(b, "label", "") == rotulo]
+
+
+def test_acrescentar_filtro_cria_uma_linha(catalogo_falso):
+    """
+    A lista de filtros e a mesma nas tres telas agora, e so uma delas
+    sabia remover. Este teste exercita o mecanismo comum pela consulta.
+    """
+    app = _rodar()
+    _botoes(app, "Adicionar filtro")[0].click().run()
+
+    assert not app.exception, [str(e) for e in app.exception]
+    assert app.session_state["linhas_fsas_DB2COP_TCOP142"] == ["L1"]
+
+
+def test_remover_filtro_tira_a_linha(catalogo_falso):
+    app = _rodar()
+    _botoes(app, "Adicionar filtro")[0].click().run()
+    _botoes(app, "Remover")[0].click().run()
+
+    assert not app.exception, [str(e) for e in app.exception]
+    assert app.session_state["linhas_fsas_DB2COP_TCOP142"] == []
+
+
+def test_remover_o_filtro_do_meio_nao_mexe_nos_outros(catalogo_falso):
+    """
+    O defeito que a chave estavel existe para evitar: com chave posicional,
+    remover o do meio faria o de baixo herdar o preenchimento do removido.
+    """
+    app = _rodar()
+
+    for _ in range(3):
+        _botoes(app, "Adicionar filtro")[0].click().run()
+
+    assert app.session_state["linhas_fsas_DB2COP_TCOP142"] == ["L1", "L2", "L3"]
+
+    _botoes(app, "Remover")[1].click().run()
+
+    assert not app.exception, [str(e) for e in app.exception]
+    assert app.session_state["linhas_fsas_DB2COP_TCOP142"] == ["L1", "L3"]
