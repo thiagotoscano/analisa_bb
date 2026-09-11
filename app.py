@@ -17,7 +17,7 @@ import saspy
 import streamlit as st
 
 from nucleo import arquivos, cache, catalogo, executor, juncao, libnames, metadados
-from nucleo import parametros, rascunho, servidores
+from nucleo import oracle, parametros, rascunho, servidores
 from nucleo import modelo as mod
 from nucleo.consulta import (
     Filtro,
@@ -505,6 +505,8 @@ def _aba_dados(sas) -> None:
                     catalogo.listar_tabelas(sas, libref, servidor=servidor, forcar=True)
                     st.rerun()
 
+            _tabelas_no_oracle(sas, servidor, libref)
+
             filtro_t = st.text_input(
                 "Filtrar tabelas", placeholder="Filtrar", label_visibility="collapsed"
             )
@@ -530,6 +532,134 @@ def _aba_dados(sas) -> None:
     # ---- painel 3: detalhe ----
     with painel_det:
         _detalhe(sas, servidor, libref, tabela)
+
+
+def _engine_da(libref: str) -> str:
+    """A engine com que a library foi atribuída, segundo o relatório."""
+    relatorio = st.session_state.get("relatorio", pd.DataFrame())
+
+    if relatorio.empty or "engine" not in relatorio.columns:
+        return ""
+
+    linha = relatorio[relatorio["libref"].astype(str).str.upper() == libref.upper()]
+
+    return str(linha.iloc[0]["engine"]).lower() if not linha.empty else ""
+
+
+def _colunas_no_oracle(sas, servidor: str, libref: str, tabela: str, do_sas) -> None:
+    """
+    A tabela como o Oracle a vê, quando a library é Oracle.
+
+    Existe por uma diferença concreta: o SAS omite colunas de tipo de
+    objeto - MDSYS.SDO_GEOMETRY, no caso desta base - sem erro e sem nota
+    no log. Quem olha só pela lista do PROC CONTENTS conclui que o dado não
+    existe, quando ele existe e apenas não atravessa.
+    """
+    if _engine_da(libref) != "oracle":
+        return
+
+    st.divider()
+    st.caption("**No Oracle**")
+
+    guardado = cache.ler(servidor, "colunas_oracle", f"{libref}.{tabela}") if servidor else None
+
+    if guardado is None:
+        st.caption(
+            ":grey[O SAS não traz colunas de tipo de objeto, como geometria. "
+            "Leia o catálogo do Oracle para ver a tabela inteira.]"
+        )
+
+        if st.button("Ler do Oracle", key=f"ora_{libref}_{tabela}"):
+            with st.spinner("Consultando ALL_TAB_COLUMNS..."):
+                try:
+                    oracle.listar_colunas(sas, libref, tabela, servidor=servidor)
+                    st.rerun()
+                except Exception as erro:
+                    st.error(f"{type(erro).__name__}: {erro}")
+        return
+
+    colunas = guardado.dados
+    faltando = oracle.ocultas(colunas)
+
+    c1, c2, c3 = st.columns([1, 1, 1])
+    c1.metric("Colunas no Oracle", len(colunas))
+    c2.metric("Chegam ao SAS", len(colunas) - len(faltando))
+
+    if c3.button("Reler do Oracle", key=f"ora_re_{libref}_{tabela}", use_container_width=True):
+        with st.spinner("Consultando ALL_TAB_COLUMNS..."):
+            oracle.listar_colunas(sas, libref, tabela, servidor=servidor, forcar=True)
+            st.rerun()
+
+    if not faltando.empty:
+        nomes = ", ".join(faltando["name"])
+        st.warning(
+            f"{len(faltando)} coluna(s) que o SAS não traz pela LIBNAME: {nomes}. "
+            f"Elas existem na tabela — só não atravessam, porque o tipo não tem "
+            f"equivalente no SAS. Para usá-las, a consulta precisa ser "
+            f"pass-through, como no modelo `consulta_car`."
+        )
+
+        for _, linha in faltando.iterrows():
+            if linha["conversao"]:
+                st.caption(f":grey[{linha['name']} — no SELECT do pass-through:]")
+                st.code(linha["conversao"], language="sql")
+
+    st.dataframe(
+        colunas[["ordem", "name", "tipo", "nulo", "no_sas", "comentario"]],
+        use_container_width=True,
+        hide_index=True,
+        height=300,
+        column_config={
+            "no_sas": st.column_config.CheckboxColumn(
+                "chega ao SAS", help="Desmarcada: só por pass-through."
+            ),
+            "nulo": st.column_config.CheckboxColumn("aceita nulo"),
+            "comentario": st.column_config.TextColumn("comentário", width="large"),
+        },
+    )
+
+    # O nome no SAS e o nome no Oracle podem divergir por truncamento em 32
+    # caracteres; e uma diferenca que so aparece comparando as duas listas.
+    if do_sas is not None and not do_sas.empty:
+        no_sas = {str(n).upper() for n in do_sas["name"]}
+        so_no_oracle = [
+            n for n, ok in zip(colunas["name"], colunas["no_sas"])
+            if ok and str(n).upper() not in no_sas
+        ]
+
+        if so_no_oracle:
+            st.caption(
+                ":grey[Existem no Oracle e não apareceram na leitura do SAS, "
+                "apesar de o tipo ser suportado: " + ", ".join(so_no_oracle) + ". "
+                "Vale reler as colunas pelo SAS antes de concluir algo.]"
+            )
+
+
+def _tabelas_no_oracle(sas, servidor: str, libref: str) -> None:
+    """
+    As tabelas do schema, do catálogo do Oracle.
+
+    O LIBNAME mostra o que a engine resolveu expor; ALL_TABLES mostra o que
+    o usuário alcança. A diferença aparece quando há view, tabela de outro
+    schema acessível por sinônimo, ou objeto que a engine não mapeia.
+    """
+    if _engine_da(libref) != "oracle":
+        return
+
+    with st.expander("Tabelas segundo o catálogo do Oracle"):
+        guardado = cache.ler(servidor, "tabelas_oracle", libref) if servidor else None
+
+        if guardado is None:
+            if st.button("Ler do Oracle", key=f"ora_tabs_{libref}"):
+                with st.spinner("Consultando ALL_TABLES..."):
+                    try:
+                        oracle.listar_tabelas(sas, libref, servidor=servidor)
+                        st.rerun()
+                    except Exception as erro:
+                        st.error(f"{type(erro).__name__}: {erro}")
+            return
+
+        st.dataframe(guardado.dados, use_container_width=True, hide_index=True, height=260)
 
 
 def _detalhe(sas, servidor: str, libref: str, tabela: str) -> None:
@@ -568,6 +698,7 @@ def _detalhe(sas, servidor: str, libref: str, tabela: str) -> None:
 
     with aba_col:
         st.dataframe(colunas, use_container_width=True, hide_index=True, height=340)
+        _colunas_no_oracle(sas, servidor, libref, tabela, colunas)
 
     with aba_consulta:
         todas = colunas["name"].astype(str).tolist()

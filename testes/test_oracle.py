@@ -1,0 +1,229 @@
+"""
+Testes da leitura do catalogo do Oracle.
+
+O caso concreto que motivou tudo: ORASIG.CAR_ORG_EXNO tem 14 colunas no
+DBeaver, e menos no SAS. A que some e OG_CAR, do tipo MDSYS.SDO_GEOMETRY,
+porque o SAS/ACCESS nao representa tipo de objeto e omite a coluna - sem
+erro e sem nota no log.
+
+O que os testes garantem e que essa ausencia deixa de ser silenciosa.
+"""
+
+from __future__ import annotations
+
+import pandas as pd
+import pytest
+
+from nucleo import cache
+from nucleo import oracle as ora
+
+
+SERVIDOR = "TESTE_ORACLE"
+
+
+# Recorte real de ALL_TAB_COLUMNS para CAR_ORG_EXNO, na ordem em que o
+# DBeaver mostra. OG_CAR e a coluna que o SAS nao traz.
+BRUTO = pd.DataFrame(
+    {
+        "COLUMN_ID": [1, 2, 3, 4, 5, 6],
+        "COLUMN_NAME": [
+            "CD_CJT_DADO_GER", "CD_IDFR_CAR", "CD_CAR",
+            "TX_EST_CAR", "OG_CAR", "NR_TAM_AREA_CAR",
+        ],
+        "DATA_TYPE": [
+            "NUMBER", "NUMBER", "VARCHAR2", "VARCHAR2", "SDO_GEOMETRY", "NUMBER",
+        ],
+        "DATA_TYPE_OWNER": [None, None, None, None, "MDSYS", None],
+        "DATA_LENGTH": [22, 22, 60, 8, 1, 22],
+        "DATA_PRECISION": [18, 11, None, None, None, 14],
+        "DATA_SCALE": [0, 0, None, None, None, 4],
+        "NULLABLE": ["N", "N", "N", "Y", "N", "Y"],
+        "COMMENTS": [
+            "Codigo que identifica", "Codigo Gerado pelo", "Codigo do CAR",
+            "Estado (situacao)", "Geometria da area", None,
+        ],
+    }
+)
+
+
+class _SasFalso:
+    def __init__(self, dados=BRUTO, log="NOTE: ok"):
+        self.dados = dados
+        self.log = log
+        self.submetido = ""
+
+    def submit(self, codigo, results="TEXT"):
+        self.submetido = codigo
+        return {"LOG": self.log}
+
+    def sasdata2dataframe(self, table, libref):
+        return self.dados.copy()
+
+
+@pytest.fixture
+def cache_limpo():
+    cache.esquecer(SERVIDOR)
+    yield
+    cache.esquecer(SERVIDOR)
+
+
+# ============================================================
+# DEFESA
+# ============================================================
+
+@pytest.mark.parametrize(
+    "nome",
+    ["CAR'; drop table x --", "CAR ORG", "", "1TABELA", "a" * 129],
+)
+def test_nome_invalido_nao_chega_ao_banco(nome):
+    """O nome vai para dentro de um literal SQL; recusar e a unica defesa."""
+    with pytest.raises(ora.ConsultaOracleInvalida):
+        ora.sql_colunas("ORASIG", nome)
+
+
+def test_erro_no_log_vira_excecao(cache_limpo):
+    sas = _SasFalso(log="ERROR: ORA-00942: table or view does not exist")
+
+    with pytest.raises(ora.ConsultaOracleInvalida, match="ORA-00942"):
+        ora.listar_colunas(sas, "ORASIG", "CAR_ORG_EXNO")
+
+
+# ============================================================
+# SQL
+# ============================================================
+
+def test_usa_connect_using_e_nao_repete_credencial():
+    """A senha vive na LIBNAME, digitada na tela - nunca no SQL gerado."""
+    sql = ora.sql_colunas("ORASIG", "CAR_ORG_EXNO")
+
+    assert "connect using ORASIG" in sql
+    assert "password" not in sql.lower()
+
+
+def test_schema_assume_o_nome_do_libref_quando_nao_informado():
+    assert "c.OWNER = 'ORASIG'" in ora.sql_colunas("ORASIG", "CAR_ORG_EXNO")
+
+
+def test_schema_explicito_prevalece():
+    sql = ora.sql_colunas("ORASIG", "CAR_ORG_EXNO", schema="OUTRO")
+
+    assert "c.OWNER = 'OUTRO'" in sql
+
+
+def test_comentario_entra_por_left_join():
+    """Coluna sem comentario e o caso comum e nao pode sumir do resultado."""
+    assert "left join ALL_COL_COMMENTS" in ora.sql_colunas("ORASIG", "T")
+
+
+# ============================================================
+# O QUE O SAS NAO TRAZ
+# ============================================================
+
+def test_coluna_de_tipo_de_objeto_e_marcada(cache_limpo):
+    dados = ora.listar_colunas(_SasFalso(), "ORASIG", "CAR_ORG_EXNO")
+    og = dados[dados["name"] == "OG_CAR"].iloc[0]
+
+    # bool do numpy nao e o bool do Python; o que importa e o valor
+    assert not og["no_sas"]
+    assert og["tipo"] == "MDSYS.SDO_GEOMETRY"
+
+
+def test_colunas_comuns_nao_sao_marcadas(cache_limpo):
+    dados = ora.listar_colunas(_SasFalso(), "ORASIG", "CAR_ORG_EXNO")
+
+    assert dados[dados["name"] != "OG_CAR"]["no_sas"].all()
+
+
+def test_ocultas_isola_o_que_falta(cache_limpo):
+    dados = ora.listar_colunas(_SasFalso(), "ORASIG", "CAR_ORG_EXNO")
+
+    assert list(ora.ocultas(dados)["name"]) == ["OG_CAR"]
+
+
+def test_geometria_vem_com_a_conversao_pronta(cache_limpo):
+    """
+    Marcar sem oferecer saida seria so uma noticia ruim. A expressao e a
+    mesma que o modelo consulta_car usa.
+    """
+    dados = ora.listar_colunas(_SasFalso(), "ORASIG", "CAR_ORG_EXNO")
+    og = dados[dados["name"] == "OG_CAR"].iloc[0]
+
+    assert "SDO_UTIL.TO_WKTGEOMETRY(OG_CAR)" in og["conversao"]
+    assert "AS OG_CAR_WKT" in og["conversao"]
+
+
+def test_coluna_comum_nao_sugere_conversao(cache_limpo):
+    dados = ora.listar_colunas(_SasFalso(), "ORASIG", "CAR_ORG_EXNO")
+
+    assert (dados[dados["name"] == "CD_CAR"]["conversao"] == "").all()
+
+
+# ============================================================
+# TIPO COMO O DBEAVER MOSTRA
+# ============================================================
+
+@pytest.mark.parametrize(
+    "linha,esperado",
+    [
+        ({"DATA_TYPE": "NUMBER", "DATA_PRECISION": 18, "DATA_SCALE": 0}, "NUMBER(18,0)"),
+        ({"DATA_TYPE": "NUMBER", "DATA_PRECISION": 14, "DATA_SCALE": 4}, "NUMBER(14,4)"),
+        ({"DATA_TYPE": "VARCHAR2", "DATA_LENGTH": 60}, "VARCHAR2(60)"),
+        ({"DATA_TYPE": "DATE"}, "DATE"),
+        ({"DATA_TYPE": "SDO_GEOMETRY", "DATA_TYPE_OWNER": "MDSYS"}, "MDSYS.SDO_GEOMETRY"),
+    ],
+)
+def test_tipo_e_descrito_como_no_banco(linha, esperado):
+    completo = {
+        "DATA_TYPE": "", "DATA_TYPE_OWNER": None, "DATA_LENGTH": None,
+        "DATA_PRECISION": None, "DATA_SCALE": None,
+    }
+    completo.update(linha)
+
+    assert ora.descrever_tipo(pd.Series(completo)) == esperado
+
+
+def test_number_sem_precisao_nao_inventa_restricao():
+    """NUMBER e NUMBER(0,0) sao coisas diferentes."""
+    linha = pd.Series(
+        {"DATA_TYPE": "NUMBER", "DATA_TYPE_OWNER": None, "DATA_LENGTH": 22,
+         "DATA_PRECISION": None, "DATA_SCALE": None}
+    )
+
+    assert ora.descrever_tipo(linha) == "NUMBER"
+
+
+# ============================================================
+# CACHE
+# ============================================================
+
+def test_segunda_leitura_vem_do_cache(cache_limpo):
+    sas = _SasFalso()
+    ora.listar_colunas(sas, "ORASIG", "CAR_ORG_EXNO", servidor=SERVIDOR)
+
+    outro = _SasFalso()
+    ora.listar_colunas(outro, "ORASIG", "CAR_ORG_EXNO", servidor=SERVIDOR)
+
+    assert outro.submetido == ""
+
+
+def test_forcar_ignora_o_cache(cache_limpo):
+    ora.listar_colunas(_SasFalso(), "ORASIG", "CAR_ORG_EXNO", servidor=SERVIDOR)
+
+    outro = _SasFalso()
+    ora.listar_colunas(outro, "ORASIG", "CAR_ORG_EXNO", servidor=SERVIDOR, forcar=True)
+
+    assert outro.submetido != ""
+
+
+def test_catalogo_do_oracle_nao_disputa_chave_com_o_do_sas(cache_limpo):
+    """
+    As duas listas sao verdadeiras sobre coisas diferentes: uma diz o que
+    existe na tabela, a outra o que chega ate o SAS. Guardar as duas na
+    mesma chave faria uma apagar a outra.
+    """
+    cache.gravar(SERVIDOR, "colunas", "ORASIG.CAR_ORG_EXNO", pd.DataFrame({"name": ["X"]}))
+    ora.listar_colunas(_SasFalso(), "ORASIG", "CAR_ORG_EXNO", servidor=SERVIDOR)
+
+    do_sas = cache.ler(SERVIDOR, "colunas", "ORASIG.CAR_ORG_EXNO")
+
+    assert list(do_sas.dados["name"]) == ["X"]
