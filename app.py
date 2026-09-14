@@ -8,6 +8,7 @@ camada so monta tela, coleta entrada e mostra resultado.
 from __future__ import annotations
 
 import os
+import tempfile
 import time
 from datetime import date
 from pathlib import Path
@@ -16,7 +17,8 @@ import pandas as pd
 import saspy
 import streamlit as st
 
-from nucleo import arquivos, cache, catalogo, executor, juncao, libnames, metadados
+from nucleo import area, arquivos, cache, catalogo, executor, juncao, libnames
+from nucleo import metadados
 from nucleo import exportacao, geometria, oracle, parametros, rascunho
 from nucleo import servidores
 from nucleo import modelo as mod
@@ -53,7 +55,8 @@ def encerrar() -> None:
             pass
 
     for chave in ("relatorio", "libraries", "tabelas", "colunas", "usuario",
-                  "log", "arquivos", "servidor", "conjunto", "execucao"):
+                  "log", "arquivos", "servidor", "conjunto", "execucao",
+                  "area"):
         st.session_state.pop(chave, None)
 
 
@@ -138,6 +141,15 @@ with st.sidebar:
             "oracle_service": st.text_input("Oracle service", value="sp3e06sig001"),
         }
 
+    caminho_area = st.text_input(
+        "Área de trabalho no servidor",
+        value=os.getenv("ANALISA_AREA", ""),
+        placeholder="/dados/sasdados/.../minha_area",
+        help=(
+            "Pasta onde você tem permissão de escrita. Habilita retomada de consulta longa e exportação em arquivos para baixar em partes. Opcional: sem ela tudo funciona como antes."
+        ),
+    )
+
     conectar = st.button(
         f"Conectar ao {servidor.id}", type="primary", use_container_width=True
     )
@@ -149,6 +161,14 @@ with st.sidebar:
             f"{st.session_state.get('servidor', '')} · "
             f"conjunto `{st.session_state.get('conjunto', '')}`"
         )
+
+        minha_area = st.session_state.get('area')
+
+        if minha_area is not None and minha_area.caminho:
+            if minha_area.atribuida:
+                st.caption(f":grey[Área de trabalho: `{minha_area.caminho}`]")
+            else:
+                st.warning(f"Área de trabalho não atribuída — {minha_area.detalhe}")
 
 
 if desconectar:
@@ -188,6 +208,9 @@ if conectar:
             st.session_state.conjunto = conjunto.nome
             st.session_state.relatorio = relatorio
             st.session_state.libraries = catalogo.inventario_libraries(sas)
+
+            # a area e opcional: nao atribuir nao impede a sessao
+            st.session_state.area = area.atribuir(sas, caminho_area)
 
             barra.empty()
             st.rerun()
@@ -270,6 +293,118 @@ def _guardar(chave: str, **conteudo) -> None:
 
 def _resultado(chave: str) -> dict | None:
     return st.session_state.get(f"res_{chave}")
+
+
+def _area() -> area.Area:
+    """A área de trabalho da sessão, ou uma vazia se ninguém informou."""
+    return st.session_state.get("area") or area.Area(caminho="", atribuida=False)
+
+
+def _exportar_em_partes(sas, dados: pd.DataFrame, dataset: str, chave: str) -> None:
+    """
+    Gravar o resultado no servidor, em arquivos, e baixar um a um.
+
+    Existe para o caso que o download direto não atende: milhões de linhas
+    e uma a duas horas de espera, em que uma oscilação de rede custa tudo.
+    Aqui o arquivo fica no servidor — sobrevive a deslogar, ao almoço e à
+    sessão cair — e cada parte é um download independente.
+    """
+    minha = _area()
+
+    with st.expander(
+        "Exportar no servidor e baixar em partes"
+        + ("" if minha.atribuida else " — área de trabalho não configurada")
+    ):
+        if not minha.atribuida:
+            st.caption(
+                ":grey[Informe a **área de trabalho** na barra lateral: uma pasta "
+                "do servidor onde você tenha permissão de escrita. Sem ela, resta "
+                "o download direto acima, que recomeça do zero se cair.]"
+            )
+
+            if minha.detalhe:
+                st.caption(f":grey[{minha.detalhe}]")
+
+            return
+
+        c1, c2 = st.columns([2, 1])
+
+        base = c1.text_input(
+            "Nome dos arquivos",
+            value=str(dataset).lower()[:40],
+            key=f"part_base_{chave}",
+            help="Vira glebas_001.csv, glebas_002.csv... na área do servidor.",
+        )
+
+        por_parte = c2.number_input(
+            "Linhas por arquivo",
+            10_000, 5_000_000, area.LINHAS_POR_PARTE, 50_000,
+            key=f"part_n_{chave}",
+        )
+
+        if st.button("Exportar no servidor", key=f"part_go_{chave}"):
+            comeco = time.monotonic()
+
+            with st.spinner("Gravando os arquivos no servidor..."):
+                try:
+                    resumo = area.exportar(sas, dataset, minha, base, int(por_parte))
+                except Exception as erro:
+                    st.error(f"{erro}  ·  {_decorrido(comeco)}")
+                    return
+
+            st.success(
+                f"{resumo['linhas']} linhas em {resumo['partes']} arquivo(s) · "
+                f"{_decorrido(comeco)}. Eles ficam no servidor até você apagar."
+            )
+
+        _partes_para_baixar(sas, minha, base, chave)
+
+
+def _partes_para_baixar(sas, minha, base: str, chave: str) -> None:
+    """A lista do que está gravado na área, com download por parte."""
+    try:
+        partes = area.listar_partes(sas, minha, base) if base else pd.DataFrame()
+    except area.AreaInvalida as erro:
+        st.caption(f":grey[{erro}]")
+        return
+
+    if partes.empty:
+        return
+
+    st.caption(f"**No servidor** · {len(partes)} arquivo(s) em `{minha.caminho}`")
+
+    for _, linha in partes.iterrows():
+        arquivo = str(linha["arquivo"])
+        c1, c2 = st.columns([3, 1])
+        c1.caption(f"`{arquivo}`")
+
+        guardado = _resultado(f"parte_{chave}_{arquivo}")
+
+        if guardado is None:
+            if c2.button("Trazer", key=f"part_get_{chave}_{arquivo}", use_container_width=True):
+                with st.spinner(f"Trazendo {arquivo}..."):
+                    try:
+                        destino = Path(tempfile.gettempdir()) / "analisa_partes" / arquivo
+                        area.baixar(sas, minha, arquivo, destino)
+                        _guardar(f"parte_{chave}_{arquivo}", conteudo=destino.read_bytes())
+                        st.rerun()
+                    except Exception as erro:
+                        st.error(f"{type(erro).__name__}: {erro}")
+            continue
+
+        c2.download_button(
+            "Baixar",
+            guardado["conteudo"],
+            file_name=arquivo,
+            mime="text/csv",
+            key=f"part_dl_{chave}_{arquivo}",
+            use_container_width=True,
+        )
+
+    if st.button("Apagar os arquivos do servidor", key=f"part_rm_{chave}"):
+        quantas = area.apagar_partes(sas, minha, base)
+        st.toast(f"{quantas} arquivo(s) apagado(s)")
+        st.rerun()
 
 
 def _baixar(dados: pd.DataFrame, base: str, chave: str) -> None:
@@ -2099,6 +2234,9 @@ def _aba_modelo(sas) -> None:
 
                 _qualidade_da_geometria(dados, f"saida_{rotulo}")
                 _baixar(dados, por_dataset.get(rotulo, rotulo), f"saida_{rotulo}")
+                _exportar_em_partes(
+                    sas, dados, por_dataset.get(rotulo, rotulo), f"saida_{rotulo}"
+                )
 
 
 with aba_modelo:

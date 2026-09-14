@@ -27,6 +27,21 @@ parametros:
       programa processa em lotes de 900, então listas grandes funcionam;
       só demoram.
 
+  - id: retomada
+    titulo: Retomar de onde parou, se cair
+    # Inteiro 0/1 e nao booleano porque o contrato de parametros nao tem
+    # booleano - e 0/1 e o que o programa original ja esperava em
+    # usar_checkpoint.
+    tipo: inteiro
+    origem: [digitacao]
+    obrigatorio: false
+    ajuda: >
+      1 para ligar, 0 ou vazio para desligar. Com a retomada ligada, cada
+      lote concluído é gravado na área de trabalho do servidor (informada
+      na barra lateral). Se a execução cair, rodar de novo com a MESMA
+      lista pula os lotes já prontos. Sem área de trabalho atribuída, a
+      retomada se desliga sozinha e o processamento segue sem ela.
+
 etapas:
   - id: glebas
     programa: 01_glebas_wkt.sas
@@ -56,18 +71,13 @@ avisos:
     lateral. Sem ela a library ORASIG não é atribuída e a etapa falha no
     CONNECT.
   - >
-    O checkpoint de retomada do programa original está desligado e não
-    pode ser ligado aqui: ele grava numa pasta permanente do servidor, e
-    modelo publicado não escreve fora de WORK. Uma execução interrompida
-    recomeça do zero. Para listas muito grandes, o .egp original continua
-    sendo o caminho.
+    Para listas grandes, informe a área de trabalho na barra lateral e
+    ligue a retomada. Sem isso, uma execução interrompida recomeça do
+    zero — e uma lista de milhões de linhas leva horas.
   - >
     Conversão ainda não comparada com a execução do Enterprise Guide.
     Rode com a mesma lista e confira a contagem de glebas e o WKT antes
     de usar o resultado.
-  - >
-    As credenciais que estavam gravadas no .egp (usuário e senha em %let,
-    em texto claro) devem ser rotacionadas.
 
 observacoes: >
   Fontes: ORASIG.UTZO_GER_OBJ_NEG_CRD e ORASIG.OBJ_ESPA_CPTD_GLBA, no

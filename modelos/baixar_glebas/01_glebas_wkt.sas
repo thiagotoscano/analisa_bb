@@ -18,10 +18,11 @@
    3. O CSV não é mais gravado numa pasta do servidor. A saída volta
       para a tela, com download em CSV brasileiro ou internacional.
 
-   O checkpoint de retomada continua no código, mas desligado e sem
-   como ser ligado aqui: ele grava numa pasta permanente do servidor, e
-   modelo publicado não escreve fora de WORK. Para lista muito grande,
-   o .egp original continua sendo o caminho.
+   O checkpoint de retomada funciona, e é o motivo de este modelo
+   existir na plataforma: uma lista de milhões de linhas leva horas, e
+   uma queda de rede não pode custar o processamento inteiro. Ele grava
+   na área de trabalho informada na barra lateral (library ANLTRAB) e se
+   desliga sozinho quando essa área não existe.
 
    Entrada:
        WORK.P_UTILIZACOES, do parâmetro "utilizacoes"
@@ -73,15 +74,35 @@
 /* Ativa (1) ou desativa (0) o checkpoint de retomada entre lotes.
    Deixe 0 se o ambiente não permitir LIBNAME apontando para a
    pasta permanente, ou se preferir sempre reprocessar do zero. */
-/* Fixo em 0: o checkpoint grava numa pasta permanente do servidor, e
-   modelo publicado não escreve fora de WORK. O código dele continua
-   abaixo, intacto, para quem rodar o programa fora da plataforma. */
+/* O checkpoint grava fora de WORK, e por isso depende da ÁREA DE
+   TRABALHO da plataforma — a library ANLTRAB, informada na barra
+   lateral. Sem ela não há onde gravar, e a retomada se desliga sozinha.
+
+   O parâmetro "retomada" do formulário liga ou desliga; sem ele, fica
+   desligado. %symexist evita erro quando o modelo roda sem o parâmetro. */
 %let usar_checkpoint=0;
 
-/* Só é usada quando o checkpoint está ligado, o que não acontece aqui.
-   Fica declarada vazia para que a referência abaixo não pareça um
-   descuido de quem leu o programa de cima a baixo. */
-%let pasta_entrada=;
+%macro definir_retomada;
+
+    %if %symexist(retomada) %then %do;
+
+        %if &retomada.=1 and %sysfunc(libref(anltrab))=0 %then %do;
+
+            %let usar_checkpoint=1;
+
+        %end;
+        %else %if &retomada.=1 %then %do;
+
+            %put NOTE: Retomada pedida, mas a área de trabalho (ANLTRAB) não;
+            %put NOTE: está atribuída. O processamento segue sem retomada.;
+
+        %end;
+
+    %end;
+
+%mend definir_retomada;
+
+%definir_retomada;
 
 /* Comprime as tabelas geradas nesta sessão. A coluna WKT é
    reservada com $32767 por linha, mas a maioria das glebas usa
@@ -96,18 +117,21 @@ options compress=char;
 
 
 /* ==================================================================
-   2.1 BIBLIOTECA PERMANENTE PARA O CHECKPOINT (ITEM 4)
+   2.1 BIBLIOTECA DO CHECKPOINT
 
-   Reaproveita a mesma pasta já usada para entrada/saída — o
-   ambiente já demonstrou ter permissão de escrita nela, pois é
-   onde o CSV final é gravado. Se o LIBNAME abaixo falhar no
-   ambiente de produção, mude USAR_CHECKPOINT para 0 no bloco de
-   configurações e reexecute.
+   CHKPT passa a ser um apelido de ANLTRAB, a área de trabalho que a
+   plataforma atribuiu — em vez de uma pasta escolhida aqui dentro. O
+   resto do programa continua escrevendo em chkpt.* sem saber a
+   diferença.
+
+   Duas consequências de usar a área da plataforma: a permissão de
+   escrita já foi conferida na hora de atribuir, e o executor reconhece
+   esse destino como legítimo, em vez de recusar o programa.
    ================================================================== */
 
 %if &usar_checkpoint.=1 %then %do;
 
-    libname chkpt "&pasta_entrada.";
+    libname chkpt (anltrab);
 
 %end;
 
@@ -1042,7 +1066,18 @@ quit;
 
 %if &usar_checkpoint.=1 %then %do;
 
-    %put NOTE: Limpeza do checkpoint nao se aplica: modelo publicado nao escreve fora de WORK.;
+    /* ANLTRAB, e nao CHKPT: os dois apontam para a mesma pasta, mas a
+       trava do executor reconhece o nome da area da plataforma, nao um
+       apelido local. Nomear a area de verdade e mais honesto do que
+       ensinar a trava a aceitar apelidos - apelido qualquer programa
+       inventa. */
+    proc datasets library=anltrab nolist nowarn;
+
+        delete
+            ckp_&assinatura_lista.
+            ctl_&assinatura_lista.;
+
+    quit;
 
     libname chkpt clear;
 

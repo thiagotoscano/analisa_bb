@@ -44,14 +44,25 @@ MARCA_LINHAS = "ANALISA_LINHAS"
 # e o seguinte, e estava sendo recusado por causa disso. WORK morre com a
 # sessao e pertence a quem executa; nao ha o que proteger la.
 #
-# Entao o padrao exige que a library esteja NOMEADA e seja diferente de
-# WORK. PROC DATASETS sem library= tambem passa: sem ela o default e
-# WORK. Quem quiser mexer em library corporativa continua barrado, e
+# Entao o padrao exige que a library esteja NOMEADA e seja diferente das
+# de trabalho. PROC DATASETS sem library= tambem passa: sem ela o default
+# e WORK. Quem quiser mexer em library corporativa continua barrado, e
 # quem esquecer de dizer a library nao cria um buraco por descuido.
+#
+# ANLTRAB entra na lista porque e a area persistente da plataforma - o
+# lugar certo para checkpoint de retomada e para arquivo de exportacao.
+# Sem um lugar certo, cada programa escolheria uma pasta, e a regra
+# viraria obstaculo a ser contornado em vez de limite a ser respeitado.
+# Ver nucleo/area.py.
+LIBREFS_DE_TRABALHO = r"work|anltrab"
+
 PROIBIDOS = [
-    (r"(?i)\bproc\s+datasets\b[^;]*\blib(?:rary)?\s*=\s*(?!work\b)\w+", "PROC DATASETS fora de WORK"),
-    (r"(?i)\bdrop\s+table\s+(?!work\.)(\w+)\.", "DROP TABLE fora de WORK"),
-    (r"(?i)\bdelete\s+from\s+(?!work\.)(\w+)\.", "DELETE FROM fora de WORK"),
+    (rf"(?i)\bproc\s+datasets\b[^;]*\blib(?:rary)?\s*=\s*(?!(?:{LIBREFS_DE_TRABALHO})\b)\w+",
+     "PROC DATASETS fora da area de trabalho"),
+    (rf"(?i)\bdrop\s+table\s+(?!(?:{LIBREFS_DE_TRABALHO})\.)(\w+)\.",
+     "DROP TABLE fora da area de trabalho"),
+    (rf"(?i)\bdelete\s+from\s+(?!(?:{LIBREFS_DE_TRABALHO})\.)(\w+)\.",
+     "DELETE FROM fora da area de trabalho"),
     (r"(?i)\btruncate\b", "TRUNCATE"),
     (r"(?i)\bproc\s+sql\b.*\balter\s+table\b", "ALTER TABLE"),
     (r"(?i)^\s*x\s+[\"']", "comando de sistema operacional (X)"),
