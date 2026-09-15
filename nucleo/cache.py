@@ -98,7 +98,13 @@ def ler(servidor: str, tipo: str, chave: str) -> Entrada | None:
     try:
         bruto = json.loads(caminho.read_text(encoding="utf-8"))
         quando = datetime.fromisoformat(bruto["quando"])
-        dados = pd.DataFrame(bruto["dados"])
+
+        # As colunas vem gravadas a parte porque uma lista de registros
+        # VAZIA nao carrega esquema nenhum: sem isto, uma library sem
+        # tabelas voltava do cache como um quadro sem colunas, e quem
+        # pedisse dados["memname"] levava KeyError - derrubando a tela
+        # inteira por causa de uma library vazia.
+        dados = pd.DataFrame(bruto["dados"], columns=bruto.get("colunas") or None)
     except Exception:
         # cache corrompido nao pode derrubar a tela; vale reconstruir
         return None
@@ -128,6 +134,7 @@ def gravar(servidor: str, tipo: str, chave: str, dados: pd.DataFrame) -> None:
         "tipo": tipo,
         "chave": chave,
         "quando": datetime.now().isoformat(timespec="seconds"),
+        "colunas": [str(c) for c in dados.columns],
         "dados": dados.fillna("").astype(str).to_dict(orient="records"),
     }
 

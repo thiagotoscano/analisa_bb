@@ -201,3 +201,42 @@ def test_remover_o_filtro_do_meio_nao_mexe_nos_outros(catalogo_falso):
 
     assert not app.exception, [str(e) for e in app.exception]
     assert app.session_state["linhas_fsas_DB2COP_TCOP142"] == ["L1", "L3"]
+
+
+# ============================================================
+# LIBRARY VAZIA
+# ============================================================
+
+def test_library_sem_tabelas_nao_derruba_a_aba(catalogo_falso):
+    """
+    O KeyError: 'memname' do primeiro uso real. Uma lista de registros
+    vazia nao carrega esquema, entao a library sem tabelas voltava do
+    cache como um quadro sem colunas - e a aba inteira caia.
+    """
+    cache.gravar(
+        SERVIDOR, "tabelas", "DB2COP",
+        pd.DataFrame({"memname": [], "memtype": []}),
+    )
+
+    app = _rodar()
+
+    assert not app.exception, [str(e) for e in app.exception]
+
+
+def test_cache_antigo_sem_esquema_nao_derruba_a_aba(catalogo_falso):
+    """
+    Cache gravado antes da correcao nao tem a lista de colunas, e nao ha
+    como recupera-la. A tela precisa sobreviver a isso tambem - senao a
+    correcao so vale para quem apagar o cache a mao.
+    """
+    import json
+
+    caminho = cache._arquivo(SERVIDOR, "tabelas", "DB2COP")
+    caminho.write_text(
+        json.dumps({"quando": "2026-09-01T10:00:00", "dados": []}),
+        encoding="utf-8",
+    )
+
+    app = _rodar()
+
+    assert not app.exception, [str(e) for e in app.exception]

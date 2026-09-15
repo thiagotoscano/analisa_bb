@@ -839,6 +839,18 @@ def _aba_dados(sas) -> None:
             filtro_t = st.text_input(
                 "Filtrar tabelas", placeholder="Filtrar", label_visibility="collapsed"
             )
+            # Library sem tabela nenhuma existe - schema novo, ou permissao
+            # que nao alcanca nada dentro dele. E cache gravado antes da
+            # correcao do esquema volta sem coluna alguma. Nos dois casos a
+            # tela informa, em vez de quebrar.
+            if "memname" not in tabelas.columns:
+                st.caption(":grey[nenhuma tabela nesta library]")
+                st.caption(
+                    ":grey[Se você espera tabelas aqui, use **Reler** — esta "
+                    "leitura pode ser de um cache antigo.]"
+                )
+                return
+
             nomes = sorted(tabelas["memname"].astype(str))
             visiveis = [n for n in nomes if filtro_t.upper() in n.upper()] if filtro_t else nomes
 
@@ -1361,8 +1373,19 @@ def _rascunho() -> rascunho.Rascunho:
 
 
 def _colunas_de(servidor: str, libref: str, tabela: str) -> pd.DataFrame | None:
+    """
+    As colunas em cache, ou None quando nao ha o que usar.
+
+    Quadro sem a coluna "name" conta como nao lido, e nao como lido vazio:
+    quem chama trata None oferecendo o botao de ler, que e o que resolve.
+    Devolver o quadro inutil so empurraria o KeyError para a frente.
+    """
     guardado = cache.ler(servidor, "colunas", f"{libref}.{tabela}") if servidor else None
-    return guardado.dados if guardado is not None else None
+
+    if guardado is None or "name" not in guardado.dados.columns:
+        return None
+
+    return guardado.dados
 
 
 def _acrescentar_tabela(sas, servidor: str, librefs: list[str]) -> None:
@@ -1384,6 +1407,14 @@ def _acrescentar_tabela(sas, servidor: str, librefs: list[str]) -> None:
         st.info(
             f"A library `{libref}` ainda não foi lida. Abra-a em **Consultar dados** "
             f"uma vez; daqui em diante ela fica no cache."
+        )
+        return
+
+    if "memname" not in guardado.dados.columns:
+        c2.caption(":grey[sem tabelas]")
+        st.info(
+            f"A library `{libref}` não tem tabela nenhuma na leitura em cache. "
+            f"Releia-a em **Consultar dados** antes de usá-la aqui."
         )
         return
 
