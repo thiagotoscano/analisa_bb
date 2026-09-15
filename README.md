@@ -1,85 +1,147 @@
-# SAS ANL08 Explorer
+# ANALISA · Explorer SAS
 
-Aplicativo Python/Streamlit para conectar ao `SASApp_ANL08` via SASPy/IOM, executar o programa equivalente ao **THIAGO LIBNAMES** e navegar por libraries, tabelas, colunas e diretórios do servidor SAS.
+Plataforma em Python/Streamlit para explorar, consultar e automatizar análises
+sobre os dados do SAS — sem depender do Enterprise Guide e sem senha em código.
 
-## Endpoint utilizado
+Três coisas que ela faz, em ordem de quem chega:
 
-- Workspace/App Server: `SASApp_ANL08`
-- IOM host: `sasanlapp8.intranet.bb.com.br`
-- Host efetivo da sessao (retornado por `&SYSHOSTNAME`): `ppa1sas00041`
-- IOM port: `8591`
+**Explorar.** Conecta ao servidor SAS, atribui as libraries, e deixa navegar por
+library → tabela → coluna, com filtros tipados e extração. O catálogo fica em
+cache no disco, então reconectar não custa nada.
 
-A porta `8561` do perfil `SASANALITICO` é do Metadata Server e não é usada como porta do Workspace no SASPy.
+**Entender.** Um dicionário de dados com 5.976 verbetes — entidade, descrição e
+tipo de visão, exportados dos Metadados de Modelos — mostra o que cada tabela é,
+e permite procurar por assunto em vez de por nome.
 
-## Pré-requisitos no Windows
-
-1. VPN/rede BB ativa.
-2. Python 3.11 ou 3.12, preferencialmente 64 bits.
-3. Java instalado e comando `java -version` funcionando.
-4. SAS Integration Technologies Client ou os JARs IOM necessários ao SASPy.
-5. Permissão de rede para `sasanlapp8.intranet.bb.com.br:8591`.
-
-> O Enterprise Guide ser 32 bits não obriga o Python a ser 32 bits. Para o método IOM Java do SASPy, prefira Python e Java 64 bits compatíveis.
+**Automatizar.** Uma consulta útil vira **modelo**: um contrato versionado que
+outra pessoa executa amanhã, com os parâmetros pedidos num formulário. Modelos
+podem ser escritos à mão ou montados na tela.
 
 ## Instalação
 
-No Prompt de Comando, dentro da pasta do projeto:
+Está em **[INSTALAR.md](INSTALAR.md)**, que cobre os dois casos: máquina que
+alcança o GitHub e máquina onde o proxy do banco o bloqueia. Em resumo:
 
 ```bat
-python -m venv .venv
-.venv\Scripts\activate
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-```
-
-## Verificação do SASPy
-
-```bat
-python -c "import saspy; print(saspy.__version__)"
-java -version
-```
-
-Se o SASPy informar ausência dos JARs IOM, instale/configure o SAS Integration Technologies Client conforme a política da organização e a documentação do SASPy.
-
-## Execução
-
-```bat
+git clone https://github.com/thiagotoscano/analisa_bb.git ANALISA_BB
+cd ANALISA_BB
+atualizar.bat
 run_app.bat
 ```
 
-Ou:
+`atualizar.bat` também é como se atualiza depois: ele faz o `pull` e acerta as
+dependências, que é a parte que costuma ficar para trás.
 
-```bat
-python -m streamlit run app.py
-```
+## Servidores e conexões
 
-## Credenciais
+| O quê | Onde |
+|---|---|
+| Workspace Server | `SASApp_ANL08` — `sasanlapp8.intranet.bb.com.br:8591` |
+| `SASApp_ANL06` | em construção: o endpoint IOM nunca foi levantado |
 
-- Usuário e senha SAS são informados apenas na tela e mantidos na memória da sessão.
-- `DB2SAGRO` usa o `AUTHDOMAIN` já gerenciado no SAS.
-- `DB2I1481`, `EXPORTA` e `SILO` são opcionais. Só serão atribuídos quando senha for informada na tela.
-- Nenhuma senha real está incluída no projeto.
+A porta `8561` do perfil `SASANALITICO` é do Metadata Server, não do Workspace.
+
+As libraries vêm de arquivos `.sas` versionados em `sas/libnames/`, escolhidos
+na barra lateral — acrescentar um conjunto é copiar um arquivo para a pasta, não
+mexer em código:
+
+- `padrao_dirag.sas` — 76 librefs, sem senha
+- `audit_minimo.sas` — 9 librefs, para trabalhar só no modelo Audit
+
+Cada library é atribuída **uma por vez** e conferida com `libref()`. Falha
+parcial é o caso normal — as permissões variam por pessoa — e o resultado é um
+relatório por libref, em vez de um sucesso ou fracasso global.
+
+As conexões que exigem credencial própria ficam em
+`conexoes_opcionais.sas.tmpl`, montadas em tempo de execução: `DB2I1481`,
+`EXPORTA`, `SILO`, `ORASIG` (Oracle) e `HIVEM4E` (Hive, por ticket Kerberos).
+Bloco sem o que preencher não é gerado, e portanto nem aparece no log.
+
+## Oracle: o que a LIBNAME não traz
+
+A coluna `OG_CAR` de `ORASIG.CAR_ORG_EXNO` é `MDSYS.SDO_GEOMETRY`. O SAS/ACCESS
+não representa tipo de objeto e **omite a coluna** — sem erro e sem nota no log.
+Quem olha só pelo `PROC CONTENTS` conclui que o dado não existe.
+
+Por isso a aba de dados lê o catálogo do próprio Oracle (`ALL_TAB_COLUMNS`),
+marca o que não atravessa e oferece a consulta por pass-through, que converte a
+geometria para WKT dentro do banco.
+
+A conversão vem em **oito fatias de 4.000 caracteres**, reunidas no SAS: o SQL
+do Oracle não devolve `VARCHAR2` maior que 4.000 bytes, e pedir 32.767 de uma
+vez não traz o WKT inteiro. Foi o programa Baixar Glebas, que já rodava em
+produção, que ensinou isso à plataforma.
+
+## Modelos
+
+Um modelo é uma pasta em `modelos/` com um `modelo.yaml` e os `.sas` das etapas.
+O executor roda as etapas na ordem topológica declarada, para no primeiro `ERROR`
+e registra duração e linhas de cada uma.
+
+| Modelo | O que faz |
+|---|---|
+| `audit_captura` | Seis etapas encadeadas: proposta, imóvel/CAR, itens, ATNI e glebas, para laudos Audit |
+| `baixar_glebas` | Glebas com geometria WKT, em lotes, com retomada |
+| `consulta_car` | Versões de um CAR, direto do Oracle |
+
+Parâmetro escalar vira macro variável tipada; **lista vira dataset em WORK**, e o
+SQL junta contra ele — nunca um `IN (&lista)` concatenado, que estoura o limite
+de macro variável e abre injeção pelo formulário.
+
+Na aba **Criar modelo**, uma consulta montada na tela — tabelas, junções,
+filtros — vira modelo publicado. Cada filtro pode ser fixo ou **ajustável**, e o
+ajustável vira campo do formulário de quem executar.
+
+## Consultas longas e downloads grandes
+
+Uma extração de milhões de linhas leva uma a duas horas, e `WORK` morre com a
+sessão. Informando uma **área de trabalho** na barra lateral — uma pasta do
+servidor onde você escreve — duas coisas passam a existir:
+
+- **retomada**: cada lote concluído é gravado, e reexecutar pula o que já ficou pronto;
+- **download em partes**: o resultado é exportado em CSVs de tamanho escolhido e
+  baixado um a um, podendo parar hoje e continuar amanhã.
+
+Sem área informada, tudo funciona como antes — só sem essas duas.
+
+## Formatos de saída
+
+Todo download escolhe entre **CSV brasileiro** (`;` e vírgula decimal, abre no
+Excel em português sem diálogo de importação) e **CSV internacional** (`,` e
+ponto, que é o que pandas e R esperam). Os dois com BOM, senão o Excel lê UTF-8
+como ANSI e todo acento se perde.
+
+Quando o resultado tem geometria em WKT, um botão confere a qualidade antes do
+download: se o texto está inteiro, se os anéis fecham, se as coordenadas caem no
+Brasil. Não valida topologia — e a tela diz isso.
 
 ## Estrutura
 
 ```
-app.py                          interface Streamlit
+app.py                     interface Streamlit
 nucleo/
-  libnames.py                   atribuicao individual + relatorio por libref
-  catalogo.py                   inventario, tabelas, colunas, contagem, extracao
-  consulta.py                   filtros tipados e montagem segura do WHERE
-  arquivos.py                   navegacao pelo filesystem do servidor
-sas/libnames/
-  padrao_dirag.sas              76 librefs, sem senha (artefato versionado)
-  conexoes_opcionais.sas.tmpl   blocos com senha, montados em execucao
-diagnostico/                    scripts de verificacao do ambiente
-testes/                         pytest do construtor de filtros
+  libnames.py              atribuicao individual + relatorio por libref
+  catalogo.py              inventario, tabelas, colunas, contagem, extracao
+  cache.py                 catalogo em disco, datado
+  metadados.py             dicionario de dados (entidade, descricao, tipo de visao)
+  consulta.py              filtros tipados e montagem segura do WHERE
+  juncao.py                consulta com varias tabelas
+  oracle.py                catalogo e pass-through do Oracle, incluindo geometria
+  geometria.py             conferencia de WKT antes do download
+  modelo.py                contrato de um modelo
+  parametros.py            conversao e materializacao dos parametros
+  executor.py              execucao etapa a etapa, com as travas
+  rascunho.py              consulta da tela vira modelo publicado
+  area.py                  area persistente: retomada e exportacao em partes
+  exportacao.py            formatos de arquivo
+  arquivos.py              navegacao pelo filesystem do servidor
+modelos/                   os modelos publicados
+sas/libnames/              conjuntos de libnames, versionados
+METADADOS/                 CSVs do dicionario de dados
+diagnostico/               verificacao de ambiente e evidencias
+infra/                     servidor da area: acesso, e no futuro Docker
+testes/                    303 testes
 ```
-
-O programa de libnames deixou de ser uma lista digitada dentro de um `.py`
-e virou um arquivo `.sas` versionado, que gente de SAS consegue ler e editar.
-`nucleo/libnames.py` separa o preambulo dos comandos e atribui **um por vez**:
-uma library sem permissao nao derruba mais a sessao inteira.
 
 ## Testes
 
@@ -88,53 +150,51 @@ uma library sem permissao nao derruba mais a sessao inteira.
 .venv\Scripts\python.exe -m pytest testes -q
 ```
 
-Os testes cobrem a conversao de tipos dos filtros. Nao sao cosmeticos: a
-clausula `WHERE` do SAS nao tem parametro ligado, entao a conversao e a
-unica defesa contra injecao de codigo no servidor.
+Não são cosméticos. Vários existem porque o defeito **aconteceu**: o filtro
+promovido a parâmetro que era descartado em silêncio, o alias reaproveitado que
+apontava para outra tabela, o booleano que voltava do cache como a palavra
+`"False"`, a library vazia que derrubava a aba inteira.
 
-## Funcionalidades
+Um deles é estático: `test_app_ordem.py` lê o `app.py` com `ast` e confere que
+toda função usada por uma aba foi definida acima dela. `app.py` é um script, e
+função definida depois do ponto onde a aba é desenhada não existe ainda — erro
+que só aparece no clique de quem está conectado.
 
-- Conectar ao `SASApp_ANL08`.
-- Executar automaticamente o programa THIAGO LIBNAMES.
-- Listar libraries atribuídas.
-- Listar tabelas e views de uma library.
-- Consultar colunas de uma tabela.
-- Selecionar apenas as colunas necessárias antes de extrair.
-- Filtrar por texto, número e data, com os operadores válidos para cada tipo.
-- Estimar o volume antes de extrair, com aviso acima de 200 mil registros.
-- Visualizar e baixar amostras ou a tabela completa em CSV.
-- Listar arquivos e subdiretórios do filesystem remoto.
-- Executar código SAS manualmente e consultar o log.
-
-## Diagnóstico de conexão
-
-Teste no PowerShell:
+## Diagnóstico
 
 ```powershell
 Test-NetConnection sasanlapp8.intranet.bb.com.br -Port 8591
 ```
 
-Se o teste de porta falhar, o problema é rede/VPN/firewall/endpoint e não o código Python.
-
-Os scripts de diagnóstico ficam em `diagnostico/`:
+Se a porta não responde, o problema é rede, VPN ou firewall — não o Python.
 
 ```bat
-python diagnostico/ambiente.py    :: Python, Java, JARs IOM, DNS e TCP dos servidores
-python diagnostico/conexao.py     :: abre uma sessao real e grava saidas/libraries_anl08.csv
-python diagnostico/libnames_audit.py  :: as fontes do modelo Audit resolvem neste servidor?
+python diagnostico\ambiente.py        :: Python, Java, JARs IOM, DNS e TCP
+python diagnostico\conexao.py         :: abre uma sessao real
+python diagnostico\libnames_audit.py  :: as fontes do modelo Audit resolvem aqui?
 ```
 
 ## Segurança
 
-Este repositório deve ser **privado**: mesmo sem senhas, ele revela topologia de rede
-interna (hosts, portas, schemas).
+Este repositório é **privado**, e deve continuar: mesmo sem senhas, ele revela
+topologia de rede interna e a estrutura dos schemas.
 
-A pasta `PROJETOS_SAS/` está no `.gitignore` e **não deve ser versionada**. Arquivos
-`.egp` do Enterprise Guide são ZIPs que contêm senhas gravadas em texto e em
-codificação `{SAS002}` — que é reversível com `PROC PWENCODE`, não é criptografia.
-Antes de reaproveitar SAS vindo de um `.egp`, troque toda senha por `AUTHDOMAIN`
-ou por referência ao cofre corporativo.
+**Nenhuma senha vive no código.** As do SAS e as das conexões opcionais são
+digitadas na tela e existem só na memória da sessão.
 
-## Observações
+`PROJETOS_SAS/` está no `.gitignore` e não deve ser versionada. Arquivos `.egp`
+do Enterprise Guide são ZIPs com senhas em texto e em `{SAS002}` — que é
+reversível com `PROC PWENCODE`, não criptografia. Antes de reaproveitar SAS
+vindo de um `.egp`, troque toda senha por `CONNECT USING` sobre uma LIBNAME, ou
+por `AUTHDOMAIN`.
 
-A enumeração de tabelas DB2/PostgreSQL pode ser lenta porque consulta metadados remotos. Comece pelas libraries necessárias, por exemplo `DB2RTA`, e depois selecione a tabela `SIS_PRDC_AGRP`.
+Modelo publicado não escreve fora de `WORK` e da área de trabalho da plataforma.
+A trava mira o **escopo**, não o comando: limpar tabela temporária é trabalho
+normal; mexer em library corporativa, não.
+
+## O que ainda não foi validado
+
+Honestidade sobre o estado: parte do que está aqui nunca rodou contra o servidor.
+Os modelos `consulta_car` e `baixar_glebas` foram convertidos do Enterprise Guide
+e testados sem SAS — a lógica está coberta por testes, o caminho até o banco não.
+Os `avisos:` de cada `modelo.yaml` dizem o que falta conferir em cada um.
