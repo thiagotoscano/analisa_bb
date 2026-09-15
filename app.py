@@ -144,8 +144,7 @@ with st.sidebar:
             # identificador, e nao segredo - e por isso nao e type="password".
             "hive_ticket": st.text_input(
                 "Hive M4E: ticket",
-                value="",
-                placeholder="M1E1723",
+                value="M1E1723",
                 help=(
                     "Identificador passado para tickets_m7.sh no servidor. "
                     "Em branco, a library HIVEM4E nao e atribuida."
