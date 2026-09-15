@@ -854,8 +854,21 @@ def _aba_dados(sas) -> None:
             nomes = sorted(tabelas["memname"].astype(str))
             visiveis = [n for n in nomes if filtro_t.upper() in n.upper()] if filtro_t else nomes
 
+            # Os dois casos diziam a mesma coisa, e so um deles fala de
+            # filtro. "Nenhuma tabela com esse filtro" sem filtro nenhum manda
+            # a pessoa procurar o que digitou errado, quando o que houve foi a
+            # library ter voltado vazia do servidor.
+            if not nomes:
+                st.caption(":grey[a library foi lida e não tem tabela nenhuma]")
+                st.caption(
+                    ":grey[Pode ser permissão que não alcança o conteúdo, schema "
+                    "vazio, ou engine que não lista membros por `dictionary.members`. "
+                    "Use **Reler** para conferir.]"
+                )
+                return
+
             if not visiveis:
-                st.caption(":grey[nenhuma tabela com esse filtro]")
+                st.caption(f":grey[nenhuma das {len(nomes)} tabelas casa com esse filtro]")
                 return
 
             st.radio(
