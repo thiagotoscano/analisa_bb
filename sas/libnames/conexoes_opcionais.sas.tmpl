@@ -83,6 +83,15 @@ libname ORASIG oracle
    desabilitado, o log diz 'Shell escape is not valid in this SAS session'
    e nao ha o que fazer pela plataforma - e configuracao do servidor.
 
+   Para saber antes de tentar, rode na aba Executar SAS:
+
+       proc options option=xcmd;
+       run;
+
+   O log responde XCMD ou NOXCMD. Sem macro no meio de proposito: um
+   %sysfunc mal colado vira &SYSFUNC e o aviso fala de macro variavel nao
+   resolvida, escondendo a pergunta que se queria fazer.
+
    O ticket vai para dentro de uma linha de shell, entao o valor e
    conferido antes de ser substituido - ver _conferir_shell em
    nucleo/libnames.py. */
