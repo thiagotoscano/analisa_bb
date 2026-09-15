@@ -17,8 +17,8 @@ import pandas as pd
 import saspy
 import streamlit as st
 
-from nucleo import area, arquivos, cache, catalogo, executor, juncao, libnames
-from nucleo import metadados
+from nucleo import area, arquivos, cache, catalogo, executor, hive, juncao
+from nucleo import libnames, metadados
 from nucleo import exportacao, geometria, oracle, parametros, rascunho
 from nucleo import servidores
 from nucleo import modelo as mod
@@ -801,6 +801,13 @@ def _aba_dados(sas) -> None:
 
     libref = st.session_state.get("libref") or librefs[0]
 
+    # Hive nao cabe no modelo library -> tabela: sao centenas de
+    # schemas dentro de uma libref so. O painel proprio assume a aba.
+    if _engine_da(libref) == "hadoop":
+        with painel_det:
+            _painel_hive(sas, servidor, libref)
+        return
+
     # ---- painel 2: tabelas ----
     with painel_tabs:
         if not recolher_tabs:
@@ -898,6 +905,190 @@ def _engine_da(libref: str) -> str:
     linha = relatorio[relatorio["libref"].astype(str).str.upper() == libref.upper()]
 
     return str(linha.iloc[0]["engine"]).lower() if not linha.empty else ""
+
+
+def _painel_hive(sas, servidor: str, libref: str) -> bool:
+    """
+    A navegação do Hive, que não cabe no modelo de library → tabela.
+
+    Devolve True quando assumiu o painel — o caminho normal não desenha
+    por cima.
+
+    O LIBNAME do Hadoop fixa um schema, e aqui há centenas. O schema que
+    ele aponta (`hive_m4e`) está vazio: o SAS conecta, lê a versão do Hive
+    e não encontra membro nenhum. Então a navegação não passa pelo
+    catálogo do SAS — pergunta ao próprio Hive, como no Oracle.
+    """
+    if _engine_da(libref) != "hadoop":
+        return False
+
+    st.caption(
+        ":grey[Library Hive. A navegação não usa o catálogo do SAS: o "
+        "`LIBNAME` aponta para um schema só, e aqui existem centenas.]"
+    )
+
+    guardado = cache.ler(servidor, "hive", f"{libref.upper()}_databases") if servidor else None
+
+    if guardado is None:
+        if st.button("Ler os schemas do Hive", key=f"hive_db_{libref}"):
+            with st.spinner("Consultando SHOW DATABASES..."):
+                try:
+                    hive.listar_databases(sas, libref, servidor=servidor)
+                    st.rerun()
+                except Exception as erro:
+                    st.error(f"{type(erro).__name__}: {erro}")
+        return True
+
+    todos = [str(d) for d in guardado.dados[guardado.dados.columns[0]]] if len(
+        guardado.dados.columns
+    ) else []
+
+    c1, c2 = st.columns([2, 1])
+
+    termo = c1.text_input(
+        "Filtrar schema",
+        key=f"hive_filtro_{libref}",
+        placeholder="db2, glebas, inventario...",
+        help=f"{len(todos)} schemas visíveis.",
+    )
+
+    visiveis = hive.procurar(todos, termo)
+
+    if c2.button("Reler schemas", key=f"hive_reler_{libref}", use_container_width=True):
+        with st.spinner("Consultando SHOW DATABASES..."):
+            hive.listar_databases(sas, libref, servidor=servidor, forcar=True)
+            st.rerun()
+
+    if not visiveis:
+        st.caption(f":grey[nenhum dos {len(todos)} schemas casa com esse filtro]")
+        return True
+
+    database = st.selectbox(
+        f"Schema ({len(visiveis)} de {len(todos)})",
+        visiveis,
+        key=f"hive_db_sel_{libref}",
+    )
+
+    _tabelas_hive(sas, servidor, libref, database)
+
+    return True
+
+
+def _tabelas_hive(sas, servidor: str, libref: str, database: str) -> None:
+    """As tabelas de um schema, e a consulta de uma delas."""
+    chave = f"{libref.upper()}_{database.lower()}"
+    guardado = cache.ler(servidor, "hive", chave) if servidor else None
+
+    if guardado is None:
+        if st.button(f"Ler tabelas de `{database}`", key=f"hive_tabs_{libref}_{database}"):
+            with st.spinner(f"Consultando SHOW TABLES IN {database}..."):
+                try:
+                    hive.listar_tabelas(sas, libref, database, servidor=servidor)
+                    st.rerun()
+                except Exception as erro:
+                    st.error(f"{type(erro).__name__}: {erro}")
+        return
+
+    tabelas = (
+        [str(t) for t in guardado.dados[guardado.dados.columns[0]]]
+        if len(guardado.dados.columns)
+        else []
+    )
+
+    if not tabelas:
+        st.caption(
+            f":grey[o schema `{database}` respondeu e não tem tabela nenhuma — "
+            "foi o que aconteceu com `hive_m4e`]"
+        )
+        return
+
+    tabela = st.selectbox(
+        f"Tabela ({len(tabelas)})", sorted(tabelas), key=f"hive_tab_{libref}_{database}"
+    )
+
+    _detalhe_hive(sas, servidor, libref, database, tabela)
+
+
+def _detalhe_hive(sas, servidor: str, libref: str, database: str, tabela: str) -> None:
+    """Colunas de uma tabela do Hive, e a consulta com limite."""
+    st.markdown(f"##### `{database}.` **{tabela}**")
+
+    chave = f"{libref.upper()}_{database.lower()}_{tabela.lower()}"[:64]
+    guardado = cache.ler(servidor, "hive", chave) if servidor else None
+
+    if guardado is None:
+        if st.button("Ler colunas", key=f"hive_col_{database}_{tabela}", type="primary"):
+            with st.spinner(f"Consultando DESCRIBE {database}.{tabela}..."):
+                try:
+                    hive.listar_colunas(sas, libref, database, tabela, servidor=servidor)
+                    st.rerun()
+                except Exception as erro:
+                    st.error(f"{type(erro).__name__}: {erro}")
+        return
+
+    colunas = guardado.dados
+
+    if "name" not in colunas.columns or colunas.empty:
+        st.caption(":grey[o DESCRIBE não devolveu colunas]")
+        return
+
+    st.dataframe(colunas, use_container_width=True, hide_index=True, height=240)
+
+    todas = [str(c) for c in colunas["name"]]
+
+    escolhidas = st.multiselect(
+        "Colunas (vazio = todas)",
+        todas,
+        key=f"hive_sel_{database}_{tabela}",
+    )
+
+    c1, c2, c3 = st.columns([2, 1, 2])
+
+    tudo = c2.toggle("Tudo", key=f"hive_tudo_{database}_{tabela}", help="Sem LIMIT.")
+    linhas = c1.number_input(
+        "Linhas", 1, 1_000_000, hive.LIMITE_PADRAO, 100,
+        key=f"hive_n_{database}_{tabela}",
+        disabled=tudo,
+        label_visibility="collapsed",
+    )
+
+    chave_res = f"hive_{database}_{tabela}"
+
+    if c3.button("Consultar no Hive", key=f"hive_go_{database}_{tabela}",
+                 use_container_width=True):
+        comeco = time.monotonic()
+
+        with st.spinner("Consultando o Hive..."):
+            try:
+                dados, sql = hive.consultar(
+                    sas, libref, database, tabela,
+                    colunas=escolhidas or None,
+                    limite=None if tudo else int(linhas),
+                )
+                _guardar(chave_res, dados=dados, sql=sql, tempo=_decorrido(comeco))
+            except Exception as erro:
+                st.error(f"{type(erro).__name__}: {erro}  ·  {_decorrido(comeco)}")
+                return
+
+    resultado = _resultado(chave_res)
+
+    if resultado is None:
+        return
+
+    dados, tempo = resultado["dados"], resultado["tempo"]
+
+    with st.expander("SQL executado"):
+        st.code(resultado["sql"], language="sql")
+
+    if dados.empty:
+        st.warning(f"Consulta concluída em {tempo}, sem nenhuma linha.")
+        return
+
+    st.success(f"{len(dados)} linhas, {len(dados.columns)} colunas · {tempo}.")
+    st.dataframe(dados, use_container_width=True, hide_index=True, height=300)
+
+    _qualidade_da_geometria(dados, chave_res)
+    _baixar(dados, f"{database}_{tabela}", chave_res)
 
 
 def _colunas_no_oracle(sas, servidor: str, libref: str, tabela: str, do_sas) -> None:

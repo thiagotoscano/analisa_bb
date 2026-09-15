@@ -240,3 +240,51 @@ def test_cache_antigo_sem_esquema_nao_derruba_a_aba(catalogo_falso):
     app = _rodar()
 
     assert not app.exception, [str(e) for e in app.exception]
+
+
+# ============================================================
+# HIVE
+# ============================================================
+
+def _rodar_hive(com_databases: bool = False):
+    app = AppTest.from_file(str(mod.RAIZ / "app.py"), default_timeout=120)
+
+    app.session_state["sas"] = _SasFalso()
+    app.session_state["usuario"] = "teste"
+    app.session_state["servidor"] = SERVIDOR
+    app.session_state["conjunto"] = "teste"
+    app.session_state["relatorio"] = pd.DataFrame(
+        [{"libref": "HIVEM4E", "engine": "hadoop", "situacao": "atribuida", "detalhe": ""}]
+    )
+    app.session_state["libref"] = "HIVEM4E"
+
+    if com_databases:
+        cache.gravar(
+            SERVIDOR, "hive", "HIVEM4E_databases",
+            pd.DataFrame({"database_name": ["db2acc", "db2anc", "hive_m4e"]}),
+        )
+
+    app.run()
+    return app
+
+
+def test_library_hive_desenha_sem_excecao(catalogo_falso):
+    """
+    Hive nao cabe no modelo library -> tabela: sao centenas de schemas
+    dentro de uma libref so, e o schema que o LIBNAME aponta esta vazio.
+    O painel proprio assume a aba.
+    """
+    app = _rodar_hive()
+
+    assert not app.exception, [str(e) for e in app.exception]
+
+
+def test_com_schemas_lidos_a_navegacao_aparece(catalogo_falso):
+    app = _rodar_hive(com_databases=True)
+
+    assert not app.exception, [str(e) for e in app.exception]
+
+    # o filtro de schema so existe depois dos databases lidos, e a ajuda
+    # dele diz quantos sao - e o sinal de que a navegacao foi montada
+    assert any("3 schemas" in str(i.help) for i in app.text_input)
+    assert any(s.label.startswith("Schema") for s in app.selectbox)
