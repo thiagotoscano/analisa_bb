@@ -139,6 +139,18 @@ with st.sidebar:
             ),
             "oracle_port": st.text_input("Oracle porta", value="1521"),
             "oracle_service": st.text_input("Oracle service", value="sp3e06sig001"),
+            # O Hive nao tem senha: autentica por ticket Kerberos, obtido por
+            # um comando no servidor antes do libname. Por isso o campo e
+            # identificador, e nao segredo - e por isso nao e type="password".
+            "hive_ticket": st.text_input(
+                "Hive M4E: ticket",
+                value="",
+                placeholder="M1E1723",
+                help=(
+                    "Identificador passado para tickets_m7.sh no servidor. "
+                    "Em branco, a library HIVEM4E nao e atribuida."
+                ),
+            ),
         }
 
     caminho_area = st.text_input(

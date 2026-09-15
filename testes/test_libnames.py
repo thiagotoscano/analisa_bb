@@ -94,3 +94,55 @@ def test_nenhuma_senha_gravada_no_arquivo():
         for linha in corpo.splitlines():
             if re.search(r"(?i)\b(password|pwd)\s*=", linha):
                 assert "$" in linha, f"bloco {nome}: senha literal em {linha.strip()!r}"
+
+
+# ============================================================
+# CONEXAO SEM SENHA: O HIVE
+# ============================================================
+
+def test_bloco_sem_senha_e_liberado_pelo_que_ele_tem():
+    """
+    A regra era "tem senha, monta", e o Hive nao tem senha nenhuma -
+    autentica por ticket Kerberos. Com a regra antiga o bloco dele nunca
+    seria gerado, e a library nunca apareceria.
+    """
+    montados = libnames.montar_opcionais({"hive_ticket": "M1E1723"})
+
+    assert [b[0] for b in montados] == ["HIVEM4E"]
+
+
+def test_campo_em_branco_nao_gera_o_bloco():
+    """Campo vazio significa "nao vou usar esta conexao", como nas outras."""
+    assert libnames.montar_opcionais({"hive_ticket": "   "}) == []
+
+
+def test_o_ticket_entra_na_linha_de_comando():
+    montado = libnames.montar_opcionais({"hive_ticket": "M1E1723"})[0][2]
+
+    assert "tickets_m7.sh M1E1723" in montado
+    assert "libname HIVEM4E hadoop" in montado
+
+
+@pytest.mark.parametrize(
+    "valor",
+    ["M1E1723; rm -rf /", "M1E$(whoami)", "M1E`id`", "M1E 1723", "M1E&&ls", "a" * 70],
+)
+def test_valor_que_emendaria_comando_e_recusado(valor):
+    """
+    O ticket vai para dentro de uma linha de shell no servidor. Nao ha como
+    escapar shell de forma confiavel; conferir e a unica defesa.
+    """
+    with pytest.raises(ValueError, match="linha de comando"):
+        libnames.montar_opcionais({"hive_ticket": valor})
+
+
+def test_a_conferencia_de_shell_so_vale_para_bloco_com_comando_x():
+    """
+    Senha tem caractere especial por definicao, e nao vai para shell nenhum.
+    Aplicar a regra do ticket a ela recusaria senha boa.
+    """
+    montados = libnames.montar_opcionais(
+        {"silo_user": "leitor", "silo_password": "S0j4!@#$%^&*()"}
+    )
+
+    assert [b[0] for b in montados] == ["SILO"]

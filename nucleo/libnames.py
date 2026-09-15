@@ -137,15 +137,70 @@ def ler_programa(caminho: Path = ARQUIVO_PADRAO) -> tuple[str, list[tuple[str, s
     return "\n".join(preambulo), libnames
 
 
+# Valor que vai parar numa linha de comando do sistema operacional. A
+# regra e estreita de proposito: identificador de ticket e nome curto,
+# sem espaco e sem pontuacao - e tudo que ficar de fora seria material
+# para emendar um segundo comando no shell do servidor.
+SEGURO_PARA_SHELL = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")
+
+
+def _liberado(nome: str, corpo: str, credenciais: dict[str, str]) -> bool:
+    """
+    Se ha informacao suficiente para montar este bloco.
+
+    A regra era uma so: tem senha, monta. Nao servia para o Hive, que
+    autentica por ticket Kerberos e nao tem senha nenhuma - o bloco dele
+    nunca seria gerado.
+
+    Entao: bloco com marcador de senha continua dependendo da senha; bloco
+    sem senha depende de todos os marcadores dele estarem preenchidos. Nos
+    dois casos, campo em branco significa 'nao vou usar esta conexao', que
+    e o comportamento que as pessoas ja esperam.
+    """
+    marcadores = set(Template(corpo).get_identifiers())
+    senha = f"{nome}_password"
+
+    if senha in marcadores:
+        return bool(credenciais.get(senha))
+
+    return bool(marcadores) and all(
+        str(credenciais.get(m, "")).strip() for m in marcadores
+    )
+
+
+def _conferir_shell(nome: str, corpo: str, credenciais: dict[str, str]) -> None:
+    """
+    Recusa valor que nao pode entrar numa linha de shell.
+
+    So se aplica a bloco que contenha comando X - hoje, o do Hive. O que
+    vem do formulario e substituido ali dentro, e um ponto e virgula no
+    campo emendaria um segundo comando no servidor. Conferir e a unica
+    defesa: nao ha como escapar shell de forma confiavel.
+    """
+    if not re.search(r"(?im)^\s*x\s", corpo):
+        return
+
+    for marcador in Template(corpo).get_identifiers():
+        valor = str(credenciais.get(marcador, ""))
+
+        if not SEGURO_PARA_SHELL.match(valor):
+            raise ValueError(
+                f"Bloco {nome}: o valor de {marcador} tem caractere que nao "
+                f"pode ir para uma linha de comando do servidor. Use apenas "
+                f"letras, numeros, ponto, hifen e sublinhado."
+            )
+
+
 def montar_opcionais(
     credenciais: dict[str, str],
     caminho: Path = ARQUIVO_OPCIONAIS,
 ) -> list[tuple[str, str, str]]:
     """
-    Monta os blocos de conexao que exigem senha.
+    Monta os blocos de conexao que dependem de dado do usuario.
 
-    Um bloco so e gerado quando a senha correspondente foi informada. Sem
-    senha nao ha bloco, e portanto nada aparece no log do SAS.
+    Um bloco so e gerado quando ha o que preencher nele - senha, no caso
+    das conexoes que usam senha; ticket, no caso do Hive. Campo em branco
+    nao gera bloco, e portanto nada aparece no log do SAS.
     """
     if not caminho.exists():
         return []
@@ -162,8 +217,10 @@ def montar_opcionais(
         nome = achado.group(1)
         corpo = achado.group(2).strip()
 
-        if not credenciais.get(f"{nome}_password"):
+        if not _liberado(nome, corpo, credenciais):
             continue
+
+        _conferir_shell(nome, corpo, credenciais)
 
         try:
             montado = Template(corpo).substitute(credenciais)

@@ -73,3 +73,24 @@ libname ORASIG oracle
     dbmax_text=32767
     readbuff=10000;
 /* --- FIM oracle --- */
+
+/* Hadoop / Hive do M4E. Diferente de todas as outras conexoes deste
+   arquivo: nao usa senha, usa ticket Kerberos - e o ticket e obtido por um
+   comando de sistema operacional que roda ANTES do libname. Sem o ticket,
+   o libname falha com erro de autenticacao que nao menciona Kerberos.
+
+   O comando X depende de XCMD habilitado no Workspace Server. Se estiver
+   desabilitado, o log diz 'Shell escape is not valid in this SAS session'
+   e nao ha o que fazer pela plataforma - e configuracao do servidor.
+
+   O ticket vai para dentro de uma linha de shell, entao o valor e
+   conferido antes de ser substituido - ver _conferir_shell em
+   nucleo/libnames.py. */
+/* --- BLOCO hive --- */
+x . /opt/sas94m7/BB/WorkspaceServer/tickets_m7.sh $hive_ticket;
+
+libname HIVEM4E hadoop
+    uri="jdbc:hive2://pxl1big1a102.dispositivos.bb.com.br:2181,pxl1big2a102.dispositivos.bb.com.br:2181,pxl1big1a113.dispositivos.bb.com.br:2181/;serviceDiscoveryMode=zooKeeper;zooKeeperNamespace=hiveserver2"
+    schema=hive_m4e
+    READ_METHOD=JDBC;
+/* --- FIM hive --- */
