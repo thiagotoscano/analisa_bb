@@ -102,18 +102,21 @@ with st.sidebar:
             use_container_width=True,
         )
 
-    st.divider()
+    # fixado no rodape da barra pelo CSS abaixo
+    with st.container(key="rodape_sessao"):
+        if sessao() is not None:
+            st.success(
+                f"Conectado como **{st.session_state.get('usuario', '')}**",
+                icon=":material/account_circle:",
+            )
+            st.caption(
+                f"{st.session_state.get('servidor', '')} · "
+                f"conjunto `{st.session_state.get('conjunto', '')}`"
+            )
+        else:
+            st.caption("Não conectado")
 
-    if sessao() is not None:
-        st.success(f"Conectado como {st.session_state.get('usuario', '')}")
-        st.caption(
-            f"{st.session_state.get('servidor', '')} · "
-            f"conjunto `{st.session_state.get('conjunto', '')}`"
-        )
-    else:
-        st.caption("Não conectado")
-
-    st.caption(f":grey[Versão {VERSAO}]")
+        st.caption(f":grey[Versão {VERSAO}]")
 
 
 # As tres secoes sao SEMPRE desenhadas, e as inativas ficam escondidas.
@@ -135,6 +138,16 @@ st.markdown(
     # de um form o valor e registrado a cada tecla.)
     + f" .st-key-secao_{CONFIGURACOES} [data-testid='stTextInputRootElement'] button"
     + " { display: none; }"
+    # o rodape desce por margem automatica, e nao por position: fixed: em
+    # janela baixa ele fica depois do menu, em vez de cobri-lo
+    + " [data-testid='stSidebarContent'] { display: flex; flex-direction: column; }"
+    + " [data-testid='stSidebarUserContent'] { flex: 1; display: flex;"
+    + " flex-direction: column; padding-bottom: 1.5rem; }"
+    + " [data-testid='stSidebarUserContent'] > div,"
+    + " [data-testid='stSidebarUserContent'] > div > [data-testid='stVerticalBlock']"
+    + " { flex: 1; display: flex; flex-direction: column; }"
+    + " [data-testid='stSidebarUserContent'] > div > [data-testid='stVerticalBlock']"
+    + " > :last-child { margin-top: auto; }"
     + "</style>",
     unsafe_allow_html=True,
 )

@@ -3,6 +3,11 @@
 A versão em uso aparece no rodapé da barra lateral e vem de `nucleo/versao.py`.
 Cada versão tem uma tag `v<versão>` no Git.
 
+## 1.1.1 — 2026-12-16
+
+- A situação da conexão (usuário, servidor e conjunto) fica fixa no rodapé da
+  barra lateral.
+
 ## 1.1.0 — 2026-12-16
 
 **Três seções na barra lateral**, no lugar do formulário único de conexão:
