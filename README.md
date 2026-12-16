@@ -23,7 +23,7 @@ podem ser escritos à mão ou montados na tela.
 |---|---|
 | **Configurações** | Servidor, conjunto de libraries, área de trabalho e conexões opcionais. Preenche-se uma vez; fica salvo na máquina |
 | **Conecta Banco de Dados** | Usuário e senha (Chave F / Sisbb), e a consulta aos SQL e modelos que a plataforma executa |
-| **Explorador de Dados** | Libraries, consulta, criação e execução de modelos, arquivos, SAS e log |
+| **Explorador de Dados** | Libraries, consulta, criação e execução de modelos, histórico, arquivos, SAS e log |
 
 A versão aparece no rodapé da barra lateral; o que mudou em cada uma está no
 [CHANGELOG.md](CHANGELOG.md).
@@ -133,6 +133,7 @@ app.py                     interface Streamlit
 nucleo/
   versao.py                numero da versao
   configuracoes.py         configuracoes salvas na maquina, senhas cifradas
+  historico.py             consultas feitas, sem os resultados
   acervo_sql.py            os programas mostrados em "SQL e modelos"
   libnames.py              atribuicao individual + relatorio por libref
   catalogo.py              inventario, tabelas, colunas, contagem, extracao
@@ -154,7 +155,7 @@ sas/libnames/              conjuntos de libnames, versionados
 METADADOS/                 CSVs do dicionario de dados
 diagnostico/               verificacao de ambiente e evidencias
 infra/                     servidor da area: acesso, e no futuro Docker
-testes/                    348 testes
+testes/                    359 testes
 ```
 
 ## Testes
@@ -198,6 +199,10 @@ existe só na memória da sessão. As das conexões opcionais ficam em
 `%LOCALAPPDATA%\ANALISA\configuracoes.json`, fora do repositório, cifradas pela
 DPAPI do Windows: só abrem no usuário do Windows que as gravou. Isso protege o
 arquivo, não uma sessão do Windows já comprometida.
+
+**O histórico de consultas é texto puro.** Fica em `historico.jsonl`, na mesma
+pasta, e não guarda resultados; mas os filtros fazem parte da consulta e podem
+conter CPF ou número de operação. Apaga-se pela aba Histórico.
 
 **O app atende só a própria máquina** (`.streamlit/config.toml`). As configurações
 são de quem roda o processo; antes de servir várias pessoas num servidor, elas

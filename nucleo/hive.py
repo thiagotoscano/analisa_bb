@@ -277,21 +277,11 @@ def listar_colunas(
     return dados
 
 
-def consultar(
-    sas,
-    libref: str,
-    database: str,
-    tabela: str,
-    colunas: list[str] | None = None,
-    condicoes: list[str] | None = None,
-    limite: int | None = LIMITE_PADRAO,
-):
-    """Roda a consulta e devolve (dados, sql)."""
-    sql = sql_consulta(libref, database, tabela, colunas, condicoes, limite)
-
+def executar_sql(sas, sql: str) -> pd.DataFrame:
+    """Roda um SQL ja montado por esta plataforma, que grava em WORK.RESULTADO_HIVE."""
     _submeter(sas, sql)
 
-    return sas.sasdata2dataframe(table="resultado_hive", libref="WORK"), sql
+    return sas.sasdata2dataframe(table="resultado_hive", libref="WORK")
 
 
 def procurar(databases: list[str], termo: str, limite: int = 200) -> list[str]:

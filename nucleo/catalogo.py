@@ -119,6 +119,27 @@ def sql_contagem(libref: str, tabela: str, onde: str = "") -> str:
         """
 
 
+def sql_equivalente(
+    libref: str,
+    tabela: str,
+    colunas: list[str] | None = None,
+    onde: str = "",
+    limite: int | None = None,
+) -> str:
+    """
+    A extracao escrita como SQL, para leitura.
+
+    extrair() nao usa SQL: aplica keep, where e obs na leitura do dataset.
+    Isto devolve as mesmas linhas e serve para colar em outro lugar.
+    """
+    alvo = f"{validar_nome(libref, 'libref')}.{validar_nome(tabela, 'tabela')}"
+    selecao = ", ".join(validar_nome(c, "coluna") for c in colunas or []) or "*"
+    opcao = f" outobs={int(limite)}" if limite is not None else ""
+    filtro = f"\n     where {onde}" if onde.strip() else ""
+
+    return f"proc sql{opcao};\n    select {selecao}\n      from {alvo}{filtro};\nquit;"
+
+
 # ============================================================
 # INVENTARIO
 # ============================================================

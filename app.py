@@ -11,6 +11,7 @@ import inspect
 import os
 import tempfile
 import time
+from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
 
@@ -19,7 +20,7 @@ import saspy
 import streamlit as st
 
 from nucleo import acervo_sql, area, arquivos, cache, catalogo, configuracoes
-from nucleo import executor, hive, juncao
+from nucleo import executor, historico, hive, juncao
 from nucleo import libnames, metadados
 from nucleo import exportacao, geometria, oracle, parametros, rascunho
 from nucleo import servidores
@@ -626,6 +627,77 @@ def _guardar(chave: str, **conteudo) -> None:
     st.session_state[f"res_{chave}"] = conteudo
 
 
+@contextmanager
+def _registrando(origem: str, alvo: str, **campos):
+    """
+    Anota no historico a consulta feita dentro do bloco, com erro ou sem.
+
+    Falha ao gravar o historico vira aviso: perder a anotacao e menos
+    grave do que perder o resultado de uma consulta de uma hora.
+    """
+    consulta = historico.Consulta(
+        origem=origem,
+        alvo=alvo,
+        usuario=st.session_state.get("usuario", ""),
+        servidor=st.session_state.get("servidor", ""),
+        **campos,
+    )
+    comeco = time.monotonic()
+
+    try:
+        yield consulta
+        # quem tem situacao propria (modelo) ja a preencheu
+        if consulta.situacao == "interrompida":
+            consulta.situacao = "ok"
+    except Exception as erro:
+        consulta.situacao = "erro"
+        consulta.detalhe = f"{type(erro).__name__}: {erro}"[:300]
+        raise
+    finally:
+        consulta.segundos = round(time.monotonic() - comeco, 1)
+
+        try:
+            historico.registrar(consulta)
+        except OSError as erro:
+            st.toast(f"A consulta não entrou no histórico: {erro}")
+
+
+def _executar_modelo(sas, modelo, preparado, valores: dict):
+    """Roda um modelo com barra de progresso e anota no historico."""
+    barra = st.progress(0.0, text="Preparando...")
+
+    def andamento(feito: int, total: int, etapa: str) -> None:
+        barra.progress((feito - 1) / total, text=f"Etapa {feito}/{total}: {etapa}")
+
+    with st.spinner("Executando no SAS..."), _registrando(
+        "Modelo",
+        modelo.nome,
+        filtros=preparado.resumo(),
+        repetir={
+            "modelo": modelo.id,
+            "versao": modelo.versao,
+            "valores": historico.valores_para_registro(modelo, valores),
+        },
+    ) as consulta:
+        execucao = executor.executar(
+            sas,
+            modelo,
+            preparado,
+            usuario=st.session_state.get("usuario", ""),
+            progresso=andamento,
+        )
+        consulta.situacao = execucao.situacao
+        consulta.detalhe = execucao.detalhe[:300]
+        consulta.linhas = sum(len(d) for d in execucao.saidas.values())
+
+    barra.empty()
+
+    if execucao.etapas:
+        st.session_state.log = execucao.etapas[-1].log
+
+    return execucao
+
+
 def _resultado(chave: str) -> dict | None:
     return st.session_state.get(f"res_{chave}")
 
@@ -864,9 +936,11 @@ def _decorrido(comeco: float) -> str:
     return f"{int(segundos // 60)} min {int(segundos % 60):02d} s"
 
 
-aba_libs, aba_dados, aba_criar, aba_modelo, aba_arq, aba_sas, aba_log = sec_explorador.tabs(
+(
+    aba_libs, aba_dados, aba_criar, aba_modelo, aba_hist, aba_arq, aba_sas, aba_log,
+) = sec_explorador.tabs(
     ["Libraries", "Consultar dados", "Criar modelo", "Executar modelo",
-     "Arquivos", "Executar SAS", "Log"]
+     "Histórico", "Arquivos", "Executar SAS", "Log"]
 )
 
 
@@ -1384,11 +1458,18 @@ def _detalhe_hive(sas, servidor: str, libref: str, database: str, tabela: str) -
 
         with st.spinner("Consultando o Hive..."):
             try:
-                dados, sql = hive.consultar(
-                    sas, libref, database, tabela,
-                    colunas=escolhidas or None,
-                    limite=None if tudo else int(linhas),
+                limite = None if tudo else int(linhas)
+                sql = hive.sql_consulta(
+                    libref, database, tabela, escolhidas or None, limite=limite
                 )
+
+                with _registrando(
+                    "Hive", f"{database}.{tabela}",
+                    colunas=escolhidas, limite=limite, sql=sql,
+                ) as consulta:
+                    dados = hive.executar_sql(sas, sql)
+                    consulta.linhas = len(dados)
+
                 _guardar(chave_res, dados=dados, sql=sql, tempo=_decorrido(comeco))
             except Exception as erro:
                 st.error(f"{type(erro).__name__}: {erro}  ·  {_decorrido(comeco)}")
@@ -1619,10 +1700,19 @@ def _consulta_oracle(sas, servidor: str, libref: str, tabela: str) -> None:
 
         with st.spinner("Consultando o Oracle..."):
             try:
-                dados, sql = oracle.consultar(
-                    sas, libref, tabela, catalogo_ora, escolhidas,
-                    condicoes=condicoes, limite=None if tudo else int(linhas),
+                limite = None if tudo else int(linhas)
+                sql = oracle.montar_consulta(
+                    libref, tabela, catalogo_ora, escolhidas,
+                    condicoes=condicoes, limite=limite,
                 )
+
+                with _registrando(
+                    "Oracle", f"{libref}.{tabela}", colunas=escolhidas,
+                    filtros=" e ".join(condicoes), limite=limite, sql=sql,
+                ) as consulta:
+                    dados = oracle.executar_sql(sas, sql)
+                    consulta.linhas = len(dados)
+
                 _guardar(chave, dados=dados, sql=sql, tempo=_decorrido(comeco))
             except Exception as erro:
                 st.error(f"{type(erro).__name__}: {erro}  ·  {_decorrido(comeco)}")
@@ -1813,13 +1903,21 @@ def _detalhe(sas, servidor: str, libref: str, tabela: str) -> None:
         if st.button("Extrair", type="primary", disabled=onde is None):
             with st.spinner("Extraindo..."):
                 try:
-                    _guardar(
-                        chave_ext,
-                        dados=catalogo.extrair(
-                            sas, libref, tabela,
-                            colunas=escolhidas or None, onde=onde or "", limite=limite,
-                        ),
-                    )
+                    pedido = {
+                        "libref": libref, "tabela": tabela,
+                        "colunas": escolhidas or None,
+                        "onde": onde or "", "limite": limite,
+                    }
+
+                    with _registrando(
+                        "SAS", f"{libref}.{tabela}", colunas=escolhidas,
+                        filtros=onde or "", limite=limite,
+                        sql=catalogo.sql_equivalente(**pedido), repetir=pedido,
+                    ) as consulta:
+                        dados = catalogo.extrair(sas, **pedido)
+                        consulta.linhas = len(dados)
+
+                    _guardar(chave_ext, dados=dados)
                 except Exception as erro:
                     st.error(f"{type(erro).__name__}: {erro}")
 
@@ -2390,7 +2488,15 @@ def _amostra(sas, r: rascunho.Rascunho) -> None:
 
         with st.spinner("Consultando o SAS..."):
             try:
-                dados, ignorados = rascunho.amostrar(sas, r, limite)
+                with _registrando(
+                    "Amostra",
+                    " + ".join(f"{f.libref}.{f.tabela}" for f in r.fontes.values()),
+                    limite=limite, sql=f"{r.sql_oracle()}\n{r.sql()}".strip(),
+                    repetir={"consulta": r.para_dicionario()},
+                ) as consulta:
+                    dados, ignorados = rascunho.amostrar(sas, r, limite)
+                    consulta.linhas = len(dados)
+
                 _guardar("amostra", dados=dados, ignorados=ignorados,
                          tempo=_decorrido(comeco))
             except rascunho.RascunhoInvalido as erro:
@@ -2720,25 +2826,9 @@ def _aba_modelo(sas) -> None:
     st.divider()
 
     if st.button("Executar modelo", type="primary", disabled=preparado is None):
-        barra = st.progress(0.0, text="Preparando...")
-
-        def andamento(feito: int, total: int, etapa: str) -> None:
-            barra.progress((feito - 1) / total, text=f"Etapa {feito}/{total}: {etapa}")
-
-        with st.spinner("Executando no SAS..."):
-            execucao = executor.executar(
-                sas,
-                escolhido,
-                preparado,
-                usuario=st.session_state.get("usuario", ""),
-                progresso=andamento,
-            )
-
-        barra.empty()
-        st.session_state.execucao = execucao
-
-        if execucao.etapas:
-            st.session_state.log = execucao.etapas[-1].log
+        st.session_state.execucao = _executar_modelo(
+            sas, escolhido, preparado, valores
+        )
 
     execucao = st.session_state.get("execucao")
 
@@ -2811,6 +2901,205 @@ def _aba_modelo(sas) -> None:
 
 with aba_modelo:
     _aba_modelo(sas)
+
+
+# ============================================================
+# HISTORICO
+# ============================================================
+
+@st.cache_data(show_spinner=False, max_entries=1)
+def _ler_historico(caminho: str, alterado: int, tamanho: int) -> list:
+    """O arquivo so e relido quando muda; a tela redesenha a cada clique."""
+    return historico.listar()
+
+
+def _historico() -> list:
+    try:
+        situacao = historico.arquivo().stat()
+    except OSError:
+        return []
+
+    return _ler_historico(
+        str(historico.arquivo()), situacao.st_mtime_ns, situacao.st_size
+    )
+
+
+def _repetir_modelo(sas, consulta) -> dict:
+    """Roda o modelo com os mesmos parametros. Devolve {rotulo: dados}."""
+    modelo = next(
+        (m for m in mod.listar() if m.id == consulta.repetir.get("modelo")), None
+    )
+
+    if modelo is None:
+        raise ValueError("este modelo não está mais publicado em `modelos/`")
+
+    valores = historico.valores_do_registro(modelo, consulta.repetir["valores"])
+    execucao = _executar_modelo(
+        sas, modelo, parametros.validar(modelo, valores), valores
+    )
+
+    if execucao.situacao == "erro":
+        raise RuntimeError(execucao.detalhe)
+
+    if modelo.versao != consulta.repetir.get("versao"):
+        st.toast(f"O modelo mudou desde então: rodou a versão {modelo.versao}.")
+
+    return execucao.saidas
+
+
+def _repetir(sas, consulta) -> None:
+    chave = f"hist_{consulta.id}"
+    comeco = time.monotonic()
+
+    try:
+        if consulta.origem == "Modelo":
+            saidas = _repetir_modelo(sas, consulta)
+        else:
+            with st.spinner("Consultando..."), _registrando(
+                consulta.origem, consulta.alvo, colunas=consulta.colunas,
+                filtros=consulta.filtros, limite=consulta.limite,
+                sql=consulta.sql, repetir=consulta.repetir,
+            ) as nova:
+                dados = historico.repetir(sas, consulta)
+                nova.linhas = len(dados)
+
+            saidas = {"": dados}
+    except Exception as erro:
+        _guardar(chave, erro=f"{type(erro).__name__}: {erro}  ·  {_decorrido(comeco)}")
+    else:
+        _guardar(chave, saidas=saidas, tempo=_decorrido(comeco))
+
+    # a tabela acima foi desenhada antes desta execucao entrar na lista
+    st.rerun()
+
+
+def _resultado_do_historico(consulta) -> None:
+    resultado = _resultado(f"hist_{consulta.id}")
+
+    if resultado is None:
+        return
+
+    if "erro" in resultado:
+        st.error(resultado["erro"])
+        return
+
+    for rotulo, dados in resultado["saidas"].items():
+        if rotulo:
+            st.markdown(f"**{rotulo}**")
+
+        st.success(
+            f"{len(dados)} linhas, {len(dados.columns)} colunas · {resultado['tempo']}."
+        )
+        st.dataframe(dados, use_container_width=True, hide_index=True, height=300)
+        _qualidade_da_geometria(dados, f"hist_{consulta.id}_{rotulo}")
+        _baixar(
+            dados, (rotulo or consulta.alvo).replace(".", "_"),
+            f"hist_{consulta.id}_{rotulo}",
+        )
+
+
+def _aba_historico(sas) -> None:
+    todas = _historico()
+
+    st.caption(
+        "As consultas feitas nesta máquina, sem os resultados: rodar de novo "
+        "traz o dado atual. O código da aba Executar SAS não é registrado."
+    )
+
+    if not todas:
+        st.info("Nenhuma consulta registrada ainda.")
+        return
+
+    c1, c2 = st.columns([3, 1])
+    termo = c1.text_input(
+        "Procurar no histórico", key="hist_termo",
+        placeholder="Tabela, coluna, filtro ou modelo",
+    ).strip().lower()
+    origem = c2.selectbox(
+        "Origem", ["Todas", *historico.ORIGENS], key="hist_origem"
+    )
+
+    visiveis = [
+        c for c in todas
+        if origem in ("Todas", c.origem)
+        and termo in " ".join([c.alvo, *c.colunas, c.filtros, c.sql]).lower()
+    ]
+
+    if not visiveis:
+        st.caption(f":grey[nenhuma das {len(todas)} consultas casa com essa busca]")
+        return
+
+    st.dataframe(
+        pd.DataFrame(
+            [
+                {
+                    "quando": c.data_hora,
+                    "origem": c.origem,
+                    "consulta": c.alvo,
+                    "colunas": ", ".join(c.colunas) or "todas",
+                    "filtros": c.filtros,
+                    "linhas": c.linhas,
+                    "segundos": c.segundos,
+                    "situação": c.situacao,
+                }
+                for c in visiveis
+            ]
+        ),
+        use_container_width=True,
+        hide_index=True,
+        height=280,
+    )
+
+    por_id = {c.id: c for c in visiveis}
+    escolhida = por_id[
+        st.selectbox(
+            f"Abrir consulta ({len(visiveis)})",
+            list(por_id),
+            format_func=lambda i: (
+                f"{por_id[i].data_hora} · {por_id[i].origem} · {por_id[i].alvo}"
+            ),
+            key="hist_escolhida",
+        )
+    ]
+
+    if escolhida.detalhe:
+        (st.error if escolhida.situacao == "erro" else st.warning)(escolhida.detalhe)
+
+    if escolhida.filtros:
+        st.caption(f"**Filtros:** `{escolhida.filtros}`")
+
+    if escolhida.sql:
+        with st.expander("Ver SQL"):
+            st.code(escolhida.sql, language="sql")
+
+    b1, b2, b3 = st.columns(3)
+
+    if b1.button("Rodar de novo", type="primary", key="hist_repetir",
+                 use_container_width=True):
+        _repetir(sas, escolhida)
+
+    if b2.button("Apagar este registro", key="hist_apagar", use_container_width=True):
+        historico.apagar(escolhida.id)
+        st.rerun()
+
+    with b3.popover("Apagar todo o histórico", use_container_width=True):
+        st.caption(f"Remove as {len(todas)} consultas desta máquina. Não há como desfazer.")
+
+        if st.button("Confirmar", key="hist_apagar_tudo"):
+            historico.apagar_tudo()
+            st.rerun()
+
+    _resultado_do_historico(escolhida)
+
+    st.caption(
+        f":grey[Arquivo: `{historico.arquivo()}`. Guarda as {historico.MAXIMO} mais "
+        "recentes, em texto puro: os filtros ficam legíveis nele.]"
+    )
+
+
+with aba_hist:
+    _aba_historico(sas)
+
 
 # ============================================================
 # ARQUIVOS

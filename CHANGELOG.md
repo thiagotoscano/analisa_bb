@@ -3,6 +3,15 @@
 A versão em uso aparece no rodapé da barra lateral e vem de `nucleo/versao.py`.
 Cada versão tem uma tag `v<versão>` no Git.
 
+## 1.2.0 — 2026-12-16
+
+- **Histórico**, nova aba do Explorador de Dados: cada consulta ao SAS, Oracle ou
+  Hive, cada amostra e cada execução de modelo fica registrada, inclusive as que
+  deram erro. Dá para procurar, ver o SQL, rodar de novo e apagar.
+- Guarda a consulta, nunca o resultado. Fica em
+  `%LOCALAPPDATA%\ANALISA\historico.jsonl`, em texto puro, com as 1.000 mais
+  recentes. O código da aba Executar SAS não é registrado.
+
 ## 1.1.1 — 2026-12-16
 
 - A situação da conexão (usuário, servidor e conjunto) fica fixa no rodapé da

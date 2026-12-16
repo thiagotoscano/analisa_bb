@@ -736,24 +736,11 @@ quit;
     return bloco + ("\n" + juncao_sas + "\n" if juncao_sas else "")
 
 
-def consultar(
-    sas,
-    libref: str,
-    tabela: str,
-    colunas: pd.DataFrame,
-    escolhidas: list[str],
-    schema: str = "",
-    condicoes: list[str] | None = None,
-    limite: int | None = 100,
-):
-    """Roda o pass-through e devolve (dados, sql)."""
-    sql = montar_consulta(
-        libref, tabela, colunas, escolhidas, schema, condicoes, limite
-    )
-
+def executar_sql(sas, sql: str) -> pd.DataFrame:
+    """Roda um SQL ja montado por esta plataforma, que grava em WORK.RESULTADO_ORACLE."""
     _submeter(sas, sql)
 
-    return sas.sasdata2dataframe(table="resultado_oracle", libref="WORK"), sql
+    return sas.sasdata2dataframe(table="resultado_oracle", libref="WORK")
 
 
 def ocultas(colunas: pd.DataFrame) -> pd.DataFrame:
