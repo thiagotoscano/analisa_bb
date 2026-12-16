@@ -38,7 +38,7 @@ limites:
 
 avisos:
   - >
-    Exige a senha do Oracle SIGRO em "Conexões opcionais" na barra lateral.
+    Exige a senha do Oracle SIGRO em "Conexões opcionais", em Configurações.
     Sem ela a library ORASIG não é atribuída e a etapa falha no CONNECT.
   - >
     As credenciais que estavam gravadas no programa do Enterprise Guide

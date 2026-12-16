@@ -38,7 +38,7 @@ parametros:
     ajuda: >
       1 para ligar, 0 ou vazio para desligar. Com a retomada ligada, cada
       lote concluído é gravado na área de trabalho do servidor (informada
-      na barra lateral). Se a execução cair, rodar de novo com a MESMA
+      em Configurações). Se a execução cair, rodar de novo com a MESMA
       lista pula os lotes já prontos. Sem área de trabalho atribuída, a
       retomada se desliga sozinha e o processamento segue sem ela.
 
@@ -71,7 +71,7 @@ avisos:
     lateral. Sem ela a library ORASIG não é atribuída e a etapa falha no
     CONNECT.
   - >
-    Para listas grandes, informe a área de trabalho na barra lateral e
+    Para listas grandes, informe a área de trabalho em Configurações e
     ligue a retomada. Sem isso, uma execução interrompida recomeça do
     zero — e uma lista de milhões de linhas leva horas.
   - >

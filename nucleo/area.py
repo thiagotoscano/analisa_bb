@@ -250,8 +250,8 @@ def exportar(
     """
     if not area.atribuida:
         raise AreaInvalida(
-            "A area de trabalho nao esta atribuida. Informe o caminho na "
-            "barra lateral antes de exportar."
+            "A area de trabalho nao esta atribuida. Informe o caminho em "
+            "Configuracoes e conecte de novo antes de exportar."
         )
 
     log = sas.submit(

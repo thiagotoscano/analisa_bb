@@ -37,21 +37,17 @@ def test_o_app_sobe_sem_excecao():
 
 def test_o_app_para_pedindo_conexao():
     """
-    Desconectado, o app chega ate o pedido de conexao e para.
+    Desconectado, o Explorador para no pedido de conexao.
 
-    E ate onde este teste alcanca, e vale dizer o que fica de fora: as
-    abas so sao criadas depois do st.stop(), entao NADA dentro delas roda
-    aqui. Um NameError dentro da aba Criar modelo passaria por este teste
-    e apareceria no primeiro clique de quem estiver conectado.
-
-    Cobrir isso de verdade exigiria uma sessao SAS falsa, que e trabalho
-    maior do que o defeito que evitaria; a logica que da para isolar ja
-    esta em testes/test_rascunho.py, sem tela.
+    As abas dele so sao criadas depois do st.stop(), entao nada dentro
+    delas roda aqui; quem cobre isso e test_app_conectado.py, com uma
+    sessao falsa.
     """
     app = _rodar()
 
     assert any("Conecte-se" in i.value for i in app.info)
-    assert app.tabs == []
+    rotulos = [t.label for t in app.tabs]
+    assert rotulos == ["Conexão", "SQL e modelos"]
 
 
 def test_todo_modelo_publicado_carrega():

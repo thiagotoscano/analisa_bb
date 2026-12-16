@@ -1,0 +1,30 @@
+# Histórico de versões
+
+A versão em uso aparece no rodapé da barra lateral e vem de `nucleo/versao.py`.
+Cada versão tem uma tag `v<versão>` no Git.
+
+## 1.1.0 — 2026-12-16
+
+**Três seções na barra lateral**, no lugar do formulário único de conexão:
+
+- **Configurações**: servidor, conjunto de libraries, área de trabalho e conexões
+  opcionais. Fica salvo na máquina ao conectar ou em "Salvar configurações", e
+  pode ser editado a qualquer momento.
+- **Conecta Banco de Dados**: só Usuário e Senha (Chave F / Sisbb). Na aba "SQL e
+  modelos" dá para ler, mesmo sem conexão, os programas usados para conectar, as
+  consultas do Explorador e os `.sas` dos modelos.
+- **Explorador de Dados**: o antigo "ANALISA · Explorer SAS", com as mesmas abas.
+
+**O que muda no uso**
+
+- As senhas das conexões opcionais passam a ser gravadas, cifradas pelo Windows
+  para o usuário que as digitou. A senha Sisbb continua não sendo salva.
+- O aplicativo passa a atender só a própria máquina (`localhost`). Quem abria pelo
+  IP de outro computador deixa de conseguir.
+- Streamlit mínimo: 1.39. Rode `atualizar.bat`.
+
+## 1.0.0 — 2026-09-15
+
+Primeira versão numerada, correspondente ao que já estava em uso: exploração de
+libraries, Oracle e Hive, dicionário de dados, criação e execução de modelos,
+exportação em partes.

@@ -1,5 +1,5 @@
 """
-ANALISA - Explorer do SAS ANL08.
+ANALISA - plataforma de dados do SAS ANL08.
 
 Camada de interface. Toda conversa com o SAS passa por nucleo/; esta
 camada so monta tela, coleta entrada e mostra resultado.
@@ -7,6 +7,7 @@ camada so monta tela, coleta entrada e mostra resultado.
 
 from __future__ import annotations
 
+import inspect
 import os
 import tempfile
 import time
@@ -17,11 +18,13 @@ import pandas as pd
 import saspy
 import streamlit as st
 
-from nucleo import area, arquivos, cache, catalogo, executor, hive, juncao
+from nucleo import acervo_sql, area, arquivos, cache, catalogo, configuracoes
+from nucleo import executor, hive, juncao
 from nucleo import libnames, metadados
 from nucleo import exportacao, geometria, oracle, parametros, rascunho
 from nucleo import servidores
 from nucleo import modelo as mod
+from nucleo.versao import VERSAO
 from nucleo.consulta import (
     Filtro,
     FiltroInvalido,
@@ -38,7 +41,7 @@ CFG = RAIZ / "sas_config.py"
 LIMITE_AVISO = 200_000
 
 
-st.set_page_config(page_title="ANALISA - Explorer SAS", page_icon="🌾", layout="wide")
+st.set_page_config(page_title="ANALISA", page_icon="🌾", layout="wide")
 
 
 # ============================================================
@@ -65,106 +68,41 @@ def sessao():
 
 
 # ============================================================
-# BARRA LATERAL
+# NAVEGACAO
 # ============================================================
 
+CONFIGURACOES = "configuracoes"
+CONECTA = "conecta"
+EXPLORADOR = "explorador"
+
+SECOES = {
+    CONFIGURACOES: ("Configurações", ":material/settings:"),
+    CONECTA: ("Conecta Banco de Dados", ":material/database:"),
+    EXPLORADOR: ("Explorador de Dados", ":material/travel_explore:"),
+}
+
+
+def _ir_para(secao: str) -> None:
+    st.session_state.secao = secao
+
+
+st.session_state.setdefault("secao", EXPLORADOR if sessao() else CONECTA)
+
 with st.sidebar:
-    st.header("Conexão SAS")
+    st.header("ANALISA")
 
-    # ---- servidor ----
-    prontos = servidores.disponiveis()
-
-    servidor = st.selectbox(
-        "Servidor",
-        prontos,
-        format_func=lambda s: s.nome,
-        help="Só aparecem servidores com endpoint IOM levantado e testado.",
-    )
-
-    st.caption(f"`{servidor.endpoint}` — {servidor.nota}")
-
-    for indisponivel in servidores.em_construcao():
-        st.caption(f":grey[**{indisponivel.nome}** — {indisponivel.nota}]")
-
-    # ---- conjunto de libnames ----
-    conjuntos = libnames.listar_conjuntos()
-
-    if not conjuntos:
-        st.error("Nenhum conjunto de libnames em `sas/libnames/`.")
-        st.stop()
-
-    conjunto = st.selectbox(
-        "Conjunto de libraries",
-        conjuntos,
-        format_func=lambda c: f"{c.nome} ({c.librefs})",
-        help="Cada arquivo .sas em sas/libnames/ vira uma opção aqui.",
-    )
-
-    st.caption(
-        f"{conjunto.librefs} libraries — {conjunto.descricao}"
-        if conjunto.descricao
-        else f"{conjunto.librefs} libraries"
-    )
-
-    if conjunto.librefs > 40:
-        st.caption(
-            ":grey[Conjunto grande: a atribuição leva um tempo. "
-            "Para trabalhar só no modelo Audit, escolha `audit_minimo`.]"
+    for _id, (_rotulo, _icone) in SECOES.items():
+        st.button(
+            _rotulo,
+            key=f"nav_{_id}",
+            icon=_icone,
+            type="primary" if st.session_state.secao == _id else "secondary",
+            on_click=_ir_para,
+            args=(_id,),
+            use_container_width=True,
         )
 
     st.divider()
-
-    # ---- credenciais ----
-    usuario = st.text_input("Usuário SAS/OMR", value=os.getenv("SAS_USER", ""))
-    senha = st.text_input("Senha SAS/OMR", type="password")
-
-    with st.expander("Conexões opcionais"):
-        st.caption(
-            "As libraries DB2 resolvem credencial pelo AUTHDOMAIN=DB2SAGRO "
-            "e não precisam de senha aqui. Preencha apenas o que for usar — "
-            "bloco sem senha não é gerado."
-        )
-
-        cred = {
-            "db2i1481_user": st.text_input("DB2I1481 usuário", value="DB2I1481"),
-            "db2i1481_password": st.text_input("DB2I1481 senha", type="password"),
-            "exporta_user": st.text_input("EXPORTA usuário", value="leitor"),
-            "exporta_password": st.text_input("EXPORTA senha", type="password"),
-            "silo_user": st.text_input("SILO usuário", value="leitor"),
-            "silo_password": st.text_input("SILO senha", type="password"),
-            "oracle_user": st.text_input("Oracle SIGRO usuário", value="ORASIGRO0001"),
-            "oracle_password": st.text_input("Oracle SIGRO senha", type="password"),
-            "oracle_host": st.text_input(
-                "Oracle host", value="exa02-scan.servicos.bb.com.br"
-            ),
-            "oracle_port": st.text_input("Oracle porta", value="1521"),
-            "oracle_service": st.text_input("Oracle service", value="sp3e06sig001"),
-            # O Hive nao tem senha: autentica por ticket Kerberos, obtido por
-            # um comando no servidor antes do libname. Por isso o campo e
-            # identificador, e nao segredo - e por isso nao e type="password".
-            "hive_ticket": st.text_input(
-                "Hive M4E: ticket",
-                value="M1E1723",
-                help=(
-                    "Identificador passado para tickets_m7.sh no servidor. "
-                    "Em branco, a library HIVEM4E nao e atribuida."
-                ),
-            ),
-        }
-
-    caminho_area = st.text_input(
-        "Área de trabalho no servidor",
-        value=os.getenv("ANALISA_AREA", ""),
-        placeholder="/dados/sasdados/.../minha_area",
-        help=(
-            "Pasta onde você tem permissão de escrita. Habilita retomada de consulta longa e exportação em arquivos para baixar em partes. Opcional: sem ela tudo funciona como antes."
-        ),
-    )
-
-    conectar = st.button(
-        f"Conectar ao {servidor.id}", type="primary", use_container_width=True
-    )
-    desconectar = st.button("Desconectar", use_container_width=True)
 
     if sessao() is not None:
         st.success(f"Conectado como {st.session_state.get('usuario', '')}")
@@ -172,8 +110,323 @@ with st.sidebar:
             f"{st.session_state.get('servidor', '')} · "
             f"conjunto `{st.session_state.get('conjunto', '')}`"
         )
+    else:
+        st.caption("Não conectado")
 
-        minha_area = st.session_state.get('area')
+    st.caption(f":grey[Versão {VERSAO}]")
+
+
+# As tres secoes sao SEMPRE desenhadas, e as inativas ficam escondidas.
+# O Streamlit descarta o estado de todo campo que deixa de ser desenhado:
+# com um if por secao, ir a Configuracoes e voltar apagaria os filtros, a
+# tabela escolhida e o formulario do modelo no Explorador.
+_escondidas = [s for s in SECOES if s != st.session_state.secao]
+
+st.markdown(
+    "<style>"
+    + ", ".join(f".st-key-secao_{s}" for s in _escondidas)
+    + " { display: none !important; }"
+    # itens de menu alinhados a esquerda, e nao centralizados como botao
+    + " [class*='st-key-nav_'] button, [class*='st-key-nav_'] button > div"
+    + " { justify-content: flex-start; }"
+    # Sem o botao de revelar senha. Sair do campo com Tab leva o foco para
+    # ele, e o Streamlit nao registra o que foi digitado: a senha continua
+    # visivel no campo e nunca chega aqui. (No login nao acontece: dentro
+    # de um form o valor e registrado a cada tecla.)
+    + f" .st-key-secao_{CONFIGURACOES} [data-testid='stTextInputRootElement'] button"
+    + " { display: none; }"
+    + "</style>",
+    unsafe_allow_html=True,
+)
+
+# fora das secoes: um erro ao salvar tem de aparecer em qualquer uma delas
+area_recado = st.container()
+sec_configuracoes = st.container(key=f"secao_{CONFIGURACOES}")
+sec_conecta = st.container(key=f"secao_{CONECTA}")
+sec_explorador = st.container(key=f"secao_{EXPLORADOR}")
+
+
+# ============================================================
+# CONFIGURACOES
+# ============================================================
+
+def _rodada() -> int:
+    """
+    Sufixo das chaves dos campos de configuracao.
+
+    Aumentar a rodada faz todos nascerem de novo, lidos do que foi salvo.
+    E como a senha recem-digitada some do campo depois de gravada.
+    """
+    return st.session_state.get("cfg_rodada", 0)
+
+
+def _gravar_configuracoes(cfg: configuracoes.Configuracoes) -> bool:
+    """Grava e deixa o recado para a proxima vez que a tela for desenhada."""
+    try:
+        de_fora = configuracoes.salvar(cfg)
+    except OSError as erro:
+        st.session_state.cfg_recado = (
+            "erro", f"As configurações não foram salvas: {erro}"
+        )
+        return False
+
+    if de_fora:
+        st.session_state.cfg_recado = (
+            "aviso",
+            "Configurações salvas, mas este sistema não permite guardar senhas "
+            f"com proteção. Ficaram de fora: {', '.join(de_fora)}.",
+        )
+        return False
+
+    st.session_state.cfg_rodada = _rodada() + 1
+    st.session_state.cfg_recado = ("ok", "Configurações salvas nesta máquina.")
+    return True
+
+
+def _esquecer_senha(campo_id: str) -> None:
+    """Tira uma senha do disco, sem mexer no que esta sendo editado."""
+    cfg = configuracoes.carregar()
+    cfg.conexoes.pop(campo_id, None)
+
+    try:
+        configuracoes.salvar(cfg)
+        st.session_state.cfg_recado = ("ok", "Senha removida desta máquina.")
+    except OSError as erro:
+        st.session_state.cfg_recado = ("erro", f"A senha não foi removida: {erro}")
+
+
+def _recado() -> None:
+    recado = st.session_state.pop("cfg_recado", None)
+
+    if recado:
+        situacao, texto = recado
+        {"ok": st.success, "aviso": st.warning, "erro": st.error}[situacao](texto)
+
+
+def _campo_conexao(campo, salvas: configuracoes.Configuracoes) -> str:
+    """Um campo de conexao opcional. Devolve o valor que vale agora."""
+    guardado = salvas.conexoes.get(campo.id, "")
+    chave = f"cfg_{campo.id}_{_rodada()}"
+
+    if not campo.segredo:
+        return st.text_input(
+            campo.rotulo, value=guardado, key=chave, help=campo.ajuda or None
+        )
+
+    # A senha salva NAO volta para o navegador: o campo fica vazio e o
+    # texto de fundo diz que existe uma. Em branco, vale a salva.
+    digitada = st.text_input(
+        campo.rotulo,
+        type="password",
+        key=chave,
+        placeholder="•••••• salva — digite para trocar" if guardado else "não informada",
+    )
+
+    if guardado:
+        st.button(
+            "Esquecer senha",
+            key=f"cfg_esq_{campo.id}",
+            on_click=_esquecer_senha,
+            args=(campo.id,),
+        )
+
+    return digitada or guardado
+
+
+def _tela_configuracoes() -> configuracoes.Configuracoes:
+    """Desenha a secao e devolve as configuracoes como estao na tela."""
+    salvas = configuracoes.carregar()
+    r = _rodada()
+
+    st.title("Configurações")
+    st.caption(
+        "Preencha uma vez: fica salvo nesta máquina ao conectar ou ao clicar em "
+        "**Salvar configurações**. Mudanças valem a partir da próxima conexão."
+    )
+
+    for aviso in salvas.avisos:
+        st.warning(aviso)
+
+    st.subheader("Conexão SAS")
+
+    prontos = servidores.disponiveis()
+    conjuntos = libnames.listar_conjuntos()
+
+    if not conjuntos:
+        st.error("Nenhum conjunto de libnames em `sas/libnames/`.")
+
+    c1, c2 = st.columns(2)
+
+    with c1:
+        ids = [s.id for s in prontos]
+        servidor = st.selectbox(
+            "Servidor",
+            prontos,
+            index=ids.index(salvas.servidor) if salvas.servidor in ids else 0,
+            format_func=lambda s: s.nome,
+            key=f"cfg_servidor_{r}",
+            help="Só aparecem servidores com endpoint IOM levantado e testado.",
+        )
+        st.caption(f"`{servidor.endpoint}` — {servidor.nota}")
+
+        for indisponivel in servidores.em_construcao():
+            st.caption(f":grey[**{indisponivel.nome}** — {indisponivel.nota}]")
+
+    with c2:
+        nomes = [c.nome for c in conjuntos]
+        conjunto = st.selectbox(
+            "Conjunto de libraries",
+            conjuntos,
+            index=(
+                nomes.index(salvas.conjunto) if salvas.conjunto in nomes
+                else 0 if nomes else None
+            ),
+            format_func=lambda c: f"{c.nome} ({c.librefs})",
+            key=f"cfg_conjunto_{r}",
+            help="Cada arquivo .sas em sas/libnames/ vira uma opção aqui.",
+        )
+
+        if salvas.conjunto and salvas.conjunto not in nomes:
+            st.warning(
+                f"O conjunto salvo, `{salvas.conjunto}`, não existe mais em "
+                "`sas/libnames/`."
+            )
+
+        if conjunto is not None:
+            if conjunto.descricao:
+                st.caption(conjunto.descricao)
+
+            if conjunto.librefs > 40:
+                st.caption(
+                    ":grey[Conjunto grande: a atribuição leva um tempo. "
+                    "Para trabalhar só no modelo Audit, escolha `audit_minimo`.]"
+                )
+
+    caminho_area = st.text_input(
+        "Área de trabalho no servidor (opcional)",
+        value=salvas.area,
+        key=f"cfg_area_{r}",
+        placeholder="/dados/sasdados/.../minha_area",
+        help=(
+            "Pasta onde você tem permissão de escrita. Habilita retomada de "
+            "consulta longa e exportação em arquivos para baixar em partes."
+        ),
+    )
+
+    st.subheader("Conexões opcionais")
+    st.caption(
+        "As libraries DB2 dos conjuntos resolvem credencial pelo "
+        "AUTHDOMAIN=DB2SAGRO e não precisam de senha aqui. Preencha apenas o "
+        "que for usar: conexão sem senha não é atribuída."
+    )
+
+    conexoes: dict[str, str] = {}
+    grupos = list(dict.fromkeys(c.conexao for c in configuracoes.CAMPOS))
+    colunas = st.columns(2)
+
+    for posicao, grupo in enumerate(grupos):
+        with colunas[posicao % 2].container(border=True):
+            st.markdown(f"**{grupo}**")
+
+            for campo in configuracoes.CAMPOS:
+                if campo.conexao == grupo:
+                    conexoes[campo.id] = _campo_conexao(campo, salvas)
+
+    atual = configuracoes.Configuracoes(
+        servidor=servidor.id,
+        conjunto=conjunto.nome if conjunto is not None else "",
+        area=caminho_area.strip(),
+        conexoes=conexoes,
+    )
+
+    if st.button("Salvar configurações", type="primary", key="cfg_salvar"):
+        _gravar_configuracoes(atual)
+        st.rerun()
+
+    st.caption(
+        f":grey[Arquivo: `{configuracoes.arquivo()}`. As senhas são cifradas e "
+        "só abrem no seu usuário do Windows. A senha Sisbb não é salva.]"
+    )
+
+    return atual
+
+
+with area_recado:
+    _recado()
+
+with sec_configuracoes:
+    cfg_atual = _tela_configuracoes()
+
+
+# ============================================================
+# CONECTA BANCO DE DADOS
+# ============================================================
+
+def _conectar(usuario: str, senha: str, cfg: configuracoes.Configuracoes) -> None:
+    """Abre a sessao com as configuracoes da tela, e as salva se der certo."""
+    conjunto = next(
+        (c for c in libnames.listar_conjuntos() if c.nome == cfg.conjunto), None
+    )
+
+    if conjunto is None:
+        st.error("Escolha um conjunto de libraries em **Configurações**.")
+        return
+
+    encerrar()
+    barra = st.progress(0.0, text="Abrindo sessão...")
+
+    try:
+        nova = saspy.SASsession(
+            cfgname=cfg.servidor,
+            cfgfile=str(CFG),
+            omruser=usuario,
+            omrpw=senha,
+            prompt=False,
+        )
+
+        # guardada ja: se algo abaixo falhar, encerrar() a encontra e fecha
+        st.session_state.sas = nova
+
+        def andamento(feito: int, total: int, libref: str) -> None:
+            barra.progress(feito / total, text=f"Atribuindo {libref} ({feito}/{total})")
+
+        relatorio = libnames.atribuir_todas(
+            nova, cfg.conexoes, progresso=andamento, caminho=conjunto.caminho
+        )
+
+        barra.progress(1.0, text="Lendo o inventário...")
+
+        st.session_state.usuario = usuario
+        st.session_state.servidor = cfg.servidor
+        st.session_state.conjunto = conjunto.nome
+        st.session_state.relatorio = relatorio
+        st.session_state.libraries = catalogo.inventario_libraries(nova)
+
+        # a area e opcional: nao atribuir nao impede a sessao
+        st.session_state.area = area.atribuir(nova, cfg.area)
+
+    except Exception as erro:
+        barra.empty()
+        encerrar()
+        st.error(f"{type(erro).__name__}: {erro}")
+        return
+
+    barra.empty()
+    _gravar_configuracoes(cfg)
+    _ir_para(EXPLORADOR)
+    st.rerun()
+
+
+def _painel_conexao(cfg: configuracoes.Configuracoes) -> None:
+    st.subheader("Conexão SAS/OMR")
+
+    if sessao() is not None:
+        st.success(
+            f"Conectado ao {st.session_state.get('servidor', '')} como "
+            f"{st.session_state.get('usuario', '')}."
+        )
+
+        minha_area = st.session_state.get("area")
 
         if minha_area is not None and minha_area.caminho:
             if minha_area.atribuida:
@@ -181,64 +434,122 @@ with st.sidebar:
             else:
                 st.warning(f"Área de trabalho não atribuída — {minha_area.detalhe}")
 
+        c1, c2 = st.columns(2)
+        c1.button(
+            "Abrir o Explorador de Dados", type="primary", key="con_abrir",
+            on_click=_ir_para, args=(EXPLORADOR,), use_container_width=True,
+        )
+        c2.button(
+            "Desconectar", key="con_sair", on_click=encerrar, use_container_width=True
+        )
+        return
 
-if desconectar:
-    encerrar()
-    st.rerun()
+    with st.form("form_conexao"):
+        usuario = st.text_input(
+            "Usuário", value=os.getenv("SAS_USER", ""), placeholder="Chave F"
+        )
+        senha = st.text_input("Senha", type="password", placeholder="Senha Sisbb")
+        st.caption("Dica: use sua Chave F / Sisbb.")
+        conectar = st.form_submit_button(
+            "Conectar", type="primary", use_container_width=True
+        )
+
+    st.caption(
+        f":grey[Servidor {cfg.servidor} · conjunto `{cfg.conjunto}`. "
+        "Para mudar, abra **Configurações**.]"
+    )
+
+    if conectar:
+        if usuario.strip() and senha:
+            _conectar(usuario.strip(), senha, cfg)
+        else:
+            st.error("Informe usuário e senha.")
 
 
-if conectar:
-    encerrar()
+def _mostrar_programas(programas: list, chave: str) -> None:
+    escolhido = st.selectbox(
+        "Programa", programas, format_func=lambda p: p.titulo, key=f"sql_{chave}"
+    )
+    st.caption(escolhido.explicacao)
+    st.code(inspect.cleandoc(escolhido.codigo), language=escolhido.linguagem)
 
-    if not usuario or not senha:
-        st.sidebar.error("Informe usuário e senha.")
-    else:
-        barra = st.progress(0.0, text="Abrindo sessão...")
 
-        try:
-            sas = saspy.SASsession(
-                cfgname=servidor.id,
-                cfgfile=str(CFG),
-                omruser=usuario,
-                omrpw=senha,
-                prompt=False,
-            )
+def _painel_sql() -> None:
+    """Os programas que a plataforma roda. Funciona sem conexao."""
+    st.caption(
+        "Somente leitura. São os próprios programas que a plataforma executa; "
+        "nomes como `LIBRARY` e `TABELA` são exemplos."
+    )
 
-            def andamento(feito: int, total: int, libref: str) -> None:
-                barra.progress(feito / total, text=f"Atribuindo {libref} ({feito}/{total})")
+    grupo = st.radio(
+        "O que consultar",
+        ["Conexão ao servidor", "Consultas do Explorador", "Modelos"],
+        horizontal=True,
+        key="sql_grupo",
+    )
 
-            relatorio = libnames.atribuir_todas(
-                sas, cred, progresso=andamento, caminho=conjunto.caminho
-            )
+    if grupo == "Conexão ao servidor":
+        _mostrar_programas(acervo_sql.conexao(), "conexao")
+        return
 
-            barra.progress(1.0, text="Lendo o inventário...")
+    if grupo == "Consultas do Explorador":
+        _mostrar_programas(acervo_sql.consultas(), "consultas")
+        return
 
-            st.session_state.sas = sas
-            st.session_state.usuario = usuario
-            st.session_state.servidor = servidor.id
-            st.session_state.conjunto = conjunto.nome
-            st.session_state.relatorio = relatorio
-            st.session_state.libraries = catalogo.inventario_libraries(sas)
+    try:
+        publicados = mod.listar()
+    except mod.ModeloInvalido as erro:
+        st.error(f"Modelo com contrato inválido: {erro}")
+        return
 
-            # a area e opcional: nao atribuir nao impede a sessao
-            st.session_state.area = area.atribuir(sas, caminho_area)
+    if not publicados:
+        st.info("Nenhum modelo publicado em `modelos/`.")
+        return
 
-            barra.empty()
-            st.rerun()
+    modelo = st.selectbox(
+        "Modelo",
+        publicados,
+        format_func=lambda m: f"{m.nome}  ·  v{m.versao}",
+        key="sql_modelo",
+    )
+    st.caption(modelo.descricao)
 
-        except Exception as erro:
-            barra.empty()
-            encerrar()
-            st.error(f"{type(erro).__name__}: {erro}")
+    for etapa in mod.ordenar(modelo.etapas):
+        with st.expander(f"{etapa.id} · {etapa.programa}"):
+            if etapa.descricao:
+                st.caption(etapa.descricao)
+            st.code(modelo.sas_da_etapa(etapa), language="sql")
 
+
+with sec_conecta:
+    st.title("Conecta Banco de Dados")
+
+    aba_conexao, aba_sql = st.tabs(["Conexão", "SQL e modelos"])
+
+    with aba_sql:
+        _painel_sql()
+
+    # por ultimo: conectar termina em rerun, e o resto ja esta desenhado
+    with aba_conexao:
+        _painel_conexao(cfg_atual)
+
+
+# ============================================================
+# EXPLORADOR DE DADOS
+# ============================================================
 
 sas = sessao()
 
-st.title("ANALISA · Explorer SAS")
+with sec_explorador:
+    st.title("Explorador de Dados")
 
-if sas is None:
-    st.info("Conecte-se pela barra lateral para começar.")
-    st.stop()
+    if sas is None:
+        st.info("Conecte-se em **Conecta Banco de Dados** para começar.")
+        st.button(
+            "Ir para Conecta Banco de Dados", key="exp_conectar",
+            on_click=_ir_para, args=(CONECTA,),
+        )
+        st.stop()
 
 
 def _linhas(prefixo: str) -> list[str]:
@@ -328,7 +639,7 @@ def _exportar_em_partes(sas, dados: pd.DataFrame, dataset: str, chave: str) -> N
     ):
         if not minha.atribuida:
             st.caption(
-                ":grey[Informe a **área de trabalho** na barra lateral: uma pasta "
+                ":grey[Informe a **área de trabalho** em Configurações: uma pasta "
                 "do servidor onde você tenha permissão de escrita. Sem ela, resta "
                 "o download direto acima, que recomeça do zero se cair.]"
             )
@@ -540,7 +851,7 @@ def _decorrido(comeco: float) -> str:
     return f"{int(segundos // 60)} min {int(segundos % 60):02d} s"
 
 
-aba_libs, aba_dados, aba_criar, aba_modelo, aba_arq, aba_sas, aba_log = st.tabs(
+aba_libs, aba_dados, aba_criar, aba_modelo, aba_arq, aba_sas, aba_log = sec_explorador.tabs(
     ["Libraries", "Consultar dados", "Criar modelo", "Executar modelo",
      "Arquivos", "Executar SAS", "Log"]
 )

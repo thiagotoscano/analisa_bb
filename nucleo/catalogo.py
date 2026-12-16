@@ -67,22 +67,65 @@ def _submeter(sas, codigo: str) -> str:
 
 
 # ============================================================
-# INVENTARIO
+# SQL
 # ============================================================
+# Em funcoes proprias para a tela poder mostrar o que a plataforma
+# executa. Mostrar uma copia envelheceria; isto e o proprio codigo.
 
-def inventario_libraries(sas) -> pd.DataFrame:
-    """Libraries atribuidas, sem as duplicatas de caminho concatenado."""
-    _submeter(
-        sas,
-        """
+def sql_inventario() -> str:
+    return """
         proc sql;
             create table work.analisa_libraries as
             select distinct libname, engine, path
               from dictionary.libnames
              order by libname, path;
         quit;
-        """,
-    )
+        """
+
+
+def sql_tabelas(libref: str) -> str:
+    return f"""
+        proc sql;
+            create table work.analisa_tabelas as
+            select distinct memname, memtype
+              from dictionary.members
+             where libname = '{validar_nome(libref, "libref")}'
+               and memtype in ('DATA', 'VIEW')
+             order by memname;
+        quit;
+        """
+
+
+def sql_colunas(libref: str, tabela: str) -> str:
+    alvo = f"{validar_nome(libref, 'libref')}.{validar_nome(tabela, 'tabela')}"
+
+    return f"""
+        proc contents data={alvo} out=work.analisa_ct noprint;
+        run;
+        """
+
+
+def sql_contagem(libref: str, tabela: str, onde: str = "") -> str:
+    alvo = f"{validar_nome(libref, 'libref')}.{validar_nome(tabela, 'tabela')}"
+    filtro = f"where {onde}" if onde.strip() else ""
+
+    return f"""
+        proc sql noprint;
+            select count(*) into :analisa_n trimmed
+              from {alvo}
+             {filtro};
+        quit;
+        %put {MARCA_CONTAGEM}=&analisa_n;
+        """
+
+
+# ============================================================
+# INVENTARIO
+# ============================================================
+
+def inventario_libraries(sas) -> pd.DataFrame:
+    """Libraries atribuidas, sem as duplicatas de caminho concatenado."""
+    _submeter(sas, sql_inventario())
 
     return sas.sasdata2dataframe(table="analisa_libraries", libref="WORK")
 
@@ -115,19 +158,7 @@ def listar_tabelas(
         if guardado is not None:
             return guardado.dados
 
-    _submeter(
-        sas,
-        f"""
-        proc sql;
-            create table work.analisa_tabelas as
-            select distinct memname, memtype
-              from dictionary.members
-             where libname = '{lib}'
-               and memtype in ('DATA', 'VIEW')
-             order by memname;
-        quit;
-        """,
-    )
+    _submeter(sas, sql_tabelas(lib))
 
     dados = sas.sasdata2dataframe(table="analisa_tabelas", libref="WORK")
 
@@ -161,13 +192,7 @@ def listar_colunas(
         if guardado is not None:
             return guardado.dados
 
-    _submeter(
-        sas,
-        f"""
-        proc contents data={lib}.{mem} out=work.analisa_ct noprint;
-        run;
-        """,
-    )
+    _submeter(sas, sql_colunas(lib, mem))
 
     bruto = sas.sasdata2dataframe(table="analisa_ct", libref="WORK")
     bruto.columns = [str(c).upper() for c in bruto.columns]
@@ -205,21 +230,7 @@ def contar_registros(sas, libref: str, tabela: str, onde: str = "") -> int:
     `onde` deve vir de consulta.montar_where(), nunca de texto digitado
     direto pelo usuario.
     """
-    lib = validar_nome(libref, "libref")
-    mem = validar_nome(tabela, "tabela")
-    filtro = f"where {onde}" if onde.strip() else ""
-
-    log = _submeter(
-        sas,
-        f"""
-        proc sql noprint;
-            select count(*) into :analisa_n trimmed
-              from {lib}.{mem}
-             {filtro};
-        quit;
-        %put {MARCA_CONTAGEM}=&analisa_n;
-        """,
-    )
+    log = _submeter(sas, sql_contagem(libref, tabela, onde))
 
     achado = re.search(rf"{MARCA_CONTAGEM}=(\d+)", log)
 

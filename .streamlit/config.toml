@@ -1,0 +1,4 @@
+# A plataforma guarda senhas de conexao na maquina de quem a usa. Por
+# padrao o Streamlit atende qualquer um da rede; aqui so a propria maquina.
+[server]
+address = "localhost"

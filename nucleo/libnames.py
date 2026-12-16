@@ -256,12 +256,17 @@ def _erro_do_log(log: str) -> str:
     return "nao atribuida (sem ERROR explicito no log)"
 
 
-def atribuir_uma(sas, libref: str, engine: str, comando: str) -> Atribuicao:
-    """Atribui uma library e confirma com libref()."""
-    codigo = (
+def sql_atribuir(libref: str, comando: str) -> str:
+    """O libname seguido da conferencia com libref()."""
+    return (
         f"{comando}\n"
         f"%put {MARCA}={libref} RC=%sysfunc(libref({libref}));"
     )
+
+
+def atribuir_uma(sas, libref: str, engine: str, comando: str) -> Atribuicao:
+    """Atribui uma library e confirma com libref()."""
+    codigo = sql_atribuir(libref, comando)
 
     try:
         log = sas.submit(codigo, results="TEXT").get("LOG", "")

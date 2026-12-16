@@ -106,7 +106,7 @@ Os testes não precisam de rede nem de SAS:
 .venv\Scripts\python.exe -m pytest testes -q
 ```
 
-Passam 92. Um pode aparecer como pulado: é o que procura a planilha
+Todos devem passar. Um pode aparecer como pulado: é o que procura a planilha
 `NR_UNCO_OPR.xlsx`, que não vai no pacote, e ele se desativa sozinho.
 
 Com a VPN ligada:
@@ -178,7 +178,8 @@ senha.
 
 ## Senhas
 
-Nenhuma senha é gravada em disco pela plataforma: as do SAS e as das
-conexões opcionais (DB2I1481, EXPORTA, SILO, Oracle SIGRO) são digitadas
-na tela e vivem só na memória da sessão. O colega usa as credenciais dele,
-não as suas.
+A senha do SAS (Sisbb) é digitada a cada conexão e nunca é gravada. As das
+conexões opcionais (DB2I1481, EXPORTA, SILO, Oracle SIGRO) são digitadas uma
+vez em **Configurações** e ficam em `%LOCALAPPDATA%\ANALISA`, cifradas para o
+seu usuário do Windows. Elas não vão no pacote, e o arquivo copiado para outra
+máquina não abre: o colega usa as credenciais dele, não as suas.

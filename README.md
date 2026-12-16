@@ -1,4 +1,4 @@
-# ANALISA · Explorer SAS
+# ANALISA
 
 Plataforma em Python/Streamlit para explorar, consultar e automatizar análises
 sobre os dados do SAS — sem depender do Enterprise Guide e sem senha em código.
@@ -16,6 +16,17 @@ e permite procurar por assunto em vez de por nome.
 **Automatizar.** Uma consulta útil vira **modelo**: um contrato versionado que
 outra pessoa executa amanhã, com os parâmetros pedidos num formulário. Modelos
 podem ser escritos à mão ou montados na tela.
+
+## As três seções
+
+| Seção | Para quê |
+|---|---|
+| **Configurações** | Servidor, conjunto de libraries, área de trabalho e conexões opcionais. Preenche-se uma vez; fica salvo na máquina |
+| **Conecta Banco de Dados** | Usuário e senha (Chave F / Sisbb), e a consulta aos SQL e modelos que a plataforma executa |
+| **Explorador de Dados** | Libraries, consulta, criação e execução de modelos, arquivos, SAS e log |
+
+A versão aparece no rodapé da barra lateral; o que mudou em cada uma está no
+[CHANGELOG.md](CHANGELOG.md).
 
 ## Instalação
 
@@ -42,7 +53,7 @@ dependências, que é a parte que costuma ficar para trás.
 A porta `8561` do perfil `SASANALITICO` é do Metadata Server, não do Workspace.
 
 As libraries vêm de arquivos `.sas` versionados em `sas/libnames/`, escolhidos
-na barra lateral — acrescentar um conjunto é copiar um arquivo para a pasta, não
+em **Configurações** — acrescentar um conjunto é copiar um arquivo para a pasta, não
 mexer em código:
 
 - `padrao_dirag.sas` — 76 librefs, sem senha
@@ -95,7 +106,7 @@ ajustável vira campo do formulário de quem executar.
 ## Consultas longas e downloads grandes
 
 Uma extração de milhões de linhas leva uma a duas horas, e `WORK` morre com a
-sessão. Informando uma **área de trabalho** na barra lateral — uma pasta do
+sessão. Informando uma **área de trabalho** em Configurações — uma pasta do
 servidor onde você escreve — duas coisas passam a existir:
 
 - **retomada**: cada lote concluído é gravado, e reexecutar pula o que já ficou pronto;
@@ -120,6 +131,9 @@ Brasil. Não valida topologia — e a tela diz isso.
 ```
 app.py                     interface Streamlit
 nucleo/
+  versao.py                numero da versao
+  configuracoes.py         configuracoes salvas na maquina, senhas cifradas
+  acervo_sql.py            os programas mostrados em "SQL e modelos"
   libnames.py              atribuicao individual + relatorio por libref
   catalogo.py              inventario, tabelas, colunas, contagem, extracao
   cache.py                 catalogo em disco, datado
@@ -140,7 +154,7 @@ sas/libnames/              conjuntos de libnames, versionados
 METADADOS/                 CSVs do dicionario de dados
 diagnostico/               verificacao de ambiente e evidencias
 infra/                     servidor da area: acesso, e no futuro Docker
-testes/                    303 testes
+testes/                    348 testes
 ```
 
 ## Testes
@@ -179,8 +193,15 @@ python diagnostico\libnames_audit.py  :: as fontes do modelo Audit resolvem aqui
 Este repositório é **privado**, e deve continuar: mesmo sem senhas, ele revela
 topologia de rede interna e a estrutura dos schemas.
 
-**Nenhuma senha vive no código.** As do SAS e as das conexões opcionais são
-digitadas na tela e existem só na memória da sessão.
+**Nenhuma senha vive no código.** A do SAS (Sisbb) é pedida a cada conexão e
+existe só na memória da sessão. As das conexões opcionais ficam em
+`%LOCALAPPDATA%\ANALISA\configuracoes.json`, fora do repositório, cifradas pela
+DPAPI do Windows: só abrem no usuário do Windows que as gravou. Isso protege o
+arquivo, não uma sessão do Windows já comprometida.
+
+**O app atende só a própria máquina** (`.streamlit/config.toml`). As configurações
+são de quem roda o processo; antes de servir várias pessoas num servidor, elas
+precisam passar a ser por usuário.
 
 `PROJETOS_SAS/` está no `.gitignore` e não deve ser versionada. Arquivos `.egp`
 do Enterprise Guide são ZIPs com senhas em texto e em `{SAS002}` — que é
