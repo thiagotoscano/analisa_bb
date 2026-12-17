@@ -2039,6 +2039,27 @@ def _rascunho() -> rascunho.Rascunho:
     return st.session_state.rascunho
 
 
+def _trocar_montagem(nova: rascunho.Rascunho) -> None:
+    """
+    Poe outra montagem no lugar da atual, sem nada da anterior por cima.
+
+    Filtros, amostra e os campos de cada tabela vivem fora do rascunho. Os
+    campos tem a montagem na chave - ver _da_montagem - porque o alias se
+    repete: o t1 de um modelo herdaria as colunas do t1 do outro.
+    """
+    st.session_state.rascunho = nova
+    st.session_state["linhas_nf"] = []
+    st.session_state.filtro_por_chave = {}
+    st.session_state.montagem = st.session_state.get("montagem", 0) + 1
+    st.session_state.pop("res_amostra", None)
+    st.session_state.pop("res_geo_amostra_modelo", None)
+
+
+def _da_montagem(campo: str) -> str:
+    """Chave de um campo que so vale para a montagem atual."""
+    return f"{campo}_m{st.session_state.get('montagem', 0)}"
+
+
 def _colunas_de(servidor: str, libref: str, tabela: str) -> pd.DataFrame | None:
     """
     As colunas em cache, ou None quando nao ha o que usar.
@@ -2222,7 +2243,7 @@ def _painel_fontes(servidor: str) -> None:
                 "Colunas (vazio = todas)",
                 todas,
                 default=[c for c in fonte.colunas if c in todas],
-                key=f"cols_{alias}",
+                key=_da_montagem(f"cols_{alias}"),
                 label_visibility="collapsed",
             )
 
@@ -2269,7 +2290,7 @@ def _painel_ligacoes(servidor: str) -> None:
                 "Liga com",
                 outras,
                 index=outras.index(atual.esquerda) if atual.esquerda in outras else 0,
-                key=f"lig_esq_{alias}",
+                key=_da_montagem(f"lig_esq_{alias}"),
                 format_func=lambda a: f"{a} · {r.fontes[a].tabela}",
             )
 
@@ -2278,7 +2299,7 @@ def _painel_ligacoes(servidor: str) -> None:
                 "Tipo",
                 tipos,
                 index=tipos.index(atual.tipo) if atual.tipo in tipos else 0,
-                key=f"lig_tipo_{alias}",
+                key=_da_montagem(f"lig_tipo_{alias}"),
             )
 
             c3.caption(f":grey[{EXEMPLO_JUNCAO.get(tipo, '')}]")
@@ -2287,24 +2308,33 @@ def _painel_ligacoes(servidor: str) -> None:
             cols_e = _colunas_de(servidor, r.fontes[esquerda].libref, r.fontes[esquerda].tabela)
             cols_d = _colunas_de(servidor, fonte.libref, fonte.tabela)
 
-            nomes_e = [str(c) for c in cols_e["name"]] if cols_e is not None else []
-            nomes_d = [str(c) for c in cols_d["name"]] if cols_d is not None else []
+            # Tabela nao lida nesta maquina - modelo que veio de outra: as
+            # unicas colunas conhecidas sao as da propria ligacao. Uma lista
+            # vazia aqui apagaria a ligacao so por abrir o modelo.
+            nomes_e = (
+                [str(c) for c in cols_e["name"]] if cols_e is not None
+                else [e for e, _ in atual.pares] if esquerda == atual.esquerda else []
+            )
+            nomes_d = (
+                [str(c) for c in cols_d["name"]] if cols_d is not None
+                else [d for _, d in atual.pares]
+            )
 
             p1, p2 = st.columns(2)
             padrao_e = [e for e, _ in atual.pares if e in nomes_e]
             padrao_d = [d for _, d in atual.pares if d in nomes_d]
 
             chaves_e = p1.multiselect(
-                f"Colunas de {esquerda}", nomes_e, default=padrao_e, key=f"lig_ce_{alias}"
+                f"Colunas de {esquerda}", nomes_e, default=padrao_e, key=_da_montagem(f"lig_ce_{alias}")
             )
             chaves_d = p2.multiselect(
-                f"Colunas de {alias}", nomes_d, default=padrao_d, key=f"lig_cd_{alias}"
+                f"Colunas de {alias}", nomes_d, default=padrao_d, key=_da_montagem(f"lig_cd_{alias}")
             )
 
             cruzamento = st.checkbox(
                 "Cruzamento total (sem condição)",
                 value=atual.cruzamento_total,
-                key=f"lig_cross_{alias}",
+                key=_da_montagem(f"lig_cross_{alias}"),
                 help=(
                     "Cada linha de uma tabela com todas as da outra. Marque só "
                     "se for mesmo o que quer - é o erro que mais passa despercebido."
@@ -2609,7 +2639,8 @@ def _publicar(servidor_ativo: str, usuario: str) -> None:
     if id_modelo in existentes:
         substituir = st.checkbox(
             f"Substituir o modelo `{id_modelo}`, que já existe",
-            key="novo_sub",
+            # por id: autorizar a substituicao de um nao vale para outro
+            key=f"novo_sub_{id_modelo}",
             help="O conteúdo anterior é perdido. O histórico fica no Git.",
         )
 
@@ -2640,7 +2671,7 @@ def _publicar(servidor_ativo: str, usuario: str) -> None:
                 "Ele ainda não está no GitHub. Commit e push para que outras "
                 "pessoas recebam - é o que torna o modelo compartilhado."
             )
-            st.session_state.rascunho = rascunho.Rascunho()
+            _trocar_montagem(rascunho.Rascunho())
         except rascunho.RascunhoInvalido as erro:
             st.error(str(erro))
         except Exception as erro:
@@ -2652,6 +2683,20 @@ def _modelos_publicados() -> list:
         return mod.listar()
     except mod.ModeloInvalido:
         return []
+
+
+def _reabrir_modelo(modelo) -> None:
+    """
+    Carrega um modelo publicado para edicao.
+
+    Tem de rodar como on_click, que acontece ANTES de a tela ser desenhada:
+    depois de o campo Id existir, o Streamlit recusa que se mude o valor
+    dele por codigo.
+    """
+    _trocar_montagem(rascunho.de_dicionario(modelo.consulta))
+    st.session_state.novo_id = modelo.id
+    st.session_state.novo_nome = modelo.nome
+    st.session_state.nova_desc = modelo.descricao
 
 
 def _painel_existentes() -> None:
@@ -2674,23 +2719,10 @@ def _painel_existentes() -> None:
                     "Reabrir e salvar pela tela desfaria essa edição."
                 )
 
-            if c2.button("Reabrir", key=f"abrir_{modelo.id}", use_container_width=True):
-                reaberto = rascunho.de_dicionario(modelo.consulta)
-
-                # Os campos de filtro e de ligacao guardam estado por chave.
-                # Sem limpar, o modelo reaberto apareceria com os valores da
-                # montagem anterior por cima dos seus - e a tela mostraria uma
-                # consulta que nao e nem uma nem outra.
-                for chave in [k for k in st.session_state if k.startswith(("nf_", "lig_", "cols_"))]:
-                    del st.session_state[chave]
-
-                st.session_state.rascunho = reaberto
-                st.session_state["linhas_nf"] = []
-                st.session_state.filtro_por_chave = {}
-                st.session_state.novo_id = modelo.id
-                st.session_state.novo_nome = modelo.nome
-                st.session_state.nova_desc = modelo.descricao
-                st.rerun()
+            c2.button(
+                "Reabrir", key=f"abrir_{modelo.id}", use_container_width=True,
+                on_click=_reabrir_modelo, args=(modelo,),
+            )
 
             if c3.button("Excluir", key=f"excluir_{modelo.id}", use_container_width=True):
                 try:

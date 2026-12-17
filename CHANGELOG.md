@@ -3,6 +3,18 @@
 A versão em uso aparece no rodapé da barra lateral e vem de `nucleo/versao.py`.
 Cada versão tem uma tag `v<versão>` no Git.
 
+## 1.2.3 — 2026-12-17
+
+Criar modelo:
+
+- Corrige o erro `novo_id cannot be modified` ao clicar em **Reabrir**. Um clique
+  basta.
+- Autorizar a substituição de um modelo não vale mais para o próximo que for aberto.
+- Depois de salvar, o modelo seguinte começa sem os filtros do anterior.
+- Reabrir um modelo não mostra mais a amostra do anterior.
+- Reabrir um modelo cujas tabelas ainda não foram lidas nesta máquina não apaga
+  mais as ligações entre elas.
+
 ## 1.2.2 — 2026-12-17
 
 - Corrige o `KeyError: 'name'` ao abrir uma tabela cuja lista de colunas foi
