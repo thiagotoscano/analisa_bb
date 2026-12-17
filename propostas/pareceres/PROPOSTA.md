@@ -13,7 +13,8 @@ Ele não tem ligação com o sistema, e os itens definitivos ainda serão escolh
 |---|---|---|
 | Login | O site não tem login institucional. Será criado um próprio, só para o portal | Um usuário por pessoa, com perfil. Ver “Acesso” |
 | Fluxo | Análise por Gerag ou Dirag. Validação pela Dirag, geralmente em um nível | Sem etapa de conferência por padrão. Um segundo nível fica como opção do modelo |
-| Correção pela Diretoria | Pode corrigir o texto, além de comentar e devolver | A correção fica marcada, o original é guardado e nasce uma nova versão |
+| Reedição pela Diretoria | Acontece na prática: a Diretoria aproveita a análise inicial, reedita e valida sem devolver | Pode mudar tudo, inclusive o entendimento, sem segundo validador. Basta o registro: versão do analista, o que mudou e o motivo |
+| Nome no parecer | Só o de quem validou | Quem analisou é consultado no portal, no repositório e no histórico |
 | Itens do modelo | A área inclui e aposenta itens quando a demanda muda | Modelo com versões. Ver “Manutenção do modelo” |
 | Volume | Lotes variados, demanda crescente em 2027, vinda do Banco Central, sem estimativa | A unidade de trabalho é a **requisição**, com prazo. Fila no servidor em vez de tamanho fixo |
 | Servidor | Aceita serviço novo, banco de dados e pasta de arquivos | Portal separado do ANALISA, como proposto |
@@ -116,7 +117,8 @@ Cada lugar tem uma tela no protótipo. Roxo é campo do analista, verde é da Di
 | Folha do parecer | Analista | Motivo, leitura das figuras, fundamentação, conclusão | Sim, no próprio lugar |
 | Dados da operação | Analista | Correção de um dado capturado, com motivo | Sim. O valor original fica guardado |
 | Validação | Diretoria | Manifestação | Sim, na última seção |
-| Parecer, aberto pela validação | Diretoria | Correção do texto do analista | Sim. O trecho fica marcado, e o texto do analista, guardado |
+| Parecer e checklist, abertos pela validação | Diretoria | Reedição de qualquer parte | Sim. A versão do analista fica guardada |
+| Validação | Diretoria | Motivo da reedição | Não. Fica no histórico |
 | Validação | Diretoria | Comentário sobre um trecho | Não. Aparece ao lado do trecho quando o parecer volta |
 
 Quem define os campos é a área, no Editor de modelo: nome, orientação, quem preenche, seção, se é obrigatório e se
@@ -128,14 +130,34 @@ começa vazio ou com texto de partida. Cada trecho do parecer é de um destes ti
 - **Texto do modelo, fixo:** só a área muda, no modelo. Exemplo: a ressalva de competência.
 - **Diretoria escreve:** preenchido na validação.
 
-**Correção pela Diretoria.** Quem valida pode corrigir os textos do analista, inclusive os que vieram do checklist:
+### Reedição pela Diretoria
 
-- O trecho recebe a marca “Alterado pela Diretoria”, com o texto original a um clique e a opção de desfazer.
-- A versão enviada pelo analista não muda. Ao decidir, a correção vira a versão seguinte.
-- O rodapé do parecer lista os trechos alterados.
-- O entendimento (favorável, desfavorável) e os dados capturados não são editáveis nessa etapa. Para mudá-los, a
-  Diretoria devolve. Sem isso, quem valida estaria refazendo a análise e validando o próprio trabalho. É sugestão, a
-  confirmar.
+Na prática, a Diretoria às vezes aproveita a análise inicial do analista (o Assessor de Agronegócios), reedita e valida
+sem devolver. O portal permite isso. O controle deixa de ser o bloqueio e passa a ser o registro.
+
+Quem valida tem três caminhos:
+
+| Caminho | Quando usar | O que o portal exige |
+|---|---|---|
+| Validar | Está de acordo | Manifestação |
+| Reeditar e validar | A análise serve de base, mas algo precisa mudar | Manifestação e, se mudou mais que o texto, o **motivo da reedição** |
+| Devolver | Falta trabalho do analista | Comentário no trecho |
+
+- Dá para reeditar tudo: textos, entendimento, dados capturados, situação e explicação dos itens, imagens.
+- Não há um modo a escolher. O portal compara com o que o analista enviou e mostra a lista do que mudou, de → para.
+- Se o entendimento muda, a conclusão recebe o texto de partida do novo entendimento. Ela e o motivo precisam ser revisados.
+  A frase padrão da manifestação também muda: não faria sentido dizer “de acordo com o entendimento proposto”.
+- As travas do envio valem também aqui. Não se valida como favorável com item pendente, por exemplo.
+- Nasce uma nova versão. A do analista não muda e continua consultável.
+- O analista é **avisado** do que mudou, sem precisar agir. Serve de retorno para as próximas análises.
+- O parecer traz só quem validou: “Validado por …, Dirag, em …”. Antes disso, o rodapé diz “Minuta, ainda sem validação da
+  Diretoria”. Quem analisou, a lista de mudanças e o motivo ficam no portal.
+- O nome do analista também não pode escapar pelas propriedades do Word e do PDF (campo “Autor”) nem pelo pacote de
+  evidências, que costumam acompanhar o documento.
+- O repositório marca os pareceres reeditados. Com isso se vê onde o modelo ou a orientação precisam melhorar.
+
+**Decidido:** basta o registro, mesmo quando o entendimento muda. Como a mesma pessoa pode mudar a conclusão e validar, o
+histórico é o que sustenta a decisão. Por isso ele só recebe acréscimos: ninguém edita nem apaga, nem o administrador.
 
 ## O que os pareceres de referência mostram
 
@@ -154,7 +176,7 @@ Manual de Crédito Rural, conclusão e análise geográfica. As seções do Manu
 | Dois com “a gleba nº” e o número em branco | Campo obrigatório vazio impede o envio |
 | Um mapa com o número de outra operação, do mesmo cliente | Figura gerada a partir do caso |
 | Três dizem que o CAR foi cancelado, mas o próprio documento o mostra ativo ou pendente | Texto de partida por situação, com revisão obrigatória |
-| Nenhum traz nome do analista nem data de emissão | Preenchidos pelo login |
+| Nenhum traz data de emissão, nem registro de quem analisou | O login registra quem analisou, no portal. O parecer sai com quem validou e a data |
 
 **Ponto para a área decidir:** os dois desfavoráveis de gleba fora do CAR citam a IN BCB 758 e a autorização do Banco
 Central. Três favoráveis também nasceram de requisição do Banco Central e não mencionam essa autorização. A ressalva
@@ -217,11 +239,12 @@ Login próprio do portal, com a chave como usuário e senha diferente da senha d
 |---|---|---|---|
 | Analista Gerag | As próprias análises | Não | Pareceres da sua Gerag |
 | Analista Dirag | As próprias análises | Não | Todos |
-| Validador Dirag | Manifestação, comentários e correções no texto | Os de outras pessoas | Todos |
+| Validador Dirag | Manifestação, comentários e reedição | Os de outras pessoas | Todos |
 | Consulta | Não | Não | Só os validados |
 | Administrador | Não | Não | Não. Cuida de usuários, perfis e modelos |
 
-- Como a Dirag analisa e valida, **ninguém valida o parecer que escreveu**, mesmo tendo os dois perfis.
+- Como a Dirag analisa e valida, **quem fez a análise inicial não a valida**, mesmo tendo os dois perfis. Reeditar a
+  análise de outra pessoa e validar é permitido, com registro.
 - O administrador cria o usuário, e a pessoa define a senha no primeiro acesso. Senha guardada só como hash, com
   bloqueio após tentativas erradas.
 - O portal registra quem abriu, escreveu, validou e baixou cada parecer.
@@ -275,9 +298,8 @@ Casos indicados para ela, todos em `referencias/`:
 
 ## Decisões em aberto
 
-1. A Diretoria pode mudar também o entendimento, ou nesse caso sempre devolve? As telas usam a segunda opção.
-2. A manifestação da Diretoria é obrigatória ao validar, ou basta nome e data?
-3. Uma Gerag enxerga os pareceres das outras?
-4. Quais itens ficam no checklist definitivo do primeiro modelo?
-5. Quem administra usuários e publica as versões do modelo?
-6. Os pareceres favoráveis já emitidos a partir de requisição do Banco Central precisam da ressalva de autorização?
+1. A manifestação da Diretoria é obrigatória ao validar, ou basta nome e data?
+2. Uma Gerag enxerga os pareceres das outras?
+3. Quais itens ficam no checklist definitivo do primeiro modelo?
+4. Quem administra usuários e publica as versões do modelo?
+5. Os pareceres favoráveis já emitidos a partir de requisição do Banco Central precisam da ressalva de autorização?
