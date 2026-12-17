@@ -1,10 +1,26 @@
 # ANALISA Pareceres: proposta
 
-Escrita em 17/12/2026. Nada aqui foi implementado. As telas estão em
-[telas.html](telas.html), que abre direto no navegador, com dados fictícios.
+Escrita em 17/12/2026 e revista no mesmo dia, com as respostas do Thiago e a leitura dos sete pareceres de
+referência. Nada aqui foi implementado. As telas estão em [telas.html](telas.html), que abre direto no navegador,
+com dados fictícios.
 
 O checklist em HTML anexado na conversa é **só referência** de estrutura, de JSON e de consultas.
 Ele não tem ligação com o sistema, e os itens definitivos ainda serão escolhidos com a área.
+
+## O que já está decidido
+
+| Tema | Resposta | Consequência no desenho |
+|---|---|---|
+| Login | O site não tem login institucional. Será criado um próprio, só para o portal | Um usuário por pessoa, com perfil. Ver “Acesso” |
+| Fluxo | Análise por Gerag ou Dirag. Validação pela Dirag, geralmente em um nível | Sem etapa de conferência por padrão. Um segundo nível fica como opção do modelo |
+| Volume | Lotes variados, demanda crescente em 2027, vinda do Banco Central, sem estimativa | A unidade de trabalho é a **requisição**, com prazo. Fila no servidor em vez de tamanho fixo |
+| Servidor | Aceita serviço novo, banco de dados e pasta de arquivos | Portal separado do ANALISA, como proposto |
+| Referências | Pasta `referencias/`, com sete pareceres | Definem as seções do parecer e servem de gabarito na etapa 0 |
+| Visual | Aprovado. Seguir o das telas | Cores e componentes de `telas.html` valem para o portal |
+| Origem dos dados | Mostrar de onde veio cada campo foi bem recebido | Fica em todas as telas, inclusive para quem valida |
+
+A pasta `referencias/` tem nome, CPF, MCI e número de operação de clientes, e os documentos são #interna.
+**Não vai para o Git.**
 
 ## O formato
 
@@ -67,20 +83,79 @@ Regras:
 - Dado que não veio vira pendência visível, nunca campo em branco silencioso.
 - Parecer iniciado na versão 1.0 do modelo termina na 1.0.
 
+## Onde cada pessoa escreve
+
+Há quatro lugares, e cada um tem uma tela no protótipo. Roxo é campo do analista, verde é da Diretoria.
+
+| Lugar | Quem | O que escreve | Vai para o parecer? |
+|---|---|---|---|
+| Checklist (Análise individual) | Analista | Explicação do item. Obrigatória se ele ficar pendente ou não conforme | Sim, na seção indicada. Item pendente cai em “Pendências e diligências” |
+| Folha do parecer | Analista | Motivo, leitura das figuras, fundamentação, conclusão | Sim, no próprio lugar |
+| Dados da operação | Analista | Correção de um dado capturado, com motivo | Sim. O valor original fica guardado |
+| Validação | Diretoria | Manifestação | Sim, na última seção |
+| Validação | Diretoria | Comentário sobre um trecho | Não. Aparece ao lado do trecho quando o parecer volta |
+
+Quem define os campos é a área, no Editor de modelo: nome, orientação, quem preenche, seção, se é obrigatório e se
+começa vazio ou com texto de partida. Cada trecho do parecer é de um destes tipos:
+
+- **Dado capturado:** vem do SAS, do Oracle ou do SICAR.
+- **Analista escreve:** campo livre. Se começar com texto de partida, precisa ser editado ou marcado como correto.
+- **Texto do modelo, adaptável:** redação da área. Se alguém adaptar, quem valida vê o aviso.
+- **Texto do modelo, fixo:** só a área muda, no modelo. Exemplo: a ressalva de competência.
+- **Diretoria escreve:** preenchido na validação.
+
+A Diretoria não altera o texto do analista: comenta e devolve. Assim o registro mostra quem escreveu cada parte.
+É sugestão, a confirmar.
+
+## O que os pareceres de referência mostram
+
+São sete: quatro favoráveis e três desfavoráveis. Cinco tratam de gleba que ficou fora do CAR depois de o CAR mudar,
+um de CAR cancelado e um de rebanho não encontrado na fiscalização. Por isso o primeiro modelo é “gleba fora do CAR”.
+
+**Estrutura comum**, adotada nas telas: motivos, identificação, regularidade ambiental e fundiária, adequação ao
+Manual de Crédito Rural, conclusão e análise geográfica. As seções do Manual quase não mudam entre os favoráveis
+(texto do modelo). Motivo, regularidade e conclusão é que mudam (texto do analista).
+
+**Falhas que o sistema evita:**
+
+| Encontrado | Como o modelo trata |
+|---|---|
+| Um parecer desfavorável com título “favorável” | Título sai do entendimento escolhido |
+| Dois com “a gleba nº” e o número em branco | Campo obrigatório vazio impede o envio |
+| Um mapa com o número de outra operação, do mesmo cliente | Figura gerada a partir do caso |
+| Três dizem que o CAR foi cancelado, mas o próprio documento o mostra ativo ou pendente | Texto de partida por situação, com revisão obrigatória |
+| Nenhum traz nome do analista nem data de emissão | Preenchidos pelo login |
+
+**Ponto para a área decidir:** os dois desfavoráveis de gleba fora do CAR citam a IN BCB 758 e a autorização do Banco
+Central. Três favoráveis também nasceram de requisição do Banco Central e não mencionam essa autorização. A ressalva
+fixa do modelo resolve isso daqui para a frente. Os já emitidos merecem uma conferência.
+
+**Operações que dividem o CAR:** quatro dos sete pareceres formam dois pares com o mesmo cliente e o mesmo CAR. Na
+triagem, o sistema junta esses casos para aproveitar o mapa e a leitura, sem misturar dados nem documentos.
+
+**Evidências que se repetem:** demonstrativo do SICAR do CAR antigo e do novo, mapa na contratação e depois, mapa com
+o CAR novo, parcelas do SIGEF ou matrículas. Os dois demonstrativos e os mapas podem ser gerados pelo portal.
+
+A pasta traz também um roteiro de análise em Markdown. Dele vêm três regras que o modelo deve seguir: todo percentual
+informa o denominador, não há percentual mínimo que aprove sozinho e ausência de registro não prova irregularidade.
+
 ## De onde vem cada campo
 
 | Campo | Candidato | Situação |
 |---|---|---|
-| Operação | `NR_UNCO_OPR` char(17), `NRO_UNIC_OPR` ou `NRO_OPER` | A confirmar. O número do exemplo tem 9 dígitos |
+| Número único | `NR_UNCO_OPR` char(17) | Os sete pareceres usam o número de 17 dígitos, a chave que a captura já aceita. O de 9 dígitos é o contrato |
 | Contrato, proposta | `NRO_OPER`, `NRO_PROP` | A confirmar |
 | Referência Bacen | `NR_REF_RCR` | A confirmar |
 | Cliente, MCI | `NM_CLI`, `CD_CLI` | A confirmar |
 | Produto, valor | `NOM_LNCR`/`NOM_PROD`, soma de `VLR_ITEM_FINC` | A confirmar |
 | Formalização | `DTA_PARA_FORM` | A confirmar se é a data efetiva ou a prevista |
 | CAR informado | `CD_REG_CAR`, do cadastro do imóvel | **Atenção:** pode ser o CAR de hoje, não o da contratação. Procurar também em `DB2RCO` |
-| Gleba | `NR_UTZO_GER`, via `DB2COP.LCZC_GEO_EPRD_OBJ` | **A ligação não casou** na última execução de referência (`modelos/audit_captura/README.md`) |
+| Gleba utilizada e gleba informada | `NR_UTZO_GER`, via `DB2COP.LCZC_GEO_EPRD_OBJ` | **A ligação não casou** na última execução de referência (`modelos/audit_captura/README.md`) |
 | CAR na contratação | `ORASIG.CAR_ORG_EXNO`, versão vigente na data | Captura `consulta_car` existe, um CAR por vez e ainda não comparada |
 | Desclassificação | `OPR_RRL_DSCF`, `MTR_OPR_RRL_DSCF`, `DSCL_OPR`, `DSCL_ITEM_FNCD` | Só no dicionário. Testar acesso e colunas |
+| Serviço técnico: número, estado, apontamentos, observação, encerramento | GST (`RLZC_SRVC_TCN`, `FCH_SRVC_TCN`) | Falta mapear. A library `DB2GST` abriu no teste de vocês. Os textos dos apontamentos ocupam boa parte do parecer de rebanho |
+| Sistema e dependência de condução, modalidade, vencimento, estado | Tabelas de contrato | Falta mapear. Estão em cinco dos sete pareceres |
+| CAR novo, apresentado na defesa | Documento, conferido no SICAR | Manual, com consulta automática |
 | Matrícula | Documento anexado | Manual |
 | Área, percentual, distância | `analise.py` e `geo.py` do CAR Polygon Extractor | Código pronto para área e sobreposição; falta a distância entre versões |
 
@@ -89,15 +164,41 @@ vigência. Dá para dizer onde o CAR estava no dia do contrato sem depender de i
 
 ## Lote
 
-1. Entrada por lista, planilha ou direto da fila de desclassificadas, por motivo e período.
+1. Entrada pela requisição do Banco Central: número, data, prazo e lista de operações. Planilha e fila de
+   desclassificadas continuam como alternativa.
 2. Uma captura para a lista inteira. O SQL já junta contra uma tabela de parâmetros.
 3. Triagem por situação geográfica: CAR deslocado depois, fora desde a contratação, outro CAR cobre a gleba,
-   cobertura parcial, dado faltando.
+   cobertura parcial, dado faltando. Operações com o mesmo CAR aparecem ligadas.
 4. Rascunhos por grupo, com o mesmo texto-base. O analista revisa um a um.
 5. Saída: um parecer e um pacote por operação, mais a planilha-resumo do lote.
 
 Cuidados: o firewall do SICAR já alertou uma vez, e no servidor todas as consultas saem do mesmo IP. Usar fila
 única, ritmo controlado e cache por código de CAR. Aprovação em massa pela Diretoria fica fora até ela pedir.
+
+Sem estimativa de volume, o portal registra desde o primeiro lote quantas operações entraram, o tempo até a
+validação e quantas voltaram. Com isso se dimensiona 2027. Espaço em disco não preocupa: os sete arquivos somam
+10 MB, perto de 1,5 MB por parecer. O pacote de evidências vai ocupar mais e precisa ser medido.
+
+## Acesso
+
+Login próprio do portal, com a chave como usuário e senha diferente da senha do banco.
+
+| Perfil | Escreve | Valida | Consulta |
+|---|---|---|---|
+| Analista Gerag | As próprias análises | Não | Pareceres da sua Gerag |
+| Analista Dirag | As próprias análises | Não | Todos |
+| Validador Dirag | Manifestação e comentários | Os de outras pessoas | Todos |
+| Consulta | Não | Não | Só os validados |
+| Administrador | Não | Não | Não. Cuida de usuários, perfis e modelos |
+
+- Como a Dirag analisa e valida, **ninguém valida o parecer que escreveu**, mesmo tendo os dois perfis.
+- O administrador cria o usuário, e a pessoa define a senha no primeiro acesso. Senha guardada só como hash, com
+  bloqueio após tentativas erradas.
+- O portal registra quem abriu, escreveu, validou e baixou cada parecer.
+- **Precisa de HTTPS.** A configuração atual do Nginx para o app do CAR usa só a porta 80, e nela a senha trafega
+  aberta. Pedir certificado interno antes de criar usuários.
+- O `auth_db.py` do InfoGEO serve de ponto de partida (hash e sessões). Faltam perfis, bloqueio de tentativas e trilha.
+- Se vier o login institucional, só a entrada muda. O histórico já está ligado à chave.
 
 ## Entrega
 
@@ -108,14 +209,16 @@ Cuidados: o firewall do SICAR já alertou uma vez, e no servidor todas as consul
 - **Planilha do lote**.
 - **Aviso por e-mail** só com o link, sem dado de cliente.
 
-Situações: rascunho, conferência, validação, devolvido, validado, aguarda Banco Central, registrado no Sicor-web.
+O Word do modelo deve partir do padrão dos pareceres de referência: faixa com #interna, logo e fonte do banco.
+
+Situações: rascunho, validação, devolvido, validado, aguarda Banco Central, registrado no Sicor-web.
 Versão enviada não muda mais. A trilha com hash pode partir do `historico.py` do BBDATACUBE.
 
 ## Ordem de construção
 
 | Etapa | Entrega | Pronto quando |
 |---|---|---|
-| 0. Prova com um caso real | Captura de um parecer já concluído | Os campos batem com o parecer, a gleba aparece e a distância calculada é próxima da registrada nele |
+| 0. Prova com casos reais | Captura das operações de quatro pareceres de referência | Os campos batem com cada parecer, a gleba aparece e a sobreposição calculada é próxima da registrada |
 | 1. Parecer individual | Um modelo, do número ao Word | Um analista conclui um caso real pelo sistema |
 | 2. Portal e validação | Login, fila, versões, repositório | A Diretoria valida um parecer e a trilha mostra quem e quando |
 | 3. Lote | Triagem e geração por grupo | Um lote real sai com um pacote por operação |
@@ -123,10 +226,17 @@ Versão enviada não muda mais. A trilha com hash pode partir do `historico.py` 
 
 A etapa 0 vem antes de qualquer tela. Se a ligação entre operação e gleba não casar, o resto muda.
 
+Casos indicados para ela, todos em `referencias/`:
+
+- **Os dois desfavoráveis de gleba fora do CAR.** Trazem os números da gleba utilizada e da informada. São o gabarito
+  da ligação operação → gleba, hoje o maior risco.
+- **Os dois favoráveis com 98,81% e o com 100% de sobreposição.** Para conferir a área do CAR antigo dentro do novo.
+  Um dos que têm 98,81% basta, porque o par usa o mesmo CAR.
+
 ## Riscos
 
-- **Identidade.** Os aplicativos da área usam senha única compartilhada ou cadastro próprio. Validação da Diretoria
-  precisa de login individual, de preferência a chave corporativa.
+- **Login próprio.** Identifica a pessoa, mas depende de manter o cadastro em dia: quem muda de área precisa perder o
+  acesso. Confirmar se a Diretoria aceita esse registro como validação ou se também quer assinatura no documento.
 - **Sigilo bancário e LGPD.** O repositório terá nome de cliente e operação. Precisa de perfis, registro de quem
   abriu o quê, backup e prazo de guarda definidos com a área responsável.
 - **PDF no servidor.** Ele não tem Word. Verificar LibreOffice nos repositórios internos. Sem isso, o PDF sai da máquina do analista.
@@ -135,8 +245,9 @@ A etapa 0 vem antes de qualquer tela. Se a ligação entre operação e gleba n�
 
 ## Decisões em aberto
 
-1. Que login o geoeinovacao.intranet.bb.com.br usa hoje?
-2. Quem valida: um nível (Diretoria) ou dois (colega confere, Diretoria valida)?
-3. Qual o volume mensal e o tamanho típico de um lote?
-4. O servidor aceita um serviço novo, com banco de dados e pasta para arquivos?
-5. Qual parecer concluído serve de prova na etapa 0?
+1. A Diretoria só comenta e devolve, ou também pode corrigir o texto do analista?
+2. A manifestação da Diretoria é obrigatória ao validar, ou basta nome e data?
+3. Uma Gerag enxerga os pareceres das outras?
+4. Quais itens ficam no checklist definitivo do primeiro modelo?
+5. Quem administra usuários e modelos?
+6. Os pareceres favoráveis já emitidos a partir de requisição do Banco Central precisam da ressalva de autorização?
