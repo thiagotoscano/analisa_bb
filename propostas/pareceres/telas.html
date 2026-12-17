@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ANALISA Pareceres</title>
+<style>
+/* Cores e componentes do guia de estilos da Plataforma Geo e Inovação */
+:root{color-scheme:light;
+  --azul-inst:#262DA7;--amarelo:#FAFD00;--eletrico:#455AFF;--verde:#01781E;--ceu:#74D5F8;--turquesa:#6DDECF;--roxo:#735CC4;
+  --ink:#333;--muted:#5f5f5f;--paper:#fff;--fundo:#f4f6f8;--line:#d9dde6;--vermelho:#B3261E;--ambar:#8A5300;
+  --f:"BancoDoBrasilTextos","Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--fundo);color:var(--ink);font:400 15.5px/1.5 var(--f)}
+h1,h2,h3,p{margin:0}
+h1{font-size:28px;line-height:1.15;color:var(--azul-inst);font-weight:700;text-wrap:balance}
+h2{font-size:19px;line-height:1.25;color:var(--azul-inst);font-weight:700}
+h3{font-size:15.5px;color:var(--azul-inst);font-weight:700}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--eletrico);outline-offset:2px}
+.topo{background:var(--azul-inst);color:#fff;padding:14px 24px;display:flex;flex-wrap:wrap;gap:6px 28px;align-items:center}
+.topo b{font-size:20px}
+.topo span{color:var(--ceu);font-size:14px}
+.topo .quem{margin-left:auto;color:#fff}
+.aviso{background:#fff7d6;border-bottom:1px solid #eadf9a;padding:7px 24px;font-size:13.5px;color:#4d4200}
+.casca{display:grid;grid-template-columns:232px minmax(0,1fr);max-width:1500px;margin:0 auto}
+nav{padding:20px 12px 40px 20px;position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto}
+nav p{font-size:13px;color:var(--muted);margin:16px 0 4px 12px}
+nav p:first-child{margin-top:0}
+nav button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;min-height:40px}
+nav button:hover{background:#e7eaf6}
+nav button[aria-current]{background:var(--azul-inst);color:#fff;font-weight:500}
+main{padding:24px 24px 80px 12px}
+.tela{display:none}.tela.on{display:block}
+.cab{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;margin-bottom:18px}
+.cab>div:first-child{flex:1 1 440px}
+.cab p{color:var(--muted);margin-top:6px;max-width:74ch}
+.onde{font-size:13px;border-radius:999px;padding:4px 12px;border:1px solid var(--line);background:#fff;white-space:nowrap}
+.onde.maq{border-color:var(--roxo);color:#4e3aa0}.onde.web{border-color:var(--verde);color:var(--verde)}
+.painel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px}
+.painel+.painel,.grade+.painel,.painel+.grade,.grade+.grade{margin-top:16px}.grade>.painel{margin-top:0}
+.grade{display:grid;gap:16px}
+.g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ga{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.gp{grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr)}.gv{grid-template-columns:300px minmax(0,1fr)}
+.linha{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border-radius:8px;padding:9px 16px;min-height:42px;cursor:pointer;font-weight:500;border:2px solid var(--eletrico);background:#fff;color:#2f43e0}
+.btn:hover{background:#eef0ff}
+.btn.p{background:var(--amarelo);border-color:var(--amarelo);color:var(--azul-inst);font-weight:700}.btn.p:hover{background:#e9ec00}
+.btn.x{border-color:var(--line);color:var(--ink)}.btn.s{min-height:34px;padding:4px 12px;font-size:14px;border-width:1px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+input[type=text],input[type=search],input[type=date],select,textarea{width:100%;border:1px solid #b9c0cf;border-radius:8px;background:#fff;padding:9px 11px;min-height:42px}
+textarea{resize:vertical}
+label.c{display:block;font-size:13.5px;font-weight:500;margin-bottom:4px}
+.ch{display:inline-block;border-radius:999px;font-size:13px;line-height:1.3;padding:3px 10px;white-space:nowrap}
+.ch.auto{background:#d9f3fd;color:#0b4a63}.ch.parc{background:#d8f6f1;color:#0c544a}.ch.anal{background:#e9e4f8;color:#46339a}
+.ch.ok{background:#dcf0e0;color:#01611a}.ch.esp{background:#fdeccb;color:#6b4100}.ch.nao{background:#fbe0de;color:#8e1d17}.ch.neu{background:#e9ecf2;color:#404652}
+.rol{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th{text-align:left;font-weight:500;color:var(--muted);font-size:13.5px;border-bottom:2px solid var(--line);padding:8px 10px;white-space:nowrap}
+td{border-bottom:1px solid #e8ebf1;padding:9px 10px;vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.clic{cursor:pointer}tr.clic:hover td{background:#f3f5ff}
+.mut{color:var(--muted)}.peq{font-size:13.5px}
+.num{font-size:30px;font-weight:700;color:var(--azul-inst);line-height:1.1}
+code{font:13px Consolas,monospace;background:#eef0f6;border-radius:4px;padding:1px 5px;overflow-wrap:anywhere}
+/* fluxo */
+.fluxo{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.fluxo>div{padding:18px 16px 20px;background:#fff;border-right:1px solid var(--line)}
+.fluxo>div:last-child{border-right:0}
+.fluxo .maq{background:#f2effb}.fluxo .web{background:#eef8f0}
+.fluxo h3{margin:8px 0 6px;font-size:17px}
+.fluxo p{font-size:14px}
+.faixa{display:grid;grid-template-columns:2fr 3fr;gap:0;margin-bottom:6px;font-size:14px;font-weight:500}
+.faixa span:first-child{color:#4e3aa0}.faixa span:last-child{color:var(--verde)}
+.barra{display:flex;height:40px;border-radius:8px;overflow:hidden;font-weight:700;font-size:15px}
+.barra>*{display:flex;align-items:center;padding:0 12px;border:0;cursor:inherit;border-right:2px solid #fff;white-space:nowrap;overflow:hidden}
+.barra button{cursor:pointer}
+/* análise */
+.item{border-top:1px solid #e8ebf1;padding:13px 0}
+.item:first-of-type{border-top:0}
+.item .tit{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.item .tit b{flex:1 1 220px;font-weight:500}
+.item .ev{margin:6px 0 8px;font-size:14.5px}
+.item .pe{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.item .pe .mut{flex:1 1 200px;font-size:13.5px}
+.item select{width:auto;min-height:36px;padding:4px 8px;font-size:14px}
+.item[data-st="Conforme"] .tit b::before{content:"✓ ";color:var(--verde);font-weight:700}
+.item[data-st="Não conforme"] .tit b::before{content:"✕ ";color:var(--vermelho);font-weight:700}
+.item[data-st="Pendente"] .tit b::before{content:"… ";color:var(--ambar);font-weight:700}
+.prog{height:10px;border-radius:99px;background:#e3e7ef;overflow:hidden}.prog i{display:block;height:100%;background:var(--verde);width:0}
+.abas{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:14px;overflow-x:auto}
+.abas button{border:0;background:none;padding:9px 12px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;color:var(--muted)}
+.abas button[aria-selected=true]{color:var(--azul-inst);border-color:var(--eletrico);font-weight:700}
+.grudado{position:sticky;top:12px;align-self:start}
+.mapa{display:block;width:100%;height:auto;border-radius:10px;background:#dfe8d2}
+.mapa text{font:600 15px var(--f);fill:#1c2470}
+.mapa .mov{transition:transform .7s ease}
+@media(prefers-reduced-motion:reduce){.mapa .mov{transition:none}}
+.seg{display:inline-flex;border:2px solid var(--eletrico);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:8px 14px;cursor:pointer;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--eletrico);color:#fff;font-weight:500}
+.med{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.med b{display:block;font-size:22px;color:var(--azul-inst);line-height:1.2}
+.med span{font-size:13.5px;color:var(--muted)}
+.solta{border:2px dashed var(--eletrico);border-radius:12px;background:#f5f6ff;padding:22px;text-align:center}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.figs figure{margin:0;border:1px solid var(--line);border-radius:10px;padding:8px;font-size:13.5px}
+.figs img,.figs svg{width:100%;height:auto;border-radius:6px;display:block}
+.figs input{min-height:36px;margin-top:6px;font-size:14px}
+/* documento */
+.folha{background:#fff;border:1px solid #cfd5e1;box-shadow:0 6px 22px #20286b1f;padding:44px 48px;max-width:820px;margin:0 auto;font-size:15px}
+.folha header{display:flex;gap:16px;align-items:center;border-bottom:3px solid var(--azul-inst);padding-bottom:14px;margin-bottom:18px}
+.folha header svg{width:46px;height:46px;flex:none}
+.folha h2{margin:20px 0 6px;font-size:17px}
+.folha h1{font-size:22px}
+.folha dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 22px;margin:12px 0 0}
+.folha dl div{display:flex;gap:8px;border-bottom:1px solid #edf0f5;padding:4px 0}
+.folha dt{color:var(--muted);flex:0 0 118px}.folha dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.folha .rod{margin-top:26px;border-top:1px solid var(--line);padding-top:10px;font-size:13px;color:var(--muted)}
+.origem [data-o=a]{background:#d9f3fd}.origem [data-o=h]{background:#e9e4f8}.origem [data-o=r]{background:#fdf6c4}
+.lista{list-style:none;margin:0;padding:0}.lista li{padding:8px 0 8px 26px;position:relative;border-top:1px solid #edf0f5}
+.lista li:first-child{border-top:0}
+.lista li::before{position:absolute;left:2px;content:"•";font-weight:700;color:var(--muted)}
+.lista li.ok::before{content:"✓";color:var(--verde)}.lista li.nao::before{content:"!";color:var(--vermelho)}
+.trilho{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.trilho span{border-radius:8px;padding:6px 12px;background:#e9ecf2;font-size:14px;color:#404652}
+.trilho .feito{background:#dcf0e0;color:#01611a}.trilho .agora{background:var(--azul-inst);color:#fff;font-weight:500}
+.fila button{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin-bottom:8px;cursor:pointer}
+.fila button[aria-pressed=true]{border:2px solid var(--eletrico);background:#f5f6ff;padding:10px 12px}
+.fila b{display:block;font-weight:500}
+.alerta{border-radius:10px;padding:12px 14px;background:#fdeccb;color:#553300;font-size:14.5px}
+.alerta.inf{background:#def4fd;color:#0b4056}.alerta.bom{background:#dcf0e0;color:#014d15}
+.mod{display:flex;flex-direction:column;gap:10px}.mod .linha{margin-top:auto}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1b2075;color:#fff;border-radius:10px;padding:12px 18px;max-width:min(560px,92vw);opacity:0;pointer-events:none;transition:opacity .2s;font-size:14.5px}
+#toast.on{opacity:1}
+@media(max-width:1080px){.ga,.gp,.gv,.g2{grid-template-columns:minmax(0,1fr)}.grudado{position:static}.g3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .fluxo{grid-template-columns:minmax(0,1fr)}.fluxo>div{border-right:0;border-bottom:1px solid var(--line)}.faixa{display:none}}
+@media(max-width:800px){.casca{display:block}nav{display:flex;overflow-x:auto;padding:10px 16px;gap:4px;position:static}nav p{display:none}nav button{width:auto;white-space:nowrap;flex:none}
+  main{padding:16px 16px 70px}.g3,.figs{grid-template-columns:minmax(0,1fr)}.folha{padding:24px 18px}.folha dl{grid-template-columns:minmax(0,1fr)}.topo .quem{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="topo"><b>ANALISA Pareceres</b><span>Plataforma Geo e Inovação</span><span class="quem" id="quem">Analista Exemplo</span></div>
+<div class="aviso">Protótipo para discussão. Operações, clientes, códigos de CAR, datas e medidas são fictícios, e nada é gravado.</div>
+<div class="casca">
+<nav id="nav" aria-label="Telas"></nav>
+<main>
+
+<!-- VISÃO GERAL -->
+<section class="tela" id="t-geral">
+  <div class="cab"><div><h1>Do número da operação ao parecer validado</h1>
+  <p>O ANALISA continua buscando os dados no SAS, na sua máquina. A análise, o parecer e a validação acontecem no portal da intranet, onde a Diretoria também entra.</p></div></div>
+  <div class="faixa"><span>Na sua máquina (ANALISA de hoje)</span><span>Na intranet (portal novo)</span></div>
+  <div class="fluxo">
+    <div class="maq"><span class="ch anal">Analista</span><h3>1. Escolher o modelo</h3><p>Reversão de desclassificação, auditoria de custeio, regularidade geográfica. Uma operação ou uma lista.</p></div>
+    <div class="maq"><span class="ch auto">Sistema</span><h3>2. Capturar</h3><p>Operação, proposta, imóvel, gleba e histórico do CAR numa única execução. O pacote segue para o portal.</p></div>
+    <div class="web"><span class="ch anal">Analista</span><h3>3. Analisar</h3><p>Checklist já preenchido com a origem de cada dado, mapa das duas datas, imagens e documentos.</p></div>
+    <div class="web"><span class="ch auto">Sistema</span><h3>4. Emitir</h3><p>Word com logo, PDF e pacote de evidências, um por operação, mesmo quando a análise é em lote.</p></div>
+    <div class="web"><span class="ch ok">Diretoria</span><h3>5. Validar</h3><p>Ler, comentar, validar ou devolver. Depois, acompanhar a autorização do Banco Central e o registro no Sicor-web.</p></div>
+  </div>
+  <div class="grade ga" style="margin-top:16px">
+    <div class="painel"><h2>No checklist de exemplo, 21 dos 28 itens podem chegar com algo pronto</h2>
+      <p class="mut peq" style="margin:4px 0 12px">O checklist anexado serviu só de referência. Os itens definitivos serão escolhidos com a área. Clique nos grupos para ver os itens.</p>
+      <div class="barra" id="barraItens"></div>
+      <div id="itensGrupo" style="margin-top:14px"></div>
+    </div>
+    <div class="painel"><h2>O que cada projeto seu fornece</h2>
+      <ul class="lista" style="margin-top:8px">
+        <li><b>ANALISA BB</b>: sessão SAS, modelos de captura, parâmetros por lista, histórico do CAR no Oracle.</li>
+        <li><b>CAR Polygon Extractor</b>: SICAR, SIGEF, SNCI, embargos, cálculo de área e sobreposição, prancha do mapa.</li>
+        <li><b>BBDATACUBE</b>: série de NDVI, pranchas de imagens por data e a trilha de auditoria com hash.</li>
+        <li><b>Checklist em HTML</b>: exemplo de estrutura, de JSON e de consultas. Ainda não tem ligação com o sistema.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- MINHAS ANÁLISES -->
+<section class="tela" id="t-inicio">
+  <div class="cab"><div><h1>Minhas análises</h1><p>O que está com você, o que voltou da Diretoria e o que já seguiu.</p></div>
+  <div class="linha"><button class="btn" data-ir="captura">Análise em lote</button><button class="btn p" data-ir="modelos">Nova análise</button></div></div>
+  <div class="painel"><div class="abas" id="abasInicio" role="tablist"></div><div class="rol"><table><thead><tr><th>Operação</th><th>Modelo</th><th>UF</th><th>Andamento</th><th>Situação</th><th>Próximo passo</th></tr></thead><tbody id="tabInicio"></tbody></table></div></div>
+</section>
+
+<!-- MODELOS -->
+<section class="tela" id="t-modelos">
+  <div class="cab"><div><h1>Modelos de análise</h1><p>Cada modelo reúne o checklist, os dados a buscar, as regras de conferência e o Word com logo.</p></div><button class="btn" data-ir="editor">Criar ou editar modelo</button></div>
+  <div class="grade g3" id="modelos"></div>
+</section>
+
+<!-- CAPTURA -->
+<section class="tela" id="t-captura">
+  <div class="cab"><div><h1>Captura de dados</h1><p>Uma execução atende a lista inteira. Uma operação ou quarenta custam o mesmo número de cliques.</p></div><span class="onde maq">Na sua máquina</span></div>
+  <div class="grade ga">
+    <div class="painel">
+      <label class="c" for="cModelo">Modelo</label><select id="cModelo"><option>Reversão de desclassificação: gleba fora do CAR (v1.0)</option></select>
+      <div class="linha" style="margin:16px 0 10px"><span class="seg" id="segEntrada"><button aria-pressed="true">Colar lista</button><button aria-pressed="false">Planilha</button><button aria-pressed="false">Fila de desclassificadas</button></span></div>
+      <div id="entrada"></div>
+      <div class="linha" style="margin-top:14px"><button class="btn" data-toast="No sistema, aqui começa a captura no SAS.">Capturar de novo</button><span class="mut peq">40 operações reconhecidas, nenhuma repetida</span></div>
+    </div>
+    <div class="painel"><h2>O que chegou</h2><p class="mut peq" style="margin:2px 0 8px">O que faltou fica visível aqui e vira pendência no checklist daquela operação.</p>
+      <div class="rol"><table><thead><tr><th>Fonte</th><th class="n">Encontradas</th><th>Observação</th></tr></thead><tbody id="tabFontes"></tbody></table></div>
+      <div class="linha" style="margin-top:14px"><button class="btn p" data-ir="triagem">Enviar ao portal e triar</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- TRIAGEM -->
+<section class="tela" id="t-triagem">
+  <div class="cab"><div><h1>Triagem do lote</h1><p>O sistema compara gleba e CAR nas duas datas e separa casos parecidos. O grupo organiza o trabalho e não decide o resultado.</p></div><span class="onde web">Portal da intranet</span></div>
+  <div class="painel"><div class="barra" id="barraLote"></div><div id="grupoInfo" style="margin-top:14px"></div></div>
+  <div class="painel">
+    <div class="linha" style="margin-bottom:10px"><h2 id="titLote" style="flex:1 1 220px"></h2>
+      <button class="btn s" data-toast="Cria um rascunho por operação, já com o texto-base do grupo.">Gerar rascunhos do grupo</button>
+      <button class="btn s" data-toast="Distribui as operações do grupo entre os analistas.">Distribuir</button>
+      <button class="btn s x" data-toast="Baixa a planilha do lote com as medidas e a situação.">Baixar planilha</button></div>
+    <div class="rol" style="max-height:470px;overflow:auto"><table><thead><tr><th>Operação</th><th>UF</th><th class="n">Gleba (ha)</th><th class="n">No CAR, contratação</th><th class="n">No CAR, hoje</th><th class="n">CAR deslocado</th><th>Grupo</th></tr></thead><tbody id="tabLote"></tbody></table></div>
+  </div>
+</section>
+
+<!-- ANÁLISE -->
+<section class="tela" id="t-analise">
+  <div class="cab"><div><h1>Operação 999000101</h1><p>Reversão de desclassificação: gleba fora do CAR. Contratada em 14/07/2025, desclassificada em 12/05/2026, Município Exemplo/MT.</p></div>
+    <div class="linha"><span class="onde web">Portal da intranet</span><button class="btn p" data-ir="parecer">Ver parecer</button></div></div>
+  <div class="grade ga">
+    <div>
+      <div class="painel">
+        <div class="linha" style="margin-bottom:8px"><b id="progTxt" style="flex:1 1 200px"></b><button class="btn s" id="confAuto">Confirmar os automáticos</button></div>
+        <div class="prog"><i id="progBar"></i></div>
+        <div class="linha" style="margin-top:12px"><label class="linha" style="gap:6px"><input type="checkbox" id="soMeu" style="width:18px;height:18px"> Mostrar só o que falta avaliar</label></div>
+      </div>
+      <div id="checklist" style="margin-top:16px"></div>
+    </div>
+    <div class="painel grudado"><div class="abas" id="abasCaso" role="tablist"></div><div id="caso"></div></div>
+  </div>
+</section>
+
+<!-- PARECER -->
+<section class="tela" id="t-parecer">
+  <div class="cab"><div><h1>Parecer</h1><p>Montado com o Word padrão do modelo. Título, medidas e figuras saem do caso, por isso acompanham qualquer mudança na análise.</p></div><span class="onde web">Portal da intranet</span></div>
+  <div class="grade gp">
+    <div id="folhaBox"></div>
+    <div class="grudado">
+      <div class="painel"><label class="c" for="resultado">Entendimento técnico</label>
+        <select id="resultado"><option>Dependente de diligência</option><option>Desfavorável à reversão</option><option>Favorável à reversão</option><option>Inconclusivo</option></select>
+        <label class="linha" style="gap:8px;margin-top:14px"><input type="checkbox" id="verOrigem" style="width:18px;height:18px"> Mostrar de onde veio cada trecho</label>
+        <p class="peq" id="legOrigem" hidden style="margin-top:8px"><span class="ch auto">Dado capturado</span> <span class="ch anal">Escrito pelo analista</span> <span class="ch" style="background:#fdf6c4">Texto do modelo</span></p></div>
+      <div class="painel"><h2>Antes de enviar</h2><ul class="lista" id="travas" style="margin-top:6px"></ul></div>
+      <div class="painel"><h2>Entregar</h2>
+        <div class="linha" style="margin-top:10px"><button class="btn s" data-toast="Baixa o parecer em Word, editável, com logo.">Word</button><button class="btn s" data-toast="Baixa o PDF com código de verificação.">PDF</button><button class="btn s" data-toast="Baixa um ZIP com dados, geometrias, imagens, documentos e consultas usadas.">Pacote de evidências</button></div>
+        <button class="btn p" id="enviar" style="width:100%;margin-top:12px">Enviar para validação</button>
+        <p class="mut peq" style="margin-top:8px">Ao enviar, a versão 1 fica congelada. Se voltar, a correção abre a versão 2.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- VALIDAÇÃO -->
+<section class="tela" id="t-valida">
+  <div class="cab"><div><h1>Validação da Diretoria</h1><p>A conclusão, o que a sustenta e o que falta, numa página. O parecer completo e as evidências ficam a um clique.</p></div><span class="onde web">Portal da intranet</span></div>
+  <div class="grade gv"><div class="fila" id="fila"></div><div id="leitura"></div></div>
+</section>
+
+<!-- REPOSITÓRIO -->
+<section class="tela" id="t-repo">
+  <div class="cab"><div><h1>Repositório de pareceres</h1><p>Todas as versões, com quem fez, quem validou e os arquivos usados.</p></div><button class="btn" data-toast="Confere se um PDF recebido é idêntico ao guardado.">Conferir um PDF</button></div>
+  <div class="painel">
+    <div class="grade g3" style="margin-bottom:14px"><div><label class="c" for="busca">Procurar</label><input type="search" id="busca" placeholder="Operação, analista, código"></div>
+      <div><label class="c" for="fSit">Situação</label><select id="fSit"></select></div><div><label class="c" for="fRes">Entendimento</label><select id="fRes"></select></div></div>
+    <p class="mut peq" id="contaRepo" style="margin-bottom:6px"></p>
+    <div class="rol"><table><thead><tr><th>Código</th><th>Operação</th><th>UF</th><th>Entendimento</th><th>Situação</th><th>Versão</th><th>Analista</th><th>Atualizado</th><th>Arquivos</th></tr></thead><tbody id="tabRepo"></tbody></table></div>
+  </div>
+</section>
+
+<!-- EDITOR DE MODELO -->
+<section class="tela" id="t-editor">
+  <div class="cab"><div><h1>Editor de modelo</h1><p>Envie o Word ou o checklist de referência. O sistema lista os campos e você diz de onde cada um vem. Ninguém precisa programar para ajustar um texto.</p></div><div class="linha"><span class="ch esp">Rascunho 1.1</span><button class="btn p" data-toast="Publica a versão 1.1. Pareceres já iniciados continuam na 1.0.">Publicar versão</button></div></div>
+  <div class="grade ga" style="grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr)">
+    <div>
+      <div class="painel"><h2>Arquivos de referência</h2><ul class="lista" style="margin-top:6px"><li class="ok">Word padrão com logo e marcadores</li><li class="ok">Checklist de exemplo, a revisar com a área</li><li>Pareceres de exemplo, só para consulta durante a análise</li><li>Normas citáveis, com vigência e link oficial</li></ul><button class="btn s" style="margin-top:10px" data-toast="Aceita Word, HTML ou planilha.">Adicionar arquivo</button></div>
+      <div class="painel"><h2>Trecho do Word</h2><p style="margin-top:8px;line-height:1.9">A gleba <code>{{gleba}}</code>, com <code>{{area_gleba}}</code> ha, tinha <code>{{pct_contratacao}}</code> da área dentro do CAR na contratação, em <code>{{formalizacao}}</code>. Hoje tem <code>{{pct_hoje}}</code>.</p><p class="mut peq" style="margin-top:8px">A área edita este arquivo no próprio Word.</p></div>
+    </div>
+    <div class="painel"><h2>De onde vem cada campo</h2><p class="mut peq" style="margin:2px 0 8px">Colunas lidas do código e do dicionário do ANALISA. “A confirmar” significa que falta comparar com um caso real no servidor.</p>
+      <div class="rol"><table><thead><tr><th>Campo do parecer</th><th>Fonte</th><th>Situação</th></tr></thead><tbody id="tabMapa"></tbody></table></div></div>
+  </div>
+</section>
+</main></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n1=x=>x.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)};
+
+/* ---------- navegação ---------- */
+const TELAS=[['Proposta',[['geral','Visão geral']]],['Analista',[['inicio','Minhas análises'],['modelos','Modelos de análise'],['captura','Captura de dados'],['triagem','Triagem do lote'],['analise','Análise individual'],['parecer','Parecer']]],['Diretoria',[['valida','Validação'],['repo','Repositório']]],['Administração',[['editor','Editor de modelo']]]];
+$('#nav').innerHTML=TELAS.map(([g,ts])=>`<p>${g}</p>`+ts.map(([id,t])=>`<button data-ir="${id}">${t}</button>`).join('')).join('');
+const ir=id=>{if(!$('#t-'+id))id='geral';$$('.tela').forEach(t=>t.classList.toggle('on',t.id==='t-'+id));$$('#nav button').forEach(b=>b.dataset.ir===id?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  $('#quem').textContent=id==='valida'?'Diretoria Exemplo':'Analista Exemplo';if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);scrollTo(0,0);if(id==='parecer')parecer()};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-ir]');if(a)return ir(a.dataset.ir);const t=e.target.closest('[data-toast]');if(t)toast(t.dataset.toast)});
+addEventListener('hashchange',()=>ir(location.hash.slice(1)));
+
+/* ---------- checklist: itens do arquivo de exemplo anexado ---------- */
+const T={auto:['Automático','auto'],parc:['Parcial','parc'],anal:['Analista','anal']};
+const CHK=[['Identificação e escopo',[
+ ['Objeto e motivo da desclassificação','parc','Motivo 999 (Outro) no registro. O complemento “gleba fora do CAR” precisa ser confirmado na requisição.','SAS, tabelas de desclassificação'],
+ ['Identificadores conferidos','auto','Operação, proposta, referência Bacen, CAR e gleba vieram da mesma captura e conferem entre si.','SAS'],
+ ['Dados contratuais conferidos','auto','Custeio agrícola, R$ 412.000,00, formalizada em 14/07/2025.','SAS'],
+ ['Imóvel e titulares identificados','parc','Imóvel, SNCR e vínculo do mutuário localizados. Falta anexar a matrícula.','SAS, cadastro de imóvel rural']]],
+['Histórico temporal',[
+ ['Data da contratação comprovada','auto','14/07/2025. É a data usada para escolher a versão do CAR.','SAS'],
+ ['Alterações cadastrais rastreadas','parc','Duas versões do CAR: uma até 02/03/2026 e outra desde 03/03/2026. O banco não informa o motivo da retificação.','Oracle, histórico do CAR'],
+ ['Fiscalização e desclassificação contextualizadas','parc','Desclassificação em 12/05/2026. Origem em supervisão do Banco Central a confirmar.','SAS'],
+ ['Situação atual confrontada com a histórica','auto','Comparação feita entre a versão de 14/07/2025 e a consulta de hoje.','Oracle e SICAR']]],
+['Evidências cadastrais e fundiárias',[
+ ['CAR/SICAR e Sicor confrontados','parc','CAR original ativo e fora da gleba. Um segundo CAR cobre a gleba. Falta ver qual deles está no Sicor.','SICAR'],
+ ['Matrícula e averbações examinadas','anal','Anexe a matrícula e registre as averbações de CAR, com data.','Documento'],
+ ['SNCR, SIGEF/INCRA e SNCI consultados','parc','Nenhuma parcela certificada sobre a gleba. A ausência é uma limitação, não prova de irregularidade.','SIGEF e SNCI'],
+ ['Sobreposições de terceiros investigadas','parc','Um CAR vizinho encosta na gleba em 0,3 ha. Avaliar se é conflito ou ajuste de divisa.','SICAR'],
+ ['Documentos associados ao fato que comprovam','anal','Vincule cada documento ao fato que ele sustenta.','Documento']]],
+['Análise geoespacial e imagens',[
+ ['Geometrias comparadas nas datas relevantes','auto','Gleba, CAR original nas duas datas e segundo CAR.','Oracle e SICAR'],
+ ['Percentuais com denominador','auto','Contratação: 82,9 de 84,2 ha da gleba (98,5%). Hoje: 0,0 de 84,2 ha (0,0%).','Cálculo em área geodésica'],
+ ['Deslocamentos e divergências avaliados','auto','27,4 km entre os centroides das duas versões do CAR.','Cálculo geodésico'],
+ ['Mapas legíveis e identificados','auto','Quatro figuras com legenda, escala, fonte, data e número da operação.','Gerador de pranchas'],
+ ['Método apropriado à ocorrência','anal','Confirme se a comparação de perímetros responde à pergunta do caso.','Análise técnica']]],
+['Fundamentação e suficiência',[
+ ['Fatos, indícios e alegações diferenciados','anal','Separe o que está provado do que foi declarado.','Análise técnica'],
+ ['Normas pertinentes verificadas','parc','Normas do modelo sugeridas com vigência. Confirme a aplicação ao caso.','Biblioteca do modelo'],
+ ['Contradições e lacunas enfrentadas','parc','Ponto a explicar: dois CARs cobriam a gleba na contratação.','Comparação de dados'],
+ ['Suficiência probatória avaliada','anal','As evidências bastam para concluir?','Análise técnica'],
+ ['Competência decisória respeitada','parc','Ressalva padrão incluída no texto. Confirme a origem da desclassificação.','Texto do modelo']]],
+['Conclusão e revisão final',[
+ ['Conclusão decorre das evidências','anal','Escreva a conclusão e cite as evidências que a sustentam.','Análise técnica'],
+ ['Diligências descritas objetivamente','parc','Lista montada com os itens marcados como pendentes.','Checklist'],
+ ['Título, conteúdo e resultado coerentes','auto','O título sai do entendimento escolhido, então não diverge da conclusão.','Regra do modelo'],
+ ['Sem resíduos de outro parecer','auto','Todos os identificadores e figuras pertencem à operação 999000101.','Regra do modelo'],
+ ['Tom e profundidade adequados','anal','Leitura final do texto.','Análise técnica']]]];
+const ITENS=CHK.flatMap(([s,is])=>is.map(i=>({s,nome:i[0],tipo:i[1],ev:i[2],fonte:i[3],st:''})));
+[1,2,4,7].forEach(i=>ITENS[i].st='Conforme');ITENS[9].st='Pendente';
+
+/* visão geral: barra por tipo */
+const GR=[['auto','#74D5F8','Automático','O sistema busca ou calcula. O analista confirma.'],['parc','#6DDECF','Parcial','O sistema traz o dado. O analista completa ou interpreta.'],['anal','#cfc5ee','Analista','Depende de documento ou de julgamento técnico.']];
+const mostraGrupo=t=>{const g=GR.find(x=>x[0]===t);$('#itensGrupo').innerHTML=`<h3>${g[2]}: ${g[3]}</h3><p class="peq" style="margin-top:6px">${ITENS.filter(i=>i.tipo===t).map(i=>esc(i.nome)).join('; ')}.</p>`};
+$('#barraItens').innerHTML=GR.map(([t,c,r])=>{const q=ITENS.filter(i=>i.tipo===t).length;return `<button data-g="${t}" style="flex:${q};background:${c};color:#1c2470">${q} ${r.toLowerCase()}</button>`}).join('');
+$('#barraItens').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)mostraGrupo(b.dataset.g)});
+$('#barraItens').addEventListener('mouseover',e=>{const b=e.target.closest('[data-g]');if(b)mostraGrupo(b.dataset.g)});
+mostraGrupo('auto');
+
+const pintaChk=()=>{const so=$('#soMeu').checked;let k=0;
+  $('#checklist').innerHTML=CHK.map(([s,is],si)=>{const h=is.map(()=>{const i=k++,it=ITENS[i];if(so&&it.st)return '';
+    return `<div class="item" data-st="${it.st}"><div class="tit"><b>${esc(it.nome)}</b><span class="ch ${T[it.tipo][1]}">${T[it.tipo][0]}</span></div><p class="ev">${esc(it.ev)}</p>
+    <div class="pe"><span class="mut">Fonte: ${esc(it.fonte)}</span>${it.tipo==='auto'&&!it.st?`<button class="btn s" data-conf="${i}">Confirmar</button>`:''}<select data-st="${i}" aria-label="Situação de ${esc(it.nome)}">${['','Conforme','Não conforme','Pendente','Não se aplica'].map(o=>`<option value="${o}"${o===it.st?' selected':''}>${o||'Não avaliado'}</option>`).join('')}</select></div></div>`}).join('');
+    return h?`<div class="painel"${si?' style="margin-top:16px"':''}><h2 style="margin-bottom:4px">${s}</h2>${h}</div>`:''}).join('')||'<div class="painel">Todos os itens foram avaliados.</div>';
+  const f=ITENS.filter(i=>i.st).length;$('#progTxt').textContent=`${f} de 28 itens avaliados`;$('#progBar').style.width=f/28*100+'%';
+  $('#confAuto').disabled=!ITENS.some(i=>i.tipo==='auto'&&!i.st)};
+$('#checklist').addEventListener('change',e=>{if(e.target.dataset.st){ITENS[+e.target.dataset.st].st=e.target.value;pintaChk()}});
+$('#checklist').addEventListener('click',e=>{const b=e.target.closest('[data-conf]');if(b){ITENS[+b.dataset.conf].st='Conforme';pintaChk()}});
+$('#confAuto').onclick=()=>{ITENS.forEach(i=>{if(i.tipo==='auto'&&!i.st)i.st='Conforme'});pintaChk();toast('Automáticos confirmados em seu nome, com data e hora.')};
+$('#soMeu').onchange=pintaChk;
+
+/* ---------- mapa esquemático ---------- */
+const CAR='M0 22 L58 0 L150 14 L196 66 L172 138 L96 158 L24 130 Z',GLB='M0 8 L66 0 L88 40 L60 84 L10 72 Z';
+const mapa=(q,t='Mapa da gleba e do CAR',km='27,4 km',seg=1)=>`<svg class="mapa" viewBox="0 0 640 400" role="img" aria-label="${t}">
+ <path d="M0 250 C120 210 210 300 330 262 S540 200 640 232 V400 H0Z" fill="#d0dcbd"/><path d="M0 300 C140 270 240 350 360 312 S560 262 640 286" fill="none" stroke="#9cc3dc" stroke-width="9"/>
+ ${[128,256,384,512].map(x=>`<path d="M${x} 0V400" stroke="#fff" stroke-opacity=".45"/>`).join('')}${[100,200,300].map(y=>`<path d="M0 ${y}H640" stroke="#fff" stroke-opacity=".45"/>`).join('')}
+ ${seg?`<g transform="translate(58 178)"><path d="M-14 34 L50 -8 L176 2 L214 78 L182 160 L84 176 L-6 144 Z" fill="#6DDECF" fill-opacity=".28" stroke="#0c7a6c" stroke-width="2.5" stroke-dasharray="7 5"/><text x="18" y="200" style="fill:#0c544a">Segundo CAR</text></g>`:''}
+ <g transform="translate(112 222)"><path d="${GLB}" fill="#FAFD00" fill-opacity=".85" stroke="#7a7b00" stroke-width="2.5"/><text x="16" y="47">Gleba</text></g>
+ ${q==='hoje'&&km?'<path d="M232 190 Q330 60 408 96" fill="none" stroke="#B3261E" stroke-width="2.5" stroke-dasharray="3 6"/><text x="252" y="64" style="fill:#8e1d17">'+km+'</text>':''}
+ <g class="mov" style="transform:translate(${q==='hoje'?'416px,36px':'66px,186px'})"><path d="${CAR}" fill="#455AFF" fill-opacity=".2" stroke="#262DA7" stroke-width="3.5"/><text x="48" y="${q==='hoje'?88:132}">${seg?'CAR original':'CAR informado'}</text></g></svg>`;
+
+/* ---------- painel do caso ---------- */
+let quando='contr',aba='Mapa';const figs=[];
+const MED={contr:['82,9 ha','98,5%','0,0 km'],hoje:['0,0 ha','0,0%','27,4 km']};
+const ABAS=['Mapa','Imagens e documentos','Dados da operação','Histórico'];
+const caso=()=>{$('#abasCaso').innerHTML=ABAS.map(a=>`<button role="tab" aria-selected="${a===aba}" data-aba="${a}">${a}</button>`).join('');const c=$('#caso');
+ if(aba==='Mapa'){c.innerHTML=`<div class="linha" style="margin-bottom:12px"><span class="seg"><button data-q="contr" aria-pressed="${quando==='contr'}">Na contratação, 14/07/2025</button><button data-q="hoje" aria-pressed="${quando==='hoje'}">Hoje</button></span></div><div id="mp">${mapa(quando)}</div>
+  <div class="med"><div><b>${MED[quando][0]}</b><span>da gleba (84,2 ha) dentro do CAR original</span></div><div><b>${MED[quando][1]}</b><span>da área da gleba</span></div><div><b>${MED[quando][2]}</b><span>entre as versões do CAR</span></div></div>
+  <p class="mut peq" style="margin:12px 0">Esquema fora de escala. O segundo CAR cobre 84,2 ha (100,0%) nas duas datas.</p>
+  <div class="linha"><button class="btn s" data-toast="As duas datas entram no parecer como figuras, com legenda e escala.">Usar no parecer</button><button class="btn s x" data-toast="Baixa em KML, GeoJSON ou Shapefile.">Baixar geometria</button></div>`}
+ else if(aba==='Imagens e documentos'){c.innerHTML=`<div class="solta" id="solta" tabindex="0"><b>Cole aqui com Ctrl+V, ou arraste o arquivo</b><p class="mut peq" style="margin-top:4px">Funciona neste protótipo: copie um recorte de tela do SICAR e cole.</p><input type="file" id="arq" accept="image/*" multiple hidden><button class="btn s" id="esc" style="margin-top:10px">Escolher arquivo</button></div>
+  <div class="figs"><figure>${mapa('contr','Figura 1')}<figcaption>Figura 1. Gleba e CAR em 14/07/2025. Gerada pelo sistema.</figcaption></figure><figure>${mapa('hoje','Figura 2')}<figcaption>Figura 2. Gleba e CAR hoje. Gerada pelo sistema.</figcaption></figure>${figs.map((f,i)=>`<figure><img src="${f.src}" alt="Figura ${i+3}"><input type="text" id="leg${i}" data-leg="${i}" aria-label="Legenda da figura ${i+3}" value="${esc(f.leg)}" placeholder="Legenda, fonte e data"></figure>`).join('')}</div>
+  <h3 style="margin:18px 0 4px">Documentos</h3><ul class="lista"><li class="nao">Matrícula do imóvel: falta anexar</li><li>Requisição do Banco Central: opcional</li></ul>`}
+ else if(aba==='Dados da operação'){c.innerHTML=`<div class="rol"><table><thead><tr><th>Campo</th><th>Valor</th><th>Origem</th></tr></thead><tbody>${[['Operação','999000101','SAS'],['Proposta','990001','SAS'],['Referência Bacen','99990000001','SAS'],['Cliente','Cliente exemplo 01','SAS'],['Produto','Custeio agrícola','SAS'],['Valor','R$ 412.000,00','SAS'],['CAR informado','MT-9999999-EXEMPLO01','SAS'],['Gleba','99000101, 84,2 ha','Oracle'],['Matrícula','A informar','Documento']].map(r=>`<tr><td class="mut">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div><p class="mut peq" style="margin-top:10px">Ao corrigir um valor capturado, o original fica guardado junto com o motivo.</p><details style="margin-top:12px"><summary style="cursor:pointer;font-weight:500">Ver o JSON deste caso</summary><pre class="rol" style="font:13px/1.45 Consolas,monospace;background:#eef0f6;border-radius:10px;padding:12px;max-height:340px;overflow:auto">${esc(JSON.stringify(jsonCaso(),null,2))}</pre></details>`}
+ else c.innerHTML=`<ul class="lista"><li class="ok">10:02 Captura recebida do ANALISA, 5 fontes</li><li class="ok">10:03 SICAR, SIGEF e SNCI consultados pelo portal</li><li class="ok">10:03 Medidas calculadas e 4 figuras geradas</li><li>10:15 Analista Exemplo confirmou 4 itens</li><li>10:21 Analista Exemplo marcou a matrícula como pendente</li></ul>`};
+const jsonCaso=()=>({esquema:'analisa-caso-v1',modelo:{id:'reversao_gleba_fora_car',versao:'1.0'},operacao:'999000101',
+ campos:{formalizacao:{valor:'2025-07-14',origem:'sas',captura:'audit_captura 1.0.0',obtido_em:'2026-12-17T10:02:00-03:00'},valor:{valor:412000,origem:'sas',captura:'audit_captura 1.0.0',obtido_em:'2026-12-17T10:02:00-03:00'},matricula:{valor:null,origem:'documento',obtido_em:null}},
+ medidas:{denominador:'area_gleba',area_gleba_ha:84.2,contratacao:{dentro_ha:82.9,pct:98.5},hoje:{dentro_ha:0,pct:0},deslocamento_km:27.4},
+ checklist:ITENS.map((i,n)=>({item:n+1,tipo:i.tipo,situacao:i.st||null})).filter(i=>i.situacao),
+ figuras:figs.length+2,resultado:$('#resultado').value,versao:1});
+const addImg=fs=>{[...fs].filter(f=>f.type.startsWith('image/')).forEach(f=>figs.push({src:URL.createObjectURL(f),leg:''}));caso();toast('Imagem incluída neste caso.')};
+$('#abasCaso').onclick=e=>{if(e.target.dataset.aba){aba=e.target.dataset.aba;caso()}};
+$('#caso').addEventListener('click',e=>{const q=e.target.closest('[data-q]');if(q&&q.dataset.q!==quando){const g=$('#mp .mov');quando=q.dataset.q;g.style.transform=quando==='hoje'?'translate(416px,36px)':'translate(66px,186px)';setTimeout(caso,matchMedia('(prefers-reduced-motion:reduce)').matches?0:700);
+   $$('#caso [data-q]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.q===quando))}
+  if(e.target.id==='esc')$('#arq').click()});
+$('#caso').addEventListener('change',e=>{if(e.target.id==='arq')addImg(e.target.files);if(e.target.dataset.leg)figs[+e.target.dataset.leg].leg=e.target.value});
+$('#caso').addEventListener('dragover',e=>e.preventDefault());$('#caso').addEventListener('drop',e=>{e.preventDefault();addImg(e.dataTransfer.files)});
+document.addEventListener('paste',e=>{if($('#t-analise').classList.contains('on')&&e.clipboardData.files.length){aba='Imagens e documentos';addImg(e.clipboardData.files)}});
+
+/* ---------- parecer ---------- */
+const LOGO='<svg viewBox="1511 542 1426 1429" role="img" aria-label="Banco do Brasil"><g fill="#002060" fill-rule="evenodd"><path d="M1517 1020.17 2225.49 542 2937 1020.17 2089.24 1574 1949.96 1480.18 2628.17 1026.22 2210.35 750.821 2013.55 874.903 2155.85 977.801 1810.69 1210.83Z"/><path d="M2349.67 929 1514 1489.38 2225.53 1971 2931 1492.41 2637.31 1298.55 2289.11 1531.78 2434.44 1631.74 2234.61 1761.99 1819.81 1486.35 2495 1025.93Z"/><path d="M1656.01 1677 1798 1770.99 1511 1962 1514.02 1777.05Z"/><path d="M2649 742 2934 548 2930.97 738.969 2791.5 839Z"/></g></svg>';
+const CONC={'Dependente de diligência':'A alteração do CAR ocorreu depois da contratação, e a gleba permanece coberta por outro cadastro. Falta comprovar, pela matrícula, o vínculo entre os dois registros. A análise fica condicionada a essa diligência.',
+ 'Desfavorável à reversão':'Não foi comprovado o vínculo entre o CAR informado na operação e o cadastro que hoje cobre a gleba. As evidências não sustentam a reversão.',
+ 'Favorável à reversão':'Na contratação, a gleba estava dentro do CAR informado. A divergência decorre de alteração cadastral posterior, e os documentos comprovam a continuidade do imóvel.',
+ 'Inconclusivo':'As evidências reunidas não permitem afirmar nem afastar a regularidade na data da contratação.'};
+const parecer=()=>{const r=$('#resultado').value,pend=ITENS.filter(i=>i.st==='Pendente'),vaz=ITENS.filter(i=>!i.st).length,o=$('#verOrigem').checked;$('#legOrigem').hidden=!o;
+ $('#folhaBox').innerHTML=`<article class="folha${o?' origem':''}"><header>${LOGO}<div><b>Banco do Brasil</b><p class="mut peq">Plataforma Geo e Inovação</p></div><p class="mut peq" style="margin-left:auto;text-align:right">Parecer EX-0001, versão 1<br>Modelo 1.0</p></header>
+ <h1>Parecer técnico: ${esc(r.toLowerCase())}</h1><p class="mut">Reversão de desclassificação de operação de crédito rural</p>
+ <dl>${[['Operação','999000101'],['Proposta','990001'],['Cliente','Cliente exemplo 01'],['Valor','R$ 412.000,00'],['Contratação','14/07/2025'],['Desclassificação','12/05/2026'],['CAR informado','MT-9999999-EXEMPLO01'],['Gleba','99000101']].map(([a,b])=>`<div><dt>${a}</dt><dd><span data-o="a">${b}</span></dd></div>`).join('')}</dl>
+ <h2>1. Objeto</h2><p><span data-o="r">Análise do pedido de reversão da desclassificação motivada por gleba situada fora do perímetro do CAR.</span></p>
+ <h2>2. Fatos comprovados</h2><p><span data-o="a">Na contratação, 82,9 ha dos 84,2 ha da gleba (98,5%) estavam dentro do CAR informado. Hoje, 0,0 ha (0,0%) está. A versão atual do CAR fica a 27,4 km da anterior e vale desde 03/03/2026.</span> <span data-o="h">O segundo cadastro cobre toda a gleba nas duas datas.</span></p>
+ <div class="figs" style="margin-top:12px"><figure>${mapa('contr','Figura 1')}<figcaption>Figura 1. Gleba e CAR em 14/07/2025.</figcaption></figure><figure>${mapa('hoje','Figura 2')}<figcaption>Figura 2. Gleba e CAR na data da análise.</figcaption></figure></div>
+ <h2>3. Pendências e diligências</h2><p><span data-o="a">${pend.length?'Ainda pendente: '+pend.map(i=>esc(i.nome)).join('; ')+'.':'Nenhum item pendente no checklist.'}</span></p>
+ <h2>4. Conclusão</h2><p><span data-o="h">${CONC[r]}</span></p>
+ <p style="margin-top:10px"><span data-o="r">Este parecer não substitui a decisão do diretor responsável pela área de crédito rural nem a autorização do Banco Central, quando exigida.</span></p>
+ <p class="rod">Analista Exemplo, 17/12/2026. Código de verificação EX-0001-V1. Consultas, geometrias e documentos estão no pacote de evidências.</p></article>`;
+ $('#travas').innerHTML=[[!vaz,vaz?`${vaz} itens do checklist sem avaliação`:'Checklist completo'],[!(pend.length&&r==='Favorável à reversão'),pend.length&&r==='Favorável à reversão'?'Há pendência aberta e o entendimento é favorável':'Entendimento coerente com as pendências'],[true,'Figuras e identificadores são desta operação'],[true,'Título igual ao entendimento escolhido']].map(([ok,t])=>`<li class="${ok?'ok':'nao'}">${t}</li>`).join('')};
+$('#resultado').onchange=parecer;$('#verOrigem').onchange=parecer;
+$('#enviar').onclick=()=>{const v=ITENS.filter(i=>!i.st).length;if(v)return toast(`Faltam ${v} itens do checklist. O envio fica liberado quando todos forem avaliados.`);if($('#resultado').value==='Favorável à reversão'&&ITENS.some(i=>i.st==='Pendente'))return toast('Há item pendente. Resolva a pendência ou mude o entendimento antes de enviar como favorável.');toast('Enviado. A versão 1 está congelada e aparece na fila da Diretoria.');ir('valida')};
+
+/* ---------- início, modelos, captura ---------- */
+const SIT={'Em análise':'neu','Em validação':'auto','Devolvido':'nao','Validado':'ok','Aguarda Banco Central':'esp','Registrado no Sicor-web':'ok'};
+const M1='Reversão: gleba fora do CAR',MEU=[['999000101',M1,'MT',5,'Em análise','Anexar matrícula'],['999000217',M1,'GO',28,'Devolvido','Responder comentário sobre a averbação'],['999000204',M1,'MT',17,'Em análise','Avaliar sobreposição de terceiro'],['999000222',M1,'PR',28,'Em validação','Aguardar a Diretoria'],['999000198',M1,'BA',28,'Aguarda Banco Central','Acompanhar a autorização'],['999000187',M1,'MS',28,'Registrado no Sicor-web','Concluído']];
+let fi='Todas';const inicio=()=>{const ab=['Todas',...new Set(MEU.map(m=>m[4]))];$('#abasInicio').innerHTML=ab.map(a=>`<button role="tab" data-a="${a}" aria-selected="${a===fi}">${a} (${a==='Todas'?MEU.length:MEU.filter(m=>m[4]===a).length})</button>`).join('');
+ $('#tabInicio').innerHTML=MEU.filter(m=>fi==='Todas'||m[4]===fi).map(m=>`<tr class="clic" data-ir="analise"><td><b style="font-weight:500">${m[0]}</b></td><td>${m[1]}</td><td>${m[2]}</td><td style="min-width:130px"><div class="prog" style="margin-top:7px"><i style="width:${m[3]/28*100}%"></i></div><span class="mut peq">${m[3]} de 28</span></td><td><span class="ch ${SIT[m[4]]}">${m[4]}</span></td><td>${m[5]}</td></tr>`).join('')};
+$('#abasInicio').onclick=e=>{if(e.target.dataset.a){fi=e.target.dataset.a;inicio()}};
+$('#modelos').innerHTML=[['Reversão de desclassificação: gleba fora do CAR','ok','Exemplo destas telas','Compara gleba e CAR na contratação e hoje. Responde se o CAR mudou depois e qual cadastro cobre a gleba.','Itens do checklist a definir com a área. SAS, Oracle, SICAR, SIGEF, SNCI.',1],
+ ['Reversão de desclassificação: outros motivos','esp','Próximo','Mesma estrutura, com verificações próprias para os outros motivos da tabela do Banco Central.','A montar com pareceres de referência.',0],
+ ['Auditoria temporal de custeio','esp','Próximo','Verifica por satélite se houve ciclo de cultivo na gleba durante o período financiado.','Usa o NDVI do BBDATACUBE.',0],
+ ['Regularidade geográfica do imóvel','neu','Ideia','Reúne CAR, SIGEF, SNCI, embargos e unidades de conservação sobre um imóvel ou gleba.','Usa o CAR Polygon Extractor.',0],
+ ['Laudo Audit','neu','Ideia','Leva para um documento a captura que hoje alimenta o painel do Audit.','Usa a captura audit_captura.',0],
+ ['Análise livre','neu','Ideia','Só identificação, dados capturados e texto, para demandas que ainda não têm modelo.','Útil para descobrir o próximo modelo.',0]]
+ .map(([t,c,s,d,f,on])=>`<div class="painel mod"><div><span class="ch ${c}">${s}</span></div><h2>${t}</h2><p>${d}</p><p class="mut peq">${f}</p><div class="linha">${on?'<button class="btn p" data-ir="captura">Usar este modelo</button><button class="btn" data-ir="editor">Ver campos</button>':''}</div></div>`).join('');
+const ENT=[`<label class="c" for="lst">Operações, propostas ou MCI</label><textarea id="lst" rows="6">999000101
+999000102
+999000103
+999000104
+(mais 36)</textarea>`,`<div class="solta"><b>Solte a planilha aqui</b><p class="mut peq">A mesma planilha usada hoje no Enterprise Guide serve.</p></div>`,
+`<div class="grade g2"><div><label class="c" for="mot">Motivo</label><select id="mot"><option>Todos os motivos</option><option>001 Finalidade diversa</option><option>002 Acima dos limites</option><option>003 Multiplicidade</option><option>006 Área imprópria</option><option>999 Outro</option></select></div><div><label class="c" for="per">Desclassificadas desde</label><input type="date" id="per" value="2026-01-01"></div></div><p class="mut peq" style="margin-top:8px">A lista nasce da tabela de operações desclassificadas, sem planilha. Depende de confirmar o acesso a essa tabela.</p>`];
+const entrada=i=>{$('#entrada').innerHTML=ENT[i];$$('#segEntrada button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i))};
+$$('#segEntrada button').forEach((b,i)=>b.onclick=()=>entrada(i));entrada(0);
+$('#tabFontes').innerHTML=[['Operação e proposta',40,''],['Imóvel e CAR informado',40,''],['Desclassificação',40,'Data, motivo e situação'],['Geometria da gleba',37,'3 sem geometria'],['Histórico do CAR',39,'1 sem versão na data da contratação'],['SICAR, situação de hoje',0,'Consultado depois do envio, em ritmo controlado'],['SIGEF e SNCI',0,'Consultados depois do envio']].map(([a,n,o])=>`<tr><td>${a}</td><td class="n"><span class="ch ${!n?'neu':n===40?'ok':'esp'}">${n?n+' de 40':'No portal'}</span></td><td class="mut">${o}</td></tr>`).join('');
+
+/* ---------- triagem ---------- */
+const G=[['CAR deslocado depois','#455AFF','#fff',14,'A gleba estava no CAR na contratação e hoje não está. O CAR mudou de lugar.','Falta: motivo da retificação e averbação na matrícula.'],['Fora desde a contratação','#262DA7','#fff',9,'A gleba já estava fora do CAR informado quando a operação foi contratada.','Falta: verificar erro de digitação do CAR ou da gleba.'],['Outro CAR cobre a gleba','#6DDECF','#0c3f38',8,'O CAR informado não cobre a gleba, mas outro cadastro cobre.','Falta: provar o vínculo entre os dois cadastros.'],['Cobertura parcial','#74D5F8','#0b3a50',5,'Parte da gleba está dentro do CAR.','Falta: avaliar divisa, precisão e área financiada.'],['Dado faltando','#e3c98e','#4d3400',4,'Sem geometria da gleba ou sem versão do CAR na data.','Falta: obter a geometria e capturar de novo.']];
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const UF=['MT','GO','PR','BA','MS','RS','TO','MG'],ord=[];G.forEach((g,i)=>{for(let k=0;k<g[3];k++)ord.push(i)});
+for(let i=ord.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[ord[i],ord[j]]=[ord[j],ord[i]]}
+{const p=ord.indexOf(0);[ord[0],ord[p]]=[ord[p],ord[0]]}
+const LOTE=ord.map((g,i)=>{const a=40+rnd()*160,alto=94+rnd()*6,x=i===0;let c,h,d;if(g===0){c=alto;h=0;d=3+rnd()*38}else if(g===1){c=rnd()*.9;h=c;d=0}else if(g===2){c=alto;h=0;d=1+rnd()*9}else if(g===3){c=35+rnd()*50;h=c-rnd()*12;d=rnd()*.4}else c=h=d=null;
+ return {op:999000101+i,uf:x?'MT':UF[Math.floor(rnd()*8)],a:g===4?null:x?84.2:a,c:x?98.5:c,h:x?0:h,d:x?27.4:d,g}});
+let gs=-1;const cel=(v,s)=>v==null?'<span class="mut">sem dado</span>':n1(v)+s;
+const triagem=()=>{$('#barraLote').innerHTML=G.map((g,i)=>`<button data-i="${i}" title="${g[0]}" style="flex:${g[3]};background:${g[1]};color:${g[2]};opacity:${gs<0||gs===i?1:.35}">${g[3]}</button>`).join('');
+ $('#grupoInfo').innerHTML=gs<0?`<div class="rol"><table><tbody>${G.map((g,i)=>`<tr class="clic" data-i="${i}"><td style="width:34px"><span style="display:block;width:18px;height:18px;border-radius:5px;background:${g[1]};margin-top:2px"></span></td><td class="n" style="width:40px"><b>${g[3]}</b></td><td><b style="font-weight:500">${g[0]}</b><br><span class="mut">${g[4]}</span></td><td>${g[5]}</td></tr>`).join('')}</tbody></table></div>`:`<h2>${G[gs][0]}: ${G[gs][3]} operações</h2><p style="margin:4px 0 10px">${G[gs][4]} ${G[gs][5]}</p><button class="btn s" data-i="-1">Ver todos os grupos</button>`;
+ const r=LOTE.filter(l=>gs<0||l.g===gs);$('#titLote').textContent=gs<0?'40 operações do lote':`${r.length} de 40 operações`;
+ $('#tabLote').innerHTML=r.map(l=>`<tr class="clic" data-ir="analise"><td><b style="font-weight:500">${l.op}</b></td><td>${l.uf}</td><td class="n">${cel(l.a,'')}</td><td class="n">${cel(l.c,'%')}</td><td class="n">${cel(l.h,'%')}</td><td class="n">${cel(l.d,' km')}</td><td>${G[l.g][0]}</td></tr>`).join('')};
+$('#t-triagem').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){const i=+b.dataset.i;gs=gs===i?-1:i;triagem()}});
+
+/* ---------- validação ---------- */
+const FILA=[['999000222','PR','Favorável à reversão',1,'A gleba estava 97,8% dentro do CAR na contratação.','A matrícula traz a averbação do CAR atual, posterior à retificação.','O CAR atual cobre 99,1% da gleba.','Nenhuma pendência aberta.'],['999000231','MT','Desfavorável à reversão',1,'A gleba estava fora do CAR informado na contratação (0,4%).','Nenhum outro CAR do mesmo titular cobre a gleba.','O cliente não apresentou documento que explique a diferença.','Resposta da agência recebida fora do prazo pedido.'],['999000226','GO','Dependente de diligência',1,'O CAR mudou de lugar 11,2 km depois da contratação.','Um segundo cadastro cobre 100,0% da gleba.','A matrícula cita o segundo cadastro, sem data de substituição.','Falta a averbação que liga os dois cadastros.']];
+let vi=0;const dec={};const TR=f=>['Rascunho','Conferência','Validação',...(f[2].startsWith('Fav')?[...(f[3]?['Autorização do Banco Central']:[]),'Registro no Sicor-web']:f[2].startsWith('Des')?['Resposta à área demandante']:['Diligência aberta'])];
+const valida=()=>{$('#fila').innerHTML=`<h3 style="margin-bottom:8px">Aguardando você (${FILA.filter((_,i)=>!dec[i]).length})</h3>`+FILA.map((f,i)=>`<button data-v="${i}" aria-pressed="${i===vi}"><b>${f[0]}, ${f[1]}</b><span class="peq">${f[2]}</span>${dec[i]?`<br><span class="ch ${dec[i]==='Devolvido'?'nao':'ok'}" style="margin-top:6px">${dec[i]}</span>`:''}</button>`).join('');
+ const f=FILA[vi],d=dec[vi],et=TR(f),ag=d==='Validado'?3:d==='Devolvido'?0:2;
+ $('#leitura').innerHTML=`<div class="painel"><h2 style="font-size:24px">${f[2]}</h2><p class="mut">Operação ${f[0]}, reversão por gleba fora do CAR. Parecer versão 1, de Analista Exemplo, conferido por Colega Exemplo.</p>
+ <div class="trilho">${et.map((t,i)=>`<span class="${i<ag?'feito':i===ag?'agora':''}">${t}</span>`).join('')}</div>
+ ${f[2].startsWith('Fav')?(f[3]?'<div class="alerta">Desclassificação originada em supervisão do Banco Central. Mesmo validada, a reversão depende de autorização expressa.</div>':'<div class="alerta inf">Desclassificação sem origem em supervisão. Depois de validada, segue para o registro no Sicor-web.</div>'):f[2].startsWith('Des')?'<div class="alerta inf">Ao validar, a desclassificação fica mantida e o parecer responde à área demandante.</div>':'<div class="alerta inf">Ao validar, a diligência volta ao analista com responsável e prazo.</div>'}
+ <div class="grade g2" style="margin-top:16px"><div><h3>O que sustenta</h3><ul class="lista">${f.slice(4,7).map(x=>`<li class="ok">${x}</li>`).join('')}</ul><h3 style="margin-top:12px">Ressalvas</h3><ul class="lista"><li class="${f[7].startsWith('Nenhuma')?'ok':'nao'}">${f[7]}</li></ul></div><div>${mapa(vi===1?'hoje':'contr','Mapa na contratação','',vi===2)}<p class="mut peq" style="margin-top:6px">Situação na data da contratação. Esquema fora de escala.</p><div class="linha" style="margin-top:10px"><button class="btn s" data-ir="parecer">Ler o parecer</button><button class="btn s x" data-toast="Abre dados, geometrias, imagens e documentos do caso.">Ver evidências</button></div></div></div></div>
+ <div class="painel"><label class="c" for="com">Comentário para o analista</label><textarea id="com" rows="2" placeholder="Obrigatório ao devolver"></textarea><div class="linha" style="margin-top:12px"><button class="btn p" id="bVal"${d?' disabled':''}>Validar</button><button class="btn" id="bDev"${d?' disabled':''}>Devolver com comentário</button><span class="mut peq">A decisão registra nome, data, hora e versão do documento.</span></div></div>`};
+$('#t-valida').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){vi=+b.dataset.v;valida()}if(e.target.id==='bVal'){dec[vi]='Validado';valida();toast('Validado. O documento desta versão não muda mais.')}if(e.target.id==='bDev'){if(!$('#com').value.trim())return toast('Escreva o que precisa ser corrigido.');dec[vi]='Devolvido';valida();toast('Devolvido. O analista recebe o comentário e abre a versão 2.')}});
+
+/* ---------- repositório ---------- */
+const RES=['Favorável à reversão','Desfavorável à reversão','Dependente de diligência'],SI=['Validado','Em validação','Devolvido','Aguarda Banco Central','Registrado no Sicor-web'],AN=['Analista Exemplo','Colega Exemplo'];
+const REPO=Array.from({length:16},(_,i)=>({cod:`EX-${String(122-i).padStart(4,'0')}`,op:String(999000230-i*3),uf:UF[(i*5)%8],r:RES[(i*2+(i>>2))%3],s:SI[(i*3)%5],an:AN[i%2],d:new Date(2026,11,16-i)}));
+REPO.forEach((x,i)=>{if(x.r!==RES[0]&&SI.indexOf(x.s)>2)x.s=SI[i%2];x.v=x.s==='Devolvido'||i%6===4?2:1});
+$('#fSit').innerHTML='<option value="">Todas</option>'+SI.map(s=>`<option>${s}</option>`).join('');$('#fRes').innerHTML='<option value="">Todos</option>'+RES.map(s=>`<option>${s}</option>`).join('');
+const repo=()=>{const q=$('#busca').value.toLowerCase(),s=$('#fSit').value,r=$('#fRes').value,l=REPO.filter(x=>(!q||(x.cod+x.op+x.an+x.uf).toLowerCase().includes(q))&&(!s||x.s===s)&&(!r||x.r===r));
+ $('#contaRepo').textContent=`${l.length} de ${REPO.length} pareceres`;$('#tabRepo').innerHTML=l.map(x=>`<tr><td><b style="font-weight:500">${x.cod}</b></td><td>${x.op}</td><td>${x.uf}</td><td>${x.r}</td><td><span class="ch ${SIT[x.s]}">${x.s}</span></td><td>${x.v}</td><td>${x.an}</td><td>${x.d.toLocaleDateString('pt-BR')}</td><td style="white-space:nowrap"><button class="btn s x" data-toast="Baixa o PDF validado.">PDF</button> <button class="btn s x" data-toast="Baixa o pacote de evidências.">Evidências</button></td></tr>`).join('')||'<tr><td colspan="9">Nenhum parecer com esses filtros.</td></tr>'};
+['busca','fSit','fRes'].forEach(i=>$('#'+i).addEventListener('input',repo));
+
+/* ---------- editor: mapeamento levantado no código e no dicionário ---------- */
+const C=['A confirmar','esp'],F=['Falta mapear','nao'],K=['Pronto','ok'];
+$('#tabMapa').innerHTML=[['Número da operação','NR_UNCO_OPR, NRO_UNIC_OPR ou NRO_OPER',C],['Contrato','NRO_OPER',C],['Proposta','NRO_PROP',C],['Referência Bacen','NR_REF_RCR',C],['Cliente e MCI','NM_CLI, CD_CLI',C],['Produto','NOM_LNCR, NOM_PROD',C],['Valor','VLR_ITEM_FINC, somado por proposta',C],['Data de formalização','DTA_PARA_FORM',C],['CAR informado','CD_REG_CAR, do cadastro do imóvel',C],['Gleba','NR_UTZO_GER, ligada à proposta ou à operação',['Ligação não comprovada','nao']],['Município e UF','NM_MUN, SG_UF',C],['Data e motivo da desclassificação','OPR_RRL_DSCF, DSCL_OPR',F],['Matrícula','Documento anexado pelo analista',F],['CAR na data da contratação','CAR_ORG_EXNO, versão vigente na data',C],['Área e percentual','Cálculo do CAR Polygon Extractor',K],['Distância entre versões do CAR','Cálculo novo, sobre o mesmo código',['A desenvolver','esp']],['Analista e data','Login do portal',['Depende do login','esp']]].map(([a,b,s])=>`<tr><td><b style="font-weight:500">${a}</b></td><td>${b.replace(/[A-Z]{2,}_[A-Z_]+/g,m=>`<code>${m}</code>`)}</td><td><span class="ch ${s[1]}">${s[0]}</span></td></tr>`).join('');
+
+pintaChk();caso();inicio();triagem();valida();repo();ir(location.hash.slice(1)||'geral');
+}
+</script>
+</body></html>
