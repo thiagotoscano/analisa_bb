@@ -1,0 +1,183 @@
+# ANALISA Pareceres: plano de execução
+
+Escrito em 17/12/2026. Complementa a [PROPOSTA.md](PROPOSTA.md), que diz **o que** construir. Este diz **como**, com que
+stack, em que ordem e quanto deve custar em tempo e tokens. Nada aqui foi iniciado.
+
+## Resumo
+
+| | Estimativa |
+|---|---|
+| Tamanho | 15 a 20 mil linhas, com testes. O ANALISA de hoje tem 16,7 mil |
+| Trabalho ativo do Claude | 2 a 7 horas, somadas |
+| Tokens escritos | 0,6 a 1,6 milhão |
+| Tokens processados, com releituras | 35 a 170 milhões. Mais de 90% é releitura da conversa, a parte mais barata |
+| Valor equivalente na tabela da API | US$ 30 a 150 |
+| Dias de trabalho em conjunto | 9 a 13, no ritmo em que o ANALISA foi feito, sem contar esperas do banco |
+
+O gargalo não é escrever código. É testar no SAS com caso real, obter certificado e nome do servidor, fechar o checklist
+com a área e ter a Diretoria usando. Por isso esses pedidos vêm primeiro. Ver “O que pedir já”.
+
+## De onde saem os números
+
+Medidos nos registros das duas conversas deste projeto que estão nesta máquina, e no Git:
+
+| Trabalho | Tempo ativo | Tokens escritos | Tokens relidos | Equivalente |
+|---|---|---|---|---|
+| ANALISA, versões 1.1.0 a 1.2.3 (2,4 mil linhas) | 25 min | 89 mil | 8,8 milhões | US$ 9 |
+| Esta proposta e as telas, até a redação deste plano | 45 min | 266 mil | 14,6 milhões | US$ 15 |
+
+- Deu 38 tokens por linha entregue no ANALISA. A faixa vai desse valor até o dobro, porque o portal é código novo e exige
+  conferir telas.
+- O ritmo em dias vem do Git: 16,7 mil linhas em nove dias com commit, já com as idas e vindas ao SAS.
+- As conversas de agosto e setembro não estão nesta máquina e não entraram na medição.
+- O valor usa a tabela da API para o Opus 5.5, por milhão de tokens: US$ 20 escritos, US$ 8 gravados no cache, US$ 0,20
+  relidos. **Em assinatura não há cobrança por token**; o uso conta no limite do plano, que não dá para ver daqui.
+
+## Por etapa
+
+| Etapa | Linhas | Claude, ativo | Tokens escritos | Equivalente | Dias em conjunto |
+|---|---|---|---|---|---|
+| 0. Prova com casos reais | 0,6 a 0,9 mil | 10 a 40 min | 45 a 135 mil | US$ 3 a 13 | 1 a 2 |
+| 1. Parecer individual | 5 a 6,5 mil | 30 min a 2h15 | 190 a 490 mil | US$ 11 a 47 | 3 a 4 |
+| 2. Portal e validação | 4,5 a 6 mil | 30 min a 2h05 | 170 a 450 mil | US$ 10 a 44 | 3 |
+| 3. Lote | 2,5 a 3,5 mil | 15 min a 1h15 | 95 a 260 mil | US$ 5 a 26 | 1 a 2 |
+| 4. Novos modelos | 2 a 3 mil | 15 min a 1h | 75 a 225 mil | US$ 4 a 22 | 1 a 2 |
+
+A etapa 0 é a menos previsível: se a ligação entre operação e gleba não casar, ela cresce e o resto espera.
+
+## Stack
+
+O servidor é SUSE com Python 3.13, systemd e Nginx já instalado. Não acessa PyPI nem GitHub. O app do CAR foi posto lá com
+um pacote montado fora, e o portal segue o mesmo caminho.
+
+| Parte | Escolha | Por quê |
+|---|---|---|
+| Captura | ANALISA atual: Streamlit, saspy, Oracle por pass-through | Já funciona. Ganha só o envio do caso |
+| Contrato entre os dois | JSON com esquema e versão, validado com Pydantic | Um arquivo serve para enviar pela rede ou à mão |
+| Portal, servidor | FastAPI, Uvicorn, Jinja2 | Páginas simples e envio de imagens, sem ficar preso à tela do Streamlit |
+| Portal, telas | HTML, CSS e JavaScript sem framework, a partir de `telas.html` | Visual aprovado. Sem Node nem etapa de compilação |
+| Banco | SQLite, com acesso num módulo só | Nada a instalar, e o backup é simples. Trocar por PostgreSQL se houver mais de um servidor ou espera na gravação |
+| Arquivos | Pasta no servidor, com nome pelo hash | Evita repetição e mostra se algo foi alterado |
+| Mapa e medidas | shapely, pyproj e matplotlib, com `geo.py` e `analise.py` do app do CAR | Área e sobreposição prontas. Falta a distância entre versões |
+| SICAR e INCRA | `fontes/` do app do CAR, num pacote comum | Evita a terceira cópia do mesmo código |
+| Word | docxtpl, com `parecer.docx` feito no Word | A área muda o documento sem mexer em código |
+| PDF | LibreOffice no servidor. Se não houver, Word na máquina do analista | Decidir na etapa 0 |
+| Fila | Tabela no banco e um segundo serviço systemd | Um processo só consulta o SICAR, com ritmo controlado |
+| Login | Sessão no servidor e senha com scrypt, a partir do `auth_db.py` do InfoGEO | Faltam perfis, bloqueio e trilha |
+| Histórico | Tabela só de acréscimo, com hash encadeado, a partir do `historico.py` do BBDATACUBE | Sustenta a reedição e as restrições |
+| Testes | pytest e Chrome sem janela | O mesmo jeito usado nas telas |
+
+Docker fica de fora por ora: o caminho com venv e systemd já foi testado nesse servidor.
+
+## Onde fica o código
+
+No mesmo repositório do ANALISA, para o contrato ser testado dos dois lados de uma vez:
+
+```
+analises/reversao_gleba_fora_car/   o modelo de análise (analise.yaml, parecer.docx, textos.yaml)
+contrato/                           esquema do caso, usado pelo ANALISA e pelo portal
+geobb/                              SICAR, INCRA, área, sobreposição, distância
+nucleo/envio.py                     ANALISA monta e envia o caso
+portal/                             servidor, telas, fila e testes
+portal/deploy/                      serviço, Nginx, pacote offline, backup
+```
+
+## O que pedir já
+
+São esperas que não dependem de código. Cada uma trava a etapa indicada.
+
+| Pedido | A quem | Trava |
+|---|---|---|
+| Nome definitivo do servidor e certificado HTTPS interno | Infraestrutura | Etapa 2 |
+| O servidor alcança SAS e Oracle? Tem LibreOffice? Aonde vai o backup? | Infraestrutura | Nenhuma: muda o desenho, não impede |
+| Texto oficial da IN BCB 758 | Banco Central, público | Textos do modelo, etapa 1 |
+| Itens do checklist e textos-base do primeiro modelo | Área | Fim da etapa 1 |
+| Word padrão, com faixa e logo | Área | Etapa 1 |
+| Prazo de guarda e acesso entre Gerags a dados de clientes | Responsável por sigilo e LGPD | Uso real da etapa 2 |
+| Duas pessoas para testar: um analista e quem valida | Área e Dirag | Pilotos das etapas 1 e 2 |
+
+## Etapa 0: prova com casos reais
+
+Sem telas. Responde se os dados existem e batem.
+
+| Bloco | O que se faz | Com o quê |
+|---|---|---|
+| 0.1 Operação → gleba | Achar a chave que leva do número de 17 dígitos ao `NR_UTZO_GER`. Com ele, a captura `baixar_glebas` já traz a geometria | SAS, DB2COP, DB2RCO |
+| 0.2 CAR na contratação | `consulta_car` passa a aceitar lista e escolhe a versão vigente na data | Oracle SIGRO |
+| 0.3 Demais campos | Formalização, desclassificação e motivo, serviço técnico (GST) | SAS |
+| 0.4 Comparação | Um relatório por caso: bate, não bate, não veio | Python, shapely |
+| 0.5 Sondas no servidor | Rede, LibreOffice, espaço, instalação do pacote offline | Shell |
+
+- **Você:** roda as capturas na máquina do banco e traz o relatório. **Claude:** escreve as consultas e corrige.
+- O relatório volta **sem nome, CPF nem número completo**. O dado do cliente fica na máquina do banco.
+- **Pronto quando:** os quatro casos de referência batem, ou se sabe qual campo será manual.
+
+## Etapa 1: parecer individual
+
+O portal nasce rodando na máquina do analista, só em `localhost` e sem login. Assim a etapa não espera
+certificado nem servidor.
+
+| Bloco | O que se faz |
+|---|---|
+| 1.1 Contrato e envio | Esquema do caso, com valor, fonte e data de cada campo. Botão no ANALISA que gera o arquivo |
+| 1.2 Motor do modelo | Lê `analise.yaml`: itens, campos, versões, regras e travas |
+| 1.3 Telas | Análise individual e parecer, com edição no lugar, colagem de imagem e gravação automática |
+| 1.4 Mapas | Figuras na contratação e hoje, área, percentual com denominador e distância |
+| 1.5 Word e PDF | Documento pelo modelo, sem o nome do analista nem nas propriedades do arquivo |
+| 1.6 Caso real | Um analista faz um parecer do começo ao fim, e se mede o tempo |
+
+- **Você:** Word padrão, textos-base e checklist provisório. O modelo tem versões, então o checklist pode mudar depois.
+- **Pronto quando:** um analista conclui um caso real sem ajuda.
+
+## Etapa 2: portal e validação
+
+| Bloco | O que se faz |
+|---|---|
+| 2.1 Instalação | Pacote offline, dois serviços, Nginx com HTTPS, backup diário **com teste de restauração** |
+| 2.2 Login e perfis | Cinco perfis, bloqueio de tentativas, recuperação do administrador pelo servidor |
+| 2.3 Validação | Fila, versões, comentário, devolução, reedição com lista de → para, manifestação |
+| 2.4 Repositório | Busca, pareceres restritos, conferência de PDF, histórico encadeado |
+| 2.5 Piloto | Uma Gerag e quem valida na Dirag, com poucos casos |
+
+- O acesso é conferido **no servidor, em cada consulta**, e não só escondido na tela. É o ponto mais testado da etapa.
+- **Você:** entra pelo Cofre Digital com segundo fator e roda a instalação. O Claude não alcança o servidor.
+- **Pronto quando:** a Diretoria valida, devolve e reedita casos reais, e um parecer restrito não aparece para outra Gerag.
+
+## Etapa 3: lote
+
+| Bloco | O que se faz |
+|---|---|
+| 3.1 Requisição | Número, prazo e planilha de operações |
+| 3.2 Captura em lista | Uma execução no SAS para todas as operações |
+| 3.3 Fila do SICAR | Um por vez, com pausa, cache por CAR e retomada |
+| 3.4 Triagem | Grupos por situação geográfica e operações que dividem o CAR |
+| 3.5 Rascunhos e saída | Texto-base por grupo, revisão um a um, pacote por operação e planilha-resumo |
+
+- **Pronto quando:** uma requisição real sai completa. O primeiro lote deve ser pequeno, por causa do firewall do SICAR.
+
+## Etapa 4: novos modelos
+
+| Bloco | O que se faz |
+|---|---|
+| 4.1 Editor | Incluir, aposentar, prévia, publicar com motivo. O motor já existe desde a etapa 1 |
+| 4.2 Segundo modelo | NDVI, com figuras vindas do BBDATACUBE. Prova que o motor não ficou preso ao CAR |
+
+- **Pronto quando:** a área publica uma versão nova sem alterar código.
+
+## Como conduzir as conversas
+
+- **Uma conversa por bloco ou par de blocos**, começando por este arquivo. Nas duas medidas, cada passo releu cerca de 190
+  mil tokens de histórico. Conversas mais curtas reduzem essa parte.
+- Cada bloco termina com testes, commit e uma linha aqui dizendo o que foi feito.
+- Ao fim da etapa 1, refazer a estimativa com o que ela gastou de verdade.
+
+## O que pode mudar a conta
+
+| Se acontecer | Efeito |
+|---|---|
+| A ligação operação → gleba não existir no SAS | A gleba entra por arquivo. A etapa 3 perde parte do ganho |
+| O CAR da contratação não vier do Oracle | O demonstrativo é anexado à mão. O parecer individual continua viável |
+| O servidor alcançar o SAS | A captura pode ir para o portal. Trabalho a mais, depois da etapa 3 |
+| Não houver LibreOffice | O PDF sai da máquina do analista |
+| A Diretoria exigir assinatura no documento | Integração nova, não estimada |
+| Login institucional | Só a entrada muda |

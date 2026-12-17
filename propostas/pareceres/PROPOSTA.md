@@ -15,6 +15,9 @@ Ele não tem ligação com o sistema, e os itens definitivos ainda serão escolh
 | Fluxo | Análise por Gerag ou Dirag. Validação pela Dirag, geralmente em um nível | Sem etapa de conferência por padrão. Um segundo nível fica como opção do modelo |
 | Reedição pela Diretoria | Acontece na prática: a Diretoria aproveita a análise inicial, reedita e valida sem devolver | Pode mudar tudo, inclusive o entendimento, sem segundo validador. Basta o registro: versão do analista, o que mudou e o motivo |
 | Nome no parecer | Só o de quem validou | Quem analisou é consultado no portal, no repositório e no histórico |
+| Consulta entre Gerags | Uma Gerag enxerga os pareceres das outras. Alguns precisam ser ocultados, por auditoria, demanda extraordinária e outros motivos | Acesso aberto por padrão, inclusive ao que a Diretoria mudou. Quem valida na Dirag ou o administrador restringe. Ver “Pareceres restritos” |
+| Administração | Um administrador no início, o responsável pelo projeto. A equipe Geo e Inovação num segundo momento | O mesmo perfil cuida de usuários e publica as versões do modelo |
+| Pareceres já emitidos | Os favoráveis de requisição do Banco Central não precisam receber a ressalva de autorização | A ressalva fixa vale só para os pareceres novos |
 | Itens do modelo | A área inclui e aposenta itens quando a demanda muda | Modelo com versões. Ver “Manutenção do modelo” |
 | Volume | Lotes variados, demanda crescente em 2027, vinda do Banco Central, sem estimativa | A unidade de trabalho é a **requisição**, com prazo. Fila no servidor em vez de tamanho fixo |
 | Servidor | Aceita serviço novo, banco de dados e pasta de arquivos | Portal separado do ANALISA, como proposto |
@@ -178,9 +181,9 @@ Manual de Crédito Rural, conclusão e análise geográfica. As seções do Manu
 | Três dizem que o CAR foi cancelado, mas o próprio documento o mostra ativo ou pendente | Texto de partida por situação, com revisão obrigatória |
 | Nenhum traz data de emissão, nem registro de quem analisou | O login registra quem analisou, no portal. O parecer sai com quem validou e a data |
 
-**Ponto para a área decidir:** os dois desfavoráveis de gleba fora do CAR citam a IN BCB 758 e a autorização do Banco
+**Ressalva de autorização:** os dois desfavoráveis de gleba fora do CAR citam a IN BCB 758 e a autorização do Banco
 Central. Três favoráveis também nasceram de requisição do Banco Central e não mencionam essa autorização. A ressalva
-fixa do modelo resolve isso daqui para a frente. Os já emitidos merecem uma conferência.
+fixa do modelo resolve isso daqui para a frente. A área decidiu que os já emitidos ficam como estão.
 
 **Operações que dividem o CAR:** quatro dos sete pareceres formam dois pares com o mesmo cliente e o mesmo CAR. Na
 triagem, o sistema junta esses casos para aproveitar o mapa e a leitura, sem misturar dados nem documentos.
@@ -237,14 +240,17 @@ Login próprio do portal, com a chave como usuário e senha diferente da senha d
 
 | Perfil | Escreve | Valida | Consulta |
 |---|---|---|---|
-| Analista Gerag | As próprias análises | Não | Pareceres da sua Gerag |
-| Analista Dirag | As próprias análises | Não | Todos |
-| Validador Dirag | Manifestação, comentários e reedição | Os de outras pessoas | Todos |
-| Consulta | Não | Não | Só os validados |
-| Administrador | Não | Não | Não. Cuida de usuários, perfis e modelos |
+| Analista Gerag | As próprias análises | Não | Todas as Gerags, menos os restritos |
+| Analista Dirag | As próprias análises | Não | Todos, menos os de pessoas indicadas |
+| Validador Dirag | Manifestação, comentários e reedição | Os de outras pessoas | Todos, menos os de pessoas indicadas. Restringe e libera |
+| Consulta | Não | Não | Só os validados, menos os restritos |
+| Administrador | Não | Não | Só a lista, sem abrir o parecer. Cuida de usuários, perfis e modelos. Restringe e libera |
 
 - Como a Dirag analisa e valida, **quem fez a análise inicial não a valida**, mesmo tendo os dois perfis. Reeditar a
   análise de outra pessoa e validar é permitido, com registro.
+- O portal começa com **um administrador**, o responsável pelo projeto. A equipe Geo e Inovação entra num segundo momento.
+  Enquanto houver só um, prever como recuperar o acesso pelo servidor, para uma senha perdida não parar o portal.
+- Uma pessoa pode ter mais de um perfil. Criar usuário e mudar perfil também entram no histórico.
 - O administrador cria o usuário, e a pessoa define a senha no primeiro acesso. Senha guardada só como hash, com
   bloqueio após tentativas erradas.
 - O portal registra quem abriu, escreveu, validou e baixou cada parecer.
@@ -252,6 +258,31 @@ Login próprio do portal, com a chave como usuário e senha diferente da senha d
   aberta. Pedir certificado interno antes de criar usuários.
 - O `auth_db.py` do InfoGEO serve de ponto de partida (hash e sessões). Faltam perfis, bloqueio de tentativas e trilha.
 - Se vier o login institucional, só a entrada muda. O histórico já está ligado à chave.
+
+### Pareceres restritos
+
+O parecer nasce aberto a todas as Gerags a partir do envio para validação. Quando houver motivo, o Validador da Dirag ou
+o administrador o restringe:
+
+| Quem continua vendo | Exemplo de uso |
+|---|---|
+| A Dirag e a Gerag que analisou | Demanda extraordinária que interessa só a quem trabalha nela |
+| Só a Dirag | Auditoria sobre a operação ou sobre a própria análise |
+| Só pessoas indicadas | Caso reservado também dentro da Dirag |
+
+- Vale para um parecer ou para a requisição inteira. Na requisição inteira, os pareceres que vierem depois já nascem restritos.
+- Pede motivo (auditoria, demanda extraordinária, outro), explicação e data para rever. Nada é liberado sozinho: na data, o
+  portal avisa quem restringiu.
+- Quem não pode ver **não percebe que existe**: o parecer some da busca, das contagens, da planilha do lote e de Minhas
+  análises, e o link direto responde “não encontrado”.
+  Por isso o código do parecer não pode ser sequencial: um número pulado denunciaria o que foi ocultado.
+- Se a análise ainda está em andamento na Gerag, o caso precisa passar a alguém da Dirag antes de ficar só com ela.
+- Se outra pessoa abrir uma análise da mesma operação, o aviso de repetição vai para a Dirag, não para quem abriu.
+- O que já foi baixado não volta. O portal mostra quem baixou antes da restrição.
+- Restringir e liberar ficam no histórico, com nome, data e motivo.
+- O administrador vê a lista para poder restringir e liberar, inclusive os já restritos, mas não abre o parecer nem baixa
+  arquivos. Para ler, a pessoa precisa ter também outro perfil.
+- Nos pareceres abertos, todas as Gerags veem quem analisou, o que a Diretoria mudou e o motivo da reedição.
 
 ## Entrega
 
@@ -279,6 +310,8 @@ Versão enviada não muda mais. A trilha com hash pode partir do `historico.py` 
 
 A etapa 0 vem antes de qualquer tela. Se a ligação entre operação e gleba não casar, o resto muda.
 
+O passo a passo de cada etapa, a stack, os pedidos ao banco e a estimativa de tempo e tokens estão em [PLANO.md](PLANO.md).
+
 Casos indicados para ela, todos em `referencias/`:
 
 - **Os dois desfavoráveis de gleba fora do CAR.** Trazem os números da gleba utilizada e da informada. São o gabarito
@@ -291,15 +324,16 @@ Casos indicados para ela, todos em `referencias/`:
 - **Login próprio.** Identifica a pessoa, mas depende de manter o cadastro em dia: quem muda de área precisa perder o
   acesso. Confirmar se a Diretoria aceita esse registro como validação ou se também quer assinatura no documento.
 - **Sigilo bancário e LGPD.** O repositório terá nome de cliente e operação. Precisa de perfis, registro de quem
-  abriu o quê, backup e prazo de guarda definidos com a área responsável.
+  abriu o quê, backup e prazo de guarda definidos com a área responsável. Como uma Gerag vê os pareceres das outras,
+  mais pessoas acessam dados de cliente: confirmar também esse ponto. A restrição vale no portal. Quem administra o
+  servidor ainda alcança os arquivos.
 - **PDF no servidor.** Ele não tem Word. Verificar LibreOffice nos repositórios internos. Sem isso, o PDF sai da máquina do analista.
 - **Código repetido.** SICAR, INCRA e SAS já existem em duplicidade no BBDATACUBE. O portal seria a terceira cópia.
   Separar um pacote comum antes da etapa 2.
 
 ## Decisões em aberto
 
-1. A manifestação da Diretoria é obrigatória ao validar, ou basta nome e data?
-2. Uma Gerag enxerga os pareceres das outras?
-3. Quais itens ficam no checklist definitivo do primeiro modelo?
-4. Quem administra usuários e publica as versões do modelo?
-5. Os pareceres favoráveis já emitidos a partir de requisição do Banco Central precisam da ressalva de autorização?
+1. **Para discutir depois.** A manifestação da Diretoria é obrigatória ao validar, ou basta nome e data? Opções: sempre
+   obrigatória (como nas telas), obrigatória só quando houve reedição, ou opcional.
+2. **Ainda não concluída.** Quais itens ficam no checklist definitivo do primeiro modelo? Não impede a etapa 0, que só
+   confere dados. O modelo tem versões, então os itens podem mudar depois.
