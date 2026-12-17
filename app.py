@@ -19,13 +19,27 @@ import pandas as pd
 import saspy
 import streamlit as st
 
+from nucleo.versao import VERSAO, atualizado_com_o_app_aberto
+
+# antes dos outros imports de nucleo/: com versoes misturadas, sao eles
+# que quebram primeiro
+if atualizado_com_o_app_aberto():
+    st.warning(
+        "**A plataforma foi atualizada enquanto estava aberta.**\n\n"
+        "Para usar a versão nova:\n"
+        "1. Feche a janela preta do `run_app.bat` (todas, se houver mais de uma).\n"
+        "2. Feche esta aba do navegador.\n"
+        "3. Abra `run_app.bat` de novo.",
+        icon=":material/restart_alt:",
+    )
+    st.stop()
+
 from nucleo import acervo_sql, area, arquivos, cache, catalogo, configuracoes
 from nucleo import executor, historico, hive, juncao
 from nucleo import libnames, metadados
 from nucleo import exportacao, geometria, oracle, parametros, rascunho
 from nucleo import servidores
 from nucleo import modelo as mod
-from nucleo.versao import VERSAO
 from nucleo.consulta import (
     Filtro,
     FiltroInvalido,

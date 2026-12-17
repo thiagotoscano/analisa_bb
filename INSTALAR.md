@@ -128,6 +128,9 @@ run_app.bat
 
 ## Manter atualizado
 
+**Feche a plataforma antes** (a janela preta do `run_app.bat`, e não só a aba do
+navegador), rode `atualizar.bat` e abra de novo.
+
 Depois de instalada, a máquina atualiza sempre com `atualizar.bat`, que
 faz o pull e acerta as dependências. O que muda entre os dois caminhos é
 só o que o `origin` dela é:

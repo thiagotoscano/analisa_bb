@@ -59,3 +59,23 @@ def test_todo_modelo_publicado_carrega():
     for pasta in sorted(mod.DIRETORIO_MODELOS.iterdir()):
         if pasta.is_dir() and (pasta / "modelo.yaml").exists():
             mod.carregar(pasta)
+
+
+def test_atualizacao_com_o_app_aberto_pede_para_reabrir(monkeypatch):
+    from nucleo import versao
+
+    assert not versao.atualizado_com_o_app_aberto()
+
+    monkeypatch.setattr(versao, "_AO_ABRIR", ())
+    app = _rodar()
+
+    assert not app.exception
+    assert any("Feche a janela preta" in a.value for a in app.warning)
+    assert not app.button
+
+
+def test_o_aviso_vem_antes_de_importar_o_resto_do_nucleo():
+    """Com versoes misturadas, sao os outros imports que quebram primeiro."""
+    texto = (mod.RAIZ / "app.py").read_text(encoding="utf-8")
+
+    assert texto.index("if atualizado_com_o_app_aberto()") < texto.index("from nucleo import")

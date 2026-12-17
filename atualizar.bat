@@ -67,7 +67,8 @@ echo.
 echo === Atualizado ===
 git log -1 --format="%%h  %%s"
 echo.
-echo Rode a plataforma com run_app.bat
+echo Se a plataforma estava aberta, feche a janela preta do run_app.bat.
+echo Depois, rode a plataforma com run_app.bat
 pause
 exit /b 0
 

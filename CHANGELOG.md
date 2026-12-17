@@ -3,6 +3,11 @@
 A versão em uso aparece no rodapé da barra lateral e vem de `nucleo/versao.py`.
 Cada versão tem uma tag `v<versão>` no Git.
 
+## 1.2.1 — 2026-12-17
+
+- Se a plataforma for atualizada enquanto está aberta, ela pede para fechar e
+  abrir de novo, em vez de mostrar um erro de programa.
+
 ## 1.2.0 — 2026-12-16
 
 - **Histórico**, nova aba do Explorador de Dados: cada consulta ao SAS, Oracle ou
