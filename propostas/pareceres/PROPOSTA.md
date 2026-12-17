@@ -13,6 +13,8 @@ Ele não tem ligação com o sistema, e os itens definitivos ainda serão escolh
 |---|---|---|
 | Login | O site não tem login institucional. Será criado um próprio, só para o portal | Um usuário por pessoa, com perfil. Ver “Acesso” |
 | Fluxo | Análise por Gerag ou Dirag. Validação pela Dirag, geralmente em um nível | Sem etapa de conferência por padrão. Um segundo nível fica como opção do modelo |
+| Correção pela Diretoria | Pode corrigir o texto, além de comentar e devolver | A correção fica marcada, o original é guardado e nasce uma nova versão |
+| Itens do modelo | A área inclui e aposenta itens quando a demanda muda | Modelo com versões. Ver “Manutenção do modelo” |
 | Volume | Lotes variados, demanda crescente em 2027, vinda do Banco Central, sem estimativa | A unidade de trabalho é a **requisição**, com prazo. Fila no servidor em vez de tamanho fixo |
 | Servidor | Aceita serviço novo, banco de dados e pasta de arquivos | Portal separado do ANALISA, como proposto |
 | Referências | Pasta `referencias/`, com sete pareceres | Definem as seções do parecer e servem de gabarito na etapa 0 |
@@ -71,6 +73,7 @@ uma camada acima: usa uma ou mais capturas e termina num documento.
 ```
 analises/reversao_gleba_fora_car/
   analise.yaml      campos e fontes, itens do checklist, regras, figuras, etapas de aprovação
+                    cada item e campo traz a versão em que entrou e, se for o caso, a que o retirou
   parecer.docx      Word padrão com logo e marcadores {{campo}}, editado pela área no Word
   textos.yaml       textos-base por situação e normas citáveis, com vigência e link
   referencias/      pareceres de exemplo, só para consulta
@@ -83,9 +86,29 @@ Regras:
 - Dado que não veio vira pendência visível, nunca campo em branco silencioso.
 - Parecer iniciado na versão 1.0 do modelo termina na 1.0.
 
+## Manutenção do modelo
+
+A área cuida da lista no Editor de modelo, sem mexer em código.
+
+| Ação | O que acontece |
+|---|---|
+| **Incluir item** | Informa o que verificar, a orientação, o grupo e como é preenchido. Fica no rascunho |
+| **Aposentar item** | Some das análises novas. Continua nos pareceres antigos, que precisam mostrar o que foi verificado na época |
+| **Incluir de novo** | O item volta a partir da próxima versão |
+| **Alterar campo de texto** | Muda quem preenche e se é obrigatório, também pelo rascunho |
+| **Publicar versão** | Pede o motivo. Guarda quem mudou, quando, por quê e a lista do que mudou |
+
+- Nada é apagado. Só o que entrou no rascunho e ainda não foi publicado pode ser removido.
+- A versão nova vale para as análises iniciadas depois dela. Dá para ver a prévia sem afetar o caso em andamento.
+- **Item respondido pelo analista:** a área inclui sozinha.
+- **Item automático:** se o dado já vem na captura, basta apontar o campo. Se vem de tabela nova, alguém ajusta antes a
+  consulta no ANALISA. Até lá, o analista responde, e o item fica marcado como “falta a consulta”.
+- **Item novo ou modelo novo?** Se a pergunta da análise é a mesma, mudam os itens. Se a pergunta muda, duplica-se o
+  modelo. O caso do rebanho, por exemplo, não usa mapa nem CAR.
+
 ## Onde cada pessoa escreve
 
-Há quatro lugares, e cada um tem uma tela no protótipo. Roxo é campo do analista, verde é da Diretoria.
+Cada lugar tem uma tela no protótipo. Roxo é campo do analista, verde é da Diretoria.
 
 | Lugar | Quem | O que escreve | Vai para o parecer? |
 |---|---|---|---|
@@ -93,6 +116,7 @@ Há quatro lugares, e cada um tem uma tela no protótipo. Roxo é campo do anali
 | Folha do parecer | Analista | Motivo, leitura das figuras, fundamentação, conclusão | Sim, no próprio lugar |
 | Dados da operação | Analista | Correção de um dado capturado, com motivo | Sim. O valor original fica guardado |
 | Validação | Diretoria | Manifestação | Sim, na última seção |
+| Parecer, aberto pela validação | Diretoria | Correção do texto do analista | Sim. O trecho fica marcado, e o texto do analista, guardado |
 | Validação | Diretoria | Comentário sobre um trecho | Não. Aparece ao lado do trecho quando o parecer volta |
 
 Quem define os campos é a área, no Editor de modelo: nome, orientação, quem preenche, seção, se é obrigatório e se
@@ -104,8 +128,14 @@ começa vazio ou com texto de partida. Cada trecho do parecer é de um destes ti
 - **Texto do modelo, fixo:** só a área muda, no modelo. Exemplo: a ressalva de competência.
 - **Diretoria escreve:** preenchido na validação.
 
-A Diretoria não altera o texto do analista: comenta e devolve. Assim o registro mostra quem escreveu cada parte.
-É sugestão, a confirmar.
+**Correção pela Diretoria.** Quem valida pode corrigir os textos do analista, inclusive os que vieram do checklist:
+
+- O trecho recebe a marca “Alterado pela Diretoria”, com o texto original a um clique e a opção de desfazer.
+- A versão enviada pelo analista não muda. Ao decidir, a correção vira a versão seguinte.
+- O rodapé do parecer lista os trechos alterados.
+- O entendimento (favorável, desfavorável) e os dados capturados não são editáveis nessa etapa. Para mudá-los, a
+  Diretoria devolve. Sem isso, quem valida estaria refazendo a análise e validando o próprio trabalho. É sugestão, a
+  confirmar.
 
 ## O que os pareceres de referência mostram
 
@@ -187,7 +217,7 @@ Login próprio do portal, com a chave como usuário e senha diferente da senha d
 |---|---|---|---|
 | Analista Gerag | As próprias análises | Não | Pareceres da sua Gerag |
 | Analista Dirag | As próprias análises | Não | Todos |
-| Validador Dirag | Manifestação e comentários | Os de outras pessoas | Todos |
+| Validador Dirag | Manifestação, comentários e correções no texto | Os de outras pessoas | Todos |
 | Consulta | Não | Não | Só os validados |
 | Administrador | Não | Não | Não. Cuida de usuários, perfis e modelos |
 
@@ -245,9 +275,9 @@ Casos indicados para ela, todos em `referencias/`:
 
 ## Decisões em aberto
 
-1. A Diretoria só comenta e devolve, ou também pode corrigir o texto do analista?
+1. A Diretoria pode mudar também o entendimento, ou nesse caso sempre devolve? As telas usam a segunda opção.
 2. A manifestação da Diretoria é obrigatória ao validar, ou basta nome e data?
 3. Uma Gerag enxerga os pareceres das outras?
 4. Quais itens ficam no checklist definitivo do primeiro modelo?
-5. Quem administra usuários e modelos?
+5. Quem administra usuários e publica as versões do modelo?
 6. Os pareceres favoráveis já emitidos a partir de requisição do Banco Central precisam da ressalva de autorização?

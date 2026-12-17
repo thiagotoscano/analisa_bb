@@ -56,3 +56,11 @@ catalogo/
 # do repositorio.
 # ---------------------------------------------------------------
 *.erwin
+
+# ---------------------------------------------------------------
+# PARECERES DE REFERENCIA
+# Documentos #interna com nome, CPF, MCI e numero de operacao de
+# clientes. Servem de consulta nesta maquina. Nunca versionar.
+# A barra inicial limita a regra a pasta da raiz.
+# ---------------------------------------------------------------
+/referencias/
