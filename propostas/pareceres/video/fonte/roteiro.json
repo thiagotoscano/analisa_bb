@@ -1,0 +1,52 @@
+[
+{"id":"abertura","cap":"","falas":[
+ ["Hoje, um parecer passa por muitos lugares: sistemas do banco, cadastros externos, planilhas, mapas, editor de texto e e-mail."],
+ ["E se tudo isso acontecesse em um só lugar?"],
+ ["Esta é a proposta do AnalisaBB: da captura dos dados ao parecer validado.","Esta é a proposta do Analisa bê bê: da captura dos dados ao parecer validado."]]},
+{"id":"geral","cap":"O caminho","falas":[
+ ["São cinco passos: escolher o modelo, capturar, analisar, emitir e validar."],
+ ["O sistema faz o trabalho repetitivo. As decisões continuam com as pessoas."]]},
+{"id":"modelos","cap":"Modelos","falas":[
+ ["Tudo começa pelo modelo. Cada tipo de demanda pode ter o seu."],
+ ["Gleba fora do CAR, CAR cancelado, fiscalização de rebanho, auditoria de custeio por satélite.","Gleba fora do cár, cár cancelado, fiscalização de rebanho, auditoria de custeio por satélite."],
+ ["O modelo reúne a lista de verificação, os dados a buscar, as regras de conferência e o documento padrão."]]},
+{"id":"captura","cap":"Captura","falas":[
+ ["Na captura, o analista cola a lista de operações, e uma única execução busca os dados de todas."],
+ ["O que chegou e o que faltou ficam visíveis. O que falta vira pendência, e não um campo em branco."]]},
+{"id":"triagem","cap":"Análise em lote","falas":[
+ ["No lote, o sistema compara a gleba e o CAR nas duas datas e agrupa os casos parecidos.","No lote, o sistema compara a gleba e o cár nas duas datas, e agrupa os casos parecidos."],
+ ["Operações que dividem o mesmo CAR aparecem ligadas. A leitura serve para as duas, e cada uma mantém o seu parecer.","Operações que dividem o mesmo cár aparecem ligadas. A leitura serve para as duas, e cada uma mantém o seu parecer."]]},
+{"id":"analise","cap":"Análise individual","falas":[
+ ["Na análise individual, boa parte da verificação já chega com dados, e cada um mostra de onde veio."],
+ ["O mapa compara a situação na contratação com a de hoje. Aqui, o CAR mudou de lugar depois do contrato.","O mapa compara a situação na contratação com a de hoje. Aqui, o cár mudou de lugar depois do contrato."],
+ ["O sistema sugere. Quem confirma é o analista."]]},
+{"id":"parecer","cap":"Parecer","falas":[
+ ["O parecer já nasce montado. Título, medidas e figuras acompanham o caso."],
+ ["O analista escreve direto na folha, no lugar exato de cada texto."],
+ ["Antes do envio, o sistema confere se algo ficou para trás."],
+ ["Dali saem o documento editável, o PDF e o pacote de evidências.","Dali saem o documento editável, o pê dê éfe e o pacote de evidências."]]},
+{"id":"valida","cap":"Validação","falas":[
+ ["Quem valida recebe tudo em uma página: a conclusão, o que a sustenta e as ressalvas."],
+ ["Pode validar, devolver com comentário ou reeditar, aproveitando a análise inicial."],
+ ["Cada mudança fica registrada, com o antes, o depois e o motivo."]]},
+{"id":"editor","cap":"Editor de modelo","falas":[
+ ["E quando a demanda muda? A própria área evolui o modelo, sem programar."],
+ ["Inclui um item novo, aposenta o que não serve mais e publica outra versão."],
+ ["As análises em andamento terminam na versão em que começaram. Nada se perde."]]},
+{"id":"acompanha","cap":"Acompanhamento","falas":[
+ ["Cada analista acompanha o que está com ele, o que voltou e o que já seguiu."],
+ ["No repositório, pareceres e versões ficam a uma busca de distância."],
+ ["E os casos sensíveis podem ter acesso restrito."]]},
+{"id":"beneficios","cap":"Benefícios","falas":[
+ ["Para o analista, menos digitação repetida e mais tempo para analisar."],
+ ["Para quem valida, o contexto completo e a decisão registrada."],
+ ["Para o banco, padrão, rastreabilidade e memória."]]},
+{"id":"roadmap","cap":"Roadmap","falas":[
+ ["A construção tem cinco etapas. A primeira é a prova com casos reais: quinze por cento do esforço."],
+ ["O parecer individual é a maior, com trinta por cento."],
+ ["O portal e a validação representam vinte e cinco."],
+ ["A análise em lote, quinze."],
+ ["E os novos modelos completam os quinze por cento finais."]]},
+{"id":"final","cap":"","falas":[
+ ["Análise, parecer, validação e memória. Tudo em um só lugar."]]}
+]

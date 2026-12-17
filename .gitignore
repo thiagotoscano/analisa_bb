@@ -64,3 +64,9 @@ catalogo/
 # A barra inicial limita a regra a pasta da raiz.
 # ---------------------------------------------------------------
 /referencias/
+
+# ---------------------------------------------------------------
+# VIDEOS DA APRESENTACAO
+# Pesados e regeneraveis a partir de propostas/pareceres/video/fonte/
+# ---------------------------------------------------------------
+/propostas/pareceres/video/*.mp4

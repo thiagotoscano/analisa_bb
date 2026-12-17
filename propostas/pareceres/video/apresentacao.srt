@@ -1,0 +1,147 @@
+1
+00:00:00,750 --> 00:00:10,874
+Hoje, um parecer passa por muitos lugares: sistemas do banco, cadastros externos, planilhas, mapas, editor de texto e e-mail.
+
+2
+00:00:11,324 --> 00:00:14,179
+E se tudo isso acontecesse em um só lugar?
+
+3
+00:00:14,629 --> 00:00:19,937
+Esta é a proposta do AnalisaBB: da captura dos dados ao parecer validado.
+
+4
+00:00:21,516 --> 00:00:27,570
+São cinco passos: escolher o modelo, capturar, analisar, emitir e validar.
+
+5
+00:00:28,020 --> 00:00:34,136
+O sistema faz o trabalho repetitivo. As decisões continuam com as pessoas.
+
+6
+00:00:35,716 --> 00:00:40,725
+Tudo começa pelo modelo. Cada tipo de demanda pode ter o seu.
+
+7
+00:00:41,175 --> 00:00:48,312
+Gleba fora do CAR, CAR cancelado, fiscalização de rebanho, auditoria de custeio por satélite.
+
+8
+00:00:48,762 --> 00:00:55,985
+O modelo reúne a lista de verificação, os dados a buscar, as regras de conferência e o documento padrão.
+
+9
+00:00:57,549 --> 00:01:04,545
+Na captura, o analista cola a lista de operações, e uma única execução busca os dados de todas.
+
+10
+00:01:04,995 --> 00:01:12,044
+O que chegou e o que faltou ficam visíveis. O que falta vira pendência, e não um campo em branco.
+
+11
+00:01:13,616 --> 00:01:20,134
+No lote, o sistema compara a gleba e o CAR nas duas datas e agrupa os casos parecidos.
+
+12
+00:01:20,584 --> 00:01:29,294
+Operações que dividem o mesmo CAR aparecem ligadas. A leitura serve para as duas, e cada uma mantém o seu parecer.
+
+13
+00:01:30,849 --> 00:01:37,848
+Na análise individual, boa parte da verificação já chega com dados, e cada um mostra de onde veio.
+
+14
+00:01:38,298 --> 00:01:45,877
+O mapa compara a situação na contratação com a de hoje. Aqui, o CAR mudou de lugar depois do contrato.
+
+15
+00:01:46,327 --> 00:01:50,371
+O sistema sugere. Quem confirma é o analista.
+
+16
+00:01:51,949 --> 00:01:58,020
+O parecer já nasce montado. Título, medidas e figuras acompanham o caso.
+
+17
+00:01:58,470 --> 00:02:03,149
+O analista escreve direto na folha, no lugar exato de cada texto.
+
+18
+00:02:03,599 --> 00:02:07,815
+Antes do envio, o sistema confere se algo ficou para trás.
+
+19
+00:02:08,265 --> 00:02:13,295
+Dali saem o documento editável, o PDF e o pacote de evidências.
+
+20
+00:02:14,849 --> 00:02:20,610
+Quem valida recebe tudo em uma página: a conclusão, o que a sustenta e as ressalvas.
+
+21
+00:02:21,060 --> 00:02:26,992
+Pode validar, devolver com comentário ou reeditar, aproveitando a análise inicial.
+
+22
+00:02:27,442 --> 00:02:32,328
+Cada mudança fica registrada, com o antes, o depois e o motivo.
+
+23
+00:02:33,883 --> 00:02:39,521
+E quando a demanda muda? A própria área evolui o modelo, sem programar.
+
+24
+00:02:39,971 --> 00:02:44,940
+Inclui um item novo, aposenta o que não serve mais e publica outra versão.
+
+25
+00:02:45,390 --> 00:02:51,260
+As análises em andamento terminam na versão em que começaram. Nada se perde.
+
+26
+00:02:52,816 --> 00:02:57,352
+Cada analista acompanha o que está com ele, o que voltou e o que já seguiu.
+
+27
+00:02:57,802 --> 00:03:02,488
+No repositório, pareceres e versões ficam a uma busca de distância.
+
+28
+00:03:02,938 --> 00:03:06,301
+E os casos sensíveis podem ter acesso restrito.
+
+29
+00:03:07,883 --> 00:03:12,842
+Para o analista, menos digitação repetida e mais tempo para analisar.
+
+30
+00:03:13,292 --> 00:03:17,677
+Para quem valida, o contexto completo e a decisão registrada.
+
+31
+00:03:18,127 --> 00:03:21,857
+Para o banco, padrão, rastreabilidade e memória.
+
+32
+00:03:23,416 --> 00:03:31,131
+A construção tem cinco etapas. A primeira é a prova com casos reais: quinze por cento do esforço.
+
+33
+00:03:31,581 --> 00:03:35,232
+O parecer individual é a maior, com trinta por cento.
+
+34
+00:03:35,682 --> 00:03:39,006
+O portal e a validação representam vinte e cinco.
+
+35
+00:03:39,456 --> 00:03:41,547
+A análise em lote, quinze.
+
+36
+00:03:41,997 --> 00:03:45,763
+E os novos modelos completam os quinze por cento finais.
+
+37
+00:03:47,316 --> 00:03:52,870
+Análise, parecer, validação e memória. Tudo em um só lugar.
