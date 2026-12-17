@@ -641,6 +641,18 @@ def _guardar(chave: str, **conteudo) -> None:
     st.session_state[f"res_{chave}"] = conteudo
 
 
+def _reler(aviso: str, leitura, *args, **opcoes) -> None:
+    """Le de novo do servidor, por cima do cache, e redesenha a tela."""
+    with st.spinner(aviso):
+        try:
+            leitura(*args, forcar=True, **opcoes)
+        except Exception as erro:
+            st.error(f"{type(erro).__name__}: {erro}")
+            return
+
+    st.rerun()
+
+
 @contextmanager
 def _registrando(origem: str, alvo: str, **campos):
     """
@@ -1249,9 +1261,10 @@ def _aba_dados(sas) -> None:
             st.caption(f":grey[{len(tabelas)} tabelas · lido {guardado.descricao_da_idade()}]")
 
             if st.button("Reler", key="reler_tabs", use_container_width=True):
-                with st.spinner(f"Relendo {libref}..."):
-                    catalogo.listar_tabelas(sas, libref, servidor=servidor, forcar=True)
-                    st.rerun()
+                _reler(
+                    f"Relendo {libref}...",
+                    catalogo.listar_tabelas, sas, libref, servidor=servidor,
+                )
 
             _tabelas_no_oracle(sas, servidor, libref)
 
@@ -1367,9 +1380,10 @@ def _painel_hive(sas, servidor: str, libref: str) -> bool:
     visiveis = hive.procurar(todos, termo)
 
     if c2.button("Reler schemas", key=f"hive_reler_{libref}", use_container_width=True):
-        with st.spinner("Consultando SHOW DATABASES..."):
-            hive.listar_databases(sas, libref, servidor=servidor, forcar=True)
-            st.rerun()
+        _reler(
+            "Consultando SHOW DATABASES...",
+            hive.listar_databases, sas, libref, servidor=servidor,
+        )
 
     if not visiveis:
         st.caption(f":grey[nenhum dos {len(todos)} schemas casa com esse filtro]")
@@ -1550,9 +1564,10 @@ def _colunas_no_oracle(sas, servidor: str, libref: str, tabela: str, do_sas) -> 
     c2.metric("Chegam ao SAS", len(colunas) - len(faltando))
 
     if c3.button("Reler do Oracle", key=f"ora_re_{libref}_{tabela}", use_container_width=True):
-        with st.spinner("Consultando ALL_TAB_COLUMNS..."):
-            oracle.listar_colunas(sas, libref, tabela, servidor=servidor, forcar=True)
-            st.rerun()
+        _reler(
+            "Consultando ALL_TAB_COLUMNS...",
+            oracle.listar_colunas, sas, libref, tabela, servidor=servidor,
+        )
 
     if not faltando.empty:
         nomes = ", ".join(faltando["name"])
@@ -1811,8 +1826,20 @@ def _detalhe(sas, servidor: str, libref: str, tabela: str) -> None:
     m3.metric("Lido", guardado.descricao_da_idade())
 
     if m4.button("Reler colunas", use_container_width=True):
-        catalogo.listar_colunas(sas, libref, tabela, servidor=servidor, forcar=True)
-        st.rerun()
+        _reler(
+            "Lendo...",
+            catalogo.listar_colunas, sas, libref, tabela, servidor=servidor,
+        )
+
+    if colunas.empty:
+        st.info(
+            "O SAS leu esta tabela e não devolveu nenhuma coluna. Ela pode ter "
+            "sido criada vazia, ou estar incompleta. Use **Reler colunas** para "
+            "conferir."
+        )
+        _colunas_no_oracle(sas, servidor, libref, tabela, colunas)
+        _consulta_oracle(sas, servidor, libref, tabela)
+        return
 
     aba_col, aba_consulta = st.tabs(["Colunas", "Consultar"])
 

@@ -288,3 +288,37 @@ def test_com_schemas_lidos_a_navegacao_aparece(catalogo_falso):
     # dele diz quantos sao - e o sinal de que a navegacao foi montada
     assert any("3 schemas" in str(i.help) for i in app.text_input)
     assert any(s.label.startswith("Schema") for s in app.selectbox)
+
+
+# ============================================================
+# TABELA SEM COLUNAS
+# ============================================================
+
+def test_colunas_de_cache_antigo_vazio_contam_como_nao_lidas(catalogo_falso):
+    """O KeyError: 'name' visto numa tabela da PEC, em outra maquina."""
+    import json
+
+    cache._arquivo(SERVIDOR, "colunas", "DB2COP.TCOP142").write_text(
+        json.dumps({"quando": "2026-09-01T10:00:00", "dados": []}), encoding="utf-8"
+    )
+    app = _rodar()
+
+    assert not app.exception, [str(e) for e in app.exception]
+    assert _botoes(app, "Ler colunas")
+
+
+@pytest.mark.parametrize("libref, tabela", [
+    ("DB2COP", "TCOP142"), ("ORASIG", "CAR_ORG_EXNO"),
+])
+def test_tabela_sem_coluna_nenhuma_explica(catalogo_falso, libref, tabela):
+    vazio = cache.ler(SERVIDOR, "colunas", f"{libref}.{tabela}").dados.iloc[0:0]
+    cache.gravar(SERVIDOR, "colunas", f"{libref}.{tabela}", vazio)
+    app = _rodar(libref, tabela)
+
+    assert not app.exception, [str(e) for e in app.exception]
+    assert any("nenhuma coluna" in i.value for i in app.info)
+
+    # o SAS falso recusa a leitura: tem de virar mensagem, e nao excecao
+    _botoes(app, "Reler colunas")[0].click().run()
+    assert not app.exception, [str(e) for e in app.exception]
+    assert app.error

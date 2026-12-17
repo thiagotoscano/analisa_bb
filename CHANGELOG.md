@@ -3,6 +3,14 @@
 A versão em uso aparece no rodapé da barra lateral e vem de `nucleo/versao.py`.
 Cada versão tem uma tag `v<versão>` no Git.
 
+## 1.2.2 — 2026-12-17
+
+- Corrige o `KeyError: 'name'` ao abrir uma tabela cuja lista de colunas foi
+  guardada vazia por uma versão antiga. Ela volta a aparecer como não lida.
+- Tabela sem nenhuma coluna mostra uma explicação.
+- Os botões de reler mostram a mensagem do servidor quando a leitura falha, em vez
+  de um erro de programa.
+
 ## 1.2.1 — 2026-12-17
 
 - Se a plataforma for atualizada enquanto está aberta, ela pede para fechar e

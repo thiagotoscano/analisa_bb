@@ -155,7 +155,7 @@ sas/libnames/              conjuntos de libnames, versionados
 METADADOS/                 CSVs do dicionario de dados
 diagnostico/               verificacao de ambiente e evidencias
 infra/                     servidor da area: acesso, e no futuro Docker
-testes/                    361 testes
+testes/                    364 testes
 ```
 
 ## Testes

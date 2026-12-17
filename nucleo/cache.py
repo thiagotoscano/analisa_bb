@@ -99,6 +99,12 @@ def ler(servidor: str, tipo: str, chave: str) -> Entrada | None:
         bruto = json.loads(caminho.read_text(encoding="utf-8"))
         quando = datetime.fromisoformat(bruto["quando"])
 
+        # Gravado vazio por versao anterior a 15/09/2026, sem o cabecalho:
+        # nao da para saber que colunas teria. Conta como nao lido, e a tela
+        # oferece ler de novo - que e o que conserta o arquivo.
+        if "colunas" not in bruto and not bruto["dados"]:
+            return None
+
         # As colunas vem gravadas a parte porque uma lista de registros
         # VAZIA nao carrega esquema nenhum: sem isto, uma library sem
         # tabelas voltava do cache como um quadro sem colunas, e quem
