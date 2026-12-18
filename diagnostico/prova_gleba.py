@@ -23,6 +23,7 @@ de 17 digitos.
 Uso:
     python diagnostico/prova_gleba.py
     python diagnostico/prova_gleba.py --guardar
+    python diagnostico/prova_gleba.py --qr          relatorio em QR code
 """
 
 from __future__ import annotations
@@ -457,6 +458,8 @@ def main() -> int:
     parser.add_argument("--gabarito", type=Path, default=GABARITO)
     parser.add_argument("--guardar", action="store_true",
                         help="grava os quadros em saidas/, com numeros completos")
+    parser.add_argument("--qr", action="store_true",
+                        help="mostra o relatorio em QR code, para ler com o celular")
     args = parser.parse_args()
 
     try:
@@ -539,6 +542,14 @@ def main() -> int:
 
     print("\n" + relatorio)
     print(f"Relatório em {destino}")
+
+    if args.qr:
+        from diagnostico import qr
+
+        pagina = qr.gerar(relatorio, "prova_gleba")
+        if pagina:
+            print(f"QR code em {pagina}")
+
     return 0
 
 

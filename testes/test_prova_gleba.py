@@ -181,3 +181,23 @@ def test_etapas_seguem_depois_de_um_erro():
     assert len(sas.rodou) == len(modelo.etapas)
     assert [e[0] for e in etapas if e[1] == "FALHOU"] == ["rota_cop"]
     assert quadros == {}
+
+
+def test_qr_divide_sem_perder_texto():
+    from diagnostico import qr
+
+    texto = "".join(f"linha {i} " + "x" * 50 + "\n" for i in range(60)) + "y" * 2000
+    blocos = qr.pedacos(texto, 500)
+
+    assert "".join(blocos) == texto
+    assert all(len(b) <= 500 for b in blocos)
+
+
+def test_qr_sai_mascarado():
+    pytest.importorskip("segno")
+    from diagnostico import qr
+
+    conteudo = qr.pagina(f"operacao {OPERACAO} no {CAR}\n", "teste")
+
+    assert OPERACAO not in conteudo and CAR not in conteudo
+    assert "<svg" in conteudo

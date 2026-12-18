@@ -63,6 +63,11 @@ if errorlevel 1 (
     exit /b 1
 )
 
+REM Opcional: so serve para mostrar diagnostico em QR code. Vem do proprio
+REM repositorio, sem internet, e uma falha aqui nao impede o resto.
+".venv\Scripts\python.exe" -m pip install --quiet --disable-pip-version-check --no-index pacotes\segno-1.6.6-py3-none-any.whl >nul 2>&1
+if errorlevel 1 echo Aviso: o segno nao instalou. O QR code dos diagnosticos fica indisponivel.
+
 echo.
 echo === Atualizado ===
 git log -1 --format="%%h  %%s"
