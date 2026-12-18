@@ -7,6 +7,8 @@ BATE sem bater, e um caminho que falhou nao pode esconder o outro.
 
 from __future__ import annotations
 
+import re
+
 import pandas as pd
 import pytest
 
@@ -232,3 +234,54 @@ def test_utilizacao_so_no_historico():
 
     assert "só no HISTÓRICO" in texto
     assert "na contratação: 100.00%" in texto
+
+
+def test_qr_declara_utf8():
+    """Sem isso o celular le os acentos como japones."""
+    segno = pytest.importorskip("segno")
+    from diagnostico import qr
+
+    chamadas = []
+    original = segno.make
+
+    def espiao(*args, **opcoes):
+        chamadas.append(opcoes.get("encoding"))
+        return original(*args, **opcoes)
+
+    segno.make = espiao
+    try:
+        qr.pagina("OPERAÇÃO não\n", "teste")
+    finally:
+        segno.make = original
+
+    assert chamadas == ["utf-8"]
+
+
+def test_qr_compactado_volta_igual_em_qualquer_ordem():
+    from diagnostico import qr
+
+    texto = "".join(f"CASO {i}: Gleba dentro do CAR hoje: 0.00% — não\n" for i in range(3000))
+    blocos = qr.compactar(texto, 500)
+    assert len(blocos) > 2
+    assert all(re.fullmatch(r"AQR\.\d+\.\d+\.[A-Z2-7]+", b) for b in blocos)
+
+    colado = "lixo antes\n" + "\n\n".join(reversed(blocos)) + "\nlixo depois"
+    assert qr.descompactar(colado) == texto
+
+
+def test_qr_compactado_avisa_bloco_faltando():
+    from diagnostico import qr
+
+    blocos = qr.compactar("x" * 50000 + "".join(map(str, range(9000))), 300)
+    with pytest.raises(ValueError, match="faltam os blocos \\[2\\]"):
+        qr.descompactar(" ".join(blocos[:1] + blocos[2:]))
+
+
+def test_qr_texto_longo_vai_compactado_e_mascarado():
+    segno = pytest.importorskip("segno")
+    from diagnostico import qr
+
+    texto = "".join(f"linha {i} da operacao {OPERACAO}\n" for i in range(400))
+    pagina = qr.pagina(texto, "teste")
+
+    assert "Compactado" in pagina and OPERACAO not in pagina
