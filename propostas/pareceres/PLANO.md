@@ -154,6 +154,11 @@ Sem telas. Responde se os dados existem e batem.
 - A sobreposição não foi calculada: passou do limite de linhas, pelo mesmo motivo.
 - **0.5 pendente.** Sondas no servidor.
 
+**Decisão, 18/12/2026: data da desclassificação.** O parecer usa `DSCL_OPR.DT_DSCL_OPR`. Conferido no sistema:
+`DT_DSCL_OPR` e `DT_ALT_DSCL_OPR` trazem a mesma data, um dia depois da escrita nos pareceres de referência. É
+provavelmente o dia em que a desclassificação chegou ao BB. **Ressalva:** se a área pedir a data do fato, o ajuste é
+usar D-1 (o dia anterior). Fica num só lugar da montagem do parecer, sem mudar a captura.
+
 Para rodar, na máquina do banco: copiar `referencias/gabarito.csv`, que não vai ao Git, e executar
 `python diagnostico/prova_gleba.py`. O relatório fica em `saidas/prova_gleba.txt`.
 
