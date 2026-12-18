@@ -157,7 +157,29 @@ Sem telas. Responde se os dados existem e batem.
 **Decisão, 18/12/2026: data da desclassificação.** O parecer usa `DSCL_OPR.DT_DSCL_OPR`. Conferido no sistema:
 `DT_DSCL_OPR` e `DT_ALT_DSCL_OPR` trazem a mesma data, um dia depois da escrita nos pareceres de referência. É
 provavelmente o dia em que a desclassificação chegou ao BB. **Ressalva:** se a área pedir a data do fato, o ajuste é
-usar D-1 (o dia anterior). Fica num só lugar da montagem do parecer, sem mudar a captura.
+usar D-1 (o dia anterior). Fica num só lugar da montagem do parecer, sem mudar a captura. No caso de julho, a data do
+parecer e a da base são iguais. A diferença de um dia não é regra fixa.
+
+**Terceira execução, 18/12/2026.** Todas as etapas rodaram, e o relatório coube em 2 QR codes.
+
+- **0.1 fechado.** O RCO leva às glebas nos sete casos. O COP achou só quatro, pelo número único e pela proposta. O
+  RCO fica como fonte, e o COP, como conferência.
+- **Gleba dentro do CAR.** Bate com os pareceres:
+  - casos de gleba fora do CAR: 100% na contratação e 0% hoje;
+  - caso de CAR cancelado: 100% nas duas datas;
+  - três favoráveis: 0% hoje, como a observação do GST, “geometria atual do CAR não abrange a gleba”.
+- **O que falta para os favoráveis.** Eles se apoiam num **CAR novo**, que não está na operação. Comparam o CAR novo com
+  o antigo (98,81% e 100%) e a gleba com o CAR novo (acima de 95%). Falta saber de onde vem o código do CAR novo: do
+  serviço técnico (GST) ou da defesa do cliente. É o bloco 0.3.
+- **CAR sem versão na contratação.** Num favorável, o CAR informado era o protocolo do CAR novo. Por isso não havia
+  versão vigente na data. O próprio parecer explica.
+- **Formalização.** A emissão da cédula (`CDL_RRL.DT_EMS`) e `CTR_OPR.DT_FRMZ` trazem a mesma data. Nos casos 1, 2, 3, 6
+  e 7 ela bate com o parecer. Nos casos 4 e 5 a data do parecer não aparece em coluna nenhuma.
+  - **Caso 5:** o parecer repete a formalização e o estado de condução de outro caso. Parece erro de cópia.
+  - **Caso 4:** o parecer repete o serviço técnico e o CAR novo de outro caso.
+  - A conferir no sistema. Se confirmado, a base está certa e os modelos de referência têm erros de cópia.
+- **Cabeçalho.** Um parecer desfavorável começa com “parecer favorável”. A montagem deve derivar o cabeçalho da
+  conclusão, sem campo separado.
 
 Para rodar, na máquina do banco: copiar `referencias/gabarito.csv`, que não vai ao Git, e executar
 `python diagnostico/prova_gleba.py`. O relatório fica em `saidas/prova_gleba.txt`.
