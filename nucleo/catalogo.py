@@ -125,12 +125,14 @@ def sql_equivalente(
     colunas: list[str] | None = None,
     onde: str = "",
     limite: int | None = None,
+    colunas_filtro: list[str] | None = None,
 ) -> str:
     """
     A extracao escrita como SQL, para leitura.
 
     extrair() nao usa SQL: aplica keep, where e obs na leitura do dataset.
     Isto devolve as mesmas linhas e serve para colar em outro lugar.
+    colunas_filtro nao muda nada aqui: no SQL o where ve a tabela inteira.
     """
     alvo = f"{validar_nome(libref, 'libref')}.{validar_nome(tabela, 'tabela')}"
     selecao = ", ".join(validar_nome(c, "coluna") for c in colunas or []) or "*"
@@ -268,6 +270,7 @@ def extrair(
     colunas: list[str] | None = None,
     onde: str = "",
     limite: int | None = None,
+    colunas_filtro: list[str] | None = None,
 ) -> pd.DataFrame:
     """
     Traz os dados para o Python.
@@ -275,15 +278,31 @@ def extrair(
     Colunas e filtro sao aplicados no SAS, antes da transferencia. Trazer
     tudo e filtrar em pandas desperdicaria rede e memoria, e no caso de
     tabelas DB2 grandes simplesmente nao termina.
+
+    colunas_filtro: as colunas usadas em onde. Entram na leitura mesmo sem
+    estar em colunas e nao vem no resultado.
     """
     lib = validar_nome(libref, "libref")
     mem = validar_nome(tabela, "tabela")
 
     opcoes: dict[str, str | int] = {}
+    so_do_filtro: list[str] = []
 
     if colunas:
         validadas = [validar_nome(c, "coluna") for c in colunas]
-        opcoes["keep"] = " ".join(validadas)
+
+        # Na leitura o SAS aplica o keep antes do where: a coluna que so
+        # aparece no filtro precisa ser lida, ou o where nao a encontra.
+        # Ela sai do resultado depois.
+        if onde.strip():
+            pedidas = {c.upper() for c in validadas}
+            for c in colunas_filtro or []:
+                nome = validar_nome(c, "coluna")
+                if nome.upper() not in pedidas:
+                    pedidas.add(nome.upper())
+                    so_do_filtro.append(nome)
+
+        opcoes["keep"] = " ".join(validadas + so_do_filtro)
 
     if onde.strip():
         opcoes["where"] = onde
@@ -291,4 +310,28 @@ def extrair(
     if limite is not None:
         opcoes["obs"] = int(limite)
 
-    return sas.sasdata2dataframe(table=mem, libref=lib, dsopts=opcoes)
+    dados = sas.sasdata2dataframe(table=mem, libref=lib, dsopts=opcoes)
+
+    # Com erro na leitura o saspy devolve None e deixa a causa no log.
+    if dados is None:
+        raise RuntimeError(_erro_da_leitura(sas, lib, mem))
+
+    if so_do_filtro:
+        retirar = {c.upper() for c in so_do_filtro}
+        dados = dados.drop(columns=[c for c in dados.columns if str(c).upper() in retirar])
+
+    return dados
+
+
+def _erro_da_leitura(sas, lib: str, mem: str) -> str:
+    """A linha ERROR do ultimo log, ou um aviso quando nao ha log."""
+    try:
+        log = sas.lastlog() or ""
+    except Exception:
+        log = ""
+
+    for linha in log.splitlines():
+        if linha.strip().upper().startswith("ERROR"):
+            return linha.strip()[:300]
+
+    return f"O SAS nao devolveu os dados de {lib}.{mem}. Veja o log da sessao."

@@ -1948,6 +1948,7 @@ def _detalhe(sas, servidor: str, libref: str, tabela: str) -> None:
                         "libref": libref, "tabela": tabela,
                         "colunas": escolhidas or None,
                         "onde": onde or "", "limite": limite,
+                        "colunas_filtro": [f.coluna for f in filtros] or None,
                     }
 
                     with _registrando(
