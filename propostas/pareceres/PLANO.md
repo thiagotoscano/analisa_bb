@@ -136,6 +136,22 @@ Sem telas. Responde se os dados existem e batem.
 - As colunas mostraram a gleba informada no RCO, a data efetiva, a situação do CAR e o histórico de utilizações. A
   segunda versão da prova usa todas.
 - `DB2COP.OPR_RRL_DSCF` e `DB2GST.OPR_FCH_SRVC_TCN` não existem nesses schemas. A desclassificação vem de `DSCL_OPR`.
+
+**Segunda execução, 18/12/2026.** Todas as etapas rodaram.
+
+- **0.1 resolvido pelo RCO.** Do número único, a cédula leva à gleba utilizada e à informada. Bateu nos dois casos de
+  gleba fora do CAR.
+- **Ref. Bacen** vem da cédula (`CDL_RRL.CD_REF_BC`) e bateu nos sete casos. A do TCOP183 tem 9 dígitos, outro formato.
+- **Data:** a emissão da cédula bateu em cinco casos. Em dois, o parecer traz outra data. `OPR_NO_BC` veio vazia. A
+  área usa a data de formalização. A terceira versão traz o contrato (`DB2OPR.CTR_OPR`) e diz em que coluna está a
+  data escrita no parecer.
+- **Desclassificação** veio de `DSCL_OPR` só para as operações do COP, com um dia a mais que a data dos pareceres. As
+  do XER não aparecem lá.
+- **Situação do CAR** confirma o parecer de CAR cancelado: pendente na contratação, cancelado hoje.
+- **Caminho A, pelo COP:** o contrato casou com 160 a 210 objetos de outras operações por caso. Isso gerou 668
+  utilizações, 411 mil linhas de sobreposição e um relatório de 75 QR codes. A terceira versão procura só pelo número
+  único e pela proposta.
+- A sobreposição não foi calculada: passou do limite de linhas, pelo mesmo motivo.
 - **0.5 pendente.** Sondas no servidor.
 
 Para rodar, na máquina do banco: copiar `referencias/gabarito.csv`, que não vai ao Git, e executar

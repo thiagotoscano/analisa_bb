@@ -285,3 +285,34 @@ def test_qr_texto_longo_vai_compactado_e_mascarado():
     pagina = qr.pagina(texto, "teste")
 
     assert "Compactado" in pagina and OPERACAO not in pagina
+
+
+def test_muitas_utilizacoes_viram_uma_linha():
+    quadros = _quadros()
+    muitas = [str(50000000 + i) for i in range(40)]
+    quadros["prova_rco"] = pd.DataFrame({
+        "OPR_TXT": [OPERACAO] * 41, "UTZO_TXT": muitas + ["11112222"],
+        "INFD_TXT": ["33334444"] * 41,
+    })
+    quadros["prova_utzo"] = pd.DataFrame({
+        "NR_UTZO_GER": muitas + ["11112222"], "CD_OBJ_ESPA": ["33334444"] * 41,
+        "TEM_GEOMETRIA": [1.0] * 41,
+    })
+    linhas = [l for l in pg.comparar(_caso(), quadros) if l.startswith("Oracle")]
+
+    assert linhas == ["Oracle, 41 utilizações (inclui a do gabarito): existe, com geometria"]
+
+
+def test_acha_a_coluna_com_a_data_do_parecer():
+    quadros = _quadros()
+    quadros["prova_ctr"] = pd.DataFrame({
+        "OPR_TXT": ["0" + OPERACAO],
+        "DT_ABTR": pd.to_datetime(["2025-01-10"]),
+        "DT_FRMZ": pd.to_datetime(["2025-02-18"]),
+    })
+    caso = _caso(DATA="18/02/2025")
+    linha = next(l for l in pg.comparar(caso, quadros) if l.startswith("Data do parecer"))
+
+    assert "CTR_OPR.DT_FRMZ" in linha
+    assert "CDL_RRL.DT_EMS" not in linha  # 17/02
+    assert "DT_ABTR" not in linha

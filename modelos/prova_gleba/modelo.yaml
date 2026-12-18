@@ -1,6 +1,6 @@
 id: prova_gleba
 nome: Prova - da operação à gleba e ao CAR
-versao: "0.2.0"
+versao: "0.3.0"
 servidor: ANL08
 origem: escrito
 
@@ -75,6 +75,11 @@ etapas:
     depende: [sobreposicao]
     descricao: Data, tipo, motivo e estado da desclassificação
 
+  - id: contrato
+    programa: 08_contrato.sas
+    depende: [desclassificacao]
+    descricao: Contrato da operação, para achar a data de formalização
+
 saidas:
   - dataset: prova_base
     rotulo: Operações
@@ -109,6 +114,9 @@ saidas:
   - dataset: prova_dscl
     rotulo: Desclassificação
     formatos: [xlsx, csv]
+  - dataset: prova_ctr
+    rotulo: Contrato (DB2OPR)
+    formatos: [xlsx, csv]
 
 limites:
   max_registros: 50000
@@ -124,5 +132,5 @@ avisos:
 
 observacoes: >
   Fontes: RESULTS.TCOP183_TXT, DB2COP.LCZC_GEO_EPRD_OBJ, DB2RCO (CDL_RRL, MSG,
-  LCZC_EPRD_DTNC_MSG), DB2COP.DSCL_OPR e ORASIG (UTZO_GER_OBJ_NEG_CRD, OBJ_ESPA_CPTD_GLBA,
+  LCZC_EPRD_DTNC_MSG), DB2COP.DSCL_OPR, DB2OPR.CTR_OPR e ORASIG (UTZO_GER_OBJ_NEG_CRD, OBJ_ESPA_CPTD_GLBA,
   CAR_ORG_EXNO).

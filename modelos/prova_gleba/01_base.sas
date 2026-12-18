@@ -30,11 +30,11 @@ data work.prova_chaves;
     length ORIGEM $10 CHAVE $20;
     set work.prova_base;
 
-    /* NRO_UNIC_OPR e numerico de 8 bytes. Se tiver 17 digitos, o ultimo
-       pode estar errado; por isso UNICO, que e texto, entra tambem. */
+    /* Contrato e numero interno sairam na terceira versao. Na segunda,
+       o contrato (7 digitos no XER) casou com 160 a 210 objetos de outras
+       operacoes por caso: NR_OBJ_NEG_CRD e numero de varios tipos de
+       objeto, e numero curto se repete entre eles. */
     ORIGEM = "PROPOSTA"; CHAVE = put(NRO_PROP, 20. -l);     link grava;
-    ORIGEM = "CONTRATO"; CHAVE = cats(NRO_OPER);            link grava;
-    ORIGEM = "INTERNO";  CHAVE = put(NRO_UNIC_OPR, 20. -l); link grava;
     ORIGEM = "UNICO";    CHAVE = NR_UNCO_OPR;               link grava;
     return;
 

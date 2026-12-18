@@ -48,7 +48,7 @@ MODELO = RAIZ / "modelos" / "prova_gleba"
 GABARITO = RAIZ / "referencias" / "gabarito.csv"
 SAIDAS = RAIZ / "saidas"
 
-LIBRARIES = ("RESULTS", "DB2COP", "DB2RCO", "DB2GST")
+LIBRARIES = ("RESULTS", "DB2COP", "DB2RCO", "DB2GST", "DB2OPR")
 
 CAMPOS = (
     "NR_UNCO_OPR", "CONTRATO", "PROPOSTA", "REF_BACEN", "DATA",
@@ -251,6 +251,44 @@ def _confere_data(rotulo: str, data, esperada, so_mes: bool) -> str:
     return f"{rotulo}: BATE" + (f", {data:%d/%m/%Y} (o parecer só traz mês e ano)" if so_mes else "")
 
 
+# Onde procurar a data escrita no parecer: quadro e coluna que liga a operacao.
+FONTES_DE_DATA = (
+    ("prova_base", "NR_UNCO_OPR", "TCOP183"),
+    ("prova_cdl", "OPR_TXT", "CDL_RRL"),
+    ("prova_opr_bc", "OPR_TXT", "OPR_NO_BC"),
+    ("prova_ctr", "OPR_TXT", "CTR_OPR"),
+)
+
+
+def onde_esta_a_data(operacao: str, quadros, esperada, so_mes: bool) -> list[str]:
+    """
+    Todas as colunas de data, das tabelas da operacao, que tem a data do
+    parecer. Serve para descobrir de onde a area tira a formalizacao, sem
+    adivinhar o nome da coluna.
+    """
+    if esperada is None:
+        return []
+
+    achadas = []
+
+    for nome, chave, rotulo in FONTES_DE_DATA:
+        linhas = _linhas(quadros, nome, chave, operacao)
+
+        for coluna in linhas.columns:
+            valores = linhas[coluna]
+            if not pd.api.types.is_datetime64_any_dtype(valores):
+                continue
+            for valor in valores.dropna():
+                igual = (valor.year, valor.month) == (esperada.year, esperada.month) and (
+                    so_mes or valor.day == esperada.day
+                )
+                if igual:
+                    achadas.append(f"{rotulo}.{coluna}")
+                    break
+
+    return achadas
+
+
 def comparar(caso: dict[str, str], quadros: dict[str, pd.DataFrame]) -> list[str]:
     """As linhas do relatorio para um caso."""
     operacao = digitos(caso["NR_UNCO_OPR"])
@@ -287,19 +325,24 @@ def comparar(caso: dict[str, str], quadros: dict[str, pd.DataFrame]) -> list[str
             set(cdl["REF_BC_TXT"].map(digitos)),
         ))
 
-    if opr_bc.empty:
-        texto.append("Operação no Bacen (RCO): NÃO VEIO")
-    else:
+    # OPR_NO_BC veio vazia para as sete operacoes na segunda execucao.
+    # Fica calada quando nao traz nada, para nao repetir sete linhas inuteis.
+    if len(opr_bc):
         texto.append(_confere(
             "Ref. Bacen na operação", digitos(caso["REF_BACEN"]),
             set(opr_bc["REF_BC_TXT"].map(digitos)),
         ))
-
-    texto.append(_confere_data("Formalização (Bacen)", formalizacao, esperada, so_mes))
+        texto.append(_confere_data("Formalização (Bacen)", formalizacao, esperada, so_mes))
     texto.append(_confere_data("Emissão da cédula", emissao, esperada, so_mes))
 
     if prevista is not None:
         texto.append(_confere_data("Data para formalização (TCOP183)", prevista, esperada, so_mes))
+
+    if esperada is not None:
+        onde = onde_esta_a_data(operacao, quadros, esperada, so_mes)
+        texto.append(
+            "Data do parecer aparece em: " + (", ".join(onde) or "NENHUMA coluna de data")
+        )
 
     # A versao do CAR e escolhida pela data mais confiavel que houver.
     data = formalizacao or emissao or prevista or esperada
@@ -348,25 +391,33 @@ def comparar(caso: dict[str, str], quadros: dict[str, pd.DataFrame]) -> list[str
         if len(linhas) and coluna in linhas.columns:
             objetos |= set(linhas[coluna].map(digitos)) - {""}
 
+    # Uma linha por situacao, e nao por utilizacao: na segunda execucao
+    # foram 668 linhas iguais, e o relatorio virou 75 QR codes.
+    situacoes: dict[str, list[str]] = {}
+
     for gleba in sorted(achadas | ({utilizada} - {""})):
         linhas = _linhas(quadros, "prova_utzo", "NR_UTZO_GER", gleba)
         historico = _linhas(quadros, "prova_utzo_hst", "NR_UTZO_GER", gleba)
 
         if linhas.empty and len(historico):
-            texto.append(f"Oracle, utilização {gleba}: só no HISTÓRICO, deixou de valer")
+            situacao = "só no HISTÓRICO, deixou de valer"
             objetos |= set(historico["CD_OBJ_ESPA"].map(digitos)) - {""}
-            continue
+        elif linhas.empty:
+            situacao = "NÃO EXISTE"
+        else:
+            com = int((linhas["TEM_GEOMETRIA"] == 1).sum())
+            situacao = "existe, " + ("com geometria" if com else "SEM geometria")
+            objetos |= set(linhas["CD_OBJ_ESPA"].map(digitos)) - {""}
 
-        if linhas.empty:
-            texto.append(f"Oracle, utilização {gleba}: NÃO EXISTE")
-            continue
+        situacoes.setdefault(situacao, []).append(gleba)
 
-        com = int((linhas["TEM_GEOMETRIA"] == 1).sum())
-        texto.append(
-            f"Oracle, utilização {gleba}: existe, "
-            + ("com geometria" if com else "SEM geometria")
-        )
-        objetos |= set(linhas["CD_OBJ_ESPA"].map(digitos)) - {""}
+    for situacao, glebas in situacoes.items():
+        if len(glebas) <= 3:
+            for gleba in glebas:
+                texto.append(f"Oracle, utilização {gleba}: {situacao}")
+        else:
+            marca = " (inclui a do gabarito)" if utilizada in glebas else ""
+            texto.append(f"Oracle, {len(glebas)} utilizações{marca}: {situacao}")
 
     if informada:
         if informada in objetos:
