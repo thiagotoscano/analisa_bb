@@ -259,6 +259,20 @@ Login próprio do portal, com a chave como usuário e senha diferente da senha d
 - O `auth_db.py` do InfoGEO serve de ponto de partida (hash e sessões). Faltam perfis, bloqueio de tentativas e trilha.
 - Se vier o login institucional, só a entrada muda. O histórico já está ligado à chave.
 
+### Consultas SQL
+
+Menu visível só para o administrador e a equipe Geo e Inovação. Serve para conferir e testar as consultas.
+
+- Mostra o SQL de cada captura, com a versão, a descrição e as fontes. É o próprio arquivo que o sistema executa, e não
+  uma cópia.
+- **Testar** roda a consulta com poucas operações e mostra linhas, tempo e erro. O teste não altera parecer nenhum e
+  fica no histórico, com quem rodou.
+- O menu não edita o SQL. Mudança entra como versão nova, com teste, porque pareceres já emitidos dependem da anterior.
+- Nenhuma senha aparece.
+- O portal só testa se o servidor alcançar o SAS e o Oracle, o que falta confirmar. Até lá, o teste é feito no ANALISA,
+  que já mostra o SQL em **Conecta Banco de Dados → SQL e modelos**. O ANALISA não tem login próprio: lá a aba aparece
+  para todos que o usam.
+
 ### Pareceres restritos
 
 O parecer nasce aberto a todas as Gerags a partir do envio para validação. Quando houver motivo, o Validador da Dirag ou

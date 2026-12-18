@@ -1,0 +1,546 @@
+"""
+Prova da etapa 0 dos pareceres: da operacao a gleba, e da gleba ao CAR.
+
+Roda o modelo modelos/prova_gleba com os casos de um gabarito e compara
+com o que esta escrito nos pareceres. Diferente da tela, NAO para na
+primeira etapa com erro: cada ida a maquina do banco custa caro, e um
+caminho que falha nao pode esconder o resultado do outro.
+
+Tambem lista as colunas das tabelas que os proximos blocos vao usar.
+
+O relatorio sai sem nome, CPF ou numero completo: numeros longos e codigos
+de CAR aparecem so com o final. Pode ser levado para fora da maquina do
+banco. Os CSVs de --guardar tem numeros completos e NAO podem.
+
+Gabarito: um CSV com ponto e virgula, em referencias/gabarito.csv (pasta
+fora do Git). So NR_UNCO_OPR e obrigatoria:
+
+    NR_UNCO_OPR;CONTRATO;PROPOSTA;REF_BACEN;DATA;GLEBA_UTILIZADA;GLEBA_INFORMADA;CAR
+
+DATA aceita 18/02/2025 ou 02/2025. Salve como texto: o Excel corta numero
+de 17 digitos.
+
+Uso:
+    python diagnostico/prova_gleba.py
+    python diagnostico/prova_gleba.py --guardar
+"""
+
+from __future__ import annotations
+
+import argparse
+import getpass
+import re
+import sys
+from pathlib import Path
+
+import pandas as pd
+
+RAIZ = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RAIZ))
+
+from nucleo import configuracoes, executor, libnames, parametros  # noqa: E402
+from nucleo import modelo as mod  # noqa: E402
+
+CONFIG = RAIZ / "sas_config.py"
+MODELO = RAIZ / "modelos" / "prova_gleba"
+GABARITO = RAIZ / "referencias" / "gabarito.csv"
+SAIDAS = RAIZ / "saidas"
+
+LIBRARIES = ("RESULTS", "DB2COP", "DB2RCO", "DB2GST")
+
+CAMPOS = (
+    "NR_UNCO_OPR", "CONTRATO", "PROPOSTA", "REF_BACEN", "DATA",
+    "GLEBA_UTILIZADA", "GLEBA_INFORMADA", "CAR",
+)
+
+# Tabelas dos proximos blocos. O dicionario traz a descricao, nao as colunas.
+TABELAS = (
+    ("DB2COP", "LCZC_GEO_EPRD_OBJ"),
+    ("DB2COP", "OPR_RRL_DSCF"),
+    ("DB2COP", "MTR_OPR_RRL_DSCF"),
+    ("DB2COP", "DSCL_OPR"),
+    ("DB2COP", "DSCL_ITEM_FNCD"),
+    ("DB2RCO", "CDL_RRL"),
+    ("DB2RCO", "MSG"),
+    ("DB2RCO", "LCZC_EPRD_DTNC_MSG"),
+    ("DB2RCO", "OPR_NO_BC"),
+    ("DB2RCO", "EPRD_OPR_NO_BC"),
+    ("DB2GST", "OPR_FCH_SRVC_TCN"),
+    ("DB2GST", "FCH_SRVC_TCN"),
+    ("DB2GST", "RLZC_SRVC_TCN"),
+    ("DB2GST", "RSM_SRVC_TCN"),
+    ("ORASIG", "UTZO_GER_OBJ_NEG_CRD"),
+    ("ORASIG", "HST_UTZO_GER_OBJ"),
+    ("ORASIG", "CAR_ORG_EXNO"),
+)
+
+
+# ============================================================
+# NORMALIZACAO
+# ============================================================
+
+def digitos(valor) -> str:
+    """So os digitos, sem zeros a esquerda. Vazio quando nao ha nada."""
+    if valor is None or (not isinstance(valor, str) and pd.isna(valor)):
+        return ""
+
+    if isinstance(valor, float) and valor.is_integer():
+        valor = int(valor)
+
+    return re.sub(r"\D", "", str(valor)).lstrip("0")
+
+
+def normalizar_car(texto: str) -> str:
+    """
+    UF-1234567-32 caracteres, com hifens.
+
+    Os pareceres escrevem o codigo com e sem hifen, as vezes os dois no
+    mesmo documento. O Oracle guarda com.
+    """
+    limpo = re.sub(r"[^A-Z0-9]", "", (texto or "").upper())
+    achado = re.fullmatch(r"([A-Z]{2})(\d{7})([A-F0-9]{32})", limpo)
+
+    return "-".join(achado.groups()) if achado else ""
+
+
+def mascarar(texto: str) -> str:
+    """Troca numero longo e codigo de CAR pelo final, no relatorio inteiro."""
+    texto = re.sub(
+        r"\b([A-Z]{2})-?\d{7}-?[A-F0-9]{28}([A-F0-9]{4})\b", r"\1-...\2", texto
+    )
+    return re.sub(r"\d{3,}(\d{4})(?!\d)", r"...\1", texto)
+
+
+def ler_gabarito(caminho: Path) -> list[dict[str, str]]:
+    dados = pd.read_csv(
+        caminho, sep=";", dtype=str, keep_default_na=False, encoding="utf-8-sig"
+    )
+    dados.columns = [str(c).strip().upper() for c in dados.columns]
+
+    if "NR_UNCO_OPR" not in dados.columns:
+        raise ValueError("o gabarito precisa da coluna NR_UNCO_OPR, separada por ;")
+
+    casos = []
+
+    for linha, (_, bruto) in enumerate(dados.iterrows(), start=2):
+        caso = {c: str(bruto.get(c, "")).strip() for c in CAMPOS}
+
+        if not any(caso.values()):
+            continue
+
+        if not re.fullmatch(r"\d{17}", caso["NR_UNCO_OPR"]):
+            raise ValueError(
+                f"linha {linha}: NR_UNCO_OPR precisa de 17 dígitos. "
+                "Se o arquivo passou pelo Excel, o número pode ter sido cortado."
+            )
+
+        if caso["CAR"]:
+            car = normalizar_car(caso["CAR"])
+            if not car:
+                raise ValueError(f"linha {linha}: código de CAR incompleto")
+            caso["CAR"] = car
+
+        casos.append(caso)
+
+    if not casos:
+        raise ValueError("o gabarito não tem nenhum caso")
+
+    return casos
+
+
+# ============================================================
+# COMPARACAO
+# ============================================================
+
+def _linhas(quadros: dict, nome: str, coluna: str, valor: str) -> pd.DataFrame:
+    """Linhas de um quadro em que a coluna, normalizada, e o valor."""
+    quadro = quadros.get(nome)
+
+    if quadro is None or coluna not in quadro.columns or not valor:
+        return pd.DataFrame()
+
+    return quadro[quadro[coluna].map(digitos) == valor]
+
+
+def _confere(rotulo: str, esperado: str, obtidos: set[str]) -> str:
+    obtidos = {o for o in obtidos if o}
+
+    if not obtidos:
+        return f"{rotulo}: NÃO VEIO"
+    if not esperado:
+        return f"{rotulo}: veio, sem valor no gabarito para comparar"
+    if esperado in obtidos:
+        extra = f" (e mais {len(obtidos) - 1})" if len(obtidos) > 1 else ""
+        return f"{rotulo}: BATE{extra}"
+
+    return f"{rotulo}: NÃO BATE, veio {', '.join(sorted(obtidos))}"
+
+
+def _data(valor):
+    """Timestamp, ou None. Aceita o que o SAS devolve."""
+    data = pd.to_datetime(valor, errors="coerce")
+    return None if pd.isna(data) else data
+
+
+def data_do_gabarito(texto: str):
+    """(data, so_mes). 02/2025 vira o primeiro dia do mes, com a marca."""
+    for formato, so_mes in (("%d/%m/%Y", False), ("%m/%Y", True)):
+        data = pd.to_datetime(texto, format=formato, errors="coerce")
+        if not pd.isna(data):
+            return data, so_mes
+
+    return None, False
+
+
+def versao_vigente(versoes: pd.DataFrame, data) -> pd.DataFrame:
+    """Versoes do CAR que valiam na data. Sem fim de vigencia = ainda vale."""
+    if versoes.empty or data is None:
+        return versoes.iloc[0:0]
+
+    inicio = pd.to_datetime(versoes["DT_INC_VGC"], errors="coerce")
+    fim = pd.to_datetime(versoes["DT_FIM_VGC"], errors="coerce")
+    data = data.normalize()
+
+    return versoes[(inicio.dt.normalize() <= data) & (fim.isna() | (fim > data))]
+
+
+def _percentual(linha) -> str:
+    area, dentro = linha["AREA_GLEBA_HA"], linha["AREA_DENTRO_HA"]
+
+    if pd.isna(area) or pd.isna(dentro) or area <= 0:
+        return "sem área para calcular"
+
+    return f"{100 * dentro / area:.2f}% da gleba ({dentro:.2f} de {area:.2f} ha)"
+
+
+def comparar(caso: dict[str, str], quadros: dict[str, pd.DataFrame]) -> list[str]:
+    """As linhas do relatorio para um caso."""
+    operacao = digitos(caso["NR_UNCO_OPR"])
+    utilizada = digitos(caso["GLEBA_UTILIZADA"])
+    informada = digitos(caso["GLEBA_INFORMADA"])
+    texto: list[str] = []
+
+    # ---- cadastro ----
+    base = _linhas(quadros, "prova_base", "NR_UNCO_OPR", operacao)
+    data = None
+
+    if base.empty:
+        texto.append("Operação: NÃO VEIO na base")
+    else:
+        for rotulo, campo, coluna in (
+            ("Proposta", "PROPOSTA", "NRO_PROP"),
+            ("Contrato", "CONTRATO", "NRO_OPER"),
+            ("Ref. Bacen", "REF_BACEN", "NR_REF_RCR"),
+        ):
+            texto.append(
+                _confere(rotulo, digitos(caso[campo]), set(base[coluna].map(digitos)))
+            )
+
+        data = _data(base.iloc[0]["DTA_PARA_FORM"])
+
+    esperada, so_mes = data_do_gabarito(caso["DATA"])
+
+    if data is None:
+        texto.append("Data do contrato: NÃO VEIO")
+    elif esperada is None:
+        texto.append("Data do contrato: veio, sem valor no gabarito para comparar")
+    else:
+        igual = (data.year, data.month) == (esperada.year, esperada.month) and (
+            so_mes or data.day == esperada.day
+        )
+        texto.append(
+            "Data do contrato: " + ("BATE" if igual else f"NÃO BATE, veio {data:%d/%m/%Y}")
+            + (" (só mês e ano)" if so_mes and igual else "")
+        )
+
+    # ---- os dois caminhos ----
+    cop = _linhas(quadros, "prova_cop", "NR_UNCO_OPR", operacao)
+    rco = _linhas(quadros, "prova_rco", "OPR_TXT", operacao)
+    achadas: set[str] = set()
+
+    for rotulo, linhas in (("Caminho A (COP)", cop), ("Caminho B (RCO)", rco)):
+        glebas = set(linhas["UTZO_TXT"].map(digitos)) - {""} if len(linhas) else set()
+        achadas |= glebas
+        texto.append(_confere(f"{rotulo}, gleba utilizada", utilizada, glebas))
+
+    if len(cop):
+        contagem = cop["ORIGEM"].value_counts()
+        texto.append(
+            "  chave que casou no COP: "
+            + ", ".join(f"{k} ({v})" for k, v in contagem.items())
+        )
+
+    # ---- Oracle ----
+    objetos: set[str] = set()
+
+    for gleba in sorted(achadas | ({utilizada} - {""})):
+        linhas = _linhas(quadros, "prova_utzo", "NR_UTZO_GER", gleba)
+
+        if linhas.empty:
+            texto.append(f"Oracle, utilização {gleba}: NÃO EXISTE")
+            continue
+
+        com = int((linhas["TEM_GEOMETRIA"] == 1).sum())
+        texto.append(
+            f"Oracle, utilização {gleba}: existe, "
+            + ("com geometria" if com else "SEM geometria")
+        )
+        objetos |= set(linhas["CD_OBJ_ESPA"].map(digitos)) - {""}
+
+    if informada:
+        if informada in objetos:
+            texto.append("Gleba informada: É a gleba por trás da utilizada")
+        elif len(_linhas(quadros, "prova_obj", "CD_OBJ_ESPA_GLBA", informada)):
+            texto.append("Gleba informada: existe no Oracle, mas é OUTRA gleba")
+        elif len(_linhas(quadros, "prova_utzo", "NR_UTZO_GER", informada)):
+            texto.append("Gleba informada: é um número de utilização, não de gleba")
+        else:
+            texto.append("Gleba informada: NÃO ENCONTRADA no Oracle")
+
+    # ---- CAR ----
+    if not caso["CAR"]:
+        texto.append("CAR: sem código no gabarito")
+        return texto
+
+    carros = quadros.get("prova_car", pd.DataFrame())
+    versoes = (
+        carros[carros["CD_CAR"].str.strip() == caso["CAR"]] if len(carros) else carros
+    )
+
+    if versoes.empty:
+        texto.append("CAR informado: NÃO VEIO do Oracle")
+        return texto
+
+    if data is None:
+        data = esperada
+
+    vigentes = versao_vigente(versoes, data)
+    texto.append(
+        f"CAR informado: {len(versoes)} versões, {len(vigentes)} vigente(s) na contratação"
+    )
+
+    sobrep = quadros.get("prova_sobrep", pd.DataFrame())
+
+    if sobrep.empty:
+        texto.append("Sobreposição: NÃO CALCULADA")
+        return texto
+
+    do_caso = sobrep[
+        (sobrep["CD_CAR"].str.strip() == caso["CAR"])
+        & sobrep["CD_OBJ_ESPA_GLBA"].map(digitos).isin(objetos)
+    ]
+
+    for rotulo, quando in (("na contratação", data), ("hoje", pd.Timestamp.now())):
+        partes = versao_vigente(do_caso, quando)
+
+        if partes.empty:
+            texto.append(f"Gleba dentro do CAR {rotulo}: sem versão vigente")
+
+        for _, linha in partes.iterrows():
+            texto.append(f"Gleba dentro do CAR {rotulo}: {_percentual(linha)}")
+
+    return texto
+
+
+def montar_relatorio(casos, quadros, etapas, colunas) -> str:
+    texto = ["PROVA DA ETAPA 0: OPERAÇÃO, GLEBA E CAR", "", "ETAPAS"]
+
+    for etapa, situacao, linhas, detalhe in etapas:
+        texto.append(f"  {etapa:14} {situacao:7} {linhas}")
+        if detalhe:
+            texto.append(f"                 {detalhe}")
+
+    for ordem, caso in enumerate(casos, start=1):
+        texto += ["", f"CASO {ordem} (final {caso['NR_UNCO_OPR'][-4:]})"]
+        texto += [f"  {linha}" for linha in comparar(caso, quadros)]
+
+    if colunas:
+        texto += ["", "COLUNAS DAS TABELAS DOS PRÓXIMOS BLOCOS"]
+        texto += [f"  {tabela}: {lista}" for tabela, lista in colunas]
+
+    return mascarar("\n".join(texto)) + "\n"
+
+
+# ============================================================
+# EXECUCAO
+# ============================================================
+
+def rodar_etapas(sas, modelo) -> tuple[list, dict[str, pd.DataFrame]]:
+    """Roda todas as etapas, mesmo depois de um erro, e colhe as saidas."""
+    etapas = []
+
+    for etapa in mod.ordenar(modelo.etapas):
+        print(f"  {etapa.id}...", flush=True)
+        codigo = modelo.sas_da_etapa(etapa)
+        executor.verificar_programa(codigo, etapa.id)
+
+        try:
+            log = sas.submit(codigo, results="TEXT").get("LOG", "")
+        except Exception as erro:
+            etapas.append((etapa.id, "FALHOU", "", f"{type(erro).__name__}: {erro}"[:300]))
+            continue
+
+        falhou = "ERROR:" in log.upper()
+        etapas.append((
+            etapa.id,
+            "FALHOU" if falhou else "ok",
+            "",
+            executor._erro_do_log(log) if falhou else "",
+        ))
+
+    quadros = {}
+
+    for saida in modelo.saidas:
+        linhas = executor._contar(sas, saida.dataset)
+
+        if linhas is None:
+            etapas.append((saida.dataset, "-", "não foi produzida", ""))
+            continue
+
+        etapas.append((saida.dataset, "-", f"{linhas} linhas", ""))
+
+        if 0 < linhas <= modelo.max_registros:
+            quadros[saida.dataset] = sas.sasdata2dataframe(
+                table=saida.dataset, libref="WORK"
+            )
+
+    return etapas, quadros
+
+
+def ler_colunas(sas) -> list[tuple[str, str]]:
+    """Nome e tipo das colunas, uma tabela por vez. Nenhuma linha de dado."""
+    resultado = []
+
+    for lib, tabela in TABELAS:
+        print(f"  {lib}.{tabela}", flush=True)
+        codigo = (
+            f"proc contents data={lib}.{tabela} out=work.prova_ct noprint; run;"
+        )
+
+        try:
+            log = sas.submit(codigo, results="TEXT").get("LOG", "")
+            if "ERROR:" in log.upper():
+                lista = f"SEM ACESSO. {executor._erro_do_log(log)}"
+            else:
+                bruto = sas.sasdata2dataframe(table="prova_ct", libref="WORK")
+                bruto = bruto.sort_values("VARNUM")
+                lista = ", ".join(
+                    f"{n} {'num' if int(t) == 1 else f'char({int(c)})'}"
+                    for n, t, c in zip(bruto["NAME"], bruto["TYPE"], bruto["LENGTH"])
+                )
+        except Exception as erro:
+            lista = f"FALHOU. {type(erro).__name__}"
+
+        resultado.append((f"{lib}.{tabela}", lista))
+
+    return resultado
+
+
+def _credenciais_oracle() -> dict[str, str]:
+    """As salvas em Configuracoes; sem senha salva, pergunta."""
+    conexoes = {
+        k: v for k, v in configuracoes.carregar().conexoes.items()
+        if k.startswith("oracle_")
+    }
+
+    if not conexoes.get("oracle_password"):
+        conexoes["oracle_password"] = getpass.getpass(
+            "Senha do Oracle SIGRO (Enter para pular as etapas 4 a 6): "
+        )
+
+    return conexoes
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Prova operacao, gleba e CAR")
+    parser.add_argument("--servidor", default="ANL08")
+    parser.add_argument("--gabarito", type=Path, default=GABARITO)
+    parser.add_argument("--guardar", action="store_true",
+                        help="grava os quadros em saidas/, com numeros completos")
+    args = parser.parse_args()
+
+    try:
+        casos = ler_gabarito(args.gabarito)
+    except (OSError, ValueError) as erro:
+        print(f"Gabarito: {erro}")
+        return 1
+
+    modelo = mod.carregar(MODELO)
+    preparado = parametros.validar(modelo, {
+        "operacoes": [c["NR_UNCO_OPR"] for c in casos],
+        "glebas": [
+            digitos(c[k]) for c in casos
+            for k in ("GLEBA_UTILIZADA", "GLEBA_INFORMADA") if digitos(c[k])
+        ],
+        "cars": [c["CAR"] for c in casos if c["CAR"]],
+    })
+    print(f"{len(casos)} casos no gabarito.")
+
+    usuario = input("Usuario SAS/OMR: ").strip()
+    senha = getpass.getpass("Senha SAS/OMR: ")
+
+    if not usuario or not senha:
+        print("Usuario e senha sao obrigatorios.")
+        return 1
+
+    oracle = _credenciais_oracle()
+
+    import saspy
+
+    print("\nConectando...")
+
+    try:
+        sas = saspy.SASsession(
+            cfgname=args.servidor, cfgfile=str(CONFIG),
+            omruser=usuario, omrpw=senha, prompt=False,
+        )
+    except Exception as erro:
+        print(f"\nFALHA AO ABRIR A SESSAO\n{type(erro).__name__}: {erro}")
+        return 1
+
+    try:
+        print("\nLibraries")
+        preambulo, todas = libnames.ler_programa()
+        sas.submit(preambulo, results="TEXT")
+        precisa = [t for t in todas if t[0] in LIBRARIES]
+        etapas = []
+
+        for libref, engine, comando in precisa + libnames.montar_opcionais(oracle):
+            r = libnames.atribuir_uma(sas, libref, engine, comando)
+            print(f"  [{'OK' if r.atribuida else 'FALHOU'}] {libref}")
+            if not r.atribuida:
+                etapas.append((libref, "FALHOU", "library não atribuída", r.detalhe))
+
+        parametros.materializar(sas, preparado)
+
+        print("\nEtapas")
+        feitas, quadros = rodar_etapas(sas, modelo)
+        etapas += feitas
+
+        print("\nColunas")
+        colunas = ler_colunas(sas)
+    finally:
+        try:
+            sas.endsas()
+        except Exception:
+            pass
+
+    SAIDAS.mkdir(exist_ok=True)
+
+    if args.guardar:
+        for nome, quadro in quadros.items():
+            quadro.to_csv(SAIDAS / f"{nome}.csv", index=False, sep=";",
+                          encoding="utf-8-sig")
+        print("\nOs CSVs em saidas/ têm números completos. Não os tire desta máquina.")
+
+    relatorio = montar_relatorio(casos, quadros, etapas, colunas)
+    destino = SAIDAS / "prova_gleba.txt"
+    destino.write_text(relatorio, encoding="utf-8-sig")
+
+    print("\n" + relatorio)
+    print(f"Relatório em {destino}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

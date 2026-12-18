@@ -1,0 +1,183 @@
+"""
+Testes da prova da etapa 0. Todos os numeros sao inventados.
+
+O que importa: o relatorio nao pode vazar numero completo, nao pode dizer
+BATE sem bater, e um caminho que falhou nao pode esconder o outro.
+"""
+
+from __future__ import annotations
+
+import pandas as pd
+import pytest
+
+from diagnostico import prova_gleba as pg
+from nucleo import modelo as mod
+from nucleo import parametros
+from nucleo.executor import verificar_programa
+
+OPERACAO = "20990000000000017"
+CAR = "GO-1234567-" + "AB12" * 8
+
+
+def _caso(**outros):
+    caso = dict.fromkeys(pg.CAMPOS, "")
+    caso.update(
+        NR_UNCO_OPR=OPERACAO, PROPOSTA="100.200.300", CONTRATO="0040/00999-9",
+        REF_BACEN="20990000001", DATA="02/2025",
+        GLEBA_UTILIZADA="11112222", GLEBA_INFORMADA="33334444", CAR=CAR,
+    )
+    caso.update(outros)
+    return caso
+
+
+def _quadros():
+    versoes = pd.DataFrame({
+        "CD_CAR": [CAR, CAR],
+        "DT_INC_VGC": pd.to_datetime(["2020-01-01", "2025-08-01"]),
+        "DT_FIM_VGC": pd.to_datetime(["2025-08-01", None]),
+    })
+    return {
+        "prova_base": pd.DataFrame({
+            "NR_UNCO_OPR": [OPERACAO], "NRO_PROP": [100200300.0],
+            "NRO_OPER": ["004000999"], "NR_REF_RCR": [20990000001.0],
+            "DTA_PARA_FORM": pd.to_datetime(["2025-02-18"]),
+        }),
+        "prova_cop": pd.DataFrame({
+            "NR_UNCO_OPR": [OPERACAO], "ORIGEM": ["CONTRATO"],
+            "UTZO_TXT": ["0000011112222"],
+        }),
+        "prova_rco": pd.DataFrame({
+            "OPR_TXT": [OPERACAO], "UTZO_TXT": ["0000011112222"],
+        }),
+        "prova_utzo": pd.DataFrame({
+            "NR_UTZO_GER": ["11112222"], "CD_OBJ_ESPA": ["33334444"],
+            "TEM_GEOMETRIA": [1.0],
+        }),
+        "prova_car": versoes,
+        "prova_sobrep": versoes.assign(
+            CD_OBJ_ESPA_GLBA="33334444", AREA_GLEBA_HA=10.0,
+            AREA_DENTRO_HA=[10.0, 0.0],
+        ),
+    }
+
+
+def test_caso_completo():
+    texto = "\n".join(pg.comparar(_caso(), _quadros()))
+
+    assert "Proposta: BATE" in texto
+    assert "Ref. Bacen: BATE" in texto
+    assert "Data do contrato: BATE (só mês e ano)" in texto
+    assert "Caminho A (COP), gleba utilizada: BATE" in texto
+    assert "Caminho B (RCO), gleba utilizada: BATE" in texto
+    assert "CONTRATO (1)" in texto
+    assert "É a gleba por trás da utilizada" in texto
+    assert "2 versões, 1 vigente(s)" in texto
+    assert "na contratação: 100.00%" in texto
+    assert "hoje: 0.00%" in texto
+
+
+def test_um_caminho_que_falha_nao_esconde_o_outro():
+    quadros = _quadros()
+    del quadros["prova_cop"]
+    texto = "\n".join(pg.comparar(_caso(), quadros))
+
+    assert "Caminho A (COP), gleba utilizada: NÃO VEIO" in texto
+    assert "Caminho B (RCO), gleba utilizada: BATE" in texto
+
+
+def test_sem_nenhum_dado_nada_bate():
+    texto = "\n".join(pg.comparar(_caso(), {}))
+
+    assert "BATE" not in texto
+    assert "NÃO VEIO" in texto
+
+
+def test_gleba_errada_nao_bate():
+    quadros = _quadros()
+    quadros["prova_rco"]["UTZO_TXT"] = ["99998888"]
+    texto = "\n".join(pg.comparar(_caso(), quadros))
+
+    assert "Caminho B (RCO), gleba utilizada: NÃO BATE" in texto
+
+
+def test_relatorio_nao_traz_numero_completo():
+    etapas = [("rota_rco", "FALHOU", "", f"valor {OPERACAO} recusado para {CAR}")]
+    texto = pg.montar_relatorio(
+        [_caso(GLEBA_UTILIZADA="55556666")], _quadros(), etapas, []
+    )
+
+    for segredo in (OPERACAO, CAR, "11112222", "33334444", "55556666", "100200300"):
+        assert segredo not in texto
+
+    assert "CASO 1 (final 0017)" in texto
+
+
+@pytest.mark.parametrize("escrito", [CAR, CAR.replace("-", ""), CAR.lower()])
+def test_car_com_e_sem_hifen(escrito):
+    assert pg.normalizar_car(escrito) == CAR
+
+
+def test_car_incompleto_e_recusado():
+    assert pg.normalizar_car(CAR[:-1]) == ""
+
+
+def test_troca_de_versao_no_mesmo_dia_fica_com_uma_so():
+    versoes = _quadros()["prova_car"]
+    vigentes = pg.versao_vigente(versoes, pd.Timestamp("2025-08-01"))
+
+    assert len(vigentes) == 1
+    assert vigentes.iloc[0]["DT_INC_VGC"] == pd.Timestamp("2025-08-01")
+
+
+def test_gabarito_cortado_pelo_excel_e_recusado(tmp_path):
+    arquivo = tmp_path / "g.csv"
+    arquivo.write_text("NR_UNCO_OPR;CAR\n2,0E+16;\n", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="17 dígitos"):
+        pg.ler_gabarito(arquivo)
+
+
+def test_gabarito_so_com_a_operacao(tmp_path):
+    arquivo = tmp_path / "g.csv"
+    arquivo.write_text(f"NR_UNCO_OPR\n{OPERACAO}\n", encoding="utf-8")
+
+    (caso,) = pg.ler_gabarito(arquivo)
+    assert caso["NR_UNCO_OPR"] == OPERACAO and caso["CAR"] == ""
+
+
+def test_modelo_passa_no_contrato_e_na_verificacao():
+    modelo = mod.carregar(pg.MODELO)
+
+    for etapa in modelo.etapas:
+        codigo = modelo.sas_da_etapa(etapa)
+        verificar_programa(codigo, etapa.id)
+        # nome e MCI do cliente nao entram na prova
+        assert "NM_CLI" not in codigo and "CD_CLI" not in codigo
+
+    preparado = parametros.validar(modelo, {"operacoes": [OPERACAO], "cars": [CAR]})
+    assert list(preparado.datasets["p_operacoes"].columns) == ["NR_UNCO_OPR"]
+    assert list(preparado.datasets["p_cars"].columns) == ["CD_CAR"]
+
+
+class SasFalso:
+    """Falha so no caminho A, e anota o que foi submetido."""
+
+    def __init__(self):
+        self.rodou = []
+
+    def submit(self, codigo, results="TEXT"):
+        if "ANALISA_LINHAS" in codigo:
+            return {"LOG": "ANALISA_LINHAS=."}
+        self.rodou.append(codigo)
+        falha = "connect using DB2COP" in codigo
+        return {"LOG": "ERROR: sem acesso" if falha else "NOTE: ok"}
+
+
+def test_etapas_seguem_depois_de_um_erro():
+    modelo = mod.carregar(pg.MODELO)
+    sas = SasFalso()
+    etapas, quadros = pg.rodar_etapas(sas, modelo)
+
+    assert len(sas.rodou) == len(modelo.etapas)
+    assert [e[0] for e in etapas if e[1] == "FALHOU"] == ["rota_cop"]
+    assert quadros == {}

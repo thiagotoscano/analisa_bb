@@ -1,0 +1,111 @@
+id: prova_gleba
+nome: Prova - da operação à gleba e ao CAR
+versao: "0.1.0"
+servidor: ANL08
+origem: escrito
+
+descricao: >
+  Etapa 0 dos pareceres. Testa dois caminhos para sair do número único da
+  operação e chegar à gleba utilizada, confere a gleba no Oracle e calcula
+  quanto dela estava dentro do CAR em cada versão do cadastro.
+
+parametros:
+  - id: operacoes
+    titulo: Operações
+    # char(17), como em audit_captura: 17 dígitos passam de 2^53.
+    tipo: lista_texto
+    coluna_planilha: NR_UNCO_OPR
+    origem: [digitacao, planilha]
+    obrigatorio: true
+    max_itens: 200
+    ajuda: Número único da operação, com 17 dígitos.
+
+  - id: glebas
+    titulo: Glebas do parecer
+    tipo: lista_texto
+    coluna_planilha: NR_GLEBA
+    origem: [digitacao, planilha]
+    obrigatorio: false
+    max_itens: 400
+    ajuda: >
+      Opcional. Números de gleba utilizada e informada escritos no parecer,
+      para procurá-los no Oracle mesmo que os dois caminhos falhem.
+
+  - id: cars
+    titulo: CAR informado na contratação
+    tipo: lista_texto
+    coluna_planilha: CD_CAR
+    origem: [digitacao, planilha]
+    obrigatorio: false
+    max_itens: 50
+    ajuda: Com hífens, como UF-1234567-XXXX. Sem ele, as etapas de CAR não rodam.
+
+etapas:
+  - id: base
+    programa: 01_base.sas
+    descricao: Proposta, contrato, referência Bacen e data de cada operação
+
+  - id: rota_cop
+    programa: 02_rota_cop.sas
+    depende: [base]
+    descricao: Caminho A, pelo COP. Testa a chave como proposta e como operação
+
+  - id: rota_rco
+    programa: 03_rota_rco.sas
+    depende: [rota_cop]
+    descricao: Caminho B, pelo RCO. Parte do número único da operação
+
+  - id: oracle
+    programa: 04_oracle.sas
+    depende: [rota_rco]
+    descricao: Confere no Oracle SIGRO se a utilização existe e tem geometria
+
+  - id: car_versoes
+    programa: 05_car_versoes.sas
+    depende: [oracle]
+    descricao: Versões de cada CAR, com vigência e área
+
+  - id: sobreposicao
+    programa: 06_sobreposicao.sas
+    depende: [car_versoes]
+    descricao: Área da gleba dentro de cada versão do CAR
+
+saidas:
+  - dataset: prova_base
+    rotulo: Operações
+    formatos: [xlsx, csv]
+  - dataset: prova_cop
+    rotulo: Caminho A (COP)
+    formatos: [xlsx, csv]
+  - dataset: prova_rco
+    rotulo: Caminho B (RCO)
+    formatos: [xlsx, csv]
+  - dataset: prova_utzo
+    rotulo: Utilizações no Oracle
+    formatos: [xlsx, csv]
+  - dataset: prova_obj
+    rotulo: Glebas no Oracle
+    formatos: [xlsx, csv]
+  - dataset: prova_car
+    rotulo: Versões do CAR
+    formatos: [xlsx, csv]
+  - dataset: prova_sobrep
+    rotulo: Gleba dentro do CAR
+    formatos: [xlsx, csv]
+
+limites:
+  max_registros: 50000
+  timeout_seg: 3600
+
+avisos:
+  - >
+    Modelo de teste, ainda não executado no SAS. Aqui a execução para na
+    primeira etapa com erro. Para testar todos os caminhos de uma vez e
+    receber o relatório comparado, use diagnostico/prova_gleba.py.
+  - >
+    As etapas 4 a 6 exigem a senha do Oracle SIGRO em "Conexões opcionais".
+
+observacoes: >
+  Fontes: RESULTS.TCOP183_TXT, DB2COP.LCZC_GEO_EPRD_OBJ, DB2RCO (CDL_RRL, MSG,
+  LCZC_EPRD_DTNC_MSG) e ORASIG (UTZO_GER_OBJ_NEG_CRD, OBJ_ESPA_CPTD_GLBA,
+  CAR_ORG_EXNO).

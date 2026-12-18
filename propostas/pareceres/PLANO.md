@@ -1,7 +1,9 @@
 # ANALISA Pareceres: plano de execução
 
 Escrito em 17/12/2026. Complementa a [PROPOSTA.md](PROPOSTA.md), que diz **o que** construir. Este diz **como**, com que
-stack, em que ordem e quanto deve custar em tempo e tokens. Nada aqui foi iniciado.
+stack, em que ordem e quanto deve custar em tempo e tokens.
+
+**Situação em 17/12/2026:** etapa 0 iniciada. A prova da gleba e do CAR está escrita e ainda não rodou no SAS.
 
 ## Resumo
 
@@ -108,6 +110,21 @@ Sem telas. Responde se os dados existem e batem.
 | 0.4 Comparação | Um relatório por caso: bate, não bate, não veio | Python, shapely |
 | 0.5 Sondas no servidor | Rede, LibreOffice, espaço, instalação do pacote offline | Shell |
 
+**Andamento**
+
+- **0.1, 0.2 e parte da 0.4: escritos, sem execução no SAS.** O modelo `modelos/prova_gleba` tem o SQL, e
+  `diagnostico/prova_gleba.py` roda tudo e compara com os pareceres.
+- **Causa provável das zero linhas.** Na tabela do COP, o “objeto de negócio” pode ser proposta, operação do COP ou
+  operação do XER. O Enterprise Guide só tentou a proposta. A prova tenta os quatro números.
+- **Segundo caminho.** O RCO liga o número único à utilização (`CDL_RRL` → `MSG` → `LCZC_EPRD_DTNC_MSG`). Veio de um
+  programa guardado no `.egp`.
+- **Hipótese sobre os dois números do parecer.** “Utilizada” seria o número do uso, e “informada”, o da gleba em si.
+- **0.3 preparado.** A prova já traz os nomes das colunas das tabelas de desclassificação e de serviço técnico.
+- **0.5 pendente.** Sondas no servidor.
+
+Para rodar, na máquina do banco: copiar `referencias/gabarito.csv`, que não vai ao Git, e executar
+`python diagnostico/prova_gleba.py`. O relatório fica em `saidas/prova_gleba.txt`.
+
 - **Você:** roda as capturas na máquina do banco e traz o relatório. **Claude:** escreve as consultas e corrige.
 - O relatório volta **sem nome, CPF nem número completo**. O dado do cliente fica na máquina do banco.
 - **Pronto quando:** os quatro casos de referência batem, ou se sabe qual campo será manual.
@@ -134,7 +151,7 @@ certificado nem servidor.
 | Bloco | O que se faz |
 |---|---|
 | 2.1 Instalação | Pacote offline, dois serviços, Nginx com HTTPS, backup diário **com teste de restauração** |
-| 2.2 Login e perfis | Cinco perfis, bloqueio de tentativas, recuperação do administrador pelo servidor |
+| 2.2 Login e perfis | Cinco perfis, bloqueio de tentativas, recuperação do administrador pelo servidor. Menu de consultas SQL, só para o administrador e a equipe Geo |
 | 2.3 Validação | Fila, versões, comentário, devolução, reedição com lista de → para, manifestação |
 | 2.4 Repositório | Busca, pareceres restritos, conferência de PDF, histórico encadeado |
 | 2.5 Piloto | Uma Gerag e quem valida na Dirag, com poucos casos |
