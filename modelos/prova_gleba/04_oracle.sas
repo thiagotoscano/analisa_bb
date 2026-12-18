@@ -43,7 +43,7 @@
 
         select distinct
                cats("'", prxchange("s/^0+//", 1, strip(ID)), "'")
-          into :lista separated by ","
+          into :lista separated by ", "
           from work.prova_ids
          where verify(ID, "0 ") > 0;
     quit;
@@ -61,6 +61,7 @@
             select
                 trim(utz.nr_utzo_ger)       as NR_UTZO_GER,
                 utz.sg_sis_utzo_ger         as SG_SIS_UTZO_GER,
+                utz.ts_utzo_ger             as TS_UTZO_GER,
                 to_char(utz.cd_obj_espa)    as CD_OBJ_ESPA,
                 glba.nr_tam_area_glba       as NR_TAM_AREA_GLBA,
                 glba.cd_umd_area_glba       as CD_UMD_AREA_GLBA,
@@ -70,6 +71,20 @@
               left join orasig.obj_espa_cptd_glba glba
                 on utz.cd_obj_espa = glba.cd_obj_espa_glba
              where trim(utz.nr_utzo_ger) in (&lista)
+        );
+
+        /* Utilizacao que deixou de valer migra para o historico. Uma
+           operacao desclassificada pode ter a sua so ali. */
+        create table work.prova_utzo_hst as
+        select * from connection to ORASIG (
+            select
+                to_char(h.nr_utzo_gem)      as NR_UTZO_GER,
+                to_char(h.cd_obj_espa)      as CD_OBJ_ESPA,
+                h.sg_sis_utzo_gem           as SG_SIS_UTZO_GER,
+                h.ts_utzo_gem               as TS_UTZO_GER,
+                h.ts_hst_utzo_gem_obj       as TS_HISTORICO
+              from orasig.hst_utzo_ger_obj h
+             where h.nr_utzo_gem in (&lista)
         );
 
         create table work.prova_obj as

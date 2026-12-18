@@ -35,6 +35,7 @@ def _quadros():
         "CD_CAR": [CAR, CAR],
         "DT_INC_VGC": pd.to_datetime(["2020-01-01", "2025-08-01"]),
         "DT_FIM_VGC": pd.to_datetime(["2025-08-01", None]),
+        "TX_EST_CAR": ["AT", "CA"],
     })
     return {
         "prova_base": pd.DataFrame({
@@ -43,11 +44,24 @@ def _quadros():
             "DTA_PARA_FORM": pd.to_datetime(["2025-02-18"]),
         }),
         "prova_cop": pd.DataFrame({
-            "NR_UNCO_OPR": [OPERACAO], "ORIGEM": ["CONTRATO"],
-            "UTZO_TXT": ["0000011112222"],
+            "NR_UNCO_OPR": [OPERACAO], "ORIGEM": ["UNICO_OBJ"],
+            "UTZO_TXT": ["0000011112222"], "GLBA_TXT": ["0000033334444"],
         }),
         "prova_rco": pd.DataFrame({
             "OPR_TXT": [OPERACAO], "UTZO_TXT": ["0000011112222"],
+            "INFD_TXT": ["0000033334444"],
+        }),
+        "prova_cdl": pd.DataFrame({
+            "OPR_TXT": [OPERACAO], "CDL_TXT": ["77"], "REF_BC_TXT": ["020990000001"],
+            "DT_EMS": pd.to_datetime(["2025-02-17"]),
+        }),
+        "prova_opr_bc": pd.DataFrame({
+            "OPR_TXT": [OPERACAO], "REF_BC_TXT": ["0209900000019"],
+            "DT_FRMZ_OPR": pd.to_datetime(["2025-02-18"]),
+        }),
+        "prova_dscl": pd.DataFrame({
+            "CDL_TXT": ["0077"], "DT_DSCL_OPR": pd.to_datetime(["2026-05-25"]),
+            "CD_MTV_DSCL_OPR": ["999"], "CD_TIP_DSCL_OPR": [1], "CD_EST_DSCL_OPR": [4],
         }),
         "prova_utzo": pd.DataFrame({
             "NR_UTZO_GER": ["11112222"], "CD_OBJ_ESPA": ["33334444"],
@@ -65,11 +79,19 @@ def test_caso_completo():
     texto = "\n".join(pg.comparar(_caso(), _quadros()))
 
     assert "Proposta: BATE" in texto
-    assert "Ref. Bacen: BATE" in texto
-    assert "Data do contrato: BATE (só mês e ano)" in texto
+    assert "Ref. Bacen no TCOP183: BATE" in texto
+    assert "Ref. Bacen na cédula: BATE" in texto
+    assert "Ref. Bacen na operação: NÃO BATE" in texto
+    assert "12 dígitos, esperado 11; contém o esperado" in texto
+    assert "Formalização (Bacen): BATE, 18/02/2025" in texto
+    assert "Desclassificação: 25/05/2026, motivo 999" in texto
     assert "Caminho A (COP), gleba utilizada: BATE" in texto
+    assert "Caminho A (COP), gleba informada: BATE" in texto
+    assert "Caminho B (RCO), gleba informada: BATE" in texto
     assert "Caminho B (RCO), gleba utilizada: BATE" in texto
-    assert "CONTRATO (1)" in texto
+    assert "UNICO_OBJ (1)" in texto
+    assert "Situação do CAR na contratação: AT" in texto
+    assert "Situação do CAR hoje: CA" in texto
     assert "É a gleba por trás da utilizada" in texto
     assert "2 versões, 1 vigente(s)" in texto
     assert "na contratação: 100.00%" in texto
@@ -179,7 +201,7 @@ def test_etapas_seguem_depois_de_um_erro():
     etapas, quadros = pg.rodar_etapas(sas, modelo)
 
     assert len(sas.rodou) == len(modelo.etapas)
-    assert [e[0] for e in etapas if e[1] == "FALHOU"] == ["rota_cop"]
+    assert [e[0] for e in etapas if e[1] == "FALHOU"] == ["rota_cop", "desclassificacao"]
     assert quadros == {}
 
 
@@ -201,3 +223,12 @@ def test_qr_sai_mascarado():
 
     assert OPERACAO not in conteudo and CAR not in conteudo
     assert "<svg" in conteudo
+
+
+def test_utilizacao_so_no_historico():
+    quadros = _quadros()
+    quadros["prova_utzo_hst"] = quadros.pop("prova_utzo").drop(columns="TEM_GEOMETRIA")
+    texto = "\n".join(pg.comparar(_caso(), quadros))
+
+    assert "só no HISTÓRICO" in texto
+    assert "na contratação: 100.00%" in texto

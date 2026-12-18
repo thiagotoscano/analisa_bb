@@ -1,6 +1,6 @@
 id: prova_gleba
 nome: Prova - da operação à gleba e ao CAR
-versao: "0.1.0"
+versao: "0.2.0"
 servidor: ANL08
 origem: escrito
 
@@ -48,12 +48,12 @@ etapas:
   - id: rota_cop
     programa: 02_rota_cop.sas
     depende: [base]
-    descricao: Caminho A, pelo COP. Testa a chave como proposta e como operação
+    descricao: Caminho A, pelo COP. Pelo número único e pelas outras chaves
 
   - id: rota_rco
     programa: 03_rota_rco.sas
     depende: [rota_cop]
-    descricao: Caminho B, pelo RCO. Parte do número único da operação
+    descricao: Caminho B, pelo RCO. Cédula, referência Bacen, emissão e utilização
 
   - id: oracle
     programa: 04_oracle.sas
@@ -70,6 +70,11 @@ etapas:
     depende: [car_versoes]
     descricao: Área da gleba dentro de cada versão do CAR
 
+  - id: desclassificacao
+    programa: 07_desclassificacao.sas
+    depende: [sobreposicao]
+    descricao: Data, tipo, motivo e estado da desclassificação
+
 saidas:
   - dataset: prova_base
     rotulo: Operações
@@ -77,11 +82,20 @@ saidas:
   - dataset: prova_cop
     rotulo: Caminho A (COP)
     formatos: [xlsx, csv]
+  - dataset: prova_cdl
+    rotulo: Cédula (RCO)
+    formatos: [xlsx, csv]
+  - dataset: prova_opr_bc
+    rotulo: Operação no Bacen (RCO)
+    formatos: [xlsx, csv]
   - dataset: prova_rco
     rotulo: Caminho B (RCO)
     formatos: [xlsx, csv]
   - dataset: prova_utzo
     rotulo: Utilizações no Oracle
+    formatos: [xlsx, csv]
+  - dataset: prova_utzo_hst
+    rotulo: Utilizações no histórico
     formatos: [xlsx, csv]
   - dataset: prova_obj
     rotulo: Glebas no Oracle
@@ -91,6 +105,9 @@ saidas:
     formatos: [xlsx, csv]
   - dataset: prova_sobrep
     rotulo: Gleba dentro do CAR
+    formatos: [xlsx, csv]
+  - dataset: prova_dscl
+    rotulo: Desclassificação
     formatos: [xlsx, csv]
 
 limites:
@@ -107,5 +124,5 @@ avisos:
 
 observacoes: >
   Fontes: RESULTS.TCOP183_TXT, DB2COP.LCZC_GEO_EPRD_OBJ, DB2RCO (CDL_RRL, MSG,
-  LCZC_EPRD_DTNC_MSG) e ORASIG (UTZO_GER_OBJ_NEG_CRD, OBJ_ESPA_CPTD_GLBA,
+  LCZC_EPRD_DTNC_MSG), DB2COP.DSCL_OPR e ORASIG (UTZO_GER_OBJ_NEG_CRD, OBJ_ESPA_CPTD_GLBA,
   CAR_ORG_EXNO).

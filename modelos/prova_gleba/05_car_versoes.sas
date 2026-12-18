@@ -20,7 +20,7 @@
 
     proc sql noprint;
         select distinct cats("'", CD_CAR, "'")
-          into :prova_cars separated by ","
+          into :prova_cars separated by ", "
           from work.p_cars
          where prxmatch("/^[A-Za-z0-9-]+$/", strip(CD_CAR)) > 0;
     quit;
@@ -40,6 +40,8 @@
                 to_char(car.CD_IDFR_CAR) as CD_IDFR_CAR,
                 car.DT_INC_VGC,
                 car.DT_FIM_VGC,
+                car.TX_EST_CAR,
+                car.DT_ATL_CAR,
                 sdo_geom.sdo_area(car.OG_CAR, 0.05) / 10000 as AREA_CAR_HA
               from ORASIG.CAR_ORG_EXNO car
              where car.CD_CAR in (&prova_cars)

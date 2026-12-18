@@ -24,6 +24,7 @@ Uso:
     python diagnostico/prova_gleba.py
     python diagnostico/prova_gleba.py --guardar
     python diagnostico/prova_gleba.py --qr          relatorio em QR code
+    python diagnostico/prova_gleba.py --colunas     inclui as colunas das tabelas
 """
 
 from __future__ import annotations
@@ -174,7 +175,27 @@ def _confere(rotulo: str, esperado: str, obtidos: set[str]) -> str:
         extra = f" (e mais {len(obtidos) - 1})" if len(obtidos) > 1 else ""
         return f"{rotulo}: BATE{extra}"
 
-    return f"{rotulo}: NÃO BATE, veio {', '.join(sorted(obtidos))}"
+    return f"{rotulo}: NÃO BATE, veio " + "; ".join(
+        _diferenca(esperado, o) for o in sorted(obtidos)
+    )
+
+
+def _diferenca(esperado: str, obtido: str) -> str:
+    """
+    O valor que veio, e como ele difere do esperado.
+
+    O relatorio mascara numero longo, entao "veio ...1101" sozinho nao diz
+    nada quando o esperado tambem termina em 1101. Tamanho e posicao dizem:
+    o codigo pode ter digito verificador, prefixo ou outro formato.
+    """
+    if esperado in obtido:
+        relacao = "contém o esperado"
+    elif obtido in esperado:
+        relacao = "está dentro do esperado"
+    else:
+        relacao = "outro número"
+
+    return f"{obtido} ({len(obtido)} dígitos, esperado {len(esperado)}; {relacao})"
 
 
 def _data(valor):
@@ -214,6 +235,22 @@ def _percentual(linha) -> str:
     return f"{100 * dentro / area:.2f}% da gleba ({dentro:.2f} de {area:.2f} ha)"
 
 
+def _confere_data(rotulo: str, data, esperada, so_mes: bool) -> str:
+    if data is None:
+        return f"{rotulo}: NÃO VEIO"
+    if esperada is None:
+        return f"{rotulo}: {data:%d/%m/%Y}, sem valor no gabarito para comparar"
+
+    igual = (data.year, data.month) == (esperada.year, esperada.month) and (
+        so_mes or data.day == esperada.day
+    )
+
+    if not igual:
+        return f"{rotulo}: NÃO BATE, veio {data:%d/%m/%Y}"
+
+    return f"{rotulo}: BATE" + (f", {data:%d/%m/%Y} (o parecer só traz mês e ano)" if so_mes else "")
+
+
 def comparar(caso: dict[str, str], quadros: dict[str, pd.DataFrame]) -> list[str]:
     """As linhas do relatorio para um caso."""
     operacao = digitos(caso["NR_UNCO_OPR"])
@@ -221,38 +258,63 @@ def comparar(caso: dict[str, str], quadros: dict[str, pd.DataFrame]) -> list[str
     informada = digitos(caso["GLEBA_INFORMADA"])
     texto: list[str] = []
 
-    # ---- cadastro ----
+    # ---- cadastro: RESULTS.TCOP183_TXT e a cedula no RCO ----
     base = _linhas(quadros, "prova_base", "NR_UNCO_OPR", operacao)
-    data = None
+    cdl = _linhas(quadros, "prova_cdl", "OPR_TXT", operacao)
+    esperada, so_mes = data_do_gabarito(caso["DATA"])
+    opr_bc = _linhas(quadros, "prova_opr_bc", "OPR_TXT", operacao)
+    formalizacao = _data(opr_bc.iloc[0]["DT_FRMZ_OPR"]) if len(opr_bc) else None
+    emissao = _data(cdl.iloc[0]["DT_EMS"]) if len(cdl) else None
+    prevista = _data(base.iloc[0]["DTA_PARA_FORM"]) if len(base) else None
 
     if base.empty:
-        texto.append("Operação: NÃO VEIO na base")
+        texto.append("TCOP183 (RESULTS): operação NÃO VEIO")
     else:
         for rotulo, campo, coluna in (
             ("Proposta", "PROPOSTA", "NRO_PROP"),
             ("Contrato", "CONTRATO", "NRO_OPER"),
-            ("Ref. Bacen", "REF_BACEN", "NR_REF_RCR"),
+            ("Ref. Bacen no TCOP183", "REF_BACEN", "NR_REF_RCR"),
         ):
             texto.append(
                 _confere(rotulo, digitos(caso[campo]), set(base[coluna].map(digitos)))
             )
 
-        data = _data(base.iloc[0]["DTA_PARA_FORM"])
-
-    esperada, so_mes = data_do_gabarito(caso["DATA"])
-
-    if data is None:
-        texto.append("Data do contrato: NÃO VEIO")
-    elif esperada is None:
-        texto.append("Data do contrato: veio, sem valor no gabarito para comparar")
+    if cdl.empty:
+        texto.append("Cédula (RCO): NÃO VEIO")
     else:
-        igual = (data.year, data.month) == (esperada.year, esperada.month) and (
-            so_mes or data.day == esperada.day
-        )
-        texto.append(
-            "Data do contrato: " + ("BATE" if igual else f"NÃO BATE, veio {data:%d/%m/%Y}")
-            + (" (só mês e ano)" if so_mes and igual else "")
-        )
+        texto.append(_confere(
+            "Ref. Bacen na cédula", digitos(caso["REF_BACEN"]),
+            set(cdl["REF_BC_TXT"].map(digitos)),
+        ))
+
+    if opr_bc.empty:
+        texto.append("Operação no Bacen (RCO): NÃO VEIO")
+    else:
+        texto.append(_confere(
+            "Ref. Bacen na operação", digitos(caso["REF_BACEN"]),
+            set(opr_bc["REF_BC_TXT"].map(digitos)),
+        ))
+
+    texto.append(_confere_data("Formalização (Bacen)", formalizacao, esperada, so_mes))
+    texto.append(_confere_data("Emissão da cédula", emissao, esperada, so_mes))
+
+    if prevista is not None:
+        texto.append(_confere_data("Data para formalização (TCOP183)", prevista, esperada, so_mes))
+
+    # A versao do CAR e escolhida pela data mais confiavel que houver.
+    data = formalizacao or emissao or prevista or esperada
+
+    dscl = quadros.get("prova_dscl", pd.DataFrame())
+    if len(cdl) and len(dscl):
+        desc = dscl[dscl["CDL_TXT"].map(digitos).isin(set(cdl["CDL_TXT"].map(digitos)))]
+        for _, linha in desc.iterrows():
+            quando = _data(linha["DT_DSCL_OPR"])
+            texto.append(
+                "Desclassificação: "
+                + (f"{quando:%d/%m/%Y}" if quando is not None else "sem data")
+                + f", motivo {str(linha['CD_MTV_DSCL_OPR']).strip()}"
+                + f", tipo {linha['CD_TIP_DSCL_OPR']}, estado {linha['CD_EST_DSCL_OPR']}"
+            )
 
     # ---- os dois caminhos ----
     cop = _linhas(quadros, "prova_cop", "NR_UNCO_OPR", operacao)
@@ -271,11 +333,29 @@ def comparar(caso: dict[str, str], quadros: dict[str, pd.DataFrame]) -> list[str
             + ", ".join(f"{k} ({v})" for k, v in contagem.items())
         )
 
+        if "GLBA_TXT" in cop.columns:
+            gleba_cop = set(cop["GLBA_TXT"].map(digitos)) - {""}
+            texto.append(_confere("Caminho A (COP), gleba informada", informada, gleba_cop))
+
+    if len(rco) and "INFD_TXT" in rco.columns:
+        gleba_rco = set(rco["INFD_TXT"].map(digitos)) - {""}
+        texto.append(_confere("Caminho B (RCO), gleba informada", informada, gleba_rco))
+
     # ---- Oracle ----
     objetos: set[str] = set()
 
+    for linhas, coluna in ((cop, "GLBA_TXT"), (rco, "INFD_TXT")):
+        if len(linhas) and coluna in linhas.columns:
+            objetos |= set(linhas[coluna].map(digitos)) - {""}
+
     for gleba in sorted(achadas | ({utilizada} - {""})):
         linhas = _linhas(quadros, "prova_utzo", "NR_UTZO_GER", gleba)
+        historico = _linhas(quadros, "prova_utzo_hst", "NR_UTZO_GER", gleba)
+
+        if linhas.empty and len(historico):
+            texto.append(f"Oracle, utilização {gleba}: só no HISTÓRICO, deixou de valer")
+            objetos |= set(historico["CD_OBJ_ESPA"].map(digitos)) - {""}
+            continue
 
         if linhas.empty:
             texto.append(f"Oracle, utilização {gleba}: NÃO EXISTE")
@@ -312,15 +392,24 @@ def comparar(caso: dict[str, str], quadros: dict[str, pd.DataFrame]) -> list[str
         texto.append("CAR informado: NÃO VEIO do Oracle")
         return texto
 
-    if data is None:
-        data = esperada
-
     vigentes = versao_vigente(versoes, data)
     texto.append(
         f"CAR informado: {len(versoes)} versões, {len(vigentes)} vigente(s) na contratação"
+        + (f" ({data:%d/%m/%Y})" if data is not None else "")
     )
 
+    if "TX_EST_CAR" in versoes.columns:
+        for rotulo, quando in (("na contratação", data), ("hoje", pd.Timestamp.now())):
+            situacao = sorted(set(
+                versao_vigente(versoes, quando)["TX_EST_CAR"].astype(str).str.strip()
+            ))
+            texto.append(f"Situação do CAR {rotulo}: {', '.join(situacao) or 'sem versão vigente'}")
+
     sobrep = quadros.get("prova_sobrep", pd.DataFrame())
+
+    if not objetos:
+        texto.append("Sobreposição: sem gleba desta operação para calcular")
+        return texto
 
     if sobrep.empty:
         texto.append("Sobreposição: NÃO CALCULADA")
@@ -458,6 +547,8 @@ def main() -> int:
     parser.add_argument("--gabarito", type=Path, default=GABARITO)
     parser.add_argument("--guardar", action="store_true",
                         help="grava os quadros em saidas/, com numeros completos")
+    parser.add_argument("--colunas", action="store_true",
+                        help="lista tambem as colunas das tabelas dos proximos blocos")
     parser.add_argument("--qr", action="store_true",
                         help="mostra o relatorio em QR code, para ler com o celular")
     args = parser.parse_args()
@@ -520,8 +611,10 @@ def main() -> int:
         feitas, quadros = rodar_etapas(sas, modelo)
         etapas += feitas
 
-        print("\nColunas")
-        colunas = ler_colunas(sas)
+        colunas = []
+        if args.colunas:
+            print("\nColunas")
+            colunas = ler_colunas(sas)
     finally:
         try:
             sas.endsas()

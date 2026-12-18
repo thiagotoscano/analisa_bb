@@ -120,6 +120,22 @@ Sem telas. Responde se os dados existem e batem.
   programa guardado no `.egp`.
 - **Hipótese sobre os dois números do parecer.** “Utilizada” seria o número do uso, e “informada”, o da gleba em si.
 - **0.3 preparado.** A prova já traz os nomes das colunas das tabelas de desclassificação e de serviço técnico.
+
+**Primeira execução, 18/12/2026**, com os sete pareceres:
+
+- Os dois caminhos falharam pelo mesmo motivo. Este DB2 usa vírgula decimal, e a lista precisa de vírgula e espaço.
+  Corrigido.
+- O `RESULTS.TCOP183_TXT` não tem 3 das 7 operações, entre elas as duas de gleba fora do CAR. A cédula do RCO passa a
+  ser a fonte do cadastro.
+- `DTA_PARA_FORM` não bateu com a data dos pareceres e parece ser a data prevista. A formalização efetiva está em
+  `DB2RCO.OPR_NO_BC.DT_FRMZ_OPR`.
+- **Hipótese confirmada.** “Gleba utilizada” é o número da utilização, e “informada” é a gleba por trás dela.
+- **CAR na contratação.** No caso de abril, a gleba estava 100% dentro do CAR na contratação e está 0% hoje, como diz o
+  parecer. No de fevereiro deu 0% nas duas datas. A data usada foi 1º/02/2025, porque a operação não veio; a
+  próxima execução usa a data de formalização.
+- As colunas mostraram a gleba informada no RCO, a data efetiva, a situação do CAR e o histórico de utilizações. A
+  segunda versão da prova usa todas.
+- `DB2COP.OPR_RRL_DSCF` e `DB2GST.OPR_FCH_SRVC_TCN` não existem nesses schemas. A desclassificação vem de `DSCL_OPR`.
 - **0.5 pendente.** Sondas no servidor.
 
 Para rodar, na máquina do banco: copiar `referencias/gabarito.csv`, que não vai ao Git, e executar

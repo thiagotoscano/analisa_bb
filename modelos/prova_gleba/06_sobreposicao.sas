@@ -25,13 +25,32 @@
             select distinct compress(CD_OBJ_ESPA, , "kd") from work.prova_utzo;
         %end;
 
+        %if %sysfunc(exist(work.prova_utzo_hst)) %then %do;
+            insert into work.prova_objetos
+            select distinct compress(CD_OBJ_ESPA, , "kd") from work.prova_utzo_hst;
+        %end;
+
+        %if %sysfunc(exist(work.prova_rco)) %then %do;
+            insert into work.prova_objetos
+            select distinct prxchange("s/^0+//", 1, strip(INFD_TXT))
+              from work.prova_rco
+             where verify(INFD_TXT, "0 ") > 0;
+        %end;
+
+        %if %sysfunc(exist(work.prova_cop)) %then %do;
+            insert into work.prova_objetos
+            select distinct prxchange("s/^0+//", 1, strip(GLBA_TXT))
+              from work.prova_cop
+             where verify(GLBA_TXT, "0 ") > 0;
+        %end;
+
         %if %sysfunc(exist(work.prova_obj)) %then %do;
             insert into work.prova_objetos
             select distinct compress(CD_OBJ_ESPA_GLBA, , "kd") from work.prova_obj;
         %end;
 
         select distinct cats("'", ID, "'")
-          into :objetos separated by ","
+          into :objetos separated by ", "
           from work.prova_objetos
          where not missing(ID);
     quit;
