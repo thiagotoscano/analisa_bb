@@ -203,7 +203,7 @@ def test_etapas_seguem_depois_de_um_erro():
     etapas, quadros = pg.rodar_etapas(sas, modelo)
 
     assert len(sas.rodou) == len(modelo.etapas)
-    assert [e[0] for e in etapas if e[1] == "FALHOU"] == ["rota_cop", "desclassificacao"]
+    assert [e[0] for e in etapas if e[1] == "FALHOU"] == ["rota_cop", "desclassificacao", "campos_car"]
     assert quadros == {}
 
 
@@ -316,3 +316,138 @@ def test_acha_a_coluna_com_a_data_do_parecer():
     assert "CTR_OPR.DT_FRMZ" in linha
     assert "CDL_RRL.DT_EMS" not in linha  # 17/02
     assert "DT_ABTR" not in linha
+
+
+NOVO = "GO-1234567-" + "CD34" * 8
+
+
+def _quadros_com_novo():
+    quadros = _quadros()
+    novo = pd.DataFrame({
+        "CD_CAR": [NOVO], "DT_INC_VGC": pd.to_datetime(["2026-03-01"]),
+        "DT_FIM_VGC": pd.to_datetime([None]), "TX_EST_CAR": ["AT"],
+    })
+    quadros["prova_car"] = pd.concat([quadros["prova_car"], novo], ignore_index=True)
+    quadros["prova_sobrep"] = pd.concat([
+        quadros["prova_sobrep"],
+        novo.assign(CD_OBJ_ESPA_GLBA="33334444", AREA_GLEBA_HA=10.0, AREA_DENTRO_HA=9.7),
+    ], ignore_index=True)
+    antigo = quadros["prova_car"].iloc[:2]
+    quadros["prova_car_novo"] = antigo.assign(
+        CD_ANTIGO=CAR, CD_NOVO=NOVO, AREA_ANTIGO_HA=[100.0, 80.0],
+        AREA_COMUM_HA=[98.81, 80.0],
+    )
+    return quadros
+
+
+def test_car_novo_da_defesa():
+    texto = "\n".join(pg.comparar(_caso(CAR_NOVO=NOVO), _quadros_com_novo()))
+
+    assert "CAR novo (defesa): 1 versões, situação hoje: AT" in texto
+    assert "Gleba dentro do CAR novo hoje: 97.00% da gleba" in texto
+    assert "CAR informado na contratação dentro do CAR novo: 98.81% do antigo" in texto
+    assert "CAR informado na última versão dentro do CAR novo: 100.00% do antigo" in texto
+
+
+def test_sem_car_novo_o_relatorio_nao_muda():
+    texto = "\n".join(pg.comparar(_caso(), _quadros_com_novo()))
+    assert "CAR novo" not in texto
+
+
+def test_car_novo_sem_a_conta_avisa():
+    quadros = _quadros_com_novo()
+    del quadros["prova_car_novo"]
+    texto = "\n".join(pg.comparar(_caso(CAR_NOVO=NOVO), quadros))
+    assert "CAR informado dentro do CAR novo: NÃO CALCULADO" in texto
+
+
+def test_car_novo_sai_mascarado():
+    texto = pg.montar_relatorio([_caso(CAR_NOVO=NOVO)], _quadros_com_novo(), [], [])
+    assert NOVO not in texto and CAR not in texto
+
+
+def test_gabarito_com_car_novo(tmp_path):
+    arquivo = tmp_path / "g.csv"
+    arquivo.write_text(
+        f"NR_UNCO_OPR;CAR;CAR_NOVO\n{OPERACAO};{CAR};{NOVO.replace('-', '')}\n",
+        encoding="utf-8",
+    )
+    (caso,) = pg.ler_gabarito(arquivo)
+    assert caso["CAR_NOVO"] == NOVO
+
+
+def test_car_novo_sem_o_informado_e_recusado(tmp_path):
+    arquivo = tmp_path / "g.csv"
+    arquivo.write_text(f"NR_UNCO_OPR;CAR_NOVO\n{OPERACAO};{NOVO}\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="CAR_NOVO sem o CAR"):
+        pg.ler_gabarito(arquivo)
+
+
+def test_par_de_car_vira_parametro():
+    modelo = mod.carregar(pg.MODELO)
+    preparado = parametros.validar(modelo, {
+        "operacoes": [OPERACAO], "cars": [CAR, NOVO], "pares_car": [f"{CAR}>{NOVO}"],
+    })
+    assert preparado.datasets["p_pares_car"]["PAR_CAR"].tolist() == [f"{CAR}>{NOVO}"]
+
+
+def _catalogo_car():
+    return pd.DataFrame({
+        "TBCREATOR": ["DB2RCO", "DB2RCO", "DB2COP", "DB2GST", "DB2OPR"],
+        "TBNAME": ["CDL_CAR", "CDL_CAR", "OBJ", "FCH", "CTR"],
+        "NAME": ["CD_CAR", "IN_CAR", "CD_CART", "CD_CAR_NOVO", "CD_CAR"],
+        "COLTYPE": ["VARCHAR", "CHAR", "CHAR", "CHAR", "CHAR"],
+        "LENGTH": [60, 1, 60, 60, 60],
+        "CHAVE": ["NR_CAD_CDL_RRL", "NR_CAD_CDL_RRL", "NR_UNCO_OPR", "NR_UNCO_OPR", None],
+    })
+
+
+def test_colunas_de_car_so_com_codigo_e_chave():
+    ligadas = pg.colunas_de_car(_catalogo_car())
+    assert ligadas == {
+        ("DB2RCO", "CDL_CAR", "NR_CAD_CDL_RRL"): ["CD_CAR"],
+        ("DB2GST", "FCH", "NR_UNCO_OPR"): ["CD_CAR_NOVO"],
+    }
+
+
+class SasDoCar:
+    def __init__(self):
+        self.codigos = []
+
+    def submit(self, codigo, results="TEXT"):
+        self.codigos.append(codigo)
+        return {"LOG": "ERROR: tabela sumiu" if "DB2GST" in codigo else "NOTE: ok"}
+
+    def sasdata2dataframe(self, table, libref):
+        return pd.DataFrame({"CHAVE_TXT": ["0000077"], "CD_CAR": [NOVO.replace("-", "")]})
+
+
+def test_le_o_car_gravado_pela_cedula_e_compara():
+    quadros = _quadros()
+    quadros["prova_cat_car"] = _catalogo_car()
+    sas = SasDoCar()
+    gravados, falhas = pg.ler_car_na_base(sas, quadros, [_caso(CAR_NOVO=NOVO)])
+
+    assert "NR_CAD_CDL_RRL in (77)" in sas.codigos[0]
+    assert [f[1] for f in falhas] == ["FALHOU"]
+    assert gravados.values.tolist() == [[OPERACAO, "DB2RCO.CDL_CAR.CD_CAR", NOVO.replace("-", "")]]
+
+    quadros["prova_car_base"] = gravados
+    linhas = pg.car_gravado(_caso(CAR_NOVO=NOVO), quadros)
+    assert linhas == [f"CAR na base, DB2RCO.CDL_CAR.CD_CAR: {NOVO} (É O CAR NOVO do parecer)"]
+
+    texto = pg.montar_relatorio([_caso(CAR_NOVO=NOVO)], quadros, falhas, [])
+    assert "DB2RCO.CDL_CAR: CD_CAR (pela NR_CAD_CDL_RRL)" in texto
+    assert NOVO not in texto
+
+
+def test_car_gravado_que_e_o_informado():
+    quadros = {"prova_car_base": pd.DataFrame(
+        {"OPR": [OPERACAO], "ORIGEM": ["DB2COP.X.CD_CAR"], "VALOR": [CAR]}
+    )}
+    assert pg.car_gravado(_caso(), quadros) == [f"CAR na base, DB2COP.X.CD_CAR: {CAR} (é o informado)"]
+
+
+def test_sem_catalogo_nao_le_nada():
+    gravados, falhas = pg.ler_car_na_base(SasDoCar(), {}, [_caso()])
+    assert gravados.empty and falhas == []

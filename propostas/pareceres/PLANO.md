@@ -171,13 +171,18 @@ parecer e a da base são iguais. A diferença de um dia não é regra fixa.
 - **O que falta para os favoráveis.** Eles se apoiam num **CAR novo**, que não está na operação. Comparam o CAR novo com
   o antigo (98,81% e 100%) e a gleba com o CAR novo (acima de 95%). Falta saber de onde vem o código do CAR novo: do
   serviço técnico (GST) ou da defesa do cliente. É o bloco 0.3.
+  - Resposta da área: pode vir da defesa, por e-mail de um técnico, mas pode haver campo na base. A prova 0.4.0 faz
+    as duas coisas. Aceita o CAR novo digitado e mede o CAR antigo e a gleba contra ele. Também procura no catálogo
+    do DB2 as colunas de CAR ligadas à operação ou à cédula e diz se alguma traz o CAR novo.
+  - Falta o dicionário do RCO, que não está em `METADADOS/`.
 - **CAR sem versão na contratação.** Num favorável, o CAR informado era o protocolo do CAR novo. Por isso não havia
   versão vigente na data. O próprio parecer explica.
 - **Formalização.** A emissão da cédula (`CDL_RRL.DT_EMS`) e `CTR_OPR.DT_FRMZ` trazem a mesma data. Nos casos 1, 2, 3, 6
   e 7 ela bate com o parecer. Nos casos 4 e 5 a data do parecer não aparece em coluna nenhuma.
   - **Caso 5:** o parecer repete a formalização e o estado de condução de outro caso. Parece erro de cópia.
   - **Caso 4:** o parecer repete o serviço técnico e o CAR novo de outro caso.
-  - A conferir no sistema. Se confirmado, a base está certa e os modelos de referência têm erros de cópia.
+  - Conferido no caso 5: o Sisbb mostra 03/09/2025 como “Data de emissão”, a mesma da base. O parecer está errado.
+  - A data do parecer passa a ser a emissão da cédula (`CDL_RRL.DT_EMS`).
 - **Cabeçalho.** Um parecer desfavorável começa com “parecer favorável”. A montagem deve derivar o cabeçalho da
   conclusão, sem campo separado.
 

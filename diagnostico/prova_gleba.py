@@ -15,9 +15,9 @@ banco. Os CSVs de --guardar tem numeros completos e NAO podem.
 Gabarito: um CSV com ponto e virgula, em referencias/gabarito.csv (pasta
 fora do Git). So NR_UNCO_OPR e obrigatoria:
 
-    NR_UNCO_OPR;CONTRATO;PROPOSTA;REF_BACEN;DATA;GLEBA_UTILIZADA;GLEBA_INFORMADA;CAR
+    NR_UNCO_OPR;CONTRATO;PROPOSTA;REF_BACEN;DATA;GLEBA_UTILIZADA;GLEBA_INFORMADA;CAR;CAR_NOVO
 
-DATA aceita 18/02/2025 ou 02/2025. Salve como texto: o Excel corta numero
+CAR_NOVO e o CAR apresentado na defesa do cliente, quando houver. DATA aceita 18/02/2025 ou 02/2025. Salve como texto: o Excel corta numero
 de 17 digitos.
 
 Uso:
@@ -41,6 +41,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
 
 from nucleo import configuracoes, executor, libnames, parametros  # noqa: E402
+from nucleo.catalogo import validar_nome  # noqa: E402
 from nucleo import modelo as mod  # noqa: E402
 
 CONFIG = RAIZ / "sas_config.py"
@@ -52,7 +53,7 @@ LIBRARIES = ("RESULTS", "DB2COP", "DB2RCO", "DB2GST", "DB2OPR")
 
 CAMPOS = (
     "NR_UNCO_OPR", "CONTRATO", "PROPOSTA", "REF_BACEN", "DATA",
-    "GLEBA_UTILIZADA", "GLEBA_INFORMADA", "CAR",
+    "GLEBA_UTILIZADA", "GLEBA_INFORMADA", "CAR", "CAR_NOVO",
 )
 
 # Tabelas dos proximos blocos. O dicionario traz a descricao, nao as colunas.
@@ -136,11 +137,15 @@ def ler_gabarito(caminho: Path) -> list[dict[str, str]]:
                 "Se o arquivo passou pelo Excel, o número pode ter sido cortado."
             )
 
-        if caso["CAR"]:
-            car = normalizar_car(caso["CAR"])
-            if not car:
-                raise ValueError(f"linha {linha}: código de CAR incompleto")
-            caso["CAR"] = car
+        for campo in ("CAR", "CAR_NOVO"):
+            if caso[campo]:
+                car = normalizar_car(caso[campo])
+                if not car:
+                    raise ValueError(f"linha {linha}: código de {campo} incompleto")
+                caso[campo] = car
+
+        if caso["CAR_NOVO"] and not caso["CAR"]:
+            raise ValueError(f"linha {linha}: CAR_NOVO sem o CAR informado na operação")
 
         casos.append(caso)
 
@@ -429,10 +434,24 @@ def comparar(caso: dict[str, str], quadros: dict[str, pd.DataFrame]) -> list[str
         else:
             texto.append("Gleba informada: NÃO ENCONTRADA no Oracle")
 
+    texto += car_gravado(caso, quadros)
+
     # ---- CAR ----
     if not caso["CAR"]:
         texto.append("CAR: sem código no gabarito")
         return texto
+
+    texto += _car_informado(caso, quadros, objetos, data)
+
+    if caso["CAR_NOVO"]:
+        texto += _car_novo(caso, quadros, objetos, data)
+
+    return texto
+
+
+def _car_informado(caso, quadros, objetos, data) -> list[str]:
+    """Versoes do CAR da operacao e quanto da gleba estava dentro dele."""
+    texto: list[str] = []
 
     carros = quadros.get("prova_car", pd.DataFrame())
     versoes = (
@@ -483,6 +502,103 @@ def comparar(caso: dict[str, str], quadros: dict[str, pd.DataFrame]) -> list[str
     return texto
 
 
+def _car_novo(caso, quadros, objetos, data) -> list[str]:
+    """
+    O CAR apresentado na defesa. Os favoraveis de referencia pedem duas
+    contas: quanto do CAR antigo o novo incorpora, e quanto da gleba esta
+    dentro do novo (o GST aceita acima de 95%).
+    """
+    novo, antigo = caso["CAR_NOVO"], caso["CAR"]
+    agora = pd.Timestamp.now()
+    texto: list[str] = []
+
+    carros = quadros.get("prova_car", pd.DataFrame())
+    versoes = carros[carros["CD_CAR"].str.strip() == novo] if len(carros) else carros
+
+    if versoes.empty:
+        texto.append("CAR novo (defesa): NÃO VEIO do Oracle")
+        return texto
+
+    vigentes = versao_vigente(versoes, agora)
+    situacao = sorted(set(vigentes["TX_EST_CAR"].astype(str).str.strip())) if len(vigentes) else []
+    texto.append(
+        f"CAR novo (defesa): {len(versoes)} versões, situação hoje: "
+        + (", ".join(situacao) or "sem versão vigente")
+    )
+
+    sobrep = quadros.get("prova_sobrep", pd.DataFrame())
+    if objetos and len(sobrep):
+        do_novo = sobrep[
+            (sobrep["CD_CAR"].str.strip() == novo)
+            & sobrep["CD_OBJ_ESPA_GLBA"].map(digitos).isin(objetos)
+        ]
+        partes = versao_vigente(do_novo, agora)
+        if partes.empty:
+            texto.append("Gleba dentro do CAR novo hoje: sem versão vigente")
+        for _, linha in partes.iterrows():
+            texto.append(f"Gleba dentro do CAR novo hoje: {_percentual(linha)}")
+
+    pares = quadros.get("prova_car_novo", pd.DataFrame())
+    if len(pares):
+        pares = pares[
+            (pares["CD_ANTIGO"].str.strip() == antigo) & (pares["CD_NOVO"].str.strip() == novo)
+        ]
+
+    if pares.empty:
+        texto.append("CAR informado dentro do CAR novo: NÃO CALCULADO")
+        return texto
+
+    # Na contratacao, ou a ultima versao do antigo, se ele ja foi trocado.
+    escolhas = [("na contratação", versao_vigente(pares, data))]
+    ultima = pares.sort_values("DT_INC_VGC").tail(1)
+    escolhas.append(("na última versão", ultima))
+
+    for rotulo, linhas in escolhas:
+        if linhas.empty:
+            texto.append(f"CAR informado {rotulo} dentro do CAR novo: sem versão vigente")
+        for _, linha in linhas.iterrows():
+            texto.append(f"CAR informado {rotulo} dentro do CAR novo: {_incorporado(linha)}")
+
+    return texto
+
+
+def _incorporado(linha) -> str:
+    area, comum = linha["AREA_ANTIGO_HA"], linha["AREA_COMUM_HA"]
+
+    if pd.isna(area) or pd.isna(comum) or area <= 0:
+        return "sem área para calcular"
+
+    return f"{100 * comum / area:.2f}% do antigo ({comum:.2f} de {area:.2f} ha)"
+
+
+def car_gravado(caso, quadros) -> list[str]:
+    """
+    O que as colunas de CAR da base trazem para a operacao, comparado com
+    o CAR informado e com o CAR novo do parecer. Uma linha por coluna.
+    """
+    gravados = quadros.get("prova_car_base")
+    if gravados is None or gravados.empty:
+        return []
+
+    operacao = digitos(caso["NR_UNCO_OPR"])
+    linhas = gravados[gravados["OPR"] == operacao]
+    texto = []
+
+    for origem, grupo in linhas.groupby("ORIGEM", sort=True):
+        achados = []
+        for valor in dict.fromkeys(grupo["VALOR"]):
+            car = normalizar_car(valor)
+            if car and car == caso["CAR_NOVO"]:
+                achados.append(f"{car} (É O CAR NOVO do parecer)")
+            elif car and car == caso["CAR"]:
+                achados.append(f"{car} (é o informado)")
+            else:
+                achados.append(f"{car or valor} (outro)")
+        texto.append(f"CAR na base, {origem}: {'; '.join(achados)}")
+
+    return texto
+
+
 def montar_relatorio(casos, quadros, etapas, colunas) -> str:
     texto = ["PROVA DA ETAPA 0: OPERAÇÃO, GLEBA E CAR", "", "ETAPAS"]
 
@@ -490,6 +606,15 @@ def montar_relatorio(casos, quadros, etapas, colunas) -> str:
         texto.append(f"  {etapa:14} {situacao:7} {linhas}")
         if detalhe:
             texto.append(f"                 {detalhe}")
+
+    catalogo_car = quadros.get("prova_cat_car")
+    if catalogo_car is not None and len(catalogo_car):
+        ligadas = colunas_de_car(catalogo_car)
+        texto += ["", f"COLUNAS DE CAR NO DB2 ({len(catalogo_car)} com CAR no nome)"]
+        for (dono, tabela, chave), nomes in ligadas.items():
+            texto.append(f"  {dono}.{tabela}: {', '.join(nomes)} (pela {chave})")
+        if not ligadas:
+            texto.append("  nenhuma com código de CAR e chave da operação ou da cédula")
 
     for ordem, caso in enumerate(casos, start=1):
         texto += ["", f"CASO {ordem} (final {caso['NR_UNCO_OPR'][-4:]})"]
@@ -505,6 +630,101 @@ def montar_relatorio(casos, quadros, etapas, colunas) -> str:
 # ============================================================
 # EXECUCAO
 # ============================================================
+
+SCHEMAS_DB2 = ("DB2RCO", "DB2COP", "DB2GST", "DB2OPR")
+CHAVES_DA_OPERACAO = ("NR_UNCO_OPR", "NR_UNCO_CTR_OPR", "NR_CAD_CDL_RRL")
+MAX_TABELAS_CAR = 20
+
+
+def colunas_de_car(catalogo_car: pd.DataFrame) -> dict[tuple[str, str, str], list[str]]:
+    """
+    Das colunas com CAR no nome, as que podem guardar o codigo (texto de
+    40 posicoes ou mais) em tabelas ligadas a operacao ou a cedula.
+    """
+    ligadas: dict[tuple[str, str, str], list[str]] = {}
+
+    for _, linha in catalogo_car.iterrows():
+        nome = str(linha["NAME"]).strip().upper()
+        chave = str(linha.get("CHAVE", "") or "").strip().upper()
+        dono = str(linha["TBCREATOR"]).strip().upper()
+        tipo = str(linha["COLTYPE"]).strip().upper()
+        tamanho = pd.to_numeric(linha["LENGTH"], errors="coerce")
+
+        if not re.search(r"(^|_)CAR(_|$)", nome) or chave not in CHAVES_DA_OPERACAO:
+            continue
+        if dono not in SCHEMAS_DB2 or "CHAR" not in tipo or not tamanho >= 40:
+            continue
+
+        ligadas.setdefault((dono, str(linha["TBNAME"]).strip().upper(), chave), []).append(nome)
+
+    return dict(list(ligadas.items())[:MAX_TABELAS_CAR])
+
+
+def ler_car_na_base(sas, quadros, casos) -> tuple[pd.DataFrame, list]:
+    """
+    Le, para as operacoes da prova, as colunas que colunas_de_car achou.
+    Devolve uma linha por valor (OPR, ORIGEM, VALOR) e as falhas.
+    """
+    catalogo_car = quadros.get("prova_cat_car")
+    vazio = pd.DataFrame(columns=["OPR", "ORIGEM", "VALOR"])
+
+    if catalogo_car is None or catalogo_car.empty:
+        return vazio, []
+
+    operacoes = sorted({digitos(c["NR_UNCO_OPR"]) for c in casos} - {""})
+    cdl = quadros.get("prova_cdl", pd.DataFrame())
+    da_cedula = (
+        {digitos(c): digitos(o) for c, o in zip(cdl["CDL_TXT"], cdl["OPR_TXT"])}
+        if len(cdl) else {}
+    )
+    resultado, falhas = [], []
+
+    for (dono, tabela, chave), nomes in colunas_de_car(catalogo_car).items():
+        valores = sorted(da_cedula) if chave == "NR_CAD_CDL_RRL" else operacoes
+        if not valores:
+            continue
+
+        alvo = f"{dono}.{tabela}"
+        cols = ", ".join(validar_nome(n, "coluna") for n in nomes)
+        codigo = f"""
+        proc sql;
+            connect using {validar_nome(dono, "libref")};
+            create table work.prova_cb as
+            select * from connection to {dono} (
+                select DIGITS({validar_nome(chave, "coluna")}) as CHAVE_TXT, {cols}
+                  from {dono}.{validar_nome(tabela, "tabela")}
+                 where {chave} in ({", ".join(valores)})
+                 with ur
+            );
+            disconnect from {dono};
+        quit;
+        """
+        print(f"  {alvo}", flush=True)
+
+        try:
+            log = sas.submit(codigo, results="TEXT").get("LOG", "")
+            if "ERROR:" in log.upper():
+                falhas.append((f"car {tabela}"[:14], "FALHOU", "", executor._erro_do_log(log)))
+                continue
+            lidos = sas.sasdata2dataframe(table="prova_cb", libref="WORK")
+        except Exception as erro:
+            falhas.append((f"car {tabela}"[:14], "FALHOU", "", f"{type(erro).__name__}"))
+            continue
+
+        if lidos is None or lidos.empty:
+            continue
+
+        lidos.columns = [str(c).upper() for c in lidos.columns]
+        for _, linha in lidos.iterrows():
+            chave_txt = digitos(linha["CHAVE_TXT"])
+            opr = da_cedula.get(chave_txt, "") if chave == "NR_CAD_CDL_RRL" else chave_txt
+            for nome in nomes:
+                valor = str(linha.get(nome, "") or "").strip()
+                if valor and valor.lower() != "nan":
+                    resultado.append((opr, f"{alvo}.{nome}", valor))
+
+    return pd.DataFrame(resultado, columns=["OPR", "ORIGEM", "VALOR"]), falhas
+
 
 def rodar_etapas(sas, modelo) -> tuple[list, dict[str, pd.DataFrame]]:
     """Roda todas as etapas, mesmo depois de um erro, e colhe as saidas."""
@@ -617,7 +837,8 @@ def main() -> int:
             digitos(c[k]) for c in casos
             for k in ("GLEBA_UTILIZADA", "GLEBA_INFORMADA") if digitos(c[k])
         ],
-        "cars": [c["CAR"] for c in casos if c["CAR"]],
+        "cars": [c[k] for c in casos for k in ("CAR", "CAR_NOVO") if c[k]],
+        "pares_car": [f"{c['CAR']}>{c['CAR_NOVO']}" for c in casos if c["CAR_NOVO"]],
     })
     print(f"{len(casos)} casos no gabarito.")
 
@@ -661,6 +882,12 @@ def main() -> int:
         print("\nEtapas")
         feitas, quadros = rodar_etapas(sas, modelo)
         etapas += feitas
+
+        print("\nCAR gravado na base")
+        gravados, falhas = ler_car_na_base(sas, quadros, casos)
+        etapas += falhas
+        if len(gravados):
+            quadros["prova_car_base"] = gravados
 
         colunas = []
         if args.colunas:

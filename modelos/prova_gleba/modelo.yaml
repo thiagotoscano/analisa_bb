@@ -1,6 +1,6 @@
 id: prova_gleba
 nome: Prova - da operação à gleba e ao CAR
-versao: "0.3.0"
+versao: "0.4.0"
 servidor: ANL08
 origem: escrito
 
@@ -39,6 +39,18 @@ parametros:
     obrigatorio: false
     max_itens: 50
     ajuda: Com hífens, como UF-1234567-XXXX. Sem ele, as etapas de CAR não rodam.
+
+  - id: pares_car
+    titulo: CAR novo apresentado na defesa
+    tipo: lista_texto
+    coluna_planilha: PAR_CAR
+    origem: [digitacao, planilha]
+    obrigatorio: false
+    max_itens: 50
+    ajuda: >
+      Opcional. O CAR informado e o novo, separados por ">", como
+      UF-1234567-ANTIGO>UF-1234567-NOVO. O novo vem da defesa do cliente,
+      fora dos sistemas. O novo também deve estar em "CAR informado".
 
 etapas:
   - id: base
@@ -80,6 +92,16 @@ etapas:
     depende: [desclassificacao]
     descricao: Contrato da operação, para achar a data de formalização
 
+  - id: car_novo
+    programa: 09_car_novo.sas
+    depende: [contrato]
+    descricao: Quanto do CAR informado está dentro do CAR novo da defesa
+
+  - id: campos_car
+    programa: 10_campos_car.sas
+    depende: [car_novo]
+    descricao: Colunas com CAR no nome nos schemas da operação, só pelo catálogo
+
 saidas:
   - dataset: prova_base
     rotulo: Operações
@@ -117,6 +139,12 @@ saidas:
   - dataset: prova_ctr
     rotulo: Contrato (DB2OPR)
     formatos: [xlsx, csv]
+  - dataset: prova_car_novo
+    rotulo: CAR informado dentro do CAR novo
+    formatos: [xlsx, csv]
+  - dataset: prova_cat_car
+    rotulo: Colunas de CAR no DB2
+    formatos: [xlsx, csv]
 
 limites:
   max_registros: 50000
@@ -128,7 +156,7 @@ avisos:
     primeira etapa com erro. Para testar todos os caminhos de uma vez e
     receber o relatório comparado, use diagnostico/prova_gleba.py.
   - >
-    As etapas 4 a 6 exigem a senha do Oracle SIGRO em "Conexões opcionais".
+    As etapas 4 a 6 e a 9 exigem a senha do Oracle SIGRO em "Conexões opcionais".
 
 observacoes: >
   Fontes: RESULTS.TCOP183_TXT, DB2COP.LCZC_GEO_EPRD_OBJ, DB2RCO (CDL_RRL, MSG,
