@@ -200,6 +200,15 @@ parecer e a da base são iguais. A diferença de um dia não é regra fixa.
 - **Origem do CAR novo** continua sem campo na base. Das 43 colunas com CAR no nome, só as duas do `PRT_BEM` cabem um
   código de CAR, e elas guardam o informado. Fora o caso 6, o CAR novo segue digitado, a partir da defesa.
 
+**Quinta execução, 21/12/2026.** O passo 9 rodou: 2.433 linhas.
+
+- O CAR antigo saiu medido contra **várias versões do CAR novo**. O Oracle deixa versões antigas sem fim de
+  vigência, e o passo 9 cruzou com todas. Resultado: até nove linhas por caso, de 0% a 100%.
+- Os valores que mais se repetem lembram os dos pareceres: 99,17% no caso 3 (o parecer diz 98,81%) e 100% no caso
+  5. No caso 6 ficam entre 94% e 0%.
+- Corrigido na prova: fica só a versão do CAR novo vigente hoje, a mesma da conta da gleba. Falta rodar de novo
+  para ter um número por caso.
+
 Para rodar, na máquina do banco: copiar `referencias/gabarito.csv`, que não vai ao Git, e executar
 `python diagnostico/prova_gleba.py`. O relatório fica em `saidas/prova_gleba.txt`.
 

@@ -548,6 +548,8 @@ def _car_novo(caso, quadros, objetos, data) -> list[str]:
         texto.append("CAR informado dentro do CAR novo: NÃO CALCULADO")
         return texto
 
+    pares = _so_a_versao_vigente_do_novo(pares, vigentes)
+
     # Na contratacao, ou a ultima versao do antigo, se ele ja foi trocado.
     escolhas = [("na contratação", versao_vigente(pares, data))]
     ultima = pares.sort_values("DT_INC_VGC").tail(1)
@@ -560,6 +562,29 @@ def _car_novo(caso, quadros, objetos, data) -> list[str]:
             texto.append(f"CAR informado {rotulo} dentro do CAR novo: {_incorporado(linha)}")
 
     return texto
+
+
+def _so_a_versao_vigente_do_novo(pares: pd.DataFrame, vigentes: pd.DataFrame) -> pd.DataFrame:
+    """
+    Do CAR novo, so a versao vigente hoje, a mesma da conta da gleba.
+
+    O Oracle deixa varias versoes do novo sem fim de vigencia, e o passo 9
+    cruza o antigo com todas: a quinta execucao deu ate nove linhas por
+    caso, de 0% a 100%. Sem versao vigente, fica a mais recente.
+    """
+    if "NOVO_INC_VGC" not in pares.columns:
+        return pares
+
+    inicio_novo = pd.to_datetime(pares["NOVO_INC_VGC"], errors="coerce")
+    alvo = pd.NaT
+
+    if len(vigentes) and "DT_INC_VGC" in vigentes.columns:
+        alvo = pd.to_datetime(vigentes["DT_INC_VGC"], errors="coerce").max()
+
+    if pd.isna(alvo) or not (inicio_novo == alvo).any():
+        alvo = inicio_novo.max()
+
+    return pares[inicio_novo == alvo]
 
 
 def _incorporado(linha) -> str:

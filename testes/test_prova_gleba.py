@@ -349,6 +349,23 @@ def test_car_novo_da_defesa():
     assert "CAR informado na última versão dentro do CAR novo: 100.00% do antigo" in texto
 
 
+def test_car_novo_conta_so_a_versao_vigente_do_novo():
+    # O Oracle deixa versoes antigas do novo sem fim de vigencia; o passo 9
+    # cruza com todas. Fica so a vigente hoje, a da conta da gleba.
+    quadros = _quadros_com_novo()
+    atual = quadros["prova_car_novo"].assign(NOVO_INC_VGC=pd.Timestamp("2026-03-01"))
+    velha = atual.assign(NOVO_INC_VGC=pd.Timestamp("2025-01-01"), AREA_COMUM_HA=[45.0, 0.0])
+    quadros["prova_car_novo"] = pd.concat([velha, atual], ignore_index=True)
+
+    linhas = [
+        l for l in pg.comparar(_caso(CAR_NOVO=NOVO), quadros) if "dentro do CAR novo:" in l
+    ]
+    assert linhas == [
+        "CAR informado na contratação dentro do CAR novo: 98.81% do antigo (98.81 de 100.00 ha)",
+        "CAR informado na última versão dentro do CAR novo: 100.00% do antigo (80.00 de 80.00 ha)",
+    ]
+
+
 def test_sem_car_novo_o_relatorio_nao_muda():
     texto = "\n".join(pg.comparar(_caso(), _quadros_com_novo()))
     assert "CAR novo" not in texto
