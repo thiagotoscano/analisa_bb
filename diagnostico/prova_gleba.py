@@ -615,6 +615,13 @@ def montar_relatorio(casos, quadros, etapas, colunas) -> str:
             texto.append(f"  {dono}.{tabela}: {', '.join(nomes)} (pela {chave})")
         if not ligadas:
             texto.append("  nenhuma com código de CAR e chave da operação ou da cédula")
+        soltas = colunas_de_car_sem_chave(catalogo_car)
+        if soltas:
+            # O dicionario do RCO aponta o PROPRIETARIO DO IMOVEL DO
+            # EMPREENDIMENTO, que parece ir pela Referencia Bacen: a coluna
+            # nao e lida aqui, mas precisa aparecer.
+            texto.append("  sem a chave da operação ou da cédula (não lidas):")
+            texto += [f"    {dono}.{tabela}: {', '.join(nomes)}" for (dono, tabela), nomes in soltas.items()]
 
     for ordem, caso in enumerate(casos, start=1):
         texto += ["", f"CASO {ordem} (final {caso['NR_UNCO_OPR'][-4:]})"]
@@ -658,6 +665,26 @@ def colunas_de_car(catalogo_car: pd.DataFrame) -> dict[tuple[str, str, str], lis
         ligadas.setdefault((dono, str(linha["TBNAME"]).strip().upper(), chave), []).append(nome)
 
     return dict(list(ligadas.items())[:MAX_TABELAS_CAR])
+
+
+def colunas_de_car_sem_chave(catalogo_car: pd.DataFrame) -> dict[tuple[str, str], list[str]]:
+    """As colunas que caberiam um codigo de CAR, em tabelas sem aquelas chaves."""
+    soltas: dict[tuple[str, str], list[str]] = {}
+
+    for _, linha in catalogo_car.iterrows():
+        nome = str(linha["NAME"]).strip().upper()
+        chave = str(linha.get("CHAVE", "") or "").strip().upper()
+        dono = str(linha["TBCREATOR"]).strip().upper()
+        tamanho = pd.to_numeric(linha["LENGTH"], errors="coerce")
+
+        if not re.search(r"(^|_)CAR(_|$)", nome) or chave in CHAVES_DA_OPERACAO:
+            continue
+        if dono not in SCHEMAS_DB2 or "CHAR" not in str(linha["COLTYPE"]).upper() or not tamanho >= 40:
+            continue
+
+        soltas.setdefault((dono, str(linha["TBNAME"]).strip().upper()), []).append(nome)
+
+    return dict(list(soltas.items())[:MAX_TABELAS_CAR])
 
 
 def ler_car_na_base(sas, quadros, casos) -> tuple[pd.DataFrame, list]:

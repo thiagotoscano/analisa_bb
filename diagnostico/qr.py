@@ -8,8 +8,11 @@ Os numeros longos e os codigos de CAR sao mascarados antes, como no
 relatorio da prova. Mesmo assim, so use com saida de diagnostico: nunca
 com planilha de dados.
 
+Para colar um texto qualquer, sem Python, use o qr.bat: ele abre o qr.html,
+que faz o mesmo no navegador e tambem le os blocos de volta.
+
 Uso:
-    qr.bat                                       o que estiver copiado (Ctrl+C)
+    python diagnostico\\qr.py                    o que estiver copiado (Ctrl+C)
     python diagnostico\\qr.py saidas\\prova_gleba.txt
     python algum_programa.py 2>&1 | python diagnostico\\qr.py -
 

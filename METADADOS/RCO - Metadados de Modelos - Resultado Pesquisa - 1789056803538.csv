@@ -1,0 +1,794 @@
+﻿Modelo;Tabela;Entidade;Descrição;Tipo Visão;Propriedades Adicionais
+"RCO";"ACAO_DMD";"ACAO DA DEMANDA";"Cadastro de cada serviço distribuído entre as divisões da Tecnologia para atender o pedido do cliente (Unidade Solicitante)
+
+TABELA ""ACAO DA DEMANDA"" DO SISTEMA DEM";"Somente Lógico";""
+"RCO";"ACAO_RSP_ATL";"ACAO RESPONSAVEL PELA ATUALIZACAO";"Contem os dados da ação responsável pela atualização do registro.";"Somente Lógico";""
+"RCO";"ACAO_VCLD_ALT";"ACAO VINCULADA A ALTERACAO";"Quando existe informação que precisa ser modificada na base, é feito uma solicitação via  Correio ou Resolve. A alteração será objeto de uma ação de manutenção, uma ação pode ter várias atividades. Essa entidade relaciona os pedidos a ação para fins de rastreabilidade e auditoria.";"Lógico e Físico";""
+"RCO";"ALT_OPR_BC";"ALTERAÇÃO DE OPERAÇÃO BACEN";"Define as alterações de uma operação no BACEN.";"Lógico e Físico";""
+"RCO";"AREA_MAX_EPRD_PRTE";"AREA MAXIMA DO EMPREENDIMENTO POR PORTE";"Quantidade de area maxima do empreendimento por porte do mutuario.
+
+O sistema RECOR  do SISBACEN gera a ocorrencia tipo 41 devolvendo a operacao para o BB.
+
+Informacao necessaria para corrigir essa ocorrencia (area financiada invalida/incompativel com o empreendimento/porte do produtor).";"Lógico e Físico";""
+"RCO";"ARQ_RMS";"ARQUIVO DE REMESSA";"Contem os dados cadastrais básicos dos arquivos enviados e recebidos pelo sistema RCO.
+Exemplos de arquivos: arquivos recebidos de clientes, arquivos enviados ao sistema PRO, arquivo enviado ao Bacen, etc
+Exemplo de cadastro: Arquivo RCOF310 - Descrição - Arquivo enviado pelo cliente contendo os lotes de notas fiscais de aquisição de produto - Indicador de Arquivo Recebido: 'S' - Arquivo Retorno - RCOF311";"Lógico e Físico";""
+"RCO";"BC_BASE_LGAL_RNEG";"BACEN BASE LEGAL RENEGOCIACAO";"Tabela de Domínio do Bacen com os códigos da base Legal para operações rurais Renegociadas.";"Somente Lógico";""
+"RCO";"BC_CTGR_PRTE_BB";"BACEN CATEGORIA DE EMITENTE CORRESPONDENTE COM PORTE BANCO DO BRASIL";"Identifica a categoria de emitente no Bacen correlacionada com o porte no BB
+
+Categoria:
+Exemplo: 134 - Medio Produtor, 141 - Grande Produtor";"Lógico e Físico";""
+"RCO";"BC_CTGR_EMT";"BACEN CATEGORIA DE EMITENTE DE CEDULA";"Categoria do emitente, antigo porte, segundo as regras e codificação Bacen.
+
+Categoria:
+Exemplo: 134 - Medio Produtor, 141 - Grande Produtor";"Lógico e Físico";""
+"RCO";"BC_LIM_CTGR_EMT";"BACEN LIMITE DA CATEGORIA DE EMITENTE DE CEDULA";"Contem os limites operacionais de valor e área financiados para um período (safra), conforme regras estabelecidas pelo Bacen, através do Manual de Crédito Rural(MCR) e leis complementares.";"Lógico e Físico";""
+"RCO";"BC_MTV_DSCL";"BACEN MOTIVO DE DESCLASSIFICACAO";"Tabela de Domínio Externo (Bacen)
+Código            Descrição
+001                 Aplicação em finalidade diversa da prevista no contrato ou na regulamentação
+002                 Obtenção de financiamento acima dos limites regulamentares
+003                 Obtenção de financiamento em multiplicidade para o mesmo empreendimento
+004                 Obtenção de financiamento com base em orçamento incompatível com o custo do empreendimento
+005                 Obtenção de financiamento por meio de interposta pessoa
+006                 Obtenção de financiamento que beneficie área imprópria ao empreendimento
+agropecuário
+007                  Obtenção de financiamento por pessoa que não se enquadre como beneficiária do crédito rural
+008                   Acesso irregular à subvenção econômica ou ao enquadramento indevido no Proagro
+999 Outro";"Somente Lógico";""
+"RCO";"BC_TIP_EMT";"BACEN TIPO DE EMITENTE";"Tipo de emitente segundo o BACEN.
+
+Código          Nome
+001          Produtor rural (pessoa física ou jurídica)
+002          Cooperativa de produção agropecuária  em benefício dos cooperados (atendimento a cooperados)
+003          Cooperativa de produção agropecuária  em benefício próprio
+004          Associação de produtores rurais
+005          Pessoa física ou jurídica da atividade de pesquisa agropecuária
+006          Pessoa física ou jurídica produtora de mudas, sementes, sêmen para inseminação artificial e embriões.
+007          Prestador de serviço de mecanização, de medição de lavoura ou de serviço de inseminação artificial à agropecuária.
+008          Beneficiador
+009          Agroindústria
+010          Cerealista
+011          Silvícola/indígena
+012          Pescador
+013          Aquicultor
+014          Torrefadora/indústria de café solúvel
+015          Exportador de café
+016          Silvicultor
+017          Extrativista
+018          Quilombola rural";"Somente Lógico";""
+"RCO";"NR_CNPJ_CAD_SRF";"BASE CNPJ RECEITA FEDERAL";"CONCEITO: Cadastro Nacional de Pessoa Jurídica na Receita Federal
+ORIGEM: DB2MCI.CNPJ_BASE
+
+REPLICA DA BASE DE PESSOA JURIDICA - RECEITA FEDERAL
+
+MDCC: Pessoa Jurídica";"Somente Lógico";""
+"RCO";"CDL_ALTD_ACAO";"CEDULA ALTERADA POR ACAO";"Atividade realizada para atendimento de Demanda/Ação, Resolve ou Correio. Por Cédula Rural.
+
+Gearq: Quando existe informação que precisa ser modificada na base, é feito uma solicitação via  Correio ou Resolve. A alteração será objeto de uma ação de manutenção, uma ação pode ter várias atividades. Essa entidade relaciona os pedidos a ação para fins de rastreabilidade e auditoria.";"Lógico e Físico";""
+"RCO";"CDL_RRL";"CEDULA RURAL";"Cédula Rural  com cadastro no BACEN, que possuam ou não PROAGRO
+retornadas pelo módulo RCOSBSTR.
+
+Motivo da replicação das tabelas:
+
+As tabelas vinculadas a Mensagem recebem os dados casdastrados ou a cadastrar no Bacen através das rotinas, além dos retornos das mensagens enviadas e dos dados vinculados ao retorno da mensagem de pesquisa endividamento rural no Sistema Financeiro Nacional.
+
+As tabelas vinculadas a Cédula rural guardam os dados que refletem o cadastramento no Bacen além de dados complementares ao sistema XER (ex. coordenada geográfica) e servem de base para a rotina de alteração.
+
+As pesquisas nas referidas tabelas são distintas sendo que na Mensagem destina-se a verificação da situação de uma solicitação, já na Cédula busca-se os dados que compõem o registro junto ao Bacen.
+
+Além disso as mensagens de consulta de endividamento rural não guardam dados na tabela de Cédula Rural, atendo-se unicamente à Mensagem e suas subordinadas.
+
+Qto a ausencia das tabelas logicas para validação dos campo tipo ""codigo..."" , estas não serão implementadas pois os dados são validados nos sistemas legados e no BACEN. O sistema RCO, fará o papel apenas de ""mensageiro"", não cabendo a ela validação do conteúdo destes campos.
+
+obs:GEARQ_  Conforme consultoria efetuada com a Fabiana a melhor implementação para o desenvovledor é replicar as entidades., mensagem e operação.
+Assim, mensagem será mantida até que não haja mais ocorrencias e a entidade ""operacional"" guardará o que realmente foi aprovado pelo BACEN.";"Lógico e Físico";""
+"RCO";"CDL_RRL_RLCD_MSG";"CEDULA RURAL RELACIONADA A MENSAGEM";"Cédulas Rural enviadas via mensagem para inclusão/alteração/consulta na base do BACEN, sistema COR., pelos sistemas legados ( COP / XER / NPR )
+
+Enviado através dos modulos: RCOSMS01 E RCOSBSTR
+
+
+Motivo da replicação das tabelas:
+
+As tabelas vinculadas a Mensagem recebem os dados casdastrados ou a cadastrar no Bacen através das rotinas, além dos retornos das mensagens enviadas e dos dados vinculados ao retorno da mensagem de pesquisa endividamento rural no Sistema Financeiro Nacional.
+
+As tabelas vinculadas a Cédula rural guardam os dados que refletem o cadastramento no Bacen além de dados complementares ao sistema XER (ex. coordenada geográfica) e servem de base para a rotina de alteração.
+
+As pesquisas nas referidas tabelas são distintas sendo que na Mensagem destina-se a verificação da situação de uma solicitação, já na Cédula busca-se os dados que compõem o registro junto ao Bacen.
+
+Além disso as mensagens de consulta de endividamento rural não guardam dados na tabela de Cédula Rural, atendo-se unicamente à Mensagem e suas subordinadas.
+
+Qto a ausencia das tabelas logicas para validação dos campo tipo ""codigo..."" , estas não serão implementadas pois os dados são validados nos sistemas legados e no BACEN. O sistema RCO, fará o papel apenas de ""mensageiro"", não cabendo a ela validação do conteúdo destes campos.
+
+
+obs:GEARQ_  Conforme consultoria efetuada com a Fabiana a melhor implementação para o desenvovledor é replicar as entidades., mensagem e operação.
+Assim, mensagem será mantida até que não haja mais ocorrencias e a entidade ""operacional"" guardará o que realmente foi aprovado pelo BACEN.";"Lógico e Físico";""
+"RCO";"CLSC_EPRD_BC_PRGR";"CLASSIFICACAO DO EMPREENDIMENTO BACEN PROAGRO";"CLASSIFICACAO DOS EMPREENDIMENTOS BACEN PARA ENQUADRAMENTO NO PROAGRO
+
+CD_EPRD_BC CD_TIP_CLSC         
+
+11027128         01(IRRIGADO)         
+11027129         05(FRUTICULTURA
+11027130         02(SAFRA DE VERAO)
+....";"Lógico e Físico";""
+"RCO";"CLI";"CLIENTE";"Identifica um cliente do Banco do Brasil.";"Somente Lógico";""
+"RCO";"COE082_REMETENTE";"COE082_REMETENTE";"Tabela do sistema COE.
+
+DB2COE.COE082_REMETENTE";"Somente Lógico";""
+"RCO";"CND_ALT_ATB";"CONDIÇÃO DE ALTERAÇÃO DE ATRIBUTO";"Define a condição de alteração do atributo.";"Lógico e Físico";""
+"RCO";"CND_INCL_TIP_REG";"CONDIÇÃO DE INCLUSÇO DE TIPO DE REGISTRO";"Define condição (prazo)  para a inclusão de ordem (empreendimento).";"Somente Lógico";""
+"RCO";"PSQ_EXTO_OPR";"CONSULTA EXTRATO DA OPERACAO";"Tabela com o dados referentes às operações onde o Beneficiário foi identificado como Cooperado na pesquisa de Consulta do Extrato.
+Os dados serão alimentados por informações enviadas pelo BACEN.
+
+AD: O Identificador aqui é dos demais cooperados.";"Lógico e Físico";""
+"RCO";"PSQ_RSA_SDO_OPR";"CONSULTA RECUSA SALDO DA OPERACAO";"Tabela com o retorno da pesquisa feita no Bacen com as operações recusadas que foram enviadas no DOC 3040 (antigo ACRP100).";"Lógico e Físico";""
+"RCO";"PSQ_SDO_OPR";"CONSULTA SALDOS DA OPERACAO";"Tabela para guardar o retorno de valores referente aos vários saldos de uma determinada Referência Bacen, sua situação no Bacen e o tipo de Bonus rebate com o valor e data do pagamento.";"Lógico e Físico";""
+"RCO";"CTL_CNG";"CONTROLE DE CONTINGENCIA";"Controle de contingencias existentes no envio/recebimento de mensagens com o Bacen.";"Lógico e Físico";""
+"RCO";"CTL_NMRC";"CONTROLE DE NUMERAÇÃO DE OPERAÇÃO RECOR";"Controla o ano e o sequencial atribuido ao número de referência BACEN.";"Somente Físico";""
+"RCO";"CTL_RMS";"CONTROLE DE REMESSA";"Controla as remessas enviadas ao BACEN.";"Lógico e Físico";""
+"RCO";"CTL_EXEA_PCE_GST";"CONTROLE EXECUCAO PROCEDIMENTO GESTOR";"Controla a execução dos procedimentos pelos gestores, gravando data, hora e situação de cada solicitação, permitindo identificar os responsáveis pelas liberações dos procedimentos.";"Lógico e Físico";""
+"RCO";"CTL_MVT";"CONTROLE MOVIMENTO";"Controla os movimentos enviados pelos sistemas de origem para o sistema RCO.";"Lógico e Físico";""
+"RCO";"COOD_VCLD_OPR";"COOPERADO VINCULADO A OPERAÇÃO";"São os comperados vinculado ao agencia e conta da cooperativa para receber liberação de crédito de acordo com o limite de credito da coperativa. Será enviado para o BACEN para a validação dos limites prestados as empresas";"Lógico e Físico";""
+"RCO";"COO_CTRT_OPR";"COOPERATIVA CONTRATANTE DA OPERAÇÃO";"São as informações recebidas via arquivo das cooperativas contendo a relação de cooperados que serão abrangidos pela operação para envio ao BACEN.
+
+Esta informação será para o controle de limite de crédito entre as instituições de crédito a empresas de crédito rural.";"Lógico e Físico";""
+"RCO";"CDNA_LCZC_DTNC_CDL";"COORDENADA DA LOCALIZACAO DO EMPREENDIMENTO DA DESTINACAO DA CEDULA";"Contem a coordenada georreferenciada da localização do empreendimento da destinação da cédula. 
+O ponto é composto de latitude e longitude.
+
+Exemplo: Lavoura de Soja implantada em uma área com formato quadrangular, desta forma têm-se quatro coordenadas de localizaçao e um codigo de identificação da localização (chamada de gleba).";"Lógico e Físico";""
+"RCO";"CDNA_LCZC_DTNC_MSG";"COORDENADA DA LOCALIZACAO DO EMPREENDIMENTO DA DESTINACAO DA CEDULA DA MENSAGEM";"*************************************
+Tratamento de exceção com data para regularização de conformidade- SSA2025004991
+Atributos que deveram ser dropados: VL_LTD_CDNA; VL_LGTE_CDNA; VL_ALTT_CDNA
+Data fim de convivencia: 15/10/2026
+Com a finalidade de evitarmos replicação  na base de dados, os atributos VL_LTD_CDNA, VL_LGTE_CDNA e VL_ALTT_CDNA poderão coexistir com o atributo  TX_CDNA por um período de convivência no prazo máximo de ATÉ 1 ano na base de dados, nesse caso, nesse caso a tabela CDNA_LCZC_DTNC_MSG poderá continuar  com a replicação na base de dados do RCO  até OUTUBRO/2026. A permanência desses atributos resultará em replicação de informações, visto que, conforme a documentação fornecida pelo BACEN, a representação das coordenadas deve seguir o formato WKT (Well-Known Text)
+
+*************
+
+Contem a coordenada georreferenciada da localização do empreendimento da destinação da cédula da mensagem. 
+O ponto é composto de latitude e longitude.
+
+Exemplo: Lavoura de Soja implantada em uma área com formato quadrangular, desta forma têm-se quatro coordenadas de localizaçao e um codigo de identificação da localização (chamada de gleba).";"Lógico e Físico";""
+"RCO";"CAD_SRF";"Cadastro Receita Federal";"CONCEITO: Cadastro de pessoas pertencente à Receita Federal
+
+ORIGEM: externa
+
+MDCC: Pessoa";"Somente Lógico";""
+"RCO";"DB2MCO.TMCO644";"DB2MCO.TMCO644";"Código da origem dos recursos utilizados no financiamento, conforme tabela DB2MCO.TMCO644";"Somente Lógico";""
+"RCO";"DEPE";"DEPENDÊNCIA";"Indica todas as unidades do Banco do Brasil (agência, superintendência, etc.)";"Somente Lógico";""
+"RCO";"DSCL_EPRD_DTNC_CDL";"DESCLASSIFICACAO DO EMPREENDIMENTO DA DESTINACAO DA CEDULA";"Tabela que conterá dados referentes a data, valor e motivo da Desclassificação da operação da Cédula (dados cadastrados no Bacen e na base do RCO).";"Lógico e Físico";""
+"RCO";"DSCL_EPRD_DTNC_MSG";"DESCLASSIFICACAO DO EMPREENDIMENTO DA DESTINACAO DA MENSAGEM";"Tabela que conterá dados referentes a data, valor e motivo da Desclassificação da operação da Mensagem (dados somente na base do RCO).";"Lógico e Físico";""
+"RCO";"DTNC_CMPS_CDL_MSG";"DESTINACAO DE COMPOSICAO DA CEDULA DA MENSAGEM";"Corresponde aos empreendimentos oriundos de repactuação da operação   que gerou nova variação no XER relacionados na mensagem da cedula rural
+
+
+Motivo da replicação das tabelas:
+
+As tabelas vinculadas a Mensagem recebem os dados casdastrados ou a cadastrar no Bacen através das rotinas, além dos retornos das mensagens enviadas e dos dados vinculados ao retorno da mensagem de pesquisa endividamento rural no Sistema Financeiro Nacional.
+
+As tabelas vinculadas a Cédula rural guardam os dados que refletem o cadastramento no Bacen além de dados complementares ao sistema XER (ex. coordenada geográfica) e servem de base para a rotina de alteração.
+
+As pesquisas nas referidas tabelas são distintas sendo que na Mensagem destina-se a verificação da situação de uma solicitação, já na Cédula busca-se os dados que compõem o registro junto ao Bacen.
+
+Além disso as mensagens de consulta de endividamento rural não guardam dados na tabela de Cédula Rural, atendo-se unicamente à Mensagem e suas subordinadas.
+
+Qto a ausencia das tabelas logicas para validação dos campo tipo ""codigo..."" , estas não serão implementadas pois os dados são validados nos sistemas legados e no BACEN. O sistema RCO, fará o papel apenas de ""mensageiro"", não cabendo a ela validação do conteúdo destes campos.
+
+obs:GEARQ_  Conforme consultoria efetuada com a Fabiana a melhor implementação para o desenvovledor é replicar as entidades., mensagem e operação.
+Assim, mensagem será mantida até que não haja mais ocorrencias e a entidade ""operacional"" guardará o que realmente foi aprovado pelo BACEN.";"Lógico e Físico";""
+"RCO";"DTNC_FNTO_CDL";"DESTINACAO DE FINANCIAMENTO DA CEDULA";"Corresponde aos empreendimentos financiados na cedula rural
+
+
+Motivo da replicação das tabelas:
+
+As tabelas vinculadas a Mensagem recebem os dados casdastrados ou a cadastrar no Bacen através das rotinas, além dos retornos das mensagens enviadas e dos dados vinculados ao retorno da mensagem de pesquisa endividamento rural no Sistema Financeiro Nacional.
+
+As tabelas vinculadas a Cédula rural guardam os dados que refletem o cadastramento no Bacen além de dados complementares ao sistema XER (ex. coordenada geográfica) e servem de base para a rotina de alteração.
+
+As pesquisas nas referidas tabelas são distintas sendo que na Mensagem destina-se a verificação da situação de uma solicitação, já na Cédula busca-se os dados que compõem o registro junto ao Bacen.
+
+Além disso as mensagens de consulta de endividamento rural não guardam dados na tabela de Cédula Rural, atendo-se unicamente à Mensagem e suas subordinadas.
+
+Qto a ausencia das tabelas logicas para validação dos campo tipo ""codigo..."" , estas não serão implementadas pois os dados são validados nos sistemas legados e no BACEN. O sistema RCO, fará o papel apenas de ""mensageiro"", não cabendo a ela validação do conteúdo destes campos.
+
+obs:GEARQ_  Conforme consultoria efetuada com a Fabiana a melhor implementação para o desenvovledor é replicar as entidades., mensagem e operação.
+Assim, mensagem será mantida até que não haja mais ocorrencias e a entidade ""operacional"" guardará o que realmente foi aprovado pelo BACEN.
+
+Corresponde aos empreendimentos oriundos de repactuação da operação  que gerou nova variação no XER relacionados na mensagem da cédula rural.
+O Bacen, a partir de 1/09/2015, passa a aceitar o cadastramento de novas Destinações a uma Cédula já existente, através da Mensagem do tipo COR0004.
+A Entidade visa guardar informações da Composição da nova Destinação a ser cadastrada e suas Destinações de Origem.";"Lógico e Físico";""
+"RCO";"DTNC_FNTO_CDL_MSG";"DESTINACAO DE FINANCIAMENTO DA CEDULA RELACIONADA A MENSAGEM";"Corresponde aos empreendimentos financiados na operação de crédito relacionados na mensagem da cedula rural
+
+
+Motivo da replicação das tabelas:
+
+As tabelas vinculadas a Mensagem recebem os dados casdastrados ou a cadastrar no Bacen através das rotinas, além dos retornos das mensagens enviadas e dos dados vinculados ao retorno da mensagem de pesquisa endividamento rural no Sistema Financeiro Nacional.
+
+As tabelas vinculadas a Cédula rural guardam os dados que refletem o cadastramento no Bacen além de dados complementares ao sistema XER (ex. coordenada geográfica) e servem de base para a rotina de alteração.
+
+As pesquisas nas referidas tabelas são distintas sendo que na Mensagem destina-se a verificação da situação de uma solicitação, já na Cédula busca-se os dados que compõem o registro junto ao Bacen.
+
+Além disso as mensagens de consulta de endividamento rural não guardam dados na tabela de Cédula Rural, atendo-se unicamente à Mensagem e suas subordinadas.
+
+Qto a ausencia das tabelas logicas para validação dos campo tipo ""codigo..."" , estas não serão implementadas pois os dados são validados nos sistemas legados e no BACEN. O sistema RCO, fará o papel apenas de ""mensageiro"", não cabendo a ela validação do conteúdo destes campos.
+
+obs:GEARQ_  Conforme consultoria efetuada com a Fabiana a melhor implementação para o desenvovledor é replicar as entidades., mensagem e operação.
+Assim, mensagem será mantida até que não haja mais ocorrencias e a entidade ""operacional"" guardará o que realmente foi aprovado pelo BACEN.";"Lógico e Físico";""
+"RCO";"DTNC_FNTO_CMPS_CDL";"DESTINACAO DE FINANCIAMENTO DA COMPOSICAO DA CEDULA";"Corresponde aos empreendimentos financiados na operação de crédito relacionados na mensagem da cedula rural
+
+Corresponde aos empreendimentos oriundos de repactuação da operação  que gerou nova variação no XER na cédula rural.
+O Bacen, a partir de 1/09/2015, passa a aceitar o cadastramento de novas Destinações a uma Cédula já existente, através da Mensagem do tipo COR0004.
+A Entidade visa guardar informações da Composição da nova Destinação cadastrada e suas Destinações de Origem.";"Lógico e Físico";""
+"RCO";"DTNC_ALTD_ACAO";"DESTINAÇÃO ALTERADA POR ACAO";"Atividade realizada para atendimento de Demanda/Ação, Resolve ou Correio. Por Destinação.
+
+Gearq: Trata das alterações na base dos dados da Destinação (Ordem) realizado para atendimento de Demanda/Ação, Resolve ou Correio. A mesma Destinação pode sofrer mais de uma alteração. Destinações (Ordens) de uma mesma Cédula podem sofrer alterações em tempos diferentes. Não há alteração da Destinação sem alteração da Cédula.";"Lógico e Físico";""
+"RCO";"TMCO386";"DOCUMENTO DO SISTEMA";"Tabela contendo códigos dos intrumentos de créditos das operações do BB  e os códigos correspondentes do Bacen no sistema MCO.";"Somente Lógico";""
+"RCO";"EMT_CDL_RRL";"EMITENTE DA CEDULA RURAL";"Beneficiarios do financiamento ou do Termo de Adesão ao PROAGRO.
+
+
+obs:As tabelas vinculadas a Mensagem recebem os dados casdastrados ou a cadastrar no Bacen através das rotinas, além dos retornos das mensagens enviadas e dos dados vinculados ao retorno da mensagem de pesquisa endividamento rural no Sistema Financeiro Nacional.
+
+As tabelas vinculadas a Cédula rural guardam os dados que refletem o cadastramento no Bacen além de dados complementares ao sistema XER (ex. coordenada geográfica) e servem de base para a rotina de alteração.
+
+As pesquisas nas referidas tabelas são distintas sendo que na Mensagem destina-se a verificação da situação de uma solicitação, já na Cédula busca-se os dados que compõem o registro junto ao Bacen.
+
+Qto a ausencia das tabelas logicas para validação dos campo tipo ""codigo..."" , estas não serão implementadas pois os dados são validados nos sistemas legados e no BACEN. O sistema RCO, fará o papel apenas de ""mensageiro"", não cabendo a ela validação do conteúdo destes campos.";"Lógico e Físico";""
+"RCO";"EMT_CDL_RRL_MSG";"EMITENTE DA CEDULA RURAL RELACIONADA A  MENSAGEM";"Mutuário (Beneficiarios) do financiamento ou do Termo de Adesão ao PROAGRO.
+
+
+obs:As tabelas vinculadas a Mensagem recebem os dados casdastrados ou a cadastrar no Bacen através das rotinas, além dos retornos das mensagens enviadas e dos dados vinculados ao retorno da mensagem de pesquisa endividamento rural no Sistema Financeiro Nacional.
+
+As tabelas vinculadas a Cédula rural guardam os dados que refletem o cadastramento no Bacen além de dados complementares ao sistema XER (ex. coordenada geográfica) e servem de base para a rotina de alteração.
+
+As pesquisas nas referidas tabelas são distintas sendo que na Mensagem destina-se a verificação da situação de uma solicitação, já na Cédula busca-se os dados que compõem o registro junto ao Bacen.
+
+Qto a ausencia das tabelas logicas para validação dos campo tipo ""codigo..."" , estas não serão implementadas pois os dados são validados nos sistemas legados e no BACEN. O sistema RCO, fará o papel apenas de ""mensageiro"", não cabendo a ela validação do conteúdo destes campos.";"Lógico e Físico";""
+"RCO";"EPRD_BC";"EMPREENDIMENTO BACEN";"Empreendimento BACEN.  Tabela  semelhante  a tabela de empreendimentos TCOR003 do Banco Central.  Contem tambem o tipo de empreendimento. O sistema RECOR  do SISBACEN gera as ocorrencia tipo 34/37/39 devolvendo a operacao para o BB. Informacoes necessarias para corrigir essas ocorrencias (código empreendimento invalido, Aliquota PROAGRO invalida, Aliq. PROAGRO incompat. Com empreendimento / programa / data de emissão)";"Lógico e Físico";""
+"RCO";"EPRD_BB_EPRD_BC";"EMPREENDIMENTO BACEN ANTIGO COM EMPREENDIMENTO BACEN NOVO";"Tabela do MCO TMCO417 Empreendimento Bacen Antigo com vínculo ao  respectivo Empreendimento Bacen Novo, em conformidade com a Tabela TCOR003 do Banco Central.";"Somente Lógico";""
+"RCO";"EMPREENDIMENTO_OPE";"EMPREENDIMENTO DA OPERAÇÃO";"Define o empreendimento que est  vinculado a uma operação de cr?dito";"Somente Lógico";""
+"RCO";"EPRD_OPR_NO_BC";"EMPREENDIMENTO DA OPERAÇÃO NO BACEN";"Define o empreendimento BACEN vinculado a uma operação de cr?dito. Uma operação pode ter at? 50 empreendimentos.";"Lógico e Físico";""
+"RCO";"EPRD_BB";"EMPREENDIMENTO NO BANCO DO BRASIL";"Busca o Empreendimento no BANCO DO BRASIL para fazer a correspondencia com o Empreendimento no SISBACEN.
+
+Os Empreendimentos no Banco do Brasil sao representados pelos seguintes sistemas:
+- COP (Controle de Operacoes);
+- XER (Escrituracao da Carteira Agricola e Industrial).";"Somente Lógico";""
+"RCO";"EPRD_BB_CRS_BC";"EMPREENDIMENTO NO BANCO DO BRASIL CORRESPONDENTE NO BACEN";"Contem os Empreendimentos no BANCO DO BRASIL correspondentes aos Empreendimentos no BANCO CENTRAL.";"Lógico e Físico";""
+"RCO";"EPRD_RGNL";"EMPREENDIMENTO REGIONAL";"Contem as particularidades dos empreendimentos, ou seja, empreendimentos com adesao ao PROAGRO validos somente para os municipios constantes nas portarias divulgadas pelo Ministerio da Agricultura e do Abastecimento. 
+
+O sistema RECOR  do SISBACEN gera a ocorrencia do  tipo 69 devolvendo a operacao para o BB.
+
+Informacoes necessarias para corrigir a ocorrencia (empreendimento em municipio nao previsto)";"Lógico e Físico";""
+"RCO";"ERRO_COOD";"ERRO COOPERADO";"Entidade com as informações de erro de mensagem ou arquivo de envio de dados ao Bacen, dados gerado quando o CODIGO DO TIPO DE ESTADO DO ARQUIVO DO COOPERADO for igual ""2 = Erro"".
+
+Exemplo de alguns erros relacionados aos COOPERADOS:
+RCOOE001    HEADER inválido. Informar 0 (ZERO).
+RCOOE002    Nome do arquivo inválido. Informar RCO698.
+RCOOE003    Sequencial inválido. NÃO pode ser igual à ZEROS.
+RCOOE005    Data inválida ou inexistente. Reinforme.
+RCOOE006    DETALHE inválido. Informar 1 (HUM).
+RCOOE007    Tipo de PESSOA inválida. Informar 'F' (Fisica) ou 'J' (Juridica).
+RCOEE008    Programa da linha de crédito inválido. Informar 0001, 0050 ou                       0999. 
+RCOOE009    Valor informado para o cooperado excede ao limite definido.  
+RCOOE010    Para tipo da linha de crédito igual à 1, informar ZEROS para                       Referência BACEN.
+RCOOE011    Para tipo da linha de crédito igual à 2 ou 3, informar                       Referência BACEN.
+RCOOE012   TRAILER inválido. Informar 9 (NOVE).
+RCOOE013   SOMATORIO do TOTAL de registros inválido (informar com                       inclusão do HEADER, DETALHE e TRAILER).";"Lógico e Físico";""
+"RCO";"ERRO_COO";"ERRO COOPERATIVA";"Entidade com as informações de erro de mensagem ou arquivo de envio de dados ao Bacen, dados gerado quando o CODIGO DO TIPO DE ESTADO DO ARQUIVO DA COOPERATIVA for igual ""4. Erro - Validação BB"" ou ""5. Erro - Validação Bacen""
+
+Exemplo de alguns erros relacionados aa COOPERATIVA:
+RCOOE001    HEADER inválido. Informar 0 (ZERO).
+RCOOE002    Nome do arquivo inválido. Informar RCO698.
+RCOOE003    Sequencial inválido. NÃO pode ser igual à ZEROS.
+RCOOE004    Tipo da linha de crédito inválida. Informar 01, 02 ou 03.
+RCOOE006    DETALHE inválido. Informar 1 (HUM).
+RCOOE010    Para tipo da linha de crédito igual à 1, informar ZEROS para                       Referência BACEN.
+RCOOE011    Para tipo da linha de crédito igual à 2 ou 3, informar                       Referência BACEN.
+RCOOE012    TRAILER inválido. Informar 9 (NOVE).
+RCOOE013    SOMATORIO do TOTAL de registros inválido (informar com                       inclusão do HEADER, DETALHE e TRAILER).";"Lógico e Físico";""
+"RCO";"ERRO_INF_CDL_RRL";"ERRO DA INFORMACAO DE CEDULA RURAL";"Contém o detalhamento de um erro contido no registro de uma remessa de informação de cédula rural enviada ou recebido do BACEN.
+
+O erro pode ser apontado na validação interna do arquivo pelo BB, no sistema RCO ou pelo Bacen.
+
+Exemplo: 3 - O tipo do bônus não foi preenchido";"Lógico e Físico";""
+"RCO";"ERRO_NF_RMS_DTNC";"ERRO DE NOTA FISCAL DE REMESSA COM DESTINACAO";"Contem os Erros ocorridos no envio de determinada Nota Fiscal ao Bacen, que impediu o cadastramento de todo o Lote.
+
+Os registros restringem-se ao apontamento de falhas das Notas Fiscais, sendo que o apontamento para falhas gerais como o problemas de leiaute de arquivo são apontados na tabela ERRO REMESSA LOTE NOTA FISCAL DESTINACAO.";"Lógico e Físico";""
+"RCO";"ERRO_RMS_NF_DTNC";"ERRO DE REMESSA DE LOTE DE NOTA FISCAL COM DESTINACAO";"Contém o texto do arquivo retorno do Bacen com os erros da Remessa do Lote de Nota Fiscal enviada.";"Lógico e Físico";""
+"RCO";"ERRO_MSG";"ERRO MENSAGEM";"Relaciona todos os erros identificados pelo sistema STR da mensagem";"Lógico e Físico";""
+"RCO";"EST_DTNC_CDL_RRL";"ESTADO DA DESTINACAO DA CEDULA RURAL";"Representa os estados de uma destinação de financiamento da cédula rural durante o seu processo de condução pelos sistemas legaos.";"Lógico e Físico";""
+"RCO";"EXEA_PCE_GST";"EXECUCAO PROCEDIMENTO GESTOR";"Controla a execução dos procedimentos pelos gestores, gravando a solicitação e remessa a qual está vinculado o processamento. Permite identificar qual remessa está sendo tratada pelo procedimento.";"Lógico e Físico";""
+"RCO";"FNLD_CRD_BC";"FINALIDADE DO CREDITO BACEN";"Tabela de parametrizacao de Atividade/Finalidade do Cr?dito BACEN (Banco Central) - Imagem da TCOR004 do SISBACEN.";"Lógico e Físico";""
+"RCO";"HST_FNLD_CRD_BC";"HISTORICO DA FINALIDADE DO CREDITO BACEN";"Tabela de historico das atualizacoes da finalidade do credito BACEN.";"Somente Físico";""
+"RCO";"HST_OCR_BC";"HISTORICO DA OCORRENCIA BACEN";"Descreve e identifica o historico das ocorrências  no cadastramento de operações no BACEN.";"Somente Físico";""
+"RCO";"HST_OPR_NO_BC";"HISTORICO DA OPERACAO NO BACEN";"Tabela de historico das atualizacoes ocorridas na tabela EPRD OPR_NO_BC. Essa tabela tem caracteristicas de log, mas será consultada por opcao online do sistema. As alteracoes sao feitas uma de cada vez,  pelo tipo de alteracao que foi feita na tabela OPR_NO_BC e correspondem ao atributo CD_TIP_ATB_OPR da tabela de historico.  Para cada alteracao de uma Referencia Bacen é incrementado o sequencial da alteracao (NR_SEQL_ATL_OPR) pelas rotinas que tratam alteracoes de operacoes COP / XER / AGF.";"Somente Físico";""
+"RCO";"HST_RCS_GOV_RCR";"HISTORICO DA ORIGEM DE RECURSO DO GOVERNO RECOR";"Tabela de historico da atualizacao da origem de recursos RECOR";"Somente Físico";""
+"RCO";"HST_OGM_RCS_PGM_BC";"HISTORICO DA ORIGEM DE RECURSO DO PROGRAMA BACEN";"Tabela de histórico da atualizacao dos recursos de programa.";"Somente Físico";""
+"RCO";"HST_EPRD_BC";"HISTORICO DO EMPREENDIMENTO BACEN";"Historico do empreendimento bacen.";"Somente Físico";""
+"RCO";"HST_EPRD_OPR_NO_BC";"HISTORICO DO EMPREENDIMENTO DA OPERAÇÃO NO BACEN";"Tabela de historico das atualizacoes ocorridas na tabela EPRD OPR_NO_BC. Essa tabela tem caracteristicas de log. Será utilizada para consultas em opcao apropriada no online. As alteracoes sao feitas uma de cada vez,  pelo tipo de alteracao que foi feita na tabela EPRD_OPR_NO_BC e correspondem ao atributo CD_TIP_ATB_EPRD da tabela de historico.  Para cada alteracao de uma Referencia Bacen é incrementado o sequencial da alteracao (NR_SEQL_ATL_EPRD) pelas rotinas que tratam alteracoes de operacoes COP / XER / AGF.";"Somente Físico";""
+"RCO";"HST_ITVT_OPR_NO_BC";"HISTORICO DO INTERVENIENTE DA OPERAÇÃO NO BACEN";"Tabela de historico das atualizacoes ocorridas na tabela ITVT_OPR_NO_BC. Essa tabela tem caracteristicas de log, mas será utilizada para consultas em opcao do online. As alteracoes sao feitas uma de cada vez,  pelo tipo de alteracao que foi feita na tabela ITVT_OPR_NO_BC e correspondem ao atributo CD_TIP_ATB_ITVT) da tabela de historico.  Para cada alteracao de uma Referencia Bacen é incrementado o sequencial da alteracao (NR_SEQL_ATL_ITVT) pelas rotinas que tratam alteracoes de operacoes COP / XER / AGF.";"Somente Físico";""
+"RCO";"HST_PRTE_MTR_BC";"HISTORICO DO PORTE DO MUTUÁRIO BACEN";"Tabela de histórico da atualizacao do PORTE DO MUTUARIO";"Somente Físico";""
+"RCO";"HST_PGM_GOV_RCR";"HISTORICO DO PROGRAMA DO GOVERNO RECOR";"Tabela de historico da atualizacao do programa de governo RECOR";"Somente Físico";""
+"RCO";"HST_PRT_IMV_EPRD";"HISTORICO DO PROPRIETARIO DO IMOVEL DO EMPREENDIMENTO";"Tabela de historico das atualizacoes ocorridas na tabela PRT_IMV_EPRD. Essa tabela tem caracteristicas de log, mas será consultada por opcao online.  As alteracoes sao feitas uma de cada vez,  pelo tipo de alteracao que foi feita na tabela PRT_IMV_EPRD e correspondem ao atributo CD_TIP_ATB_PRT da tabela de historico.  Para cada alteracao de uma Referencia Bacen é incrementado o sequencial da alteracao (NR_SEQL_ATL_PRT) pelas rotinas que tratam alteracoes de operacoes COP / XER / AGF.";"Somente Físico";""
+"RCO";"HST_PRM_CTL_PRCT";"HISTÓRICO DA PARÂMETRO DE CONTROLE DE PROCESSAMENTO";"Histórico da tabela de parâmetro de controle de processamento.";"Somente Físico";""
+"RCO";"HST_TIP_CTL_PRCT";"HISTÓRICO DA TIPO DE CONTROLE DE PROCESSAMENTO";"Histórico da tabela de tipo de controle de processamento.";"Somente Físico";""
+"RCO";"HST_LT_NF_PRD_CLI";"HISTÓRICO DO LOTE DE NOTA FISCAL DE PRODUTO ADQUIRIDO PELO CLIENTE";"Armazena as atualizações realizadas, ao longo do tempo, nos registros da
+entidade  LOTE DE NOTA FISCAL DE PRODUTO ADQUIRIDO PELO CLIENTE (tabela principal ou tabela mãe).
+
+Obs.: Não há a necessidade de incluir o atributo CÓDIGO DO TIPO DE ATUALIZAÇÃO devido a tabela principal não sofrer exclusão e somente serem inseridos no histórico as alterações ocorridas.
+
+
+A entidade principal/mãe contém os diversos lotes de notas fiscais recebidos dos clientes a partir do arquivo remessa enviado ao Banco ou cadastrado manualmente pela Unidade Organizacional  responsável pela gestão do lote, gerando um número sequencial para cada um que contém informações sobre os fornecimentos de produtos agrícolas passíveis de vinculação à proposta de operações ou a operações.
+
+O objetivo do lote é a contratação de operação rural, a qual financia a aquisição de produtos agrícolas diretamente dos produtores(que estão descritos na tabela de notas fiscais).";"Somente Físico";"PROIBIR ALTERAÇÃO DE DADOS: S, PROIBIR EXCLUSÃO DE DADOS: S"
+"RCO";"IFC";"INSTITUIÇÃO FINANCEIRA";"Representa a base de dados das instituições financeiras - bancárias e não bancárias.
+Entidade somente lógica. Está implementada no sistema CAF.";"Somente Lógico";""
+"RCO";"ITMT_CRD_BC";"INSTRUMENTO DE CREDITO BACEN";"Instrumento de crédito conforme determinado pelo Banco Central do Brasil.
+Ex: 01 - Cédula Rural Pignoratícia";"Lógico e Físico";""
+"RCO";"INTERVENIENTE";"INTERVENIENTE DA OPERAÇÃO";"Identifica o benefici rio de uma operação de credito.";"Somente Lógico";""
+"RCO";"ITVT_OPR_NO_BC";"INTERVENIENTE DA OPERAÇÃO NO BACEN";"Define o benefici rio da operação de cr?dito rural. Uma operação pode ter at? 10 intervenientes conforme normativo do BACEN.";"Lógico e Físico";""
+"RCO";"LIB_RCS_DTNC_CDL";"LIBERACAO DE RECURSO DA DESTINACAO DA CEDULA";"Tabela com dados referentes a liberações de recursos feitas em cada Destinação da Cédula. Podendo ou não ocorrer mais de uma liberação para uma mesma data.";"Lógico e Físico";""
+"RCO";"LIB_RCS_DTNC_MSG";"LIBERACAO DE RECURSO DA DESTINACAO DA MENSAGEM";"Tabela com dados referentes às liberações de recursos feitas em cada Destinação da Mensagem. Podendo ou não ocorrer mais de uma liberação para uma mesma data.";"Lógico e Físico";""
+"RCO";"LCZC_EPRD_DTNC_CDL";"LOCALIZACAO DO EMPREENDIMENTO DA DESTINACAO DA CEDULA";"Contem os dados da localização da implantação do empreendimento da destinação da cedula que poderá abranger mais de uma área. 
+
+Esta localização contem uma identificação (codigo utilizado pelo sistema de contratação) e diversos pontos georreferenciados de localização que objetivam demonstrar em formato poligonal a área de implantação do empreendimento.
+
+Exemplo: Lavoura de Soja implantada em uma área com formato quadrangular, desta forma têm-se quatro coordenadas de localizaçao e um codigo de identificação da localização (chamada de gleba).";"Lógico e Físico";""
+"RCO";"LCZC_EPRD_DTNC_MSG";"LOCALIZACAO DO EMPREENDIMENTO DA DESTINACAO DA CEDULA DA MENSAGEM";"Contem os dados da localização da implantação do empreendimento da destinação da cedula da mensagem que poderá abranger mais de uma área. 
+
+Esta localização contem uma identificação (codigo utilizado pelo sistema de contratação) e diversos pontos georreferenciados de localização que objetivam demonstrar em formato poligonal a área de implantação do empreendimento.
+
+Exemplo: Lavoura de Soja implantada em uma área com formato quadrangular, desta forma têm-se quatro coordenadas de localizaçao e um codigo de identificação da localização (chamada de gleba).";"Lógico e Físico";""
+"RCO";"LT_NF_PRD_ADQ_CLI";"LOTE DE NOTA FISCAL DE PRODUTO ADQUIRIDO PELO CLIENTE";"Contem os diversos lotes de notas fiscais recebidos dos clientes a partir do arquivo remessa enviado ao Banco ou cadastrado manualmente pela Unidade Organizacional  responsável pela gestão do lote, gerando um número sequencial para cada um que contém informações sobre os fornecimentos de produtos agrícolas passíveis de vinculação à proposta de operações ou a operações.
+
+O objetivo do lote é a contratação de operação rural, a qual financia a aquisição de produtos agrícolas diretamente dos produtores(que estão descritos na tabela de notas fiscais).";"Lógico e Físico";""
+"RCO";"MSG_ALT_DEPE";"MENSAGEM DE ALTERACAO DE DEPENDENCIA";"Mensagem para transferir operações de uma dependencia para outra.";"Lógico e Físico";""
+"RCO";"MSG_PSQ";"MENSAGEM DE CONSULTA";"Mensagens para consulta as operações cadastradas no BACEN";"Lógico e Físico";""
+"RCO";"MSG_EXCL_OPR_RRL";"MENSAGEM DE EXCLUSAO DA OPERAÇÃO RURAL";"Mensagem para solicitar a exclusao da operação rural  junto ao Bacen.";"Somente Lógico";""
+"RCO";"MSG";"MENSAGEM DE OPERACAO RURAL";"Mensagens recebidas dos sistemas legados ( COP, XER, NPR, PRO, STR )
+para cadastro/alteração/exclusão/consulta de operacoes rurais no BACEN e ativação do PROAGRO no BB, através dos módulos RCOSMS01, RCOSMS02, RCOSMS03 e RCOSBSTR
+
+Motivo da replicação das tabelas:
+
+As tabelas vinculadas a Mensagem recebem os dados casdastrados ou a cadastrar no Bacen através das rotinas, além dos retornos das mensagens enviadas e dos dados vinculados ao retorno da mensagem de pesquisa endividamento rural no Sistema Financeiro Nacional.
+
+As tabelas vinculadas a Cédula rural guardam os dados que refletem o cadastramento no Bacen além de dados complementares ao sistema XER (ex. coordenada geográfica) e servem de base para a rotina de alteração.
+
+As pesquisas nas referidas tabelas são distintas sendo que na Mensagem destina-se a verificação da situação de uma solicitação, já na Cédula busca-se os dados que compõem o registro junto ao Bacen.
+
+Além disso as mensagens de consulta de endividamento rural não guardam dados na tabela de Cédula Rural, atendo-se unicamente à Mensagem e suas subordinadas.
+
+Qto a ausencia das tabelas logicas para validação dos campo tipo ""codigo..."" , estas não serão implementadas pois os dados são validados nos sistemas legados e no BACEN. O sistema RCO, fará o papel apenas de ""mensageiro"", não cabendo a ela validação do conteúdo destes campos.";"Lógico e Físico";""
+"RCO";"MSG_PSQ_EXTO";"MENSAGEM DE PESQUISA COM EXTRATO";"Mensagens para consulta as operações cadastradas no BACEN.
+
+Essa tabela será usada sempre que o Legado usar um serviço do RCO chamado de COR0006 ( nome dado pelo Bacen) para consultar os valores usados pelo CPF do mutuário em questão de Recursos Controlados e Não Controlados. Seria um extrato do Cliente, de operações em todas as Instituições Financeiras do País, nessa tabela iremos gravar as características da pesquisa efetuada.";"Lógico e Físico";""
+"RCO";"MSG_PSQ_RSA_SDO";"MENSAGEM DE PESQUISA RECUSA SALDOS";"Tabelas com as requisições de pesquisa junto ao Bacen em relação as operações recusadas que foram enviadas via DOC 3040. Antigo Dado Dinamico ACPR100.
+
+AD: Formatos (datatypes) conforme book do BACEN";"Lógico e Físico";""
+"RCO";"MSG_PSQ_SDO";"MENSAGEM DE PESQUISA SALDOS";"Tabela de Pesquisa de saldos de operações cadastradas no Bacen e suas respectivas situações.";"Lógico e Físico";""
+"RCO";"MDLD_PRD";"MODALIDADE DO PRODUTO";"Modalidade do seguro";"Somente Lógico";""
+"RCO";"MDLD_SGRO";"MODALIDADE DO SEGURO";"Modalidade do seguro do empreendimento que o mutuário optou.
+
+1 - PROAGRO tradicional
+2 - PROAGRO MAIS
+3 - Outro seguro
+9 - Sem adesão a seguro";"Somente Lógico";""
+"RCO";"MVT_ENV_RMS";"MOVIMENTO ENVIADO PELA REMESSA";"Identifica em que remessa o movimento foi enviado.";"Lógico e Físico";""
+"RCO";"MUN_EPRD";"MUNICÍPIO  DO EMPREENDIMENTO";"SISTEMA ARG - AREA GEOGRAFICA";"Somente Lógico";""
+"RCO";"MUN";"MUNICÍPIO BACEN";"Identifica o código do município correspondente.";"Somente Lógico";""
+"RCO";"NTZ_BC_PRGR";"NATUREZA BACEN PROAGRO";"Contem os códigos utilizados pelo Bacen para identificar as origens dos valores dos lançamentos relativos ao Proagro. Valores definidos pelo Bacen.
+
+Ex. Recursos Financiados, Recursos Próprios";"Lógico e Físico";""
+"RCO";"NTZ_OCR_BC";"NATUREZA DE OCORRÊNCIA BACEN";"Identifica se a ocorrência ? de registros de inclusão, alteração, inclusão de ordem ou exclusão.";"Somente Lógico";""
+"RCO";"NF_PRD_DTNC_CDL";"NOTA FISCAL DE PRODUTO DA DESTINACAO DA CEDULA";"Contém os dados essenciais de cada nota fiscal de produto agricola(produtor rural fornecedor do produto) adquirido pelo emitente da cedula rural que será beneficiado pelo crédito proveniente da cédula rural relacionada.
+
+Uma NOTA pode ser  relacionada a uma ou mais DESTINAÇÃO da mesma forma que uma DESTINAÇÃO poderá ser relacionada a uma ou mais NOTA.
+
+Motivo da replicação das tabelas:
+
+As tabelas vinculadas a Mensagem recebem os dados casdastrados ou a cadastrar no Bacen através das rotinas, além dos retornos das mensagens enviadas e dos dados vinculados ao retorno da mensagem de pesquisa endividamento rural no Sistema Financeiro Nacional.
+
+As tabelas vinculadas a Cédula rural guardam os dados que refletem o cadastramento no Bacen além de dados complementares ao sistema XER (ex. coordenada geográfica) e servem de base para a rotina de alteração.
+
+As pesquisas nas referidas tabelas são distintas sendo que na Mensagem destina-se a verificação da situação de uma solicitação, já na Cédula busca-se os dados que compõem o registro junto ao Bacen.
+
+Além disso as mensagens de consulta de endividamento rural não guardam dados na tabela de Cédula Rural, atendo-se unicamente à Mensagem e suas subordinadas.
+
+Qto a ausencia das tabelas logicas para validação dos campo tipo ""codigo..."" , estas não serão implementadas pois os dados são validados nos sistemas legados e no BACEN. O sistema RCO, fará o papel apenas de ""mensageiro"", não cabendo a ela validação do conteúdo destes campos.
+
+obs:GEARQ_  Conforme consultoria efetuada com a Fabiana a melhor implementação para o desenvovledor é replicar as entidades., mensagem e operação.
+Assim, mensagem será mantida até que não haja mais ocorrencias e a entidade ""operacional"" guardará o que realmente foi aprovado pelo BACEN.";"Lógico e Físico";""
+"RCO";"NF_PRD_LT";"NOTA FISCAL DE PRODUTO DO LOTE";"Contém os dados essenciais de cada nota fiscal de fornecimento de produto rural a ser beneficiado pela operação rural contratada pelo cliente do Lote.";"Lógico e Físico";""
+"RCO";"NF_PRD_RLCD_MSG";"NOTA FISCAL DE PRODUTO RELACIONADO MENSAGEM";"Parte da mensagem onde contém os dados essenciais de cada nota fiscal de produto adquirido pelo cliente contratante da cédula rural e que será beneficiado pela mesma.
+
+Uma NOTA pode ser  relacionada a uma ou mais DESTINAÇÃO da mesma forma que uma DESTINAÇÃO poderá ser relacionada a uma ou mais NOTA.
+
+Pessoa beneficiadas em ultima instância pelos valores do financiamento
+e que não são os financiados.
+
+
+Motivo da replicação das tabelas:
+
+As tabelas vinculadas a Mensagem recebem os dados casdastrados ou a cadastrar no Bacen através das rotinas, além dos retornos das mensagens enviadas e dos dados vinculados ao retorno da mensagem de pesquisa endividamento rural no Sistema Financeiro Nacional.
+
+As tabelas vinculadas a Cédula rural guardam os dados que refletem o cadastramento no Bacen além de dados complementares ao sistema XER (ex. coordenada geográfica) e servem de base para a rotina de alteração.
+
+As pesquisas nas referidas tabelas são distintas sendo que na Mensagem destina-se a verificação da situação de uma solicitação, já na Cédula busca-se os dados que compõem o registro junto ao Bacen.
+
+Além disso as mensagens de consulta de endividamento rural não guardam dados na tabela de Cédula Rural, atendo-se unicamente à Mensagem e suas subordinadas.
+
+Qto a ausencia das tabelas logicas para validação dos campo tipo ""codigo..."" , estas não serão implementadas pois os dados são validados nos sistemas legados e no BACEN. O sistema RCO, fará o papel apenas de ""mensageiro"", não cabendo a ela validação do conteúdo destes campos.
+
+obs:GEARQ_  Conforme consultoria efetuada com a Fabiana a melhor implementação para o desenvovledor é replicar as entidades., mensagem e operação.
+Assim, mensagem será mantida até que não haja mais ocorrencias e a entidade ""operacional"" guardará o que realmente foi aprovado pelo BACEN.";"Lógico e Físico";""
+"RCO";"NF_RMS_LT_DTNC";"NOTA FISCAL DE REMESSA DE LOTE COM DESTINACAO";"Contem Notas fiscais de lote enviado ao Bacen para processamento batch, sendo que representa parcela do contido na tabela NOTA FISCAL DE PRODUTO DO LOTE, válido no momento do envio.";"Lógico e Físico";""
+"RCO";"NF_ITVT_OPR_BC";"NOTA FISCAL EMITIDA PELO INTERVENIENTE DA OPERACAO NO BACEN";"Contem as informações sobre as notas fiscais emitidas pelo interveniente,  objeto da operação a qual ele está vinculado.";"Lógico e Físico";""
+"RCO";"OCR_NF_PRD_LT";"OCORRENCIA DA NOTA FISCAL DE PRODUTO DO LOTE";"Contém o detalhamento das ocorrências verificadas na validação da nota fiscal do lote.";"Lógico e Físico";""
+"RCO";"OCR_RMS_ARQ_CLI";"OCORRENCIA DA REMESSA DE ARQUIVO DE CLIENTE";"Detalhamento das ocorrências verificadas na validação do remessa de arquivo.";"Lógico e Físico";""
+"RCO";"OCR_LT_NF_PRD_ADQ";"OCORRENCIA DO LOTE DE NOTA FISCAL DE PRODUTO ADQUIRIDO";"Detalhamento das ocorrências verificadas na validação do lote de fornecedor.";"Lógico e Físico";""
+"RCO";"OCR_BC";"OCORRÊNCIA BACEN";"Descreve e identifica as ocorrências  no cadastramento de operações no BACEN.";"Lógico e Físico";""
+"RCO";"OCR_BB";"OCORRÊNCIA BANCO DO BRASIL";"Antes de serem enviadas para o BACEN, as operações são depuradas pelo sistema RECOR com base nas informações constantes nas tabelas de parametrização. No caso de incorreção no cadastramento das operações, gera uma Ocorrencia Banco do Brasil, que ser  tratada posteriormente pelos sistema de origem. 
+Quando devidamente corrigida, a operação ser  enviada para o BACEN.
+Ao chegar no BACEN, se ainda for detectada alguma incorreção, ser  então gerada uma Ocorrencia BACEN.";"Lógico e Físico";""
+"RCO";"OCR_ATDT";"OCORRÊNCIA DE ATENDIMENTO";"Registro da duvida ou sugestao sobre o assunto. Tabela do Sistema ATD.
+
+DB2ATD.OCR_ATDT";"Somente Lógico";""
+"RCO";"OCR_RMS";"OCORRÊNCIA DE REMESSA";"Determina o histórico das ocorrências  pelas quais passou uma determinada remessa de operações de cr?dito enviadas para  o BACEN.";"Lógico e Físico";""
+"RCO";"OCR_MVT";"OCORRÊNCIA DO MOVIMENTO";"Determina o histórico das ocorrências  pelas quais passou um determinado movimento de operações de cr?dito enviadas para  o sistema RCO.";"Lógico e Físico";""
+"RCO";"OPR_CRD";"OPERACAO DE CREDITO";"OPERACAO
+
+DB2COP.TCOP100";"Somente Lógico";""
+"RCO";"OPERACAO";"OPERAÇÃO";"Define as transações de empr?stimo ou financiamento aos clientes do Banco do Brasil. Pode ser uma proposta ou uma operação formalizada.";"Somente Lógico";""
+"RCO";"OPR_NO_BC";"OPERAÇÃO  NO BACEN";"Define o cadastramento de uma operação de cr?dito rural no BACEN.";"Lógico e Físico";""
+"RCO";"OGM_RCS_GOV_RCR";"ORIGEM DE RECURSO DO GOVERNO RECOR";"Tabela de parametrizacao da Origem de Recursos do Governo no RECOR - Informacoes retiradas da tabela TCOR006 do  SISBACEN";"Lógico e Físico";""
+"RCO";"OGM_RCS_PGM_BC";"ORIGEM DE RECURSO DO PROGRAMA BACEN";"Tabela de parametrizacao dos Programas Correspondentes Ó Fonte de Recursos BACEN - Imagem da TCOR002  do SISBACEN.";"Lógico e Físico";""
+"RCO";"PCL_CRNG_FNTO";"PARCELA DO CRONOGRAMA DE DESTINACAO DO FINANCIAMENTO";"Parcelas que compoem o cronograma de recebimento do financiamento
+
+
+Motivo da replicação das tabelas:
+
+As tabelas vinculadas a Mensagem recebem os dados casdastrados ou a cadastrar no Bacen através das rotinas, além dos retornos das mensagens enviadas e dos dados vinculados ao retorno da mensagem de pesquisa endividamento rural no Sistema Financeiro Nacional.
+
+As tabelas vinculadas a Cédula rural guardam os dados que refletem o cadastramento no Bacen além de dados complementares ao sistema XER (ex. coordenada geográfica) e servem de base para a rotina de alteração.
+
+As pesquisas nas referidas tabelas são distintas sendo que na Mensagem destina-se a verificação da situação de uma solicitação, já na Cédula busca-se os dados que compõem o registro junto ao Bacen.
+
+Além disso as mensagens de consulta de endividamento rural não guardam dados na tabela de Cédula Rural, atendo-se unicamente à Mensagem e suas subordinadas.
+
+Qto a ausencia das tabelas logicas para validação dos campo tipo ""codigo..."" , estas não serão implementadas pois os dados são validados nos sistemas legados e no BACEN. O sistema RCO, fará o papel apenas de ""mensageiro"", não cabendo a ela validação do conteúdo destes campos.
+
+obs:GEARQ_  Conforme consultoria efetuada com a Fabiana a melhor implementação para o desenvovledor é replicar as entidades., mensagem e operação.
+Assim, mensagem será mantida até que não haja mais ocorrencias e a entidade ""operacional"" guardará o que realmente foi aprovado pelo BACEN.";"Lógico e Físico";""
+"RCO";"PCL_CRNG_FNTO_MSG";"PARCELA DO CRONOGRAMA DE DESTINACAO DO FINANCIAMENTO RELACIONADA A MENSAGEM";"Parte da mensagem que contém as parcelas que compoem o cronograma de recebimento do financiamento que será enviado ao BACEN
+
+
+Motivo da replicação das tabelas:
+
+As tabelas vinculadas a Mensagem recebem os dados casdastrados ou a cadastrar no Bacen através das rotinas, além dos retornos das mensagens enviadas e dos dados vinculados ao retorno da mensagem de pesquisa endividamento rural no Sistema Financeiro Nacional.
+
+As tabelas vinculadas a Cédula rural guardam os dados que refletem o cadastramento no Bacen além de dados complementares ao sistema XER (ex. coordenada geográfica) e servem de base para a rotina de alteração.
+
+As pesquisas nas referidas tabelas são distintas sendo que na Mensagem destina-se a verificação da situação de uma solicitação, já na Cédula busca-se os dados que compõem o registro junto ao Bacen.
+
+Além disso as mensagens de consulta de endividamento rural não guardam dados na tabela de Cédula Rural, atendo-se unicamente à Mensagem e suas subordinadas.
+
+Qto a ausencia das tabelas logicas para validação dos campo tipo ""codigo..."" , estas não serão implementadas pois os dados são validados nos sistemas legados e no BACEN. O sistema RCO, fará o papel apenas de ""mensageiro"", não cabendo a ela validação do conteúdo destes campos.
+
+obs:GEARQ_  Conforme consultoria efetuada com a Fabiana a melhor implementação para o desenvovledor é replicar as entidades., mensagem e operação.
+Assim, mensagem será mantida até que não haja mais ocorrencias e a entidade ""operacional"" guardará o que realmente foi aprovado pelo BACEN.";"Lógico e Físico";""
+"RCO";"PTE_MSG";"PARTE DA MENSAGEM";"Representa as partes de uma mensagem.
+A mensagem deve ser particionada quando o tamanho ultrapassar os 32k.";"Lógico e Físico";""
+"RCO";"PRM_CTL_PRCT";"PARÂMETRO DE CONTROLE DE PROCESSAMENTO";"Tabela de parâmetros de controle de processamento.
+Utilizada para controles diversos, como controle de restart de rotinas, controle de número de remessa de arquivos, etc...";"Lógico e Físico";""
+"RCO";"PC_JUR_PRTE_PGM";"PERCENTUAL DE JUROS DO PORTE POR PROGRAMA";"Percentual dos juros limite, no ato da contratacao, de acordo com o porte do mutuario e origem dos recurso do programa  que amparam a operacao.
+
+O sistema RECOR  do SISBACEN gera a ocorrencia tipo 40 devolvendo a operacao para o BB.
+
+Essa informacao ? necessaria para corrigir essa ocorrencia  (tx juros invalida/incompativel com codigo do programa/porte do produtor).";"Lógico e Físico";""
+"RCO";"PC_ADC_EPRD_PGM";"PERCENTUAL DO ADICIONAL DO EMPREENDIMENTO POR PROGRAMA";"Define a aliquota PROAGRO de cada empreendimento por origem de recursos.
+
+O sistema RECOR  do SISBACEN gera as ocorrencia tipo 37/38/39 devolvendo a operacao para o BB.
+
+ Informacoes necessarias para corrigir essas ocorrencias 
+(aliquota PROAGRO invalida , aliquota PROAGRO em empreendimento nao enquadravel no programa , aliquota PROAGRO incompativel com empreendimento/programa/data de emissao)";"Lógico e Físico";""
+"RCO";"PRTE_MTR_BB";"PORTE DO MUTUARIO NO BANCO DO BRASIL";"Busca o Porte do Mutuario no BANCO DO BRASIL para fazer a correspondencia com o Porte do Mutuario no SISBACEN.
+
+Os Portes do Mutuario no Banco do Brasil sao representados pelos seguintes sistemas:
+- COP (Controle de Operacoes);
+- XER (Escrituracao da Carteira Agricola e Industrial).";"Somente Lógico";""
+"RCO";"PRTE_MTR_BB_CRS_BC";"PORTE DO MUTUARIO NO BANCO DO BRASIL CORRESPONDENTE NO BACEN";"Contem os Portes do Mutuario no Banco do Brasil correspondentes aos Portes do Mutuario no Banco Central.
+
+Obs.: Esta tabela ser  alimentada por subrotinas batch do proprio sistema RCO.";"Lógico e Físico";""
+"RCO";"PRTE_MTR_BC";"PORTE DO MUTUÁRIO BACEN";"Define a categoria do mutu rio beneficiado pelo cr?dito.
+CORRESPONDE A TABELA TCOR001 - CATEGORIAS DE EMITENTES   DO SISBACEN.";"Lógico e Físico";""
+"RCO";"PCE_POV_EXEA_GST";"PROCEDIMENTO DE POSSIVEL EXECUCAO PELO GESTOR";"Contem os procedimentos (PROCEDURES) que podem ser iniciados automaticamente pelo Gestor, sem interveniência da DITEC.";"Lógico e Físico";""
+"RCO";"PRCT_RMS_INF_CDL";"PROCESSAMENTO DE REMESSA DE INFORMACAO DE CEDULA";"Contém os dados referentes ao processamento de uma determinada remessa de um sistema legado ao RCO ou do RCO ao Bacen.
+
+Tendo em vista a possibilidade de ocorrências de falhas nos arquivos recebidos e enviados pode-se existir diversos processamentos para uma determinada remessa (ANO-MES-REFERENCIA, SISTEMA DE ORIGEM, SISTEMA DE DESTINO).";"Lógico e Físico";""
+"RCO";"PRD_ASCD_DTNC_CDL";"PRODUTO ASSOCIADO DA DESTINACAO DA CEDULA";"Contem informações do produto cultivado em consorcio(associado) com o produto do empreeendimento da destinação.
+
+O produto cultivado na destinação é identificado pelo codigo de empreendimento.
+
+Porem alguns empreendimentos podem produzir mais de um produto, para estes casos esta tabela deve ser preenchida com a informação pertinente.
+
+Uma destinação poderá possuir mais de um PRODUTO cultivado em conjunto.
+
+Ex.: 
+Milho (do empreendimento);
+Produto 1 cultivado em conjunto: Café;
+
+Milho (do empreendimento);
+Produto 2 cultivado em conjunto: Café;";"Lógico e Físico";""
+"RCO";"PRD_ASCD_CDL_MSG";"PRODUTO ASSOCIADO DA DESTINACAO DA CEDULA DA MENSAGEM";"Contem informações do produto a ser cultivado em consorcio(associado) com o produto do empreeendimento da destinação.
+
+O produto cultivado na destinação é identificado pelo codigo de empreendimento.
+
+Porém alguns empreendimentos podem cultivar mais de um produto, para estes casos esta tabela deve ser preenchida com a informação pertinente.";"Lógico e Físico";""
+"RCO";"PRD_BC";"PRODUTO BACEN";"Produto beneficiário/produzido em operação rural, conforme divulgado em http://www.bcb.gov.br/?TABELASICOR Produto
+Exemplo: 1180 - Batata, 460 - Aipo";"Lógico e Físico";""
+"RCO";"PRD_PRDZ_EPRD";"PRODUTO PRODUZIDO POR EMPREENDIMENTO";"TABELA DO PRODUTO PRODUZIDO POR EMPREENDIMENTO.
+Origem: DB2MCO.TMCO293";"Somente Lógico";""
+"RCO";"PGM";"PROGRAMA";"ENTIDADE CORPORATIVA PROGRAMA";"Somente Lógico";""
+"RCO";"PGM_GOV_RCR";"PROGRAMA DO GOVERNO RECOR";"Tabela de Parametrizacao dos Programas do Governo no RECOR.  
+Informacoes retiradas da tabela TCOR002 do SISBACEN, com o desmenbramento dos Programas e respectivas Fontes de Recursos.";"Somente Físico";""
+"RCO";"PGM_RSP_ATL";"PROGRAMA RESPONSAVEL PELA ATUALIZACAO";"Contem os dados do programa responsável pela atualização do registro.";"Somente Lógico";""
+"RCO";"PRPT";"PROPOSTA";"PROPOSTA DE TRANSAÇÃO DE EMPRÉSTIMO OU FINANCIAMENTO (OPERAÇÃO DE CRÉDITO) FEITA AO BANCO DO BRASIL POR SEUS CLIENTES
+
+ORIGEM: DB2COP.TCOP183";"Somente Lógico";""
+"RCO";"PRT_BEM";"PROPRIETARIO DO BEM DESTINO DO FINANCIAMENTO";"proprietario da area onde ocorrerá o plantio ou o dono do objeto financiado
+
+
+Motivo da replicação das tabelas:
+
+As tabelas vinculadas a Mensagem recebem os dados casdastrados ou a cadastrar no Bacen através das rotinas, além dos retornos das mensagens enviadas e dos dados vinculados ao retorno da mensagem de pesquisa endividamento rural no Sistema Financeiro Nacional.
+
+As tabelas vinculadas a Cédula rural guardam os dados que refletem o cadastramento no Bacen além de dados complementares ao sistema XER (ex. coordenada geográfica) e servem de base para a rotina de alteração.
+
+As pesquisas nas referidas tabelas são distintas sendo que na Mensagem destina-se a verificação da situação de uma solicitação, já na Cédula busca-se os dados que compõem o registro junto ao Bacen.
+
+Além disso as mensagens de consulta de endividamento rural não guardam dados na tabela de Cédula Rural, atendo-se unicamente à Mensagem e suas subordinadas.
+
+Qto a ausencia das tabelas logicas para validação dos campo tipo ""codigo..."" , estas não serão implementadas pois os dados são validados nos sistemas legados e no BACEN. O sistema RCO, fará o papel apenas de ""mensageiro"", não cabendo a ela validação do conteúdo destes campos.
+
+obs:GEARQ_  Conforme consultoria efetuada com a Fabiana a melhor implementação para o desenvovledor é replicar as entidades., mensagem e operação.
+Assim, mensagem será mantida até que não haja mais ocorrencias e a entidade ""operacional"" guardará o que realmente foi aprovado pelo BACEN.";"Lógico e Físico";""
+"RCO";"PRT_BEM_RLCD_MSG";"PROPRIETARIO DO BEM DESTINO DO FINANCIAMENTO RELACIONADO A MENSAGEM";"Parte da mensagem onde constam os proprietarios das areas onde ocorrerá o plantio ou o dono do objeto financiado
+
+
+Motivo da replicação das tabelas:
+
+As tabelas vinculadas a Mensagem recebem os dados casdastrados ou a cadastrar no Bacen através das rotinas, além dos retornos das mensagens enviadas e dos dados vinculados ao retorno da mensagem de pesquisa endividamento rural no Sistema Financeiro Nacional.
+
+As tabelas vinculadas a Cédula rural guardam os dados que refletem o cadastramento no Bacen além de dados complementares ao sistema XER (ex. coordenada geográfica) e servem de base para a rotina de alteração.
+
+As pesquisas nas referidas tabelas são distintas sendo que na Mensagem destina-se a verificação da situação de uma solicitação, já na Cédula busca-se os dados que compõem o registro junto ao Bacen.
+
+Além disso as mensagens de consulta de endividamento rural não guardam dados na tabela de Cédula Rural, atendo-se unicamente à Mensagem e suas subordinadas.
+
+Qto a ausencia das tabelas logicas para validação dos campo tipo ""codigo..."" , estas não serão implementadas pois os dados são validados nos sistemas legados e no BACEN. O sistema RCO, fará o papel apenas de ""mensageiro"", não cabendo a ela validação do conteúdo destes campos.
+
+obs:GEARQ_  Conforme consultoria efetuada com a Fabiana a melhor implementação para o desenvovledor é replicar as entidades., mensagem e operação.
+Assim, mensagem será mantida até que não haja mais ocorrencias e a entidade ""operacional"" guardará o que realmente foi aprovado pelo BACEN.";"Lógico e Físico";""
+"RCO";"PRT_IMV_EPRD";"PROPRIETÁRIO DE IMàVEL DO EMPREENDIMENTO";"Identifica o propriet rio do imóvel onde se realizou o empreendimento.  Devem ser informados at? 2 propriet rios.";"Lógico e Físico";""
+"RCO";"RCS_PGM_RGNL";"RECURSO DO PROGRAMA REGIONAL";"Contem as particularidades dos recursos de programa regionais, ou seja, programas que só admitem financiamento em determinados estados da federação. 
+
+O sistema RECOR  do SISBACEN gera as ocorrencias do  tipo 32/48/49/50 devolvendo a operacao para o BB.
+
+Informacoes necessarias para corrigir essas ocorrencias
+(codigo do programa invalida,
+ programa = FCO e municipio nao ? região centroeste, 
+ programa = FNO e municipio nao ? regiao norte,  
+ programa = FNE e municipio nao ? regiao nordeste).";"Lógico e Físico";""
+"RCO";"REG_AJST_EPRD";"REGISTRO DE AJUSTE DE EMPREENDIMENTO";"Registra todos os ajustes manuais efetivados na base de dados, que influenciam diretamente sobre o comportamento dos registros junto ao BACEN.";"Lógico e Físico";""
+"RCO";"RGR_ENQ_PRGR";"REGRA ENQUADRAMENTO PROAGRO";"REGRA DE ENQUADRAMENTO NO PROAGRO POR CLASSIFICACAO DO EMPREENDIMENTO BACEN PARA CADA PERIODO/SAFRA.
+
+EXEMPLO:
+SAFRA      SEQ     CD_CLSC                               VALOR        
+20092010   00001 00001 (IRRIGADO)                150.000,00 
+
+20092010   00002 00002 (SAFRA DE VERAO)   150.000,00 
+
+20092010   00003 00005 (FRUTICULTURA)      120.000,00 
+
+20102011   00001 00001 (IRRIGADO)                100.000,00";"Lógico e Físico";""
+"RCO";"RGR_LIM_PRGR_CLSC";"REGRA LIMITE PROAGRO POR CLASSIFICACAO";"Define os limites disponíveis para financiamento envolvendo PROAGRO, para as diversas naturezas do Bacen, controladas por Safra e Tipo de Classificação de empreendimento Bacen.";"Lógico e Físico";""
+"RCO";"RMS_ARQ_CLI";"REMESSA DE ARQUIVO DE CLIENTE";"Contém as informações referentes às remessas de arquivos de notas fiscais enviados e recebidos pelo sistema RCO oriundos de empresas clientes do Banco. Dispõe da situação atualizada de cada remessa.";"Lógico e Físico";""
+"RCO";"RMS_CDL_PRCD_ERRO";"REMESSA DE CEDULA RURAL PROCESSADA COM ERRO";"Entidade que armazenará os dados referentes às remessas de cédula rural não enviadas por terem sido processadas com erro.
+
+Esta entidade possui a informação e o seu identificador no arquivo de origem.
+
+Os erros serão armazenados em entidade filha desta.";"Lógico e Físico";""
+"RCO";"RMS_INF_CDL_RRL";"REMESSA DE INFORMACAO DE CEDULA RURAL";"Contém os dados básicos para controle das remessas dos arquivos de dados dinâmicos das cédulas rurais contratadas no âmbito do Novo Recor para o BACEN.
+Tais remessas se referem aos dados recebidos dos sistemas legados contratantes e/ou condutores das operações rurais bem como do envio de tais informações ao Bacen, através do arquivo ACRP100.";"Lógico e Físico";""
+"RCO";"RMS_LT_NF_DTNC";"REMESSA DE LOTE DE NOTA FISCAL COM DESTINACAO";"Contém as notas fiscais dos lotes vinculados as destinações da cédula rural enviados ao Bacen via Batch.";"Lógico e Físico";""
+"RCO";"RNEG_DTNC_CDL_MSG";"RENEGOCIACAO DA DESTINACAO DA CEDULA DA MENSAGEM";"Contém as informações da destinação da operaçõa rural renegociada pela destinação da cedula rural da mensagem atual. 
+
+A renegociação se dá em nível de destinação sendo que uma destinação pode renegociar diversas destinações.
+
+Isto ocorre por exemplo em processos de assunção, composição e novação de dívidas.
+
+Entidade será carregada com informações originadas por uma mensagem de consulta ou por uma mensagem de inclusão/alteração.";"Lógico e Físico";""
+"RCO";"RNEG_DTNC_CDL_RRL";"RENEGOCIACAO DA DESTINACAO DA CEDULA RURAL";"Contém as informações da destinação da operaçõa rural renegociada pela destinação da cedula rural atual. 
+A renegociação se dá em nível de destinação sendo que uma destinação pode ser renegociada por várias destinações de cédulas bem como uma destinação renegociar diversas destinações.
+Isto ocorre por exemplo em processos de assunção, composição e novação de dívidas.
+
+Obs.:
+- Assunção de dívida: também denominada cessão de débito ou substituição da parte passiva da obrigação;
+- Composição: Aglutinação de dívidas em uma nova;
+- Novação: repactuação de uma dívida.";"Lógico e Físico";""
+"RCO";"RSP_ATL_REG";"RESPONSAVEL PELA ATUALIZACAO DO REGISTRO";"ENTIDADE RESPONSAVEL PELA ATUALIZAÇÃO DE REGISTRO  NO SISTEMA RCO.
+AS ATUALIZAÇÕES PODEM SER EFETUADAS PELOS SEGUINTES MEIOS:
+USUÁRIO
+PROGRAMA
+AÇÃO
+SENDO OS MESMOS SAO MUTUAMENTE EXCLUDENTES.";"Somente Lógico";""
+"RCO";"SAFRA";"SAFRA";"Identifica safra da operação";"Somente Lógico";""
+"RCO";"SIS_OGM";"SISTEMA DE ORIGEM";"Identifica qual o sistema que est  enviando operações para o BACEN.";"Somente Lógico";""
+"RCO";"EST_OPR";"SITUAÇÃO DA OPERAÇÃO";"Determina o status atual da operação, incluída ou excluída.";"Lógico e Físico";""
+"RCO";"EST_RMS";"SITUAÇÃO DA REMESSA";"Define a situação da remessa.";"Lógico e Físico";""
+"RCO";"EST_EPRD";"SITUAÇÃO DO EMPREENDIMENTO";"Indica a situação do empreendimento da operacão, incluído ou excluído.";"Lógico e Físico";""
+"RCO";"EST_ITVT";"SITUAÇÃO DO INTERVENIENTE";"Determina o status atual do interveniente da operação, incluído ou excluído.";"Lógico e Físico";""
+"RCO";"EST_MVT";"SITUAÇÃO DO MOVIMENTO";"Determina o histórico dos tipos de situações pelas quais passou um determinado movimento de operações de cr?dito enviadas para  o sistema RCO.";"Lógico e Físico";""
+"RCO";"##nome_fisico_inexistente##";"TCOP521";"TABELA DE CONTRATOS";"Somente Lógico";""
+"RCO";"TMP_EPRD_RCS_PGM";"TEMPO DO EMPREENDIMENTO POR RECURSO DO PROGRAMA";"Tabela de excecao. Contem as particularidades da quantidade de dias minimo e maximo de cada empreendimento de acordo com o relatorio de criticas do BACEN. O sistema RECOR  do SISBACEN gera as ocorrencia tipo 13 devolvendo a operacao para o BB.
+
+Para cada empreendimento pode ser informada a origem do recurso ou não.
+No caso da origem de recurso ser zero, significa que a quantidade de dias informados ? valida para qualquer recurso que subsidie aquele empreendimento.
+
+ Informacoes necessarias para corrigir essa ocorrencia. (Prazo da operacao fora do limite)";"Lógico e Físico";""
+"RCO";"TIP_BC_CDL_RRL";"TIPO BACEN DE CEDULA RURAL";"Contém as informações dos tipos de cédulas previstos pelo Bacen.
+
+Os tipos de cédula descrevem a forma como foi concedido o financiamento ao produtor rural(emitente da cédula).
+
+Exemplos:
+Se concedido sob outra operação é definida como Cédula Filha, se servirá como base (""teto"") para outras operações é definida como Cédula Mãe e se não possuir vinculo com outras cédulas é definida como Cédula Avulsa.";"Lógico e Físico";""
+"RCO";"TIP_CLSC_EPRD_BC";"TIPO CLASSIFICACAO EMPREENDIMENTO BACEN";"TIPO DE CLASSIFICACAO DO EMPREENDIMENTO BACEN PARA ENQUADRAMENTO NO PROAGRO
+
+EXEMPLOS
+CD_TIP_CLSC   TEXTO 
+01                       IRRIGADO
+02                       SAFRA DE VERAO 
+03                       SAFRA DE INVERNO
+04                       SAFRINHA
+05                       FRUTICULTURA";"Lógico e Físico";""
+"RCO";"TIP_LNCD";"TIPO DA LINHA DE CREDITO";"Tipo de Linha de Crédito do Cooperado.
+Ex:
+
+1 - pronaf
+50 -pronamp
+999 - custeio agropecuario empresarial
+
+Obs: informação recebida do Bacen via pesquisa do Extrado (COR0006).";"Somente Lógico";""
+"RCO";"TIP_CMPS";"TIPO DE COMPOSICAO";"Tabela com o código do tipo de composição e sua descrição.";"Lógico e Físico";""
+"RCO";"TIP_CTL_PRCT";"TIPO DE CONTROLE DE PROCESSAMENTO";"Contém os tipos de controle de processamento utilizados pela tabela PRM_CTL_PRCT, indicando através de foreign key qual o tipo que está sendo usado por determinado parâmetro.
+Ex.: controle de data, controle de número, controle de data e número, etc...";"Lógico e Físico";""
+"RCO";"TIP_ERRO";"TIPO DE ERRO";"Tabela do Sistema STR.
+Identificação dos possíveis erros nas mensagens do SPB";"Somente Lógico";""
+"RCO";"TIP_ERRO_INF_CDL";"TIPO DE ERRO DE INFORMACAO DE CEDULA";"Contém os códigos de erros passíveis em uma informação de cédula rural conforme definido pelo Bacen (tabela disponível em http://www.bcb.gov.br/?SALDOSICOR).
+
+Exemplo: 2 - Erro destinação de financiamento não encontrada para o bônus informado";"Lógico e Físico";""
+"RCO";"TIP_ERRO_MSG";"TIPO DE ERRO MENSAGEM DE OPERACAO RURAL";"Contem a descrição dos erros tratados pelos sistemas envolvidos no envio de dados ao Bacen, a partir da utilização do sistema RCO como meio.";"Lógico e Físico";""
+"RCO";"TIP_EST_BC_DTNC";"TIPO DE ESTADO BACEN DA DESTINACAO DA CEDULA RURAL";"Contém os estados bacen passíveis de ocorrência durante a condução da destinação da cédula rural.
+
+Estes são os estados que o Bacen define para operações rurais e devem ser informados mensalmente ao Bacen.
+
+São exemplos de estados: Curso Normal, Atrasada, Renegociada";"Lógico e Físico";""
+"RCO";"TIP_EST_MSG";"TIPO DE ESTADO DA MENSAGEM";"Todos os estados possíveis de uma mensagem.";"Lógico e Físico";""
+"RCO";"TIP_EST_NF";"TIPO DE ESTADO DA NOTA FISCAL";"Representa as situações que podem se encontrar uma determinada nota fiscal de produto agrícolal em um lote.
+Exemplo: Com erro, Ativo, Inativo";"Lógico e Físico";""
+"RCO";"TIP_EST_RMS_ARQ";"TIPO DE ESTADO DA REMESSA ARQUIVO";"Representa as situações que podem se encontrar uma remessa de arquivo de cliente.
+Exemplo: Processada, Em processamento, Processada com erro";"Lógico e Físico";""
+"RCO";"TIP_EST_RMS_INF";"TIPO DE ESTADO DA REMESSA DE INFORMACAO DE CEDULA RURAL";"Contém os estados possíveis da remessa de informação de cédula rural.
+Exemplo: Em processamento, Enviada, Processada, Recusada";"Lógico e Físico";""
+"RCO";"TIP_EST_COO";"TIPO DE ESTADO DO ARQUIVO DA COOPERATIVA";"Tabela com os Estados que o arquivo da Cooperativa poderá assumir quando enviado ao BACEN
+
+Domínio:
+1. A enviar
+2. Enviado
+3. Acatado
+4. Erro - Validação BB
+5. Erro - Validação Bacen";"Somente Lógico";""
+"RCO";"TIP_EST_COOD";"TIPO DE ESTADO DO ARQUIVO DO COOPERADO";"Tabela com os Estados que o arquivo de Cooperados poderá assumir.
+
+Domínio:
+1. Acatado
+2. Erro - Limite acima de 500 mil
+3. Erro - Limite acima de 120 mil
+4. Erro - Limite acima de 200 mil";"Somente Lógico";""
+"RCO";"TIP_EST_LT_CLI";"TIPO DE ESTADO DO LOTE DO CLIENTE";"Representa as situações que podem se encontrar um determinado lote do cliente.
+Exemplo: Com erro, Vinculado, Cadastrado";"Lógico e Físico";""
+"RCO";"TIP_EST_PRCT_RMS";"TIPO DE ESTADO DO PROCESSAMENTO DA REMESSA DE INFORMACAO";"Contém os diversos tipos de estado do processamento de uma determinada remessa de informações de cédula rural.
+
+Ex.:Em processamento, Processada, Processado com Erro, etc...";"Lógico e Físico";""
+"RCO";"TIP_FNLD_LT";"TIPO DE FINALIDADE DO LOTE";"Descreve os tipos de finalidade possíveis para o lote cadastrado.
+
+Estes tipos coincidem com as linhas de crédito das operações contratadas no sistemas legados(XER, COP) entretanto não é possível a vinculação direta com as mesmas pois existem diversos atributos que caracterizam estas linhas em cada sistema legado.
+
+Exemplo: LEC (linha especial de crédito), FAC (Funcafé - aquisição de café), EGF (empréstimo do Governo Federal)";"Lógico e Físico";""
+"RCO";"TIP_GRT_EPRD";"TIPO DE GARANTIA DO EMPREENDIMENTO";"Tabela com o código do tipo de garantia e sua descrição.";"Somente Lógico";""
+"RCO";"TIP_GRT_EPRD_MSG";"TIPO DE GARANTIA DO EMPREENDIMENTO DA MENSAGEM";"Tabela com o código do tipo de garantia e sua descrição.";"Somente Lógico";""
+"RCO";"TIP_MSG";"TIPO DE MENSAGEM";"Relaciona todos os tipos de mensagem possíveis de troca com os sistemas intervenientes ( BACEN, PRO, COP, XER, NPR )";"Somente Lógico";""
+"RCO";"TIP_MTV_RJC_BC";"TIPO DE MOTIVO DA REJEIÇÃO DO BACEN";"Entidade que faz o vínculo entre o código recebido como retorno de erro das Notas Fiscais enviadas ao Bacen, sequencial simples não tabelado no Bacen, e a entidade TIPO DE ERRO MENSAGEM DE OPERACAO RURAL, onde estão contidas todas as possíveis ocorrências de erro tratadas pelo RCO (Registro Comum das Operações Rurais)";"Lógico e Físico";""
+"RCO";"TIP_MTV_EXCL_CDL";"TIPO DE MOTIVO DE EXCLUSAO DE CEDULA RURAL";"Contem os motivos de exclusão de cedulas rurais conforme definicao do Manual de Credito Rural do Bacen.
+Exemplo: 02 Duplicidade de Operação, 03 Desistência do Cliente";"Lógico e Físico";""
+"RCO";"TIP_OCR_VLDC";"TIPO DE OCORRENCIA DE VALIDACAO";"Detalhamento/complementação das ocorrencias identificadas na validação de fornecedores, lotes e remessas.
+Exemplo: Data do arquivo inválida, CPF/CNPJ inválido, Valor da Nota Fiscal não informado, Data da Nota Fiscal não informada.";"Lógico e Físico";""
+"RCO";"TIP_OCR_BC";"TIPO DE OCORRÊNCIA BACEN";"Identifica e descreve as ocorrências da depuração feita pelo sistema RECOR do
+ BACEN nas operações de cr?dito e no arquivo contendo a remessa.";"Lógico e Físico";""
+"RCO";"TIP_OCR_BB";"TIPO DE OCORRÊNCIA BB";"Identifica e descreve as ocorrências da depuração feita pelo sistema RECOR do BB com base na parametrização.";"Lógico e Físico";""
+"RCO";"TIP_OCR_MVT";"TIPO DE OCORRÊNCIA DE MOVIMENTO";"Identifica e descreve qual a ocorrência do movimento.";"Lógico e Físico";""
+"RCO";"TIP_OCR_RMS";"TIPO DE OCORRÊNCIA DE REMESSA";"Identifica e descreve as ocorrências de remessa.";"Lógico e Físico";""
+"RCO";"TIP_OPR";"TIPO DE OPERAÇÃO";"Determina o tipo da operação de cr?dito.";"Somente Lógico";""
+"RCO";"TIP_PSS";"TIPO DE PESSOA";"Tabela logica com os tipos de pessoa emitente segundo Bacen.";"Somente Lógico";""
+"RCO";"TIP_REG";"TIPO DE REGISTRO";"Identifica o tipo do registro.";"Somente Lógico";""
+"RCO";"TIP_RGR_CLC_LIM";"TIPO DE REGRA DE CALCULO DE LIMITE";"Tabela com os códigos e descrições referente ao cálculo do limite.";"Lógico e Físico";""
+"RCO";"TIP_EST_EPRD";"TIPO DE SITUACAO DO EMPREENDIMENTO";"Indica o tipo de situação do empreendimento.";"Somente Lógico";""
+"RCO";"TIP_EST_OPR";"TIPO DE SITUAÇÃO DA OPERAÇÃO";"Determina o tipo de situação das operações, incluída ou excluída.";"Somente Lógico";""
+"RCO";"TIPO_DE_SITUAÇÃO_D";"TIPO DE SITUAÇÃO DA REMESSA";"Indica tipo de situação da remessa.";"Somente Lógico";""
+"RCO";"TIP_EST_MVT";"TIPO DE SITUAÇÃO DO INTERVENIENTE";"Determina o tipo de situação do mutu rio da operação.";"Somente Lógico";""
+"RCO";"TIP_EST_MVT";"TIPO DE SITUAÇÃO DO MOVIMENTO";"Determina o tipo de situação de movimento das operações enviadas ao BACEN.";"Somente Lógico";""
+"RCO";"TIP_VL_VCLD_MSG";"TIPO DE VALOR VINCULADO A MENSAGEM";"Detalha o tipo de valor vinculado a mensagem de consulta.
+Representa os valores que serão retornados para o sistema de origem da consulta, 
+
+
+Exemplo:
+1 - Valor Contratado
+9 - Valor Limite";"Somente Lógico";""
+"RCO";"TIP_EPRD_BC";"TIPO EMPREENDIMENTO BACEN";"CONTEM OS CODIGOS DE EMPREENDIMENTOS VALIDOS NO BANCO CENTRAL.
+EESTA TABELA SE REFERE AA TABELA TMCO417 DO MODELO FISICO DO SISTEMA MCO.";"Somente Lógico";""
+"RCO";"TIP_EST_CTL_EXEA";"TIPO ESTADO CONTROLE EXECUCAO PROCEDIMENTO GESTOR";"Situações que determinam a liberação imediata ou não de procedimento passível de execução pelo Gestor:
+01 - Solicitação efetuada;
+02 - Solicitação confirmada;";"Lógico e Físico";""
+"RCO";"TRAN_USU";"TRANSACAO USUARIO";"Tabela ADABAS do aplicativo ACE, acessada via sub-rotinas que apresentam os acessos de um determinado funcionário de uma determinada Dependência.
+Os atributos ""Código do aplicativo"" e ""Código da Instituição"" não estão representados pois são sempre os mesmos (imutáveis) e não cabe persistência dos mesmos na base.
+Tabela base - Transação Usuários - Modelo ACE.";"Somente Lógico";""
+"RCO";"UF_RCS";"UF DO RECURSO";"SISTEMA ARG - AREA GEOGRAFICA";"Somente Lógico";""
+"RCO";"UOR_BB_COM_ACTB";"UOR DO BB COM AUTONOMIA CONTABIL";"CONCEITO:Representa as Unidades Organizacionais do Banco do Brasil que possuem Autonomia Contábil.
+Ex.:
+""Agência Asa Norte"",
+""CSO Processamento Brasília"",
+""Agência Assunção-Paraguai"",
+etc.
+
+
+MDCC:Unidade Organizacional Banco do Brasil";"Somente Lógico";""
+"RCO";"USU_RSP_ATL";"USUARIO RESPONSAVEL PELA ATUALIZACAO";"Contem os dados do usuário responsável pela atualização do registro.";"Somente Lógico";""
+"RCO";"USU";"Usuário";"CONCEITO: Pessoa autorizada ao uso de recursos computacionais.
+
+ORIGEM: DB2ACE.USU
+
+EXEMPLOS: C1088251, F6791901
+
+MDCC: Pessoa, Funcionário Banco do Brasil";"Somente Lógico";""
+"RCO";"VL_MSG_PSQ";"VALOR DA MENSAGEM DE CONSULTA";"Armazena os valores envolvidos no processo de contratação do PROAGRO, conforme retorno da consulta ao BACEN. 
+
+Os valores contratados ou valores limites de cobertura, para adesão ao PROAGRO, são definidos conforme natureza (recursos próprios, financiados ou investimento)  e tipo de consulta (podendo ser preenchido ou não).";"Lógico e Físico";""
+"RCO";"VL_LIM_SFR";"VALOR LIMITE POR SAFRA";"Contém os valores maximos de utilização por fornecedor para determinado produto, finalidade e safra, 
+
+No momento da validação do LOTE será verificado o valor da somatório de cada uma das notas de lotes válidos (estado diferente de erro) em relação ao valor limite por safra, por fornecedor para o produto do lote.";"Lógico e Físico";""
+"RCO";"VCL_AJST_EPRD";"VINCULO DE AJUSTE AO EMPREENDIMENTO";"Permite o vínculo de um ajuste a vários empreendimentos, permitindo o controle da quantidade de ajustes e da quantidade de empreendimentos envolvidos em cada ajuste.";"Lógico e Físico";""
+"RCO";"MTV_ERRO_MSG";"MOTIVO DO ERRO  DA MENSAGEM DE OPERACAO RURAL";"Tabela que vai guardar o motivo do erro da operação do cliente para auxiliar a rede na tomada de decisão. Tabela será alimentada pelo Gestor do produto. Dependendo do tamanho do texto a ser inserido, será controlado pelo sequencial para não onerar o DB2.";"Lógico e Físico";""
+"RCO";"SLC_ERRO_MSG";"SOLUÇÃO DO ERRO  DA MENSAGEM DE OPERACAO RURAL";"Tabela que vai guardar instruções de possíveis soluções para ajustar a operação com erro. Um auxílio e tentativa de melhorar o processo para resolver o problema do cliente final e municiar a rede com informações mais precisas. Tabela povoada pelo Gestor do sistema.";"Lógico e Físico";""
+"RCO";"CFMD_RLCD_CDL";"CONFORMIDADE RELACIONADA À CÉDULA";"*************************************************************************************************************************
+Tratamento de exceção com disensa de conformidade
+SSA 2025002699 de 27/06/2025
+AD: Os atributos INDICADOR DE CONFORMIDADE DE MATA PUBLICA, INDICADOR DE CONFORMIDADE DE UNIDADE DE CONSERVACAO,
+INDICADOR DE CONFORMIDADE DO IBAMA e CÓDIGO TIPO CONFORMIDADE OUTROS da entidade ""DESTINACAO DE FINANCIAMENTO DA CEDULA"" 
+deveriam ser excluídos e não foram por alegação do time RCO de que não há possibilidade de dropar e recriar a tabela.
+*************************************************************************************************************************
+
+Tabela vinculada à cédula, se existir um tipo de conformidade, será descrito aqui nessa tabela
+Código utilizado para dar conformidade para situações de exceção previstas no MCR (Manual de Crédito Rural)e adotados no crédito rural. Inicialmente, será utilizado para substituir os atributos: INDICADOR DE CONFORMIDADE DE MATA PUBLICA
+(IN_CFMD_MATA_PBCO), INDICADOR DE CONFORMIDADE DE UNIDADE DE CONSERVACAO
+(IN_CFMD_UND_CSV), INDICADOR DE CONFORMIDADE DO IBAMA (IN_CFMD_IBMA) e CÓDIGO TIPO CONFORMIDADE OUTROS (CD_TIP_CFMD_OTR). 
+O domínio do campo vai de 00 a 99, sendo possível repetir o atributo TIP_CFMD nas entidades DTNC_FNTO_CDL_MSG e DTNC_FNTO_CDL , caso exista mais de uma conformidade. Campo incluído na Versão 5.10 do Catálogo STR.";"Lógico e Físico";"MOTIVO DA EXCEÇÃO: Estrutura Replicada, TABELA REPLICADA: D"
+"RCO";"CFMD_RLCD_MSG";"CONFORMIDADE RELACIONADA À MENSAGEM";"*************************************************************************************************************************
+Tratamento de exceção com dispensa de conformidade
+SSA 2025002699 de 27/06/2025
+AD: Os atributos INDICADOR DE CONFORMIDADE DE MATA PUBLICA, INDICADOR DE CONFORMIDADE DE UNIDADE DE CONSERVACAO,
+INDICADOR DE CONFORMIDADE DO IBAMA e CÓDIGO TIPO CONFORMIDADE OUTROS da entidade 
+""DESTINACAO DE FINANCIAMENTO DA CEDULA RELACIONADA A MENSAGEM"" deveriam ser excluídos e não foram por alegação do time RCO de que 
+não há possibilidade de dropar e recriar a tabela.
+*************************************************************************************************************************
+
+Tabela vinculada à MENSAGEM, se existir um tipo de conformidade, será descrito aqui nessa tabela
+Código utilizado para dar conformidade para situações de exceção previstas no MCR (Manual de Crédito Rural)e adotados no crédito rural. Inicialmente, será utilizado para substituir os atributos: INDICADOR DE CONFORMIDADE DE MATA PUBLICA
+(IN_CFMD_MATA_PBCO), INDICADOR DE CONFORMIDADE DE UNIDADE DE CONSERVACAO
+(IN_CFMD_UND_CSV), INDICADOR DE CONFORMIDADE DO IBAMA (IN_CFMD_IBMA) e CÓDIGO TIPO CONFORMIDADE OUTROS (CD_TIP_CFMD_OTR). 
+O domínio do campo vai de 00 a 99, sendo possível repetir o atributo TIP_CFMD nas entidades DTNC_FNTO_CDL_MSG e DTNC_FNTO_CDL , caso exista mais de uma conformidade. Campo incluído na Versão 5.10 do Catálogo STR.";"Lógico e Físico";"MOTIVO DA EXCEÇÃO: Estrutura Replicada, TABELA REPLICADA: D"

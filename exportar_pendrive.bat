@@ -57,6 +57,10 @@ if errorlevel 1 (
 copy /y "export\INSTALAR.md" "%DESTINO%\INSTALAR.md" >nul
 REM O importar viaja junto: se o pendrive for trocado, ele volta sozinho.
 copy /y "importar.bat" "%DESTINO%\importar.bat" >nul
+REM A pagina de QR tambem: so precisa de navegador, entao serve na outra
+REM maquina mesmo quando o Git ou o Python dela nao funcionam.
+copy /y "qr.html" "%DESTINO%\qr.html" >nul
+copy /y "qr.bat" "%DESTINO%\qr.bat" >nul
 
 REM Confere a copia, nao so o original: pendrive mal ejetado corrompe.
 git bundle verify "%DESTINO%\analisa_bb.bundle" >nul 2>&1

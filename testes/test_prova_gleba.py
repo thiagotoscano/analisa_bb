@@ -439,6 +439,12 @@ def test_le_o_car_gravado_pela_cedula_e_compara():
     texto = pg.montar_relatorio([_caso(CAR_NOVO=NOVO)], quadros, falhas, [])
     assert "DB2RCO.CDL_CAR: CD_CAR (pela NR_CAD_CDL_RRL)" in texto
     assert NOVO not in texto
+    # A do DB2OPR nao tem chave da operacao: nao e lida, mas aparece.
+    assert "sem a chave da operação ou da cédula (não lidas):\n    DB2OPR.CTR: CD_CAR" in texto
+
+
+def test_colunas_de_car_sem_chave_aparecem_a_parte():
+    assert pg.colunas_de_car_sem_chave(_catalogo_car()) == {("DB2OPR", "CTR"): ["CD_CAR"]}
 
 
 def test_car_gravado_que_e_o_informado():
