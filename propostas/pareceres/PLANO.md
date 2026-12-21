@@ -186,6 +186,20 @@ parecer e a da base são iguais. A diferença de um dia não é regra fixa.
 - **Cabeçalho.** Um parecer desfavorável começa com “parecer favorável”. A montagem deve derivar o cabeçalho da
   conclusão, sem campo separado.
 
+**Quarta execução, 21/12/2026.** Todas as etapas rodaram. O dicionário do RCO chegou e entrou em `METADADOS/`.
+
+- **CAR da operação encontrado: `DB2RCO.PRT_BEM.NR_CAR`**, pela cédula (`NR_CAD_CDL_RRL`). É o CAR informado no
+  Sicor. Bateu com o CAR do parecer nos cinco casos que o têm no gabarito. Há uma coluna igual em `PRT_BEM_RLCD_MSG`.
+  Com isso, o CAR informado deixa de ser digitado.
+- **Caso 6 (CAR cancelado):** `PRT_BEM` traz o **CAR novo** do parecer, e não o informado. Ou a operação foi
+  alterada depois da defesa, ou o gabarito tem o CAR trocado. Falta conferir no Sisbb.
+- **Caso 7:** o gabarito não tem CAR, e a base traz um.
+- **Gleba dentro do CAR novo**, nos quatro favoráveis: 99,17%, 100%, 100% e 99,18%. Acima dos 95% dos pareceres.
+- **CAR antigo dentro do CAR novo não foi calculado.** O passo 9 descartava todos os pares: a conferência do código
+  rodava sem `strip()` sobre uma variável completada com brancos. Corrigido na prova 0.4.1.
+- **Origem do CAR novo** continua sem campo na base. Das 43 colunas com CAR no nome, só as duas do `PRT_BEM` cabem um
+  código de CAR, e elas guardam o informado. Fora o caso 6, o CAR novo segue digitado, a partir da defesa.
+
 Para rodar, na máquina do banco: copiar `referencias/gabarito.csv`, que não vai ao Git, e executar
 `python diagnostico/prova_gleba.py`. O relatório fica em `saidas/prova_gleba.txt`.
 

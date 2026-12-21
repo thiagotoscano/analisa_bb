@@ -28,7 +28,10 @@
         length ANTIGO NOVO $60;
         ANTIGO = strip(scan(PAR_CAR, 1, ">"));
         NOVO = strip(scan(PAR_CAR, 2, ">"));
-        if prxmatch("/^[A-Za-z0-9-]+$/", ANTIGO) and prxmatch("/^[A-Za-z0-9-]+$/", NOVO);
+        /* strip: a variavel $60 volta completada com brancos, e o "$" da
+           expressao nao casa com eles. Sem isso nenhum par passava. */
+        if prxmatch("/^[A-Za-z0-9-]+$/", strip(ANTIGO))
+           and prxmatch("/^[A-Za-z0-9-]+$/", strip(NOVO));
         keep ANTIGO NOVO;
     run;
 
