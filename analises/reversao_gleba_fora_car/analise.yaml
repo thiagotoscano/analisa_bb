@@ -67,6 +67,8 @@ campos_do_caso:
   - {id: data_emissao, rotulo: Formalização, obrigatorio: true}
   - {id: desclassificacao_data, rotulo: Desclassificação, obrigatorio: true}
   - {id: desclassificacao_motivo, rotulo: Motivo da desclassificação, obrigatorio: true}
+  - {id: desclassificacao_tipo, rotulo: Tipo da desclassificação, obrigatorio: false}
+  - {id: desclassificacao_estado, rotulo: Estado da desclassificação, obrigatorio: false}
   - {id: desclassificacao_supervisao, rotulo: Desclassificação veio de supervisão do Banco Central, obrigatorio: true}
   - {id: car_contratacao, rotulo: CAR informado na contratação, obrigatorio: true}
   - {id: car_atual, rotulo: CAR na operação hoje}

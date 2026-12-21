@@ -4,7 +4,7 @@ Escrito em 17/12/2026. Complementa a [PROPOSTA.md](PROPOSTA.md), que diz **o que
 stack, em que ordem e quanto deve custar em tempo e tokens.
 
 **Situação em 21/12/2026:** etapa 0 fechada nos blocos 0.1 a 0.4, depois de sete execuções. Faltam as sondas no servidor
-(0.5). A etapa 1 começou pelo bloco 1.1.
+(0.5). Na etapa 1, os blocos 1.1 a 1.3 estão feitos; o próximo é o 1.4 (mapas).
 
 ## Resumo
 
@@ -342,6 +342,28 @@ certificado nem servidor.
     - monta o parecer por seção, e o item pendente vai para "Pendências e diligências".
   - Três itens ficam como "falta a consulta", porque a captura ainda não traz o dado: dados contratuais, deslocamento
     entre versões do CAR e mapas. Os dois últimos chegam no bloco 1.4.
+
+- **1.3 feito, 21/12/2026.** O portal abre com `portal.bat` (ou `python -m portal`) em `http://127.0.0.1:8601`, no
+  navegador da máquina.
+  - **Mudança de stack:** servidor da biblioteca padrão (`http.server`), e não FastAPI, pelo mesmo motivo do contrato:
+    a máquina do banco não tem o pacote. Uvicorn e FastAPI voltam a ser avaliados na etapa 2, no servidor da intranet.
+  - **Segurança local:** atende só em 127.0.0.1, confere o cabeçalho `Host`, exige cabeçalho próprio nas gravações e
+    usa política de conteúdo que só aceita script do próprio portal.
+  - **Telas, no visual de `telas.html`:**
+    - **Minhas análises:** abre o `caso_<número>.json` gerado no ANALISA.
+    - **Análise individual:**
+      - checklist por grupo, com a sugestão do sistema e o botão Aceitar, a situação e a explicação;
+      - painel do caso com dados e origem, correção com motivo, mensagens do RCO, glebas e CAR, imagens (colar,
+        arrastar ou escolher), avisos e histórico.
+    - **Parecer:**
+      - folha com o logotipo;
+      - cada trecho com quem escreve e se está pronto, com edição no lugar e volta ao texto de partida;
+      - as travas do envio ao lado.
+  - **Gravação:** cada alteração grava na hora, em `portal_dados/` (fora do Git, porque tem dado de cliente):
+    - a análise;
+    - um histórico só de acréscimo, com o usuário do Windows;
+    - as imagens pelo hash.
+  - Word, PDF e o envio para validação aparecem desativados. Chegam nos blocos 1.5 e na etapa 2.
 
 - **Você:** Word padrão, textos-base e checklist provisório. O modelo tem versões, então o checklist pode mudar depois.
 - **Pronto quando:** um analista conclui um caso real sem ajuda.

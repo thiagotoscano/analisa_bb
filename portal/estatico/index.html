@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ANALISA Pareceres</title>
+<link rel="stylesheet" href="/estatico/portal.css">
+<script src="/estatico/portal.js" defer></script>
+</head>
+<body>
+<div class="topo"><b>ANALISA Pareceres</b><span>Plataforma Geo e Inovação</span><span class="quem">Nesta máquina, sem login</span></div>
+<div class="aviso">Etapa 1: o portal roda só neste computador. As análises ficam na pasta <code>portal_dados</code> e têm dados de cliente.</div>
+<div class="casca">
+<nav id="nav" aria-label="Telas"></nav>
+<main>
+
+<!-- MINHAS ANÁLISES -->
+<section class="tela" id="t-lista">
+  <div class="cab"><div><h1>Minhas análises</h1>
+    <p>Abra o arquivo do caso gerado no ANALISA (Executar modelo, “Caso para o parecer”). Cada análise guarda o checklist, os textos e as imagens, e salva enquanto você trabalha.</p></div>
+    <span class="onde maq">Nesta máquina</span></div>
+  <div class="painel">
+    <div class="solta" id="soltaCaso">
+      <p><b>Arraste aqui o arquivo do caso</b> (caso_….json) ou</p>
+      <p class="linha" id="linhaArquivo"><label class="btn p" for="arqCaso">Escolher arquivo</label><input type="file" id="arqCaso" accept=".json,application/json" class="oculto"></p>
+    </div>
+  </div>
+  <div class="painel"><div class="rol"><table>
+    <thead><tr><th>Operação</th><th>Modelo</th><th>Entendimento</th><th class="n">Checklist</th><th>Envio</th><th>Atualizada</th></tr></thead>
+    <tbody id="linhasLista"></tbody></table></div></div>
+</section>
+
+<!-- ANÁLISE INDIVIDUAL -->
+<section class="tela" id="t-analise">
+  <div class="cab"><div><h1 id="anTitulo">Operação</h1><p id="anSub"></p></div>
+    <div class="linha"><span class="salvo" id="salvoA" aria-live="polite"></span><button class="btn p" data-ir="parecer">Ver parecer</button></div></div>
+  <div class="grade ga">
+    <div>
+      <div class="painel">
+        <div class="linha"><b id="progTxt" class="flex1"></b><button class="btn s" id="confAuto">Confirmar os automáticos</button></div>
+        <div class="prog"><i id="progBar"></i></div>
+        <div class="linha"><label class="linha"><input type="checkbox" id="soFalta"> Mostrar só o que falta avaliar ou explicar</label></div>
+        <p class="peq mut">Os campos com contorno roxo são seus. O que você escrever neles entra no parecer, na seção indicada. A sugestão do sistema não marca nada: quem decide é você.</p>
+      </div>
+      <div id="checklist"></div>
+    </div>
+    <div class="painel grudado"><div class="abas" id="abasCaso" role="tablist"></div><div id="caso"></div></div>
+  </div>
+</section>
+
+<!-- PARECER -->
+<section class="tela" id="t-parecer">
+  <div class="cab"><div><h1>Parecer</h1><p>Escreva direto na folha: cada trecho mostra quem o preenche. Título, dados e pendências acompanham o caso.</p></div>
+    <span class="salvo" id="salvoP" aria-live="polite"></span></div>
+  <div class="grade gp">
+    <div id="folhaBox"></div>
+    <div class="grudado">
+      <div class="painel"><label class="c" for="entendimento">Entendimento técnico</label>
+        <select id="entendimento"></select>
+        <label class="linha"><input type="checkbox" id="verOrigem"> Colorir cada trecho pela origem</label>
+        <p class="peq oculto" id="legOrigem"><span class="ch auto">Dado capturado</span> <span class="ch anal">Escrito por uma pessoa</span> <span class="ch mod">Texto do modelo</span></p></div>
+      <div class="painel"><h2>Antes de enviar</h2><ul class="lista" id="travas"></ul></div>
+      <div class="painel"><h2>Entregar</h2>
+        <div class="linha"><button class="btn s" disabled>Word</button><button class="btn s" disabled>PDF</button><button class="btn s" disabled>Pacote de evidências</button></div>
+        <p class="mut peq">Word e PDF chegam no bloco 1.5.</p>
+        <button class="btn p largo" id="enviar" disabled>Enviar para validação</button>
+        <p class="mut peq">A validação pela Diretoria é a etapa 2, no portal da intranet.</p></div>
+    </div>
+  </div>
+</section>
+
+</main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

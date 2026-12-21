@@ -70,3 +70,9 @@ catalogo/
 # Pesados e regeneraveis a partir de propostas/pareceres/video/fonte/
 # ---------------------------------------------------------------
 /propostas/pareceres/video/*.mp4
+
+# ---------------------------------------------------------------
+# PORTAL DE PARECERES, RODANDO NA MAQUINA DO ANALISTA (etapa 1)
+# Analises, casos e imagens com dados de cliente. Nunca versionar.
+# ---------------------------------------------------------------
+/portal_dados/
