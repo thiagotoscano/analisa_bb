@@ -322,3 +322,31 @@ def test_tabela_sem_coluna_nenhuma_explica(catalogo_falso, libref, tabela):
     _botoes(app, "Reler colunas")[0].click().run()
     assert not app.exception, [str(e) for e in app.exception]
     assert app.error
+
+
+def test_execucao_da_prova_oferece_o_caso(catalogo_falso):
+    """Etapa 1.1: depois da captura, a tela oferece o arquivo do caso."""
+    from datetime import datetime
+
+    from nucleo.executor import Execucao
+    from testes.test_envio import OPERACAO, _quadros
+
+    prova = next(m for m in mod.listar() if m.id == "prova_gleba")
+    rotulo_de = {s.dataset: s.rotulo for s in prova.saidas}
+
+    app = _rodar()
+    seletor = next(s for s in app.selectbox if s.label == "Modelo")
+    seletor.set_value(prova)
+    app.session_state["execucao"] = Execucao(
+        modelo_id=prova.id, modelo_versao=prova.versao, usuario="teste",
+        inicio=datetime(2026, 12, 21, 10, 0), parametros="",
+        saidas={rotulo_de[n]: d for n, d in _quadros().items()},
+        situacao="ok",
+    )
+    app.run()
+
+    assert not app.exception, [str(e) for e in app.exception]
+    assert "Caso para o parecer" in [s.value for s in app.subheader]
+    operacao = next(s for s in app.selectbox if s.label == "Operação")
+    assert operacao.value == OPERACAO
+    assert any("desclassificacao_supervisao" in i.value for i in app.info)

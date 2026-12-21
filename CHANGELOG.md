@@ -3,6 +3,17 @@
 A versão em uso aparece no rodapé da barra lateral e vem de `nucleo/versao.py`.
 Cada versão tem uma tag `v<versão>` no Git.
 
+## 1.3.0 — 2026-12-21
+
+Pareceres, etapa 1:
+
+- Depois de executar a prova da gleba, a tela **Executar modelo** oferece
+  **Caso para o parecer**: escolha a operação e baixe o arquivo do caso (JSON).
+  Ele traz o valor, a fonte e a data de cada campo, as mensagens do RCO com o
+  CAR e a gleba de cada uma, as glebas com a área dentro do CAR e as versões do
+  CAR. O que não veio aparece como pendência, e os pontos a conferir, como aviso.
+- O arquivo tem dados de cliente. Fica na máquina do banco e não sai por QR code.
+
 ## 1.2.3 — 2026-12-17
 
 Criar modelo:

@@ -1,0 +1,333 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Caso do ANALISA Pareceres, contrato 1.0",
+  "$ref": "#/$defs/Caso",
+  "$defs": {
+    "Caso": {
+      "type": "object",
+      "properties": {
+        "versao_contrato": {
+          "type": "string"
+        },
+        "modelo_analise": {
+          "type": "string"
+        },
+        "captura": {
+          "$ref": "#/$defs/Captura"
+        },
+        "campos": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Campo"
+          }
+        },
+        "mensagens": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Mensagem"
+          }
+        },
+        "glebas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Gleba"
+          }
+        },
+        "cars": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Car"
+          }
+        },
+        "avisos": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "versao_contrato",
+        "modelo_analise",
+        "captura"
+      ],
+      "additionalProperties": false
+    },
+    "Captura": {
+      "type": "object",
+      "properties": {
+        "modelo": {
+          "type": "string"
+        },
+        "versao": {
+          "type": "string"
+        },
+        "executada_em": {
+          "type": "string"
+        },
+        "servidor": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "modelo",
+        "versao",
+        "executada_em"
+      ],
+      "additionalProperties": false
+    },
+    "Campo": {
+      "type": "object",
+      "properties": {
+        "valor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fonte": {
+          "$ref": "#/$defs/Fonte"
+        },
+        "situacao": {
+          "type": "string",
+          "enum": [
+            "capturado",
+            "calculado",
+            "manual",
+            "nao_veio",
+            "corrigido"
+          ]
+        },
+        "capturado_em": {
+          "type": "string"
+        },
+        "original": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "motivo": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "valor",
+        "fonte"
+      ],
+      "additionalProperties": false
+    },
+    "Fonte": {
+      "type": "object",
+      "properties": {
+        "sistema": {
+          "type": "string"
+        },
+        "tabela": {
+          "type": "string"
+        },
+        "coluna": {
+          "type": "string"
+        },
+        "observacao": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "sistema"
+      ],
+      "additionalProperties": false
+    },
+    "Mensagem": {
+      "type": "object",
+      "properties": {
+        "codigo": {
+          "type": "string"
+        },
+        "data_hora": {
+          "type": "string"
+        },
+        "tipo": {
+          "type": "string"
+        },
+        "estado": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "inclusao": {
+          "type": "boolean"
+        },
+        "cars": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "glebas_utilizadas": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "codigo"
+      ],
+      "additionalProperties": false
+    },
+    "Gleba": {
+      "type": "object",
+      "properties": {
+        "utilizacao": {
+          "type": "string"
+        },
+        "gleba": {
+          "type": "string"
+        },
+        "area_ha": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "vigente": {
+          "type": "boolean"
+        },
+        "geometria_wkt": {
+          "type": "string"
+        },
+        "dentro_car_contratacao": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Medida"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dentro_car_hoje": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Medida"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dentro_car_novo": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Medida"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "utilizacao"
+      ],
+      "additionalProperties": false
+    },
+    "Medida": {
+      "type": "object",
+      "properties": {
+        "dentro_ha": {
+          "type": "number"
+        },
+        "total_ha": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "dentro_ha",
+        "total_ha"
+      ],
+      "additionalProperties": false
+    },
+    "Car": {
+      "type": "object",
+      "properties": {
+        "codigo": {
+          "type": "string"
+        },
+        "papel": {
+          "type": "string"
+        },
+        "versoes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VersaoCar"
+          }
+        },
+        "fonte": {
+          "$ref": "#/$defs/Fonte"
+        }
+      },
+      "required": [
+        "codigo",
+        "papel"
+      ],
+      "additionalProperties": false
+    },
+    "VersaoCar": {
+      "type": "object",
+      "properties": {
+        "inicio": {
+          "type": "string"
+        },
+        "fim": {
+          "type": "string"
+        },
+        "situacao": {
+          "type": "string"
+        },
+        "area_ha": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  }
+}

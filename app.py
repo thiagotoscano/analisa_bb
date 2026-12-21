@@ -38,7 +38,7 @@ from nucleo import acervo_sql, animacao, area, arquivos, cache, catalogo, config
 from nucleo import executor, historico, hive, juncao
 from nucleo import libnames, metadados
 from nucleo import exportacao, geometria, oracle, parametros, rascunho
-from nucleo import servidores
+from nucleo import envio, servidores
 from nucleo import modelo as mod
 from nucleo.consulta import (
     Filtro,
@@ -3005,6 +3005,67 @@ def _aba_modelo(sas) -> None:
                 _exportar_em_partes(
                     sas, dados, por_dataset.get(rotulo, rotulo), f"saida_{rotulo}"
                 )
+
+        _gerar_caso(execucao, escolhido)
+
+
+def _gerar_caso(execucao, escolhido) -> None:
+    """
+    Etapa 1 dos pareceres: o arquivo do caso, que o portal vai receber.
+    Aparece so quando a captura traz a cedula e as mensagens do RCO.
+    """
+    por_rotulo = {s.rotulo: s.dataset for s in escolhido.saidas}
+    quadros = {por_rotulo.get(r, r): d for r, d in execucao.saidas.items()}
+
+    if not envio.pode_montar(quadros):
+        return
+
+    operacoes = envio.operacoes_da_captura(quadros)
+    if not operacoes:
+        return
+
+    st.subheader("Caso para o parecer")
+    st.caption(
+        "Um arquivo por operação, com o valor, a fonte e a data de cada campo. "
+        "O que não veio aparece como pendência. O arquivo tem dados de cliente: "
+        "não tire desta máquina por QR code."
+    )
+
+    escolhida = st.selectbox(
+        "Operação", operacoes, format_func=lambda o: f"...{o[-6:]}", key="caso_operacao"
+    )
+
+    try:
+        caso = envio.montar_caso(
+            escolhida,
+            quadros,
+            modelo=execucao.modelo_id,
+            versao=execucao.modelo_versao,
+            executada_em=execucao.inicio,
+            servidor=st.session_state.get("servidor", ""),
+        )
+        conteudo = envio.ct.para_json(caso)
+    except (envio.SemDados, envio.ct.ContratoInvalido) as erro:
+        st.warning(f"Não deu para montar o caso: {erro}")
+        return
+
+    pendencias = caso.pendencias()
+    c1, c2 = st.columns(2)
+    c1.metric("Campos", len(caso.campos))
+    c2.metric("Pendências", len(pendencias))
+
+    if pendencias:
+        st.info("Pendências: " + ", ".join(pendencias))
+    for aviso in caso.avisos:
+        st.warning(aviso)
+
+    st.download_button(
+        "Baixar o caso (JSON)",
+        data=conteudo.encode("utf-8"),
+        file_name=envio.nome_do_arquivo(caso),
+        mime="application/json",
+        key=f"caso_baixar_{escolhida}",
+    )
 
 
 with aba_modelo:

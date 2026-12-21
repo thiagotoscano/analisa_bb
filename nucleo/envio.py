@@ -1,0 +1,410 @@
+"""
+Monta o caso (contrato/caso.py) a partir das saidas de uma captura.
+
+Por ora a captura e a prova da etapa 0 (modelos/prova_gleba), com os nomes
+de dataset dela. Quando houver a captura definitiva do modelo "gleba fora
+do CAR", muda so o mapa FONTES.
+
+Decisoes da etapa 0 que moram aqui:
+- data do parecer = emissao da cedula (CDL_RRL.DT_EMS);
+- CAR da contratacao = o da mensagem de INCLUSAO (PRT_BEM_RLCD_MSG, pelo
+  CD_MSG), e nao PRT_BEM, que guarda o estado atual;
+- desclassificacao = DSCL_OPR.DT_DSCL_OPR, sem ajuste de dia (PLANO.md);
+- o CAR novo vem da defesa: campo manual.
+"""
+
+from __future__ import annotations
+
+import re
+from datetime import datetime
+
+import pandas as pd
+
+from contrato import caso as ct
+
+MODELO_ANALISE = "reversao_gleba_fora_car"
+
+# Dataset de cada parte, na captura de hoje.
+FONTES = {
+    "cedula": "prova_cdl",
+    "rota": "prova_rco",
+    "desclassificacao": "prova_dscl",
+    "utilizacoes": "prova_utzo",
+    "historico": "prova_utzo_hst",
+    "car_versoes": "prova_car",
+    "sobreposicao": "prova_sobrep",
+    "mensagens": "prova_msg",
+    "proprietario": ("prova_prt_cod", "prova_prt_msg", "prova_prt_car"),
+}
+
+# Sem estes, nao ha caso a montar.
+NECESSARIOS = ("prova_cdl", "prova_msg")
+
+
+class SemDados(ValueError):
+    """A captura nao trouxe a operacao."""
+
+
+# ============================================================
+# AUXILIARES
+# ============================================================
+
+def digitos(valor) -> str:
+    """So os digitos, sem zeros a esquerda."""
+    if valor is None or (not isinstance(valor, str) and pd.isna(valor)):
+        return ""
+    if isinstance(valor, float) and valor.is_integer():
+        valor = int(valor)
+    return re.sub(r"\D", "", str(valor)).lstrip("0")
+
+
+def normalizar_car(texto) -> str:
+    """UF-1234567-32 caracteres, com hifens. Vazio se nao for um CAR."""
+    limpo = re.sub(r"[^A-Z0-9]", "", str(texto or "").upper())
+    achado = re.fullmatch(r"([A-Z]{2})(\d{7})([A-F0-9]{32})", limpo)
+    return "-".join(achado.groups()) if achado else ""
+
+
+def _data(valor):
+    data = pd.to_datetime(valor, errors="coerce")
+    return None if pd.isna(data) else data
+
+
+def _iso(data) -> str:
+    return "" if data is None else f"{data:%Y-%m-%d}"
+
+
+def _quadro(quadros, nome) -> pd.DataFrame:
+    quadro = quadros.get(nome)
+    if quadro is None or quadro.empty:
+        return pd.DataFrame()
+    quadro = quadro.copy()
+    quadro.columns = [str(c).strip().upper() for c in quadro.columns]
+    return quadro
+
+
+def _da_operacao(quadros, nome, coluna, operacao) -> pd.DataFrame:
+    quadro = _quadro(quadros, nome)
+    if quadro.empty or coluna not in quadro.columns:
+        return pd.DataFrame()
+    return quadro[quadro[coluna].map(digitos) == operacao]
+
+
+def _texto(valor) -> str:
+    if valor is None or (not isinstance(valor, str) and pd.isna(valor)):
+        return ""
+    if isinstance(valor, float) and valor.is_integer():
+        valor = int(valor)
+    return str(valor).strip()
+
+
+def vigente_em(versoes: pd.DataFrame, data) -> pd.DataFrame:
+    """Linhas cuja vigencia cobre a data. Sem fim = ainda vale."""
+    if versoes.empty or data is None:
+        return versoes.iloc[0:0]
+    inicio = pd.to_datetime(versoes["DT_INC_VGC"], errors="coerce").dt.normalize()
+    fim = pd.to_datetime(versoes["DT_FIM_VGC"], errors="coerce")
+    dia = pd.Timestamp(data).normalize()
+    return versoes[(inicio <= dia) & (fim.isna() | (fim > dia))]
+
+
+def _quando_da_mensagem(codigo: str) -> str:
+    quando = pd.to_datetime(digitos(codigo)[:12], format="%Y%m%d%H%M", errors="coerce")
+    return "" if pd.isna(quando) else f"{quando:%Y-%m-%dT%H:%M}"
+
+
+# ============================================================
+# AS PARTES
+# ============================================================
+
+class _Montagem:
+    def __init__(self, operacao: str, quadros: dict, agora: datetime):
+        self.operacao = digitos(operacao)
+        self.numero = re.sub(r"\D", "", str(operacao)).zfill(17)
+        self.quadros = quadros
+        self.agora = agora
+        self.hoje = pd.Timestamp(agora).normalize()
+        self.capturado_em = agora.isoformat(timespec="seconds")
+        self.campos: dict[str, ct.Campo] = {}
+        self.avisos: list[str] = []
+
+    def campo(self, nome, valor, sistema, tabela="", coluna="", situacao=None, observacao=""):
+        vazio = valor is None or valor == ""
+        if situacao is None:
+            situacao = "nao_veio" if vazio else "capturado"
+        self.campos[nome] = ct.Campo(
+            valor=None if vazio and situacao == "nao_veio" else valor,
+            fonte=ct.Fonte(sistema, tabela, coluna, observacao),
+            situacao=situacao,
+            capturado_em=self.capturado_em,
+        )
+
+    # ---- cedula ----
+    def cedula(self) -> tuple[set[str], object]:
+        cdl = _da_operacao(self.quadros, FONTES["cedula"], "OPR_TXT", self.operacao)
+        if cdl.empty:
+            raise SemDados(f"a captura não trouxe a operação final {self.numero[-4:]}")
+
+        linha = cdl.iloc[0]
+        emissao = _data(linha.get("DT_EMS"))
+        self.campo("numero_unico", self.numero, "DB2RCO", "CDL_RRL", "NR_UNCO_OPR")
+        self.campo("ref_bacen", digitos(linha.get("REF_BC_TXT")), "DB2RCO", "CDL_RRL", "CD_REF_BC")
+        self.campo(
+            "data_emissao", _iso(emissao), "DB2RCO", "CDL_RRL", "DT_EMS",
+            observacao="data de formalização usada no parecer",
+        )
+        return set(cdl["CDL_TXT"].map(digitos)) - {""}, emissao
+
+    # ---- desclassificacao ----
+    def desclassificacao(self, cedulas: set[str]) -> None:
+        dscl = _quadro(self.quadros, FONTES["desclassificacao"])
+        if len(dscl) and "CDL_TXT" in dscl.columns:
+            dscl = dscl[dscl["CDL_TXT"].map(digitos).isin(cedulas)]
+        linha = dscl.iloc[0] if len(dscl) else {}
+        if len(dscl) > 1:
+            self.avisos.append(f"{len(dscl)} desclassificações na base; usada a primeira")
+
+        quando = _data(linha.get("DT_DSCL_OPR")) if len(dscl) else None
+        for nome, coluna, valor in (
+            ("desclassificacao_data", "DT_DSCL_OPR", _iso(quando)),
+            ("desclassificacao_motivo", "CD_MTV_DSCL_OPR", _texto(linha.get("CD_MTV_DSCL_OPR", ""))),
+            ("desclassificacao_tipo", "CD_TIP_DSCL_OPR", _texto(linha.get("CD_TIP_DSCL_OPR", ""))),
+            ("desclassificacao_estado", "CD_EST_DSCL_OPR", _texto(linha.get("CD_EST_DSCL_OPR", ""))),
+        ):
+            self.campo(nome, valor, "DB2COP", "DSCL_OPR", coluna)
+
+        # A IN BCB 758 pede: desclassificacao de supervisao so volta com
+        # autorizacao do Banco Central. Nao ha coluna: o analista responde.
+        self.campo(
+            "desclassificacao_supervisao", None, "analista", situacao="manual",
+            observacao="A desclassificação veio de supervisão do Banco Central?",
+        )
+
+    # ---- mensagens ----
+    def mensagens(self) -> list[ct.Mensagem]:
+        msg = _da_operacao(self.quadros, FONTES["mensagens"], "OPR_TXT", self.operacao)
+        if msg.empty:
+            return []
+
+        codigos = {digitos(c): _texto(c) for c in msg["CD_MSG"]}
+
+        car_da: dict[str, list[str]] = {}
+        for nome in FONTES["proprietario"]:
+            prt = _quadro(self.quadros, nome)
+            if prt.empty or "CD_MSG" not in prt.columns or "NR_CAR" not in prt.columns:
+                continue
+            for cod, valor in zip(prt["CD_MSG"].map(digitos), prt["NR_CAR"]):
+                car = normalizar_car(valor)
+                if cod in codigos and car and car not in car_da.setdefault(cod, []):
+                    car_da[cod].append(car)
+
+        gleba_da: dict[str, list[str]] = {}
+        rota = _da_operacao(self.quadros, FONTES["rota"], "OPR_TXT", self.operacao)
+        if len(rota) and "CD_MSG" in rota.columns:
+            for cod, utzo in zip(rota["CD_MSG"].map(digitos), rota["UTZO_TXT"]):
+                gleba = digitos(utzo)
+                if gleba and gleba not in gleba_da.setdefault(cod, []):
+                    gleba_da[cod].append(gleba)
+
+        resultado = []
+        msg = msg.assign(_COD=msg["CD_MSG"].map(digitos)).drop_duplicates("_COD")
+        for _, linha in msg.sort_values("_COD").iterrows():
+            cod = linha["_COD"]
+            estado = pd.to_numeric(linha.get("CD_EST_MSG"), errors="coerce")
+            resultado.append(ct.Mensagem(
+                codigo=codigos[cod],
+                data_hora=_quando_da_mensagem(cod),
+                tipo=_texto(linha.get("CD_TIP_MSG", "")),
+                estado=None if pd.isna(estado) else int(estado),
+                inclusao=_texto(linha.get("IN_MSG_INCL", "")).upper() == "S",
+                cars=car_da.get(cod, []),
+                glebas_utilizadas=gleba_da.get(cod, []),
+            ))
+        return resultado
+
+    def car_e_gleba(self, mensagens: list[ct.Mensagem]) -> tuple[str, str]:
+        """CAR da contratacao (inclusao) e o atual (ultima mensagem com CAR)."""
+        inclusao = next((m for m in mensagens if m.inclusao), None)
+        if inclusao is None and mensagens:
+            inclusao = mensagens[0]
+            self.avisos.append("nenhuma mensagem marcada como inclusão; usada a mais antiga")
+
+        car_contratacao = inclusao.cars[0] if inclusao and inclusao.cars else ""
+        if inclusao and len(inclusao.cars) > 1:
+            self.avisos.append(f"a inclusão traz {len(inclusao.cars)} CARs; usado o primeiro")
+
+        self.campo(
+            "car_contratacao", car_contratacao, "DB2RCO", "PRT_BEM_RLCD_MSG", "NR_CAR",
+            observacao="CAR da mensagem de inclusão",
+        )
+
+        com_car = [m for m in mensagens if m.cars]
+        ultima = com_car[-1] if com_car else None
+        car_atual = ultima.cars[-1] if ultima else ""
+        self.campo(
+            "car_atual", car_atual, "DB2RCO", "PRT_BEM_RLCD_MSG", "NR_CAR",
+            observacao="CAR da última mensagem que traz CAR",
+        )
+        if ultima and inclusao and ultima.estado != inclusao.estado:
+            self.avisos.append(
+                f"o CAR atual vem de mensagem com estado {ultima.estado}, e a inclusão tem "
+                f"estado {inclusao.estado}: conferir se a alteração foi aceita"
+            )
+
+        utilizadas = inclusao.glebas_utilizadas if inclusao else []
+        self.campo(
+            "gleba_utilizada", ", ".join(utilizadas), "DB2RCO", "LCZC_EPRD_DTNC_MSG",
+            observacao="utilizações da mensagem de inclusão",
+        )
+
+        rota = _da_operacao(self.quadros, FONTES["rota"], "OPR_TXT", self.operacao)
+        informadas = (
+            sorted(set(rota["INFD_TXT"].map(digitos)) - {""})
+            if len(rota) and "INFD_TXT" in rota.columns else []
+        )
+        self.campo("gleba_informada", ", ".join(informadas), "DB2RCO", "LCZC_EPRD_DTNC_CDL")
+
+        self.campo(
+            "car_novo", None, "analista", situacao="manual",
+            observacao="CAR apresentado na defesa do cliente",
+        )
+        return car_contratacao, car_atual
+
+    # ---- CAR no Oracle ----
+    def cars(self, car_contratacao: str, car_atual: str, emissao) -> list[ct.Car]:
+        versoes = _quadro(self.quadros, FONTES["car_versoes"])
+        resultado = []
+
+        for codigo, papel in ((car_contratacao, "contratacao"), (car_atual, "atual")):
+            if not codigo or any(c.codigo == codigo for c in resultado):
+                continue
+            do_car = (
+                versoes[versoes["CD_CAR"].map(normalizar_car) == codigo]
+                if len(versoes) else versoes
+            )
+            resultado.append(ct.Car(
+                codigo=codigo,
+                papel=papel,
+                versoes=[
+                    ct.VersaoCar(
+                        inicio=_iso(_data(v.get("DT_INC_VGC"))),
+                        fim=_iso(_data(v.get("DT_FIM_VGC"))),
+                        situacao=_texto(v.get("TX_EST_CAR", "")),
+                        area_ha=(
+                            None if pd.isna(pd.to_numeric(v.get("AREA_CAR_HA"), errors="coerce"))
+                            else float(v.get("AREA_CAR_HA"))
+                        ),
+                    )
+                    for _, v in do_car.sort_values("DT_INC_VGC").iterrows()
+                ] if len(do_car) else [],
+            ))
+
+        do_contratado = (
+            versoes[versoes["CD_CAR"].map(normalizar_car) == car_contratacao]
+            if len(versoes) and car_contratacao else pd.DataFrame()
+        )
+        for nome, quando in (("situacao_car_contratacao", emissao), ("situacao_car_hoje", self.hoje)):
+            linhas = vigente_em(do_contratado, quando) if len(do_contratado) else do_contratado
+            situacao = ", ".join(sorted(set(linhas["TX_EST_CAR"].map(_texto)))) if len(linhas) else ""
+            self.campo(
+                nome, situacao, "ORASIG", "CAR_ORG_EXNO", "TX_EST_CAR",
+                situacao="calculado" if situacao else "nao_veio",
+                observacao="versão vigente na data" if situacao else "sem versão vigente na data",
+            )
+
+        return resultado
+
+    # ---- glebas ----
+    def glebas(self, mensagens, car_contratacao: str, emissao) -> list[ct.Gleba]:
+        numeros = []
+        for m in mensagens:
+            numeros += [g for g in m.glebas_utilizadas if g not in numeros]
+
+        utzo = _quadro(self.quadros, FONTES["utilizacoes"])
+        hist = _quadro(self.quadros, FONTES["historico"])
+        sobrep = _quadro(self.quadros, FONTES["sobreposicao"])
+        resultado = []
+
+        for numero in numeros:
+            atual = utzo[utzo["NR_UTZO_GER"].map(digitos) == numero] if len(utzo) else utzo
+            antiga = hist[hist["NR_UTZO_GER"].map(digitos) == numero] if len(hist) else hist
+            origem = atual if len(atual) else antiga
+            objeto = digitos(origem.iloc[0]["CD_OBJ_ESPA"]) if len(origem) else ""
+            if not len(origem):
+                self.avisos.append(f"utilização {numero} não encontrada no Oracle")
+
+            gleba = ct.Gleba(utilizacao=numero, gleba=objeto, vigente=bool(len(atual)))
+
+            if objeto and len(sobrep) and car_contratacao:
+                da_gleba = sobrep[
+                    (sobrep["CD_OBJ_ESPA_GLBA"].map(digitos) == objeto)
+                    & (sobrep["CD_CAR"].map(normalizar_car) == car_contratacao)
+                ]
+                for nome, quando in (("dentro_car_contratacao", emissao), ("dentro_car_hoje", self.hoje)):
+                    linhas = vigente_em(da_gleba, quando)
+                    if len(linhas):
+                        linha = linhas.iloc[0]
+                        total = float(linha["AREA_GLEBA_HA"])
+                        setattr(gleba, nome, ct.Medida(float(linha["AREA_DENTRO_HA"]), total))
+                        gleba.area_ha = total
+
+            resultado.append(gleba)
+
+        return resultado
+
+
+def montar_caso(
+    operacao: str,
+    quadros: dict[str, pd.DataFrame],
+    *,
+    modelo: str,
+    versao: str,
+    executada_em: datetime,
+    servidor: str = "",
+    agora: datetime | None = None,
+) -> ct.Caso:
+    """
+    O caso de uma operacao. Levanta SemDados se a captura nao a trouxe.
+    O que faltar vira pendencia (campo "nao_veio"), nunca erro.
+    """
+    m = _Montagem(operacao, quadros, agora or datetime.now())
+
+    cedulas, emissao = m.cedula()
+    m.desclassificacao(cedulas)
+    mensagens = m.mensagens()
+    car_contratacao, car_atual = m.car_e_gleba(mensagens)
+    cars = m.cars(car_contratacao, car_atual, emissao)
+    glebas = m.glebas(mensagens, car_contratacao, emissao)
+
+    return ct.Caso(
+        versao_contrato=ct.VERSAO,
+        modelo_analise=MODELO_ANALISE,
+        captura=ct.Captura(
+            modelo=modelo,
+            versao=versao,
+            executada_em=executada_em.isoformat(timespec="seconds"),
+            servidor=servidor,
+        ),
+        campos=m.campos,
+        mensagens=mensagens,
+        glebas=glebas,
+        cars=cars,
+        avisos=m.avisos,
+    )
+
+
+def operacoes_da_captura(quadros: dict[str, pd.DataFrame]) -> list[str]:
+    """Os numeros unicos com cedula na captura, com 17 digitos."""
+    cdl = _quadro(quadros, FONTES["cedula"])
+    if cdl.empty or "OPR_TXT" not in cdl.columns:
+        return []
+    return sorted({digitos(o).zfill(17) for o in cdl["OPR_TXT"] if digitos(o)})
+
+
+def pode_montar(quadros: dict[str, pd.DataFrame]) -> bool:
+    return all(nome in quadros and len(quadros[nome]) for nome in NECESSARIOS)
+
+
+def nome_do_arquivo(caso: ct.Caso) -> str:
+    numero = caso.campos["numero_unico"].valor
+    return f"caso_{numero}.json"

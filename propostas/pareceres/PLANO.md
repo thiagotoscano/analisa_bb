@@ -278,6 +278,24 @@ certificado nem servidor.
 | 1.5 Word e PDF | Documento pelo modelo, sem o nome do analista nem nas propriedades do arquivo |
 | 1.6 Caso real | Um analista faz um parecer do começo ao fim, e se mede o tempo |
 
+**Andamento**
+
+- **1.1 feito, 21/12/2026 (ANALISA 1.3.0).** O contrato está em `contrato/caso.py`, versão 1.0, com esquema em
+  `contrato/caso.schema.json`. O caso tem:
+  - campos com valor, fonte, situação (capturado, calculado, manual, não veio, corrigido) e data da captura;
+  - mensagens do RCO, glebas com `Medida` (área dentro e total, nunca só o percentual) e CARs com as versões;
+  - avisos.
+  Correção exige motivo e o original. Campo que não veio e campo manual vazio viram pendência.
+  `nucleo/envio.py` monta o caso a partir da prova, e a tela **Executar modelo** baixa o JSON.
+  - **Mudança de stack:** o contrato usa só a biblioteca padrão, com dataclasses, e não Pydantic. A máquina do banco
+    não tem Pydantic, e ele exige pacote compilado. A conferência e o esquema saem das anotações de tipo. O portal
+    usa as mesmas classes.
+  - **Falta no caso:** a geometria da gleba e do CAR (`geometria_wkt` existe, mas a prova não captura o WKT; entra
+    com a captura definitiva, junto com os mapas do bloco 1.4) e o CAR novo, que é manual até o portal consultar o
+    SICAR.
+  - **Captura definitiva:** a prova serve de captura por ora. Ao fazer `modelos/reversao_gleba_fora_car`, só muda o
+    mapa `FONTES` em `envio.py`.
+
 - **Você:** Word padrão, textos-base e checklist provisório. O modelo tem versões, então o checklist pode mudar depois.
 - **Pronto quando:** um analista conclui um caso real sem ajuda.
 - **Decisão, 21/12/2026: o visual é o das telas aprovadas** (`telas.html`, análise individual e parecer). Um spike
