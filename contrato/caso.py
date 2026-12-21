@@ -25,7 +25,10 @@ import typing
 from dataclasses import dataclass, field
 from typing import Any, Optional, Union
 
-VERSAO = "1.0"
+VERSAO = "1.1"
+
+# 1.1 (21/12/2026): VersaoCar ganha id e geometria_wkt, para os mapas. Quem
+# le a 1.0 continua lendo: os campos novos sao opcionais e vem no fim.
 
 # capturado  veio da base, sem conta
 # calculado  saiu de uma conta sobre dados capturados (area, percentual)
@@ -99,6 +102,8 @@ class VersaoCar:
     fim: str = ""  # vazio: ainda vale
     situacao: str = ""
     area_ha: Optional[float] = None
+    id: str = ""  # CD_IDFR_CAR
+    geometria_wkt: str = ""  # so as versoes que o parecer desenha
 
 
 @dataclass

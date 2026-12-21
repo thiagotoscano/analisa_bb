@@ -126,8 +126,8 @@ def test_o_que_falta_vira_pendencia_nao_erro():
 
 
 def test_car_atual_vem_da_operacao_e_alteracao_que_nao_valeu_gera_aviso():
-    # Casos 3 e 4: COR0005 respondida (estado 5) com outro CAR, mas a
-    # operacao (PRT_BEM) segue com o informado.
+    # Casos 3 e 4: COR0005 respondida com erro (estado 5) com outro CAR, e
+    # a operacao (PRT_BEM) segue com o informado.
     quadros = _quadros()
     quadros["prova_msg"].loc[0, "CD_EST_MSG"] = 5.0
     quadros["prova_prt_bem"] = pd.DataFrame({"OPR_TXT": [OPERACAO], "NR_CAR": [ANTIGO]})
@@ -137,9 +137,18 @@ def test_car_atual_vem_da_operacao_e_alteracao_que_nao_valeu_gera_aviso():
     assert caso.campos["car_atual"].valor == ANTIGO
     assert caso.campos["car_atual"].fonte.tabela == "PRT_BEM"
     assert any(
-        "18/08/2026 (COR0005, estado 5 (Respondida)) propõe o CAR" in a and "recusada" in a
+        "18/08/2026 (COR0005, estado 5 (RESPONDIDA - COM INFORMACAO DE ERRO)) propõe o CAR" in a
+        and "respondeu com erro, e a alteração não entrou" in a
         for a in caso.avisos
     )
+
+
+def test_alteracao_sem_erro_que_nao_ficou_pode_ter_sido_recusada():
+    quadros = _quadros()
+    quadros["prova_msg"].loc[0, "CD_EST_MSG"] = 4.0
+    quadros["prova_prt_bem"] = pd.DataFrame({"OPR_TXT": [OPERACAO], "NR_CAR": [ANTIGO]})
+    caso = _montar(quadros)
+    assert any("pode ter sido recusada" in a for a in caso.avisos)
 
 
 def test_alteracao_que_valeu_nao_gera_aviso():
@@ -148,7 +157,7 @@ def test_alteracao_que_valeu_nao_gera_aviso():
     quadros["prova_prt_bem"] = pd.DataFrame({"OPR_TXT": [OPERACAO], "NR_CAR": [NOVO]})
     caso = _montar(quadros)
     assert caso.campos["car_atual"].valor == NOVO
-    assert not any("recusada" in a for a in caso.avisos)
+    assert not any("propõe o CAR" in a for a in caso.avisos)
 
 
 def test_sem_prt_bem_o_car_atual_vem_da_ultima_mensagem_com_aviso():
@@ -191,6 +200,63 @@ def test_texto_do_estado_vem_do_dominio():
 def test_dominio_com_nomes_desconhecidos_e_achado_pelo_conteudo():
     quadros = {"prova_tip_est": pd.DataFrame({"COD": [1, 5], "DESCRICAO_LONGA": ["A", "B"]})}
     estados = envio.estados_da_mensagem(quadros)
-    assert (estados[1], estados[5], estados[4]) == ("A", "B", "Enviada")
-    # sem a tabela, vale o dicionario do RCO
-    assert envio.estados_da_mensagem({})[5] == "Respondida"
+    assert (estados[1], estados[5], estados[4]) == ("A", "B", "RESPONDIDA")
+    # sem a tabela, vale a reserva tirada da TIP_EST_MSG (0.5.3)
+    assert envio.estados_da_mensagem({})[5] == "RESPONDIDA - COM INFORMACAO DE ERRO"
+
+
+# ---- etapa 12: geometria e CAR novo ----
+
+GLEBA_WKT = "POLYGON ((-48 -15, -47.99 -15, -47.99 -14.99, -48 -15))"
+CAR_WKT = "POLYGON ((-48.01 -15.01, -47.98 -15.01, -47.98 -14.98, -48.01 -14.98, -48.01 -15.01))"
+
+
+def _com_geometria(quadros, tamanho_car=None):
+    quadros["prova_car"] = quadros["prova_car"].assign(CD_IDFR_CAR=["101", "102"])
+    linhas = [("GLEBA", "33334444", None, GLEBA_WKT, len(GLEBA_WKT))]
+    linhas += [("CAR", ANTIGO, 101.0, CAR_WKT, tamanho_car or len(CAR_WKT))]
+    quadros["prova_geo"] = pd.DataFrame(
+        [{"TIPO": t, "ID": i, "VERSAO": v, "TAM_WKT": n, "PARTE": 1, "WKT_PARTE": w}
+         for t, i, v, w, n in linhas]
+    )
+    return quadros
+
+
+def test_caso_leva_o_wkt_da_gleba_e_da_versao_do_car():
+    caso = _montar(_com_geometria(_quadros()))
+    assert caso.glebas[0].geometria_wkt == GLEBA_WKT
+    (car,) = [c for c in caso.cars if c.papel == "contratacao"]
+    assert [v.id for v in car.versoes] == ["101", "102"]
+    assert [bool(v.geometria_wkt) for v in car.versoes] == [True, False]
+    # e o caso continua valido pelo contrato
+    assert ct.de_json(ct.para_json(caso)).cars[0].versoes[0].geometria_wkt == CAR_WKT
+
+
+def test_geometria_incompleta_fica_fora_com_aviso():
+    caso = _montar(_com_geometria(_quadros(), tamanho_car=len(CAR_WKT) + 4000))
+    assert caso.cars[0].versoes[0].geometria_wkt == ""
+    assert any("veio incompleta" in a for a in caso.avisos)
+
+
+def test_car_novo_apontado_vira_dado_do_analista_com_versoes():
+    quadros = _quadros()
+    novo = pd.DataFrame({
+        "CD_CAR": [NOVO], "DT_INC_VGC": pd.to_datetime(["2026-06-01"]), "DT_FIM_VGC": [pd.NaT],
+        "TX_EST_CAR": ["Ativo"], "AREA_CAR_HA": [130.0],
+    })
+    quadros["prova_car"] = pd.concat([quadros["prova_car"], novo], ignore_index=True)
+    quadros["prova_sobrep"] = pd.concat([
+        quadros["prova_sobrep"],
+        novo.assign(CD_OBJ_ESPA_GLBA="33334444", AREA_GLEBA_HA=10.0, AREA_DENTRO_HA=9.9),
+    ], ignore_index=True)
+
+    assert envio.cars_da_captura(quadros) == sorted({ANTIGO, NOVO})
+    caso = envio.montar_caso(
+        OPERACAO, quadros, modelo="prova_gleba", versao="0.6.0",
+        executada_em=AGORA, agora=AGORA, car_novo=NOVO,
+    )
+    campo = caso.campos["car_novo"]
+    assert (campo.valor, campo.situacao, campo.fonte.sistema) == (NOVO, "manual", "analista")
+    # no caso 6 o CAR novo ja e o atual da operacao: entra uma vez so
+    assert [c.codigo for c in caso.cars].count(NOVO) == 1
+    assert caso.glebas[0].dentro_car_novo.percentual == pytest.approx(99.0)

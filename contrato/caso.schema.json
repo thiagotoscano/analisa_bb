@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Caso do ANALISA Pareceres, contrato 1.0",
+  "title": "Caso do ANALISA Pareceres, contrato 1.1",
   "$ref": "#/$defs/Caso",
   "$defs": {
     "Caso": {
@@ -327,6 +327,12 @@
               "type": "null"
             }
           ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "geometria_wkt": {
+          "type": "string"
         }
       },
       "required": [],

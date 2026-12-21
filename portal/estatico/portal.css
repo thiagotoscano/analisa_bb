@@ -185,3 +185,32 @@ td .ch{margin-top:2px}
 .dado-val{font-weight:700;margin:3px 0;overflow-wrap:anywhere}
 .empurra{margin-left:auto}
 .dado .corr{grid-template-columns:minmax(0,1fr)}
+/* mapas (bloco 1.4) */
+.gm{grid-template-columns:minmax(0,2.2fr) minmax(300px,1fr)}
+@media(max-width:1080px){.gm{grid-template-columns:minmax(0,1fr)}}
+.folha-mapa svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.08);background:#fff}
+#prancha.mirando{cursor:crosshair}
+#prancha [data-marca]{cursor:grab}
+#mapaLado .painel+.painel{margin-top:16px}
+#mapaLado textarea{min-height:90px}
+.marcas li{gap:6px}
+.marcas input{min-height:32px;padding:4px 8px}
+.amostra{display:inline-block;width:18px;height:12px;border-radius:2px;flex:none;border:1.5px solid}
+.amostra.gleba{background:#FCFC30;border-color:#1a1a1a}
+.amostra.car_contratacao{background:rgba(70,94,255,.15);border-color:#465EFF}
+.amostra.car_hoje{background:rgba(217,45,32,.1);border-color:#D92D20;border-style:dashed}
+.amostra.car_atual{background:rgba(123,63,228,.1);border-color:#7B3FE4;border-style:dotted}
+.amostra.car_novo{background:rgba(0,135,90,.15);border-color:#00875A}
+@page{size:A4 landscape;margin:0}
+@media print{
+  body.so-prancha *{visibility:hidden}
+  body.so-prancha #prancha,body.so-prancha #prancha *{visibility:visible}
+  body.so-prancha #prancha{position:fixed;left:0;top:0;width:297mm;height:210mm;border:0;box-shadow:none;border-radius:0}
+}
+#mapaLado .lista li{padding-left:0}#mapaLado .lista li::before{content:none}
+.camadas .camada{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
+.camadas .camada input{margin-top:3px}
+.camadas .camada .amostra{margin-top:3px}
+.camadas small{display:block;color:var(--muted);overflow-wrap:anywhere}
+.amostra.vazia{border-color:var(--line)}
+#mapaLado .lista.faltas li{padding-left:22px}#mapaLado .lista.faltas li::before{content:"!";color:var(--vermelho)}

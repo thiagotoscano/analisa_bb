@@ -43,6 +43,8 @@ sys.path.insert(0, str(RAIZ))
 from nucleo import configuracoes, executor, libnames, parametros  # noqa: E402
 from nucleo.catalogo import validar_nome  # noqa: E402
 from nucleo.envio import estados_da_mensagem  # noqa: E402
+from nucleo import envio, geo  # noqa: E402
+from portal import mapas  # noqa: E402
 from nucleo import modelo as mod  # noqa: E402
 
 CONFIG = RAIZ / "sas_config.py"
@@ -782,6 +784,12 @@ def diagnostico_proprietario(casos, quadros) -> list[str]:
         cedulas |= _cedulas_do_caso(caso, quadros)
 
     if tam is not None and len(tam):
+        # A 0.5.3 ainda deu "?": o union all do DB2 pode chegar sem os nomes.
+        # Sem eles, vale a ordem do select (tabela, linhas, menor, maior).
+        if "TABELA" not in tam.columns and tam.shape[1] >= 4:
+            tam = tam.set_axis(
+                ["TABELA", "LINHAS", "MENOR_CDL", "MAIOR_CDL", *tam.columns[4:]], axis=1
+            )
         for _, linha in tam.iterrows():
             menor, maior = digitos(linha.get("MENOR_CDL")), digitos(linha.get("MAIOR_CDL"))
             faixa = ""
@@ -822,6 +830,91 @@ def diagnostico_proprietario(casos, quadros) -> list[str]:
             partes.append(f"{daqui} com a cédula da prova")
         texto.append(", ".join(partes))
 
+    return texto
+
+
+def diagnostico_geometria(casos, quadros) -> list[str]:
+    """
+    Secao do relatorio: a geometria da etapa 12 chegou inteira e se le?
+    Sem coordenada nenhuma: so tamanhos, contagens e as medidas que o portal
+    tira dela (distancia e deslocamento), para conferir com o Oracle.
+    """
+    bruto = quadros.get("prova_geo")
+    col = quadros.get("prova_geo_col")
+    cat = quadros.get("prova_geo_cat")
+    if bruto is None and col is None and cat is None:
+        return []
+
+    texto = ["", "GEOMETRIA (etapa 12)"]
+    geometrias = geo.juntar_fatias(bruto)
+    if bruto is not None:
+        texto.append(
+            f"  {len(bruto)} fatias, {len(geometrias)} geometrias: "
+            f"{sum(g.tipo == 'GLEBA' for g in geometrias)} glebas, "
+            f"{sum(g.tipo == 'CAR' for g in geometrias)} versões de CAR"
+        )
+    for g in geometrias:
+        if g.tipo == "CAR":
+            fim = _data(g.fim)
+            nome = (f"CAR {g.id} versão {g.versao} (de {_data(g.inicio):%d/%m/%Y}"
+                    f"{f' a {fim:%d/%m/%Y}' if fim is not None else ', vigente'})"
+                    if _data(g.inicio) is not None else f"CAR {g.id} versão {g.versao}")
+        else:
+            nome = f"Gleba {g.id}"
+        try:
+            poligonos = geo.ler_wkt(g.wkt)
+            vertices = sum(len(anel) for pol in poligonos for anel in pol)
+            leitura = f"{len(poligonos)} polígono(s), {vertices} vértices"
+        except geo.GeometriaInvalida as erro:
+            leitura = f"NÃO LÊ: {erro}"
+        texto.append(
+            f"  {nome}: {len(g.wkt)} caracteres, SRID {g.srid or '?'}, "
+            f"{'completa' if g.completa else 'INCOMPLETA'}, {leitura}"
+        )
+
+    if col is not None and len(col):
+        c = col.rename(columns=lambda x: str(x).strip().upper()).iloc[0]
+        texto.append(
+            f"  TX_EST_CAR no Oracle: {str(c.get('DATA_TYPE', '')).strip()}"
+            f"({_numero(c.get('CHAR_LENGTH'))} {'caracteres' if str(c.get('CHAR_USED', '')).strip() == 'C' else 'bytes'}, "
+            f"{_numero(c.get('DATA_LENGTH'))} bytes)"
+        )
+    if cat is not None:
+        c = cat.rename(columns=lambda x: str(x).strip().upper())
+        if len(c):
+            achadas = [
+                f"{str(r.get('TBNAME', '')).strip()}.{str(r.get('NAME', '')).strip()} "
+                f"({str(r.get('COLTYPE', '')).strip()} {_numero(r.get('LENGTH'))})"
+                for _, r in c.iterrows()
+            ]
+            texto.append(f"  RCO, colunas com cara de geometria: {len(achadas)}")
+            texto += [f"    {a}" for a in achadas]
+        else:
+            texto.append("  RCO, colunas com cara de geometria: nenhuma")
+
+    # As figuras do portal, montadas pelo mesmo codigo, caso a caso.
+    if geometrias and envio.pode_montar(quadros):
+        for ordem, caso in enumerate(casos, start=1):
+            try:
+                montado = envio.montar_caso(
+                    caso["NR_UNCO_OPR"], quadros, modelo="prova_gleba", versao="",
+                    executada_em=pd.Timestamp.now().to_pydatetime(),
+                    car_novo=caso.get("CAR_NOVO", ""),
+                )
+                tela = mapas.para_tela(montado)
+            except Exception as erro:  # noqa: BLE001 - o relatorio segue
+                texto.append(f"  Caso {ordem}: mapa não montou ({erro})")
+                continue
+            for f in tela["figuras"]:
+                desenhadas = [c["legenda"] for c in f["camadas"]]
+                planas = [f"{m['rotulo']}: {m['valor']}" for m in f["medidas"]
+                          if m["origem"] == mapas.ORIGEM_PLANO]
+                faltas = f["faltas"]
+                texto.append(
+                    f"  Caso {ordem}, {f['titulo']}: {len(desenhadas)} camada(s)"
+                    + (f"; {'; '.join(planas)}" if planas else "")
+                    + (f"; falta: {'; '.join(faltas)}" if faltas else "")
+                )
     return texto
 
 
@@ -946,6 +1039,8 @@ def montar_relatorio(casos, quadros, etapas, colunas) -> str:
         origem = "DB2RCO.TIP_EST_MSG" if "prova_tip_est" in quadros else "dicionário do RCO"
         texto += ["", f"ESTADOS DA MENSAGEM ({origem})"]
         texto += [f"  {codigo}: {descricao}" for codigo, descricao in sorted(estados.items())]
+
+    texto += diagnostico_geometria(casos, quadros)
 
     for ordem, caso in enumerate(casos, start=1):
         texto += ["", f"CASO {ordem} (final {caso['NR_UNCO_OPR'][-4:]})"]

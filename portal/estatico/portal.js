@@ -55,16 +55,17 @@ function digitando(chave, envio) {
 }
 
 /* ---------- navegação ---------- */
-const TELAS = [['lista', 'Minhas análises'], ['analise', 'Análise individual'], ['parecer', 'Parecer']];
+const TELAS = [['lista', 'Minhas análises'], ['analise', 'Análise individual'], ['mapa', 'Mapas'], ['parecer', 'Parecer']];
 
 function ir(tela) {
   if (tela !== 'lista' && !P.est) tela = 'lista';
   P.tela = tela;
-  const endereco = tela === 'lista' ? '#/' : `#/${tela}/${P.id}`;
+  const endereco = tela === 'lista' ? '#/' : tela === 'mapa' ? `#/mapa/${P.id}/${M.fig}` : `#/${tela}/${P.id}`;
   if (location.hash !== endereco) history.replaceState(null, '', endereco);
   $$('.tela').forEach(t => t.classList.toggle('on', t.id === 't-' + tela));
   desenhar();
   window.scrollTo(0, 0);
+  if (tela === 'mapa') carregarMapa();  // mapa.js; relido a cada entrada, porque o caso pode ter mudado
 }
 
 function desenharNav() {
@@ -78,6 +79,7 @@ function desenhar() {
   if (P.tela === 'lista') desenharLista();
   if (P.tela === 'analise' && P.est) desenharAnalise();
   if (P.tela === 'parecer' && P.est) desenharParecer();
+  if (P.tela === 'mapa' && P.est && P.mapa) desenharMapa();
   if (chave) {  // devolve o foco e o que foi digitado depois do último envio
     const novo = document.querySelector(`[data-chave="${CSS.escape(chave)}"]`);
     if (novo) {
@@ -119,7 +121,7 @@ async function abrirArquivo(arquivo) {
 async function abrir(id, tela = 'analise') {
   try {
     P.est = await api(`/api/analises/${id}`);
-    P.id = id; P.editando = null; P.corrigindo = null;
+    P.id = id; P.editando = null; P.corrigindo = null; P.mapa = null;
     salvo('');
     ir(tela);
   } catch (e) { toast(e.message); ir('lista'); }
@@ -391,8 +393,11 @@ document.addEventListener('paste', ev => {
 
 window.addEventListener('beforeunload', ev => { if (Object.keys(timers).length) { ev.preventDefault(); ev.returnValue = ''; } });
 
-/* ---------- início: #/analise/<id> e #/parecer/<id> abrem direto ---------- */
-const inicio = location.hash.match(/^#\/(analise|parecer)\/([0-9a-f]{16})$/);
-ir('lista');
-carregarLista();
-if (inicio) abrir(inicio[2], inicio[1]);
+/* ---------- início: #/analise/<id>, #/mapa/<id> e #/parecer/<id> abrem direto ---------- */
+/* Depois do mapa.js, que também é "defer": o DOMContentLoaded espera os dois. */
+document.addEventListener('DOMContentLoaded', () => {
+  const inicio = location.hash.match(/^#\/(analise|mapa|parecer)\/([0-9a-f]{16})(?:\/(contratacao|hoje|novo))?$/);
+  ir('lista');
+  carregarLista();
+  if (inicio) { if (inicio[3]) M.fig = inicio[3]; abrir(inicio[2], inicio[1]); }
+});

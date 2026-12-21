@@ -244,3 +244,71 @@ def test_servidor_recusa_gravacao_sem_cabecalho_e_host_estranho(no_ar):
     c.close()
     status, _, _ = _pedir(no_ar, "GET", "/", cabecalhos={"Host": "site-malicioso.example"})
     assert status == 403
+
+
+# ---- mapas (bloco 1.4) ----
+
+@pytest.fixture
+def com_mapa(servico):
+    from testes.test_envio import _com_geometria, _quadros
+    return servico.abrir_caso(ct.para_json(_montar(_com_geometria(_quadros()))))["id"]
+
+
+def test_mapa_tem_as_tres_figuras_com_origem_das_medidas(servico, com_mapa):
+    m = servico.mapa(com_mapa)
+
+    assert [f["id"] for f in m["figuras"]] == ["contratacao", "hoje", "novo"]
+    contr = m["figuras"][0]
+    assert [c["papel"] for c in contr["camadas"]] == ["gleba", "car_contratacao"]
+    # em metros, perto da origem do plano local
+    assert all(abs(x) < 5000 and abs(y) < 5000 for c in contr["camadas"] for a in c["aneis"] for x, y in a)
+    origens = {m_["origem"] for m_ in contr["medidas"]}
+    assert origens == {"Oracle, na captura", "aproximação plana no portal"}
+    assert any("100,00% (10,00 de 10,00 ha)" in m_["valor"] for m_ in contr["medidas"])
+    # a versão de hoje do CAR não veio com geometria: dito, não escondido
+    assert any("não trouxe a geometria" in f for f in m["figuras"][1]["faltas"])
+    assert "CAR novo da defesa não informado" in m["figuras"][2]["faltas"]
+    assert m["pranchas"] == {} and m["a_combinar"]
+
+
+def test_caso_sem_geometria_nao_quebra_o_mapa(servico, aberto):
+    m = servico.mapa(aberto)
+    assert m["origem"] is None and all(not f["camadas"] for f in m["figuras"])
+    assert all(f["faltas"] for f in m["figuras"])
+
+
+def test_prancha_gravada_e_lida_de_novo(servico, com_mapa):
+    servico.gravar_prancha(com_mapa, "contratacao", titulo="Na contratação", texto="A gleba estava dentro.",
+                           marcacoes=[{"x": 10, "y": -20.456, "tipo": "ponto", "rotulo": "Sede"}],
+                           ocultas=["car_contratacao:x"])
+    outro = Servico(servico.armazem)  # relê do disco
+    p = outro.mapa(com_mapa)["pranchas"]["contratacao"]
+    assert p == {"titulo": "Na contratação", "texto": "A gleba estava dentro.",
+                 "marcacoes": [{"x": 10.0, "y": -20.46, "tipo": "ponto", "rotulo": "Sede"}],
+                 "ocultas": ["car_contratacao:x"]}
+
+
+@pytest.mark.parametrize("argumentos, trecho", [
+    ({"figura": "satelite"}, "não existe"),
+    ({"figura": "hoje", "marcacoes": [{"x": "a", "y": 1}]}, "sem posição"),
+    ({"figura": "hoje", "marcacoes": [{"x": 1e9, "y": 1}]}, "fora do mapa"),
+    ({"figura": "hoje", "marcacoes": [{"x": 1, "y": 1, "tipo": "seta"}]}, "não existe"),
+    ({"figura": "hoje", "marcacoes": [{"x": 1, "y": 1}] * 61}, "no máximo"),
+    ({"figura": "hoje", "marcacoes": ["texto solto"]}, "sem formato"),
+])
+def test_prancha_recusa_o_que_nao_cabe(servico, com_mapa, argumentos, trecho):
+    with pytest.raises(EntradaInvalida, match=trecho):
+        servico.gravar_prancha(com_mapa, **argumentos)
+
+
+def test_servidor_mapa_e_prancha(no_ar):
+    from testes.test_envio import _com_geometria, _quadros
+    corpo = ct.para_json(_montar(_com_geometria(_quadros()))).encode("utf-8")
+    id_ = json.loads(_pedir(no_ar, "POST", "/api/analises", corpo)[2])["id"]
+
+    status, _, dados = _pedir(no_ar, "GET", f"/api/analises/{id_}/mapa")
+    assert status == 200 and len(json.loads(dados)["figuras"]) == 3
+    status, _, dados = _pedir(no_ar, "POST", f"/api/analises/{id_}/gravar_prancha",
+                              json.dumps({"figura": "hoje", "titulo": "T", "apagar": 1}).encode())
+    assert status == 200 and json.loads(dados)["pranchas"]["hoje"]["titulo"] == "T"
+    assert _pedir(no_ar, "GET", "/estatico/mapa.js")[0] == 200

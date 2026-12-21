@@ -1,6 +1,6 @@
 id: prova_gleba
 nome: Prova - da operação à gleba e ao CAR
-versao: "0.5.3"
+versao: "0.6.0"
 servidor: ANL08
 origem: escrito
 
@@ -107,6 +107,11 @@ etapas:
     depende: [campos_car]
     descricao: Mensagens do RCO em ordem, com o CAR de cada uma (inclusão e alterações)
 
+  - id: geometrias
+    programa: 12_geometrias.sas
+    depende: [mensagens]
+    descricao: Geometria (WKT) da gleba e do CAR na contratação, hoje e novo, para os mapas
+
 saidas:
   - dataset: prova_base
     rotulo: Operações
@@ -174,6 +179,15 @@ saidas:
   - dataset: prova_tip_est
     rotulo: Estados da mensagem (domínio TIP_EST_MSG)
     formatos: [xlsx, csv]
+  - dataset: prova_geo
+    rotulo: Geometria da gleba e do CAR (WKT em fatias)
+    formatos: [csv]
+  - dataset: prova_geo_col
+    rotulo: Tamanho da coluna de situação do CAR (Oracle)
+    formatos: [xlsx, csv]
+  - dataset: prova_geo_cat
+    rotulo: Colunas do RCO com cara de geometria (catálogo)
+    formatos: [xlsx, csv]
 
 limites:
   max_registros: 50000
@@ -185,7 +199,7 @@ avisos:
     primeira etapa com erro. Para testar todos os caminhos de uma vez e
     receber o relatório comparado, use diagnostico/prova_gleba.py.
   - >
-    As etapas 4 a 6 e a 9 exigem a senha do Oracle SIGRO em "Conexões opcionais".
+    As etapas 4 a 6, a 9 e a 12 exigem a senha do Oracle SIGRO em "Conexões opcionais".
 
 observacoes: >
   Fontes: RESULTS.TCOP183_TXT, DB2COP.LCZC_GEO_EPRD_OBJ, DB2RCO (CDL_RRL, MSG,

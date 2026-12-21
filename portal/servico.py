@@ -12,7 +12,7 @@ import json
 from typing import Any, Optional
 
 from contrato import caso as ct
-from portal import motor
+from portal import mapas, motor
 from portal.armazem import Armazem, EntradaInvalida, NaoEncontrada  # noqa: F401
 
 ROTULO_SITUACAO_CAMPO = {
@@ -36,10 +36,17 @@ ROTULO_QUEM = {
 }
 
 
+# Limites da prancha: o que a tela grava cabe nisto.
+MAX_MARCACOES = 60
+MAX_TITULO, MAX_TEXTO, MAX_ROTULO = 200, 3000, 120
+
+
 class Servico:
     def __init__(self, armazem: Optional[Armazem] = None, modelos: Optional[dict] = None):
         self.armazem = armazem or Armazem()
         self._modelos = modelos or {}
+        # As figuras so mudam com o caso; a distancia e cara para CAR grande.
+        self._mapas: dict[tuple[str, str], dict] = {}
 
     # ---- modelo e vista ----
     def modelo(self, id_: str) -> motor.ModeloAnalise:
@@ -338,6 +345,54 @@ class Servico:
         # O arquivo fica na pasta: o histórico pode precisar dele.
         self.armazem.salvar(registro, "tirou imagem do caso", {"arquivo": arquivo})
         return self.estado(id_)
+
+
+    # ---- mapas (bloco 1.4) ----
+    def mapa(self, id_: str) -> dict:
+        registro, _, _ = self._abrir(id_)
+        a = registro.analise
+        chave = (id_, json.dumps(ct.para_dict(a.caso), sort_keys=True, ensure_ascii=False))
+        if chave not in self._mapas:
+            self._mapas = {k: v for k, v in self._mapas.items() if k[0] != id_}
+            self._mapas[chave] = mapas.para_tela(a.caso)
+        figuras = self._mapas[chave]
+        return {
+            **figuras,
+            "operacao": _valor(a.caso, "numero_unico"),
+            "pranchas": a.pranchas,
+            "figuras_no_parecer": [{"arquivo": f.arquivo, "legenda": f.legenda} for f in a.figuras],
+        }
+
+    def gravar_prancha(self, id_: str, figura: str, titulo: Any = "", texto: Any = "",
+                       marcacoes: Any = None, ocultas: Any = None) -> dict:
+        registro, _, _ = self._abrir(id_)
+        _existe(figura, [f for f, _ in mapas.FIGURAS], "figura")
+        titulo, texto = str(titulo or "")[:MAX_TITULO], str(texto or "")[:MAX_TEXTO]
+
+        limpas = []
+        for m in (marcacoes or [])[:MAX_MARCACOES + 1]:
+            if not isinstance(m, dict):
+                raise EntradaInvalida("marcação sem formato")
+            try:
+                x, y = float(m.get("x")), float(m.get("y"))
+            except (TypeError, ValueError):
+                raise EntradaInvalida("marcação sem posição") from None
+            if not (abs(x) < 1e7 and abs(y) < 1e7):
+                raise EntradaInvalida("marcação fora do mapa")
+            tipo = m.get("tipo", "ponto")
+            if tipo not in ("ponto", "texto"):
+                raise EntradaInvalida(f"marcação '{tipo}' não existe")
+            limpas.append({"x": round(x, 2), "y": round(y, 2), "tipo": tipo,
+                           "rotulo": str(m.get("rotulo") or "")[:MAX_ROTULO]})
+        if len(limpas) > MAX_MARCACOES:
+            raise EntradaInvalida(f"no máximo {MAX_MARCACOES} marcações por prancha")
+
+        ocultas = [str(o) for o in (ocultas or []) if isinstance(o, str)][:50]
+        registro.analise.pranchas[figura] = {
+            "titulo": titulo, "texto": texto, "marcacoes": limpas, "ocultas": ocultas,
+        }
+        self.armazem.salvar(registro, "editou prancha", {"figura": figura, "marcacoes": len(limpas)})
+        return self.mapa(id_)
 
 
 # ============================================================

@@ -393,6 +393,9 @@ class Analise:
     itens: dict[str, AvaliacaoItem] = field(default_factory=dict)
     textos: dict[str, EstadoTexto] = field(default_factory=dict)
     figuras: list[Figura] = field(default_factory=list)
+    # Prancha de cada figura do mapa (bloco 1.4): titulo, texto, marcacoes
+    # do analista e camadas ocultas. Conferida em servico.gravar_prancha.
+    pranchas: dict[str, dict] = field(default_factory=dict)
 
     def avaliacao(self, item_id: str) -> AvaliacaoItem:
         return self.itens.setdefault(item_id, AvaliacaoItem())

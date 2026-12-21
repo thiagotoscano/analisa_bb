@@ -4,7 +4,8 @@ Escrito em 17/12/2026. Complementa a [PROPOSTA.md](PROPOSTA.md), que diz **o que
 stack, em que ordem e quanto deve custar em tempo e tokens.
 
 **Situação em 21/12/2026:** etapa 0 fechada nos blocos 0.1 a 0.4, depois de sete execuções. Faltam as sondas no servidor
-(0.5). Na etapa 1, os blocos 1.1 a 1.3 estão feitos; o próximo é o 1.4 (mapas).
+(0.5). Na etapa 1, os blocos 1.1 a 1.4 estão feitos; o próximo é o 1.5 (Word e PDF). A prova 0.6.0, com a
+geometria, espera rodar na máquina do banco.
 
 ## Resumo
 
@@ -364,6 +365,42 @@ certificado nem servidor.
     - um histórico só de acréscimo, com o usuário do Windows;
     - as imagens pelo hash.
   - Word, PDF e o envio para validação aparecem desativados. Chegam nos blocos 1.5 e na etapa 2.
+
+- **Prova 0.5.3 rodada, 21/12/2026 (oitava execução).**
+  - **O estado 5 é erro.** A tabela `DB2RCO.TIP_EST_MSG` tem 12 estados, e não os 5 do dicionário do RCO. O 4 é
+    "Respondida" e o 5 é "Respondida com informação de erro". Os casos 3 e 4 ficam explicados: as duas COR0005 com o
+    terceiro CAR voltaram com erro, e a operação seguiu com o CAR informado. No caso 6, a COR0005 de 22/06/2026, com
+    estado 4, foi a que trocou o CAR. A COR0001 de 18/08/2026, com estado 5, voltou com erro.
+  - O caso usa a tabela. A reserva no código passou a ser a mesma lista, e o aviso diz "o Bacen respondeu com erro,
+    e a alteração não entrou".
+  - Duas pontas soltas: a contagem da `PRT_BEM_RLCD_MSG` ainda saiu com "?" (o relatório passa a ler pela ordem das
+    colunas) e a situação do CAR saiu "Cancelad". A 0.6.0 lê o tamanho da coluna `TX_EST_CAR` no Oracle para saber se
+    o corte é da base.
+
+- **1.4 feito, 21/12/2026 (ANALISA 1.4.0).** Mapas e prancha A4 no portal.
+  - **Captura (prova 0.6.0, etapa 12).** O Oracle traz o WKT das glebas e só das versões do CAR que o parecer
+    desenha: a vigente em cada data de emissão e a mais recente de cada CAR. São fatias de 4.000 caracteres, uma por
+    linha, juntadas no Python e conferidas pelo tamanho total. Uma geometria que chega incompleta fica fora do mapa,
+    com aviso. A etapa também procura no catálogo do RCO colunas com cara de geometria: a gleba em WKT das COR0001 e
+    COR0005 pode estar guardada por mensagem.
+  - **Contrato 1.1.** A versão do CAR ganha `id` e `geometria_wkt`. Quem lê a 1.0 continua lendo.
+  - **CAR novo.** Em "Caso para o parecer", o CAR novo da defesa pode ser apontado entre os CARs da captura. Entra
+    como dado do analista, com as versões, a geometria e a área da gleba dentro dele.
+  - **Geometria sem shapely** (`nucleo/geo.py`). A máquina do banco não tem shapely nem pyproj. A área e o
+    percentual continuam vindo do Oracle. O portal mede só o que o Oracle não mede: a distância da gleba a cada CAR e
+    o deslocamento do CAR entre a contratação e hoje. As duas medidas usam um plano local no elipsoide GRS80 e
+    aparecem como "aproximação plana no portal".
+  - **Tela Mapas**, com três figuras (na contratação, hoje e CAR novo), cada uma com camadas, medidas com a origem e
+    "o que faltou". A prancha A4 deitada tem:
+    - título, logotipo, legenda, norte, escala gráfica e numérica;
+    - as medidas, a observação do analista e as marcações (ponto e texto, que se arrastam);
+    - o rodapé com as fontes.
+  - **Saídas da prancha.** Ela pode ser impressa ou ir ao parecer como figura PNG de 200 dpi, já com legenda. Tudo
+    grava na hora, na própria análise.
+  - **Camadas a combinar:** CAR vizinhos, embargos e autos de infração. Aparecem na tela como "a combinar", porque
+    dependem de captura ainda não definida.
+  - **Sem imagem de satélite.** O portal não busca mapa de fundo na internet. Isso fica para quando houver uma
+    fonte de imagem aprovada.
 
 - **Você:** Word padrão, textos-base e checklist provisório. O modelo tem versões, então o checklist pode mudar depois.
 - **Pronto quando:** um analista conclui um caso real sem ajuda.

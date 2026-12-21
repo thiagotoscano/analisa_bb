@@ -3,6 +3,18 @@
 A versão em uso aparece no rodapé da barra lateral e vem de `nucleo/versao.py`.
 Cada versão tem uma tag `v<versão>` no Git.
 
+## 1.4.0 — 2026-12-21
+
+Pareceres, etapa 1, mapas:
+
+- A prova da gleba (0.6.0) ganha a etapa 12, que traz a geometria da gleba e
+  do CAR (na contratação, hoje e o CAR novo) do Oracle SIGRO. O WKT vem em
+  fatias, sem o teto de 32 mil caracteres. Exige a senha do Oracle.
+- O caso leva essa geometria (contrato 1.1). Em **Caso para o parecer** dá
+  para apontar o CAR novo da defesa entre os CARs da captura.
+- Uma mensagem respondida com erro pelo Bacen (estado 5) agora aparece como tal
+  no aviso do caso: a alteração não entrou.
+
 ## 1.3.0 — 2026-12-21
 
 Pareceres, etapa 1:

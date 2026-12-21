@@ -6,6 +6,7 @@
 <title>ANALISA Pareceres</title>
 <link rel="stylesheet" href="/estatico/portal.css">
 <script src="/estatico/portal.js" defer></script>
+<script src="/estatico/mapa.js" defer></script>
 </head>
 <body>
 <div class="topo"><b>ANALISA Pareceres</b><span>Plataforma Geo e Inovação</span><span class="quem">Nesta máquina, sem login</span></div>
@@ -45,6 +46,17 @@
       <div id="checklist"></div>
     </div>
     <div class="painel grudado"><div class="abas" id="abasCaso" role="tablist"></div><div id="caso"></div></div>
+  </div>
+</section>
+
+<!-- MAPAS -->
+<section class="tela" id="t-mapa">
+  <div class="cab"><div><h1>Mapas</h1>
+    <p>A gleba e o CAR na contratação, hoje e o CAR novo da defesa. Monte a prancha A4 com título, observação e marcações, e leve ao parecer como figura.</p></div>
+    <div class="linha"><span class="salvo" aria-live="polite"></span><button class="btn s" id="prImprimir">Imprimir a prancha</button><button class="btn p" id="prLevar">Levar ao parecer</button></div></div>
+  <div class="grade gm">
+    <div class="painel"><div class="abas" id="abasMapa" role="tablist"></div><div id="mapaBox" class="folha-mapa"></div></div>
+    <div id="mapaLado" class="grudado"></div>
   </div>
 </section>
 

@@ -3034,6 +3034,14 @@ def _gerar_caso(execucao, escolhido) -> None:
     escolhida = st.selectbox(
         "Operação", operacoes, format_func=lambda o: f"...{o[-6:]}", key="caso_operacao"
     )
+    # O CAR da defesa vem do cliente, fora dos sistemas. Se ele foi
+    # capturado junto, apontá-lo aqui leva as versões e a geometria ao caso.
+    car_novo = st.selectbox(
+        "CAR novo apresentado na defesa",
+        [""] + envio.cars_da_captura(quadros),
+        format_func=lambda c: c or "Não apontar (o analista informa no portal)",
+        key=f"caso_car_novo_{escolhida}",
+    )
 
     try:
         caso = envio.montar_caso(
@@ -3043,6 +3051,7 @@ def _gerar_caso(execucao, escolhido) -> None:
             versao=execucao.modelo_versao,
             executada_em=execucao.inicio,
             servidor=st.session_state.get("servidor", ""),
+            car_novo=car_novo,
         )
         conteudo = envio.ct.para_json(caso)
     except (envio.SemDados, envio.ct.ContratoInvalido) as erro:

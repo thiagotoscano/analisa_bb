@@ -21,6 +21,7 @@ from datetime import datetime
 import pandas as pd
 
 from contrato import caso as ct
+from nucleo import geo
 
 MODELO_ANALISE = "reversao_gleba_fora_car"
 
@@ -37,18 +38,35 @@ FONTES = {
     "proprietario": ("prova_prt_cod", "prova_prt_msg", "prova_prt_car"),
     "estados": "prova_tip_est",
     "car_hoje": "prova_prt_bem",
+    "geometrias": "prova_geo",
 }
 
-# Dominio de MSG.CD_EST_MSG, pelo dicionario do RCO (12/05/2026). A tabela
-# TIP_EST_MSG, quando capturada, prevalece. "Respondida" so diz que o Bacen
-# respondeu: se a alteracao valeu, quem diz e o CAR atual da operacao.
+# Dominio de MSG.CD_EST_MSG como esta em DB2RCO.TIP_EST_MSG (prova 0.5.3,
+# 21/12/2026). O dicionario do RCO de 12/05/2026 trazia outra lista (4
+# Enviada, 5 Respondida) e esta desatualizado: vale a tabela, que quando
+# capturada prevalece sobre esta reserva. O estado 5 e resposta com erro: a
+# alteracao nao entrou, como mostram os casos 3 e 4, em que o CAR proposto
+# nao ficou na operacao.
 ESTADOS_MSG = {
-    1: "Incompleta",
-    2: "Pendente de Envio",
-    3: "Pendente de Tratamento",
-    4: "Enviada",
-    5: "Respondida",
+    1: "PENDENTE DE ENVIO - LOTE",
+    2: "ENVIADA",
+    3: "RESPONDIDA - PENDENTE DE TRATAMENTO",
+    4: "RESPONDIDA",
+    5: "RESPONDIDA - COM INFORMACAO DE ERRO",
+    6: "CONTINGENCIA - PENDENTE DE TRATAMENTO",
+    7: "CONTINGENCIA",
+    8: "AJUSTE MANUAL - PENDENTE DE TRATAMENTO",
+    9: "AJUSTE MANUAL - REALIZADO",
+    10: "RESPONDIDA APOS CANCELAMENTO",
+    11: "Aguardando retorno do sistema SIG",
+    12: "COR0005 - PENDENTE DE ENVIO - LOTE",
 }
+
+
+def com_erro(texto: str) -> bool:
+    """O estado diz que o Bacen respondeu com erro."""
+    return "ERRO" in (texto or "").upper()
+
 
 # Sem estes, nao ha caso a montar.
 NECESSARIOS = ("prova_cdl", "prova_msg")
@@ -316,10 +334,14 @@ class _Montagem:
                 quando = m.data_hora[:10]
                 quando = f"{quando[8:10]}/{quando[5:7]}/{quando[:4]}" if quando else "sem data"
                 estado = f"{m.estado} ({m.estado_texto})" if m.estado_texto else f"{m.estado}"
+                desfecho = (
+                    "o Bacen respondeu com erro, e a alteração não entrou"
+                    if com_erro(m.estado_texto)
+                    else "a alteração pode ter sido recusada"
+                )
                 self.avisos.append(
                     f"a mensagem de {quando} ({m.tipo}, estado {estado}) propõe o CAR "
-                    f"{', '.join(m.cars)}, que não está na operação hoje: a alteração "
-                    "pode ter sido recusada"
+                    f"{', '.join(m.cars)}, que não está na operação hoje: {desfecho}"
                 )
 
         utilizadas = inclusao.glebas_utilizadas if inclusao else []
@@ -342,11 +364,13 @@ class _Montagem:
         return car_contratacao, car_atual
 
     # ---- CAR no Oracle ----
-    def cars(self, car_contratacao: str, car_atual: str, emissao) -> list[ct.Car]:
+    def cars(self, car_contratacao: str, car_atual: str, emissao, car_novo: str = "") -> list[ct.Car]:
         versoes = _quadro(self.quadros, FONTES["car_versoes"])
         resultado = []
 
-        for codigo, papel in ((car_contratacao, "contratacao"), (car_atual, "atual")):
+        for codigo, papel in (
+            (car_contratacao, "contratacao"), (car_atual, "atual"), (car_novo, "novo"),
+        ):
             if not codigo or any(c.codigo == codigo for c in resultado):
                 continue
             do_car = (
@@ -365,6 +389,7 @@ class _Montagem:
                             None if pd.isna(pd.to_numeric(v.get("AREA_CAR_HA"), errors="coerce"))
                             else float(v.get("AREA_CAR_HA"))
                         ),
+                        id=geo.id_versao(v.get("CD_IDFR_CAR", "")),
                     )
                     for _, v in do_car.sort_values("DT_INC_VGC").iterrows()
                 ] if len(do_car) else [],
@@ -386,7 +411,7 @@ class _Montagem:
         return resultado
 
     # ---- glebas ----
-    def glebas(self, mensagens, car_contratacao: str, emissao) -> list[ct.Gleba]:
+    def glebas(self, mensagens, car_contratacao: str, emissao, car_novo: str = "") -> list[ct.Gleba]:
         numeros = []
         for m in mensagens:
             numeros += [g for g in m.glebas_utilizadas if g not in numeros]
@@ -419,9 +444,52 @@ class _Montagem:
                         setattr(gleba, nome, ct.Medida(float(linha["AREA_DENTRO_HA"]), total))
                         gleba.area_ha = total
 
+            if objeto and len(sobrep) and car_novo:
+                do_novo = vigente_em(sobrep[
+                    (sobrep["CD_OBJ_ESPA_GLBA"].map(digitos) == objeto)
+                    & (sobrep["CD_CAR"].map(normalizar_car) == car_novo)
+                ], self.hoje)
+                if len(do_novo):
+                    linha = do_novo.iloc[0]
+                    gleba.dentro_car_novo = ct.Medida(
+                        float(linha["AREA_DENTRO_HA"]), float(linha["AREA_GLEBA_HA"])
+                    )
+
             resultado.append(gleba)
 
         return resultado
+
+
+def _com_geometria(m: "_Montagem", cars: list[ct.Car], glebas: list[ct.Gleba]) -> None:
+    """
+    Poe o WKT da etapa 12 nas glebas e nas versoes do CAR que o parecer
+    desenha. Geometria incompleta (o tamanho nao bate com o do Oracle) nao
+    entra: vira aviso, para o mapa nao mostrar um poligono cortado.
+    """
+    geometrias = geo.juntar_fatias(_quadro(m.quadros, FONTES["geometrias"]))
+    if not geometrias:
+        return
+    por_chave = {}
+    for g in geometrias:
+        chave = (g.tipo, normalizar_car(g.id) if g.tipo == "CAR" else digitos(g.id), g.versao)
+        por_chave[chave] = g
+
+    def wkt(chave, nome) -> str:
+        g = por_chave.get(chave)
+        if g is None:
+            return ""
+        if not g.completa:
+            m.avisos.append(f"geometria {nome} veio incompleta da captura e ficou fora do mapa")
+            return ""
+        return g.wkt
+
+    for gleba in glebas:
+        if gleba.gleba:
+            gleba.geometria_wkt = wkt(("GLEBA", gleba.gleba, ""), f"da gleba {gleba.utilizacao}")
+    for car in cars:
+        for v in car.versoes:
+            if v.id:
+                v.geometria_wkt = wkt(("CAR", car.codigo, v.id), f"do CAR {car.codigo} de {v.inicio[:10]}")
 
 
 def montar_caso(
@@ -433,10 +501,14 @@ def montar_caso(
     executada_em: datetime,
     servidor: str = "",
     agora: datetime | None = None,
+    car_novo: str = "",
 ) -> ct.Caso:
     """
     O caso de uma operacao. Levanta SemDados se a captura nao a trouxe.
     O que faltar vira pendencia (campo "nao_veio"), nunca erro.
+
+    car_novo: o CAR da defesa do cliente, quando quem gera o caso o aponta
+    entre os CARs da captura (cars_da_captura). Fica como dado do analista.
     """
     m = _Montagem(operacao, quadros, agora or datetime.now())
 
@@ -444,8 +516,15 @@ def montar_caso(
     m.desclassificacao(cedulas)
     mensagens = m.mensagens()
     car_contratacao, car_atual = m.car_e_gleba(mensagens)
-    cars = m.cars(car_contratacao, car_atual, emissao)
-    glebas = m.glebas(mensagens, car_contratacao, emissao)
+    car_novo = normalizar_car(car_novo) if car_novo else ""
+    if car_novo:
+        m.campo(
+            "car_novo", car_novo, "analista", situacao="manual",
+            observacao="CAR da defesa, apontado ao gerar o caso",
+        )
+    cars = m.cars(car_contratacao, car_atual, emissao, car_novo)
+    glebas = m.glebas(mensagens, car_contratacao, emissao, car_novo)
+    _com_geometria(m, cars, glebas)
 
     return ct.Caso(
         versao_contrato=ct.VERSAO,
@@ -470,6 +549,14 @@ def operacoes_da_captura(quadros: dict[str, pd.DataFrame]) -> list[str]:
     if cdl.empty or "OPR_TXT" not in cdl.columns:
         return []
     return sorted({digitos(o).zfill(17) for o in cdl["OPR_TXT"] if digitos(o)})
+
+
+def cars_da_captura(quadros: dict[str, pd.DataFrame]) -> list[str]:
+    """Os CARs com versao no Oracle, para apontar o CAR novo da defesa."""
+    versoes = _quadro(quadros, FONTES["car_versoes"])
+    if versoes.empty or "CD_CAR" not in versoes.columns:
+        return []
+    return sorted({normalizar_car(c) for c in versoes["CD_CAR"] if _texto(c)})
 
 
 def pode_montar(quadros: dict[str, pd.DataFrame]) -> bool:

@@ -405,10 +405,10 @@ def test_mensagens_do_rco_em_ordem_com_car_e_gleba():
     assert linhas == [
         "Mensagens do RCO: 2, da mais antiga para a mais nova",
         f"  Mensagem 20250218101500000001 (18/02/2025 10:15), inclusão, COR0001, "
-        f"estado 3 (Pendente de Tratamento), "
+        f"estado 3 (RESPONDIDA - PENDENTE DE TRATAMENTO), "
         f"CAR {CAR} (é o informado), gleba utilizada 11112222",
         f"  Mensagem 20260818151600000002 (18/08/2026 15:16), COR0005, "
-        f"estado 3 (Pendente de Tratamento), "
+        f"estado 3 (RESPONDIDA - PENDENTE DE TRATAMENTO), "
         f"CAR {NOVO} (É O CAR NOVO do parecer), gleba utilizada 99990000",
         f"CAR na inclusão: {CAR} (é o informado)",
         f"CAR na última mensagem: {NOVO} (É O CAR NOVO do parecer)",
@@ -618,4 +618,34 @@ def test_estado_da_mensagem_com_texto_e_dominio_no_relatorio():
 
     texto = pg.montar_relatorio([_caso(CAR_NOVO=NOVO)], quadros, [], [])
     assert "ESTADOS DA MENSAGEM (DB2RCO.TIP_EST_MSG)" in texto
-    assert "  3: Confirmada\n" in texto and "  5: Respondida\n" in texto
+    assert "  3: Confirmada\n" in texto and "  5: RESPONDIDA - COM INFORMACAO DE ERRO\n" in texto
+
+
+# ---- etapa 12: geometria ----
+
+def test_relatorio_confere_a_geometria_sem_mostrar_coordenada():
+    import testes.test_envio as te
+    quadros = te._com_geometria(te._quadros())
+    quadros["prova_geo_col"] = pd.DataFrame({
+        "DATA_TYPE": ["VARCHAR2"], "DATA_LENGTH": [8], "CHAR_LENGTH": [8], "CHAR_USED": ["B"],
+    })
+    quadros["prova_geo_cat"] = pd.DataFrame({
+        "TBNAME": ["LCZC_EPRD_DTNC_MSG"], "NAME": ["TX_WKT_GLBA"], "COLTYPE": ["CLOB"], "LENGTH": [1048576],
+    })
+    caso = _caso(NR_UNCO_OPR=te.OPERACAO, CAR=te.ANTIGO)
+
+    texto = pg.montar_relatorio([caso], quadros, [], [])
+
+    assert "GEOMETRIA (etapa 12)" in texto
+    assert "2 fatias, 2 geometrias: 1 glebas, 1 versões de CAR" in texto
+    assert "Gleba ...4444: 55 caracteres, SRID ?, completa, 1 polígono(s), 4 vértices" in texto
+    assert "TX_EST_CAR no Oracle: VARCHAR2(8 bytes, 8 bytes)" in texto
+    assert "LCZC_EPRD_DTNC_MSG.TX_WKT_GLBA (CLOB" in texto
+    assert "Caso 1, Na contratação: 2 camada(s); Distância da gleba ...2222" in texto
+    # nenhuma coordenada sai pelo QR
+    assert "-47.99" not in texto and "-48" not in texto
+
+
+def test_relatorio_sem_etapa_12_nao_tem_secao():
+    texto = pg.montar_relatorio([_caso()], _quadros(), [], [])
+    assert "GEOMETRIA" not in texto

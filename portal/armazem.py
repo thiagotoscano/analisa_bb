@@ -94,6 +94,7 @@ class Armazem:
             "itens": {k: dataclasses.asdict(v) for k, v in a.itens.items()},
             "textos": {k: dataclasses.asdict(v) for k, v in a.textos.items()},
             "figuras": [dataclasses.asdict(f) for f in a.figuras],
+            "pranchas": a.pranchas,
             "caso": ct.para_dict(a.caso),
         }
         destino = self._dir(registro.id) / "analise.json"
@@ -118,6 +119,7 @@ class Armazem:
             itens={k: motor.AvaliacaoItem(**v) for k, v in dados.get("itens", {}).items()},
             textos={k: motor.EstadoTexto(**v) for k, v in dados.get("textos", {}).items()},
             figuras=[motor.Figura(**f) for f in dados.get("figuras", [])],
+            pranchas=dados.get("pranchas", {}),
         )
         return Registro(dados["id"], dados["modelo_id"], analise, dados["criada_em"], dados["atualizada_em"])
 

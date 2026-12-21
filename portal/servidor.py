@@ -34,6 +34,7 @@ ROTAS = [
     ("GET", r"/api/analises", "listar"),
     ("POST", r"/api/analises", "abrir_caso"),
     ("GET", r"/api/analises/(?P<id>[0-9a-f]{16})", "estado"),
+    ("GET", r"/api/analises/(?P<id>[0-9a-f]{16})/mapa", "mapa"),
     ("POST", r"/api/analises/(?P<id>[0-9a-f]{16})/figuras", "incluir_figura"),
     ("GET", r"/api/analises/(?P<id>[0-9a-f]{16})/figuras/(?P<arquivo>[0-9a-f]{64}\.\w+)", "figura"),
     ("POST", r"/api/analises/(?P<id>[0-9a-f]{16})/(?P<acao>[a-z_]+)", "acao"),
@@ -51,6 +52,7 @@ ACOES = {
     "restaurar_campo": ("campo",),
     "legendar_figura": ("arquivo", "legenda"),
     "remover_figura": ("arquivo",),
+    "gravar_prancha": ("figura", "titulo", "texto", "marcacoes", "ocultas"),
 }
 
 
@@ -144,6 +146,9 @@ class Tratador(BaseHTTPRequestHandler):
 
     def _r_estado(self, id):  # noqa: A002
         self._json(self.servico.estado(id))
+
+    def _r_mapa(self, id):  # noqa: A002
+        self._json(self.servico.mapa(id))
 
     def _r_incluir_figura(self, id):  # noqa: A002
         self._json(self.servico.incluir_figura(id, self._corpo(), self.headers.get("Content-Type", "")))
