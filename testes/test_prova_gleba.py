@@ -404,9 +404,11 @@ def test_mensagens_do_rco_em_ordem_com_car_e_gleba():
 
     assert linhas == [
         "Mensagens do RCO: 2, da mais antiga para a mais nova",
-        f"  Mensagem 20250218101500000001 (18/02/2025 10:15), inclusão, COR0001, estado 3, "
+        f"  Mensagem 20250218101500000001 (18/02/2025 10:15), inclusão, COR0001, "
+        f"estado 3 (Pendente de Tratamento), "
         f"CAR {CAR} (é o informado), gleba utilizada 11112222",
-        f"  Mensagem 20260818151600000002 (18/08/2026 15:16), COR0005, estado 3, "
+        f"  Mensagem 20260818151600000002 (18/08/2026 15:16), COR0005, "
+        f"estado 3 (Pendente de Tratamento), "
         f"CAR {NOVO} (É O CAR NOVO do parecer), gleba utilizada 99990000",
         f"CAR na inclusão: {CAR} (é o informado)",
         f"CAR na última mensagem: {NOVO} (É O CAR NOVO do parecer)",
@@ -615,4 +617,5 @@ def test_estado_da_mensagem_com_texto_e_dominio_no_relatorio():
     assert "estado 3 (Confirmada)" in linhas[1]
 
     texto = pg.montar_relatorio([_caso(CAR_NOVO=NOVO)], quadros, [], [])
-    assert "ESTADOS DA MENSAGEM (DB2RCO.TIP_EST_MSG)\n  3: Confirmada" in texto
+    assert "ESTADOS DA MENSAGEM (DB2RCO.TIP_EST_MSG)" in texto
+    assert "  3: Confirmada\n" in texto and "  5: Respondida\n" in texto

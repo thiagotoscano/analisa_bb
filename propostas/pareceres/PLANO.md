@@ -269,6 +269,26 @@ domínio em `DB2RCO.TIP_EST_MSG`. O modelo `.erwin` descreve a tabela, mas não 
 o relatório lista os estados e escreve o texto ao lado de cada mensagem. O caso também leva esse texto
 (`Mensagem.estado_texto`).
 
+**Estado da mensagem, pelo dicionário do RCO (12/05/2026).** `MSG.CD_EST_MSG` pode ser:
+
+| Código | Estado |
+|---|---|
+| 1 | Incompleta |
+| 2 | Pendente de envio |
+| 3 | Pendente de tratamento |
+| 4 | Enviada |
+| 5 | Respondida |
+
+- "Respondida" só diz que o Bacen respondeu. Não diz se a alteração foi aceita:
+  - **caso 6:** a mensagem respondida trazia o CAR novo, e ele ficou na operação (`PRT_BEM`);
+  - **casos 3 e 4:** as COR0005 respondidas traziam um terceiro CAR, e a operação seguiu com o informado. Provavelmente
+    foram recusadas.
+- **Prova 0.5.3:**
+  - captura o CAR da operação hoje (`PRT_BEM`) no passo 11;
+  - o caso tira o CAR atual de lá, e não mais da última mensagem;
+  - toda alteração cujo CAR não ficou na operação vira aviso;
+  - o relatório lista as colunas de `MSG`, para achar onde fica o retorno do Bacen.
+
 Para rodar, na máquina do banco: copiar `referencias/gabarito.csv`, que não vai ao Git, e executar
 `python diagnostico/prova_gleba.py`. O relatório fica em `saidas/prova_gleba.txt`.
 

@@ -765,7 +765,9 @@ def diagnostico_proprietario(casos, quadros) -> list[str]:
             texto.append(
                 f"  {tabela}: {len(grupo)} colunas, {_numero(cardf)} linhas pelo catálogo"
             )
-            if tabela == TABELA_PRT_MSG:
+            if tabela in (TABELA_PRT_MSG, "MSG"):
+                # Em MSG se procura a coluna do retorno do Bacen: "Respondida"
+                # (estado 5) nao diz se a alteracao foi aceita.
                 texto.append(f"    colunas: {', '.join(grupo['_N'])}")
         em_comum = sorted(
             set(cat.loc[cat["_T"] == TABELA_PRT_MSG, "_N"])
@@ -941,7 +943,8 @@ def montar_relatorio(casos, quadros, etapas, colunas) -> str:
 
     estados = estados_da_mensagem(quadros)
     if estados:
-        texto += ["", "ESTADOS DA MENSAGEM (DB2RCO.TIP_EST_MSG)"]
+        origem = "DB2RCO.TIP_EST_MSG" if "prova_tip_est" in quadros else "dicionário do RCO"
+        texto += ["", f"ESTADOS DA MENSAGEM ({origem})"]
         texto += [f"  {codigo}: {descricao}" for codigo, descricao in sorted(estados.items())]
 
     for ordem, caso in enumerate(casos, start=1):

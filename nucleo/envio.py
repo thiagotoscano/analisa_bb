@@ -36,6 +36,18 @@ FONTES = {
     "mensagens": "prova_msg",
     "proprietario": ("prova_prt_cod", "prova_prt_msg", "prova_prt_car"),
     "estados": "prova_tip_est",
+    "car_hoje": "prova_prt_bem",
+}
+
+# Dominio de MSG.CD_EST_MSG, pelo dicionario do RCO (12/05/2026). A tabela
+# TIP_EST_MSG, quando capturada, prevalece. "Respondida" so diz que o Bacen
+# respondeu: se a alteracao valeu, quem diz e o CAR atual da operacao.
+ESTADOS_MSG = {
+    1: "Incompleta",
+    2: "Pendente de Envio",
+    3: "Pendente de Tratamento",
+    4: "Enviada",
+    5: "Respondida",
 }
 
 # Sem estes, nao ha caso a montar.
@@ -122,7 +134,7 @@ def estados_da_mensagem(quadros) -> dict[int, str]:
     """
     dominio = _quadro(quadros, FONTES["estados"])
     if dominio.empty:
-        return {}
+        return dict(ESTADOS_MSG)
 
     codigo = next(
         (c for c in dominio.columns if c.startswith("CD") and "EST" in c),
@@ -134,9 +146,9 @@ def estados_da_mensagem(quadros) -> dict[int, str]:
         next((c for c in dominio.columns if c != codigo and dominio[c].dtype == object), None),
     )
     if codigo is None or texto is None:
-        return {}
+        return dict(ESTADOS_MSG)
 
-    resultado = {}
+    resultado = dict(ESTADOS_MSG)
     for valor, descricao in zip(pd.to_numeric(dominio[codigo], errors="coerce"), dominio[texto]):
         if not pd.isna(valor):
             resultado[int(valor)] = _texto(descricao)
@@ -270,20 +282,45 @@ class _Montagem:
             observacao="CAR da mensagem de inclusão",
         )
 
-        com_car = [m for m in mensagens if m.cars]
-        ultima = com_car[-1] if com_car else None
-        car_atual = ultima.cars[-1] if ultima else ""
-        self.campo(
-            "car_atual", car_atual, "DB2RCO", "PRT_BEM_RLCD_MSG", "NR_CAR",
-            observacao="CAR da última mensagem que traz CAR",
+        # O CAR de hoje e o da operacao (PRT_BEM). Sem ele, o da ultima
+        # mensagem que traz CAR, com aviso: uma alteracao respondida pode
+        # ter sido recusada (casos 3 e 4 da etapa 0).
+        hoje = _da_operacao(self.quadros, FONTES["car_hoje"], "OPR_TXT", self.operacao)
+        cars_hoje = (
+            list(dict.fromkeys(c for c in hoje["NR_CAR"].map(normalizar_car) if c))
+            if len(hoje) and "NR_CAR" in hoje.columns else []
         )
-        if ultima and inclusao and ultima.estado != inclusao.estado:
-            def _rotulo(m):
-                return f"{m.estado} ({m.estado_texto})" if m.estado_texto else f"{m.estado}"
-            self.avisos.append(
-                f"o CAR atual vem de mensagem com estado {_rotulo(ultima)}, e a inclusão tem "
-                f"estado {_rotulo(inclusao)}: conferir se a alteração foi aceita"
+        if cars_hoje:
+            car_atual = cars_hoje[0]
+            self.campo(
+                "car_atual", car_atual, "DB2RCO", "PRT_BEM", "NR_CAR",
+                observacao="CAR da operação hoje",
             )
+        else:
+            com_car = [m for m in mensagens if m.cars]
+            car_atual = com_car[-1].cars[-1] if com_car else ""
+            self.campo(
+                "car_atual", car_atual, "DB2RCO", "PRT_BEM_RLCD_MSG", "NR_CAR",
+                observacao="CAR da última mensagem que traz CAR; PRT_BEM não veio",
+            )
+            if com_car:
+                self.avisos.append(
+                    "CAR atual tirado da última mensagem, sem PRT_BEM: "
+                    "uma alteração respondida pode ter sido recusada"
+                )
+
+        if cars_hoje:
+            for m in mensagens:
+                if m.inclusao or not m.cars or car_atual in m.cars:
+                    continue
+                quando = m.data_hora[:10]
+                quando = f"{quando[8:10]}/{quando[5:7]}/{quando[:4]}" if quando else "sem data"
+                estado = f"{m.estado} ({m.estado_texto})" if m.estado_texto else f"{m.estado}"
+                self.avisos.append(
+                    f"a mensagem de {quando} ({m.tipo}, estado {estado}) propõe o CAR "
+                    f"{', '.join(m.cars)}, que não está na operação hoje: a alteração "
+                    "pode ter sido recusada"
+                )
 
         utilizadas = inclusao.glebas_utilizadas if inclusao else []
         self.campo(

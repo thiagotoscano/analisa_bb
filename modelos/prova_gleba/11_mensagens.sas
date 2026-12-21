@@ -27,6 +27,11 @@
    prova_tip_est  o dominio TIP_EST_MSG: o texto de cada CD_EST_MSG. Os
                   casos 3 e 4 tem COR0005 com estado 5 e um terceiro CAR.
 
+   0.5.3:
+   prova_prt_bem  o CAR da operacao hoje (PRT_BEM.NR_CAR), pela cedula. Diz
+                  se uma alteracao respondida (estado 5) valeu: no caso 6
+                  o CAR novo ficou; nos casos 3 e 4, nao.
+
    As tres consultas de linhas trazem todas as colunas (P.*). O relatorio
    descobre qual coluna casa com os numeros das mensagens.
 
@@ -186,6 +191,22 @@
               with ur
         );
 
+        disconnect from DB2RCO;
+    quit;
+
+    proc sql;
+        connect using DB2RCO;
+        create table work.prova_prt_bem as
+        select * from connection to DB2RCO (
+            select
+                DIGITS(C.NR_UNCO_OPR) as OPR_TXT,
+                R.NR_CAR
+              from DB2RCO.CDL_RRL C
+             inner join DB2RCO.PRT_BEM R
+                on R.NR_CAD_CDL_RRL = C.NR_CAD_CDL_RRL
+             where C.NR_UNCO_OPR in (&lista)
+              with ur
+        );
         disconnect from DB2RCO;
     quit;
 

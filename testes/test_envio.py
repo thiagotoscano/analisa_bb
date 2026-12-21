@@ -125,11 +125,37 @@ def test_o_que_falta_vira_pendencia_nao_erro():
     assert caso.glebas[0].dentro_car_contratacao is None
 
 
-def test_alteracao_com_estado_diferente_gera_aviso():
-    # Casos 3 e 4: COR0005 com estado 5 traz outro CAR.
+def test_car_atual_vem_da_operacao_e_alteracao_que_nao_valeu_gera_aviso():
+    # Casos 3 e 4: COR0005 respondida (estado 5) com outro CAR, mas a
+    # operacao (PRT_BEM) segue com o informado.
     quadros = _quadros()
     quadros["prova_msg"].loc[0, "CD_EST_MSG"] = 5.0
-    assert any("estado 5" in a for a in _montar(quadros).avisos)
+    quadros["prova_prt_bem"] = pd.DataFrame({"OPR_TXT": [OPERACAO], "NR_CAR": [ANTIGO]})
+
+    caso = _montar(quadros)
+
+    assert caso.campos["car_atual"].valor == ANTIGO
+    assert caso.campos["car_atual"].fonte.tabela == "PRT_BEM"
+    assert any(
+        "18/08/2026 (COR0005, estado 5 (Respondida)) propõe o CAR" in a and "recusada" in a
+        for a in caso.avisos
+    )
+
+
+def test_alteracao_que_valeu_nao_gera_aviso():
+    # Caso 6: o CAR novo ficou na operacao.
+    quadros = _quadros()
+    quadros["prova_prt_bem"] = pd.DataFrame({"OPR_TXT": [OPERACAO], "NR_CAR": [NOVO]})
+    caso = _montar(quadros)
+    assert caso.campos["car_atual"].valor == NOVO
+    assert not any("recusada" in a for a in caso.avisos)
+
+
+def test_sem_prt_bem_o_car_atual_vem_da_ultima_mensagem_com_aviso():
+    caso = _montar()
+    assert caso.campos["car_atual"].valor == NOVO
+    assert caso.campos["car_atual"].fonte.tabela == "PRT_BEM_RLCD_MSG"
+    assert any("sem PRT_BEM" in a for a in caso.avisos)
 
 
 def test_operacao_fora_da_captura():
@@ -160,10 +186,11 @@ def test_texto_do_estado_vem_do_dominio():
     caso = _montar(quadros)
 
     assert [m.estado_texto for m in caso.mensagens] == ["Processada", "Rejeitada"]
-    assert any("estado 5 (Rejeitada)" in a and "estado 4 (Processada)" in a for a in caso.avisos)
 
 
 def test_dominio_com_nomes_desconhecidos_e_achado_pelo_conteudo():
     quadros = {"prova_tip_est": pd.DataFrame({"COD": [1, 5], "DESCRICAO_LONGA": ["A", "B"]})}
-    assert envio.estados_da_mensagem(quadros) == {1: "A", 5: "B"}
-    assert envio.estados_da_mensagem({}) == {}
+    estados = envio.estados_da_mensagem(quadros)
+    assert (estados[1], estados[5], estados[4]) == ("A", "B", "Enviada")
+    # sem a tabela, vale o dicionario do RCO
+    assert envio.estados_da_mensagem({})[5] == "Respondida"
