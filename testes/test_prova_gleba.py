@@ -605,3 +605,14 @@ def test_car_gravado_que_e_o_informado():
 def test_sem_catalogo_nao_le_nada():
     gravados, falhas = pg.ler_car_na_base(SasDoCar(), {}, [_caso()])
     assert gravados.empty and falhas == []
+
+
+def test_estado_da_mensagem_com_texto_e_dominio_no_relatorio():
+    quadros = _quadros_com_mensagens()
+    quadros["prova_tip_est"] = pd.DataFrame({"CD_TIP_EST_MSG": [3], "TX_EST_MSG": ["Confirmada"]})
+
+    linhas = pg.mensagens_rco(_caso(CAR_NOVO=NOVO), quadros)
+    assert "estado 3 (Confirmada)" in linhas[1]
+
+    texto = pg.montar_relatorio([_caso(CAR_NOVO=NOVO)], quadros, [], [])
+    assert "ESTADOS DA MENSAGEM (DB2RCO.TIP_EST_MSG)\n  3: Confirmada" in texto

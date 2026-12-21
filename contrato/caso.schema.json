@@ -194,6 +194,9 @@
           "items": {
             "type": "string"
           }
+        },
+        "estado_texto": {
+          "type": "string"
         }
       },
       "required": [

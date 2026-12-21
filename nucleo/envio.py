@@ -35,6 +35,7 @@ FONTES = {
     "sobreposicao": "prova_sobrep",
     "mensagens": "prova_msg",
     "proprietario": ("prova_prt_cod", "prova_prt_msg", "prova_prt_car"),
+    "estados": "prova_tip_est",
 }
 
 # Sem estes, nao ha caso a montar.
@@ -111,6 +112,35 @@ def vigente_em(versoes: pd.DataFrame, data) -> pd.DataFrame:
 def _quando_da_mensagem(codigo: str) -> str:
     quando = pd.to_datetime(digitos(codigo)[:12], format="%Y%m%d%H%M", errors="coerce")
     return "" if pd.isna(quando) else f"{quando:%Y-%m-%dT%H:%M}"
+
+
+def estados_da_mensagem(quadros) -> dict[int, str]:
+    """
+    O dominio DB2RCO.TIP_EST_MSG: codigo do estado -> texto. As colunas sao
+    achadas pelo conteudo (codigo inteiro pequeno, texto ao lado), porque
+    so o modelo .erwin as descreve, sem os nomes fisicos certos.
+    """
+    dominio = _quadro(quadros, FONTES["estados"])
+    if dominio.empty:
+        return {}
+
+    codigo = next(
+        (c for c in dominio.columns if c.startswith("CD") and "EST" in c),
+        next((c for c in dominio.columns
+              if pd.to_numeric(dominio[c], errors="coerce").notna().all()), None),
+    )
+    texto = next(
+        (c for c in dominio.columns if c != codigo and c.startswith(("TX", "NM", "DSC", "DS_"))),
+        next((c for c in dominio.columns if c != codigo and dominio[c].dtype == object), None),
+    )
+    if codigo is None or texto is None:
+        return {}
+
+    resultado = {}
+    for valor, descricao in zip(pd.to_numeric(dominio[codigo], errors="coerce"), dominio[texto]):
+        if not pd.isna(valor):
+            resultado[int(valor)] = _texto(descricao)
+    return resultado
 
 
 # ============================================================
@@ -206,6 +236,7 @@ class _Montagem:
                 if gleba and gleba not in gleba_da.setdefault(cod, []):
                     gleba_da[cod].append(gleba)
 
+        textos = estados_da_mensagem(self.quadros)
         resultado = []
         msg = msg.assign(_COD=msg["CD_MSG"].map(digitos)).drop_duplicates("_COD")
         for _, linha in msg.sort_values("_COD").iterrows():
@@ -216,6 +247,7 @@ class _Montagem:
                 data_hora=_quando_da_mensagem(cod),
                 tipo=_texto(linha.get("CD_TIP_MSG", "")),
                 estado=None if pd.isna(estado) else int(estado),
+                estado_texto="" if pd.isna(estado) else textos.get(int(estado), ""),
                 inclusao=_texto(linha.get("IN_MSG_INCL", "")).upper() == "S",
                 cars=car_da.get(cod, []),
                 glebas_utilizadas=gleba_da.get(cod, []),
@@ -246,9 +278,11 @@ class _Montagem:
             observacao="CAR da última mensagem que traz CAR",
         )
         if ultima and inclusao and ultima.estado != inclusao.estado:
+            def _rotulo(m):
+                return f"{m.estado} ({m.estado_texto})" if m.estado_texto else f"{m.estado}"
             self.avisos.append(
-                f"o CAR atual vem de mensagem com estado {ultima.estado}, e a inclusão tem "
-                f"estado {inclusao.estado}: conferir se a alteração foi aceita"
+                f"o CAR atual vem de mensagem com estado {_rotulo(ultima)}, e a inclusão tem "
+                f"estado {_rotulo(inclusao)}: conferir se a alteração foi aceita"
             )
 
         utilizadas = inclusao.glebas_utilizadas if inclusao else []

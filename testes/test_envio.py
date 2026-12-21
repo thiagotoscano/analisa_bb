@@ -148,3 +148,22 @@ def test_operacoes_e_pode_montar():
     assert envio.operacoes_da_captura(_quadros()) == [OPERACAO]
     assert envio.pode_montar(_quadros())
     assert not envio.pode_montar({"prova_cdl": _quadros()["prova_cdl"]})
+
+
+def test_texto_do_estado_vem_do_dominio():
+    quadros = _quadros()
+    quadros["prova_msg"].loc[0, "CD_EST_MSG"] = 5.0
+    quadros["prova_tip_est"] = pd.DataFrame({
+        "CD_TIP_EST_MSG": [4.0, 5.0], "TX_EST_MSG": ["Processada ", "Rejeitada"],
+    })
+
+    caso = _montar(quadros)
+
+    assert [m.estado_texto for m in caso.mensagens] == ["Processada", "Rejeitada"]
+    assert any("estado 5 (Rejeitada)" in a and "estado 4 (Processada)" in a for a in caso.avisos)
+
+
+def test_dominio_com_nomes_desconhecidos_e_achado_pelo_conteudo():
+    quadros = {"prova_tip_est": pd.DataFrame({"COD": [1, 5], "DESCRICAO_LONGA": ["A", "B"]})}
+    assert envio.estados_da_mensagem(quadros) == {1: "A", 5: "B"}
+    assert envio.estados_da_mensagem({}) == {}

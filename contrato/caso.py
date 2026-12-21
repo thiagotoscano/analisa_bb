@@ -90,6 +90,7 @@ class Mensagem:
     inclusao: bool = False
     cars: list[str] = field(default_factory=list)
     glebas_utilizadas: list[str] = field(default_factory=list)
+    estado_texto: str = ""  # do dominio DB2RCO.TIP_EST_MSG
 
 
 @dataclass

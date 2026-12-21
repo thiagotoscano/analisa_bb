@@ -1,6 +1,6 @@
 id: prova_gleba
 nome: Prova - da operação à gleba e ao CAR
-versao: "0.5.1"
+versao: "0.5.2"
 servidor: ANL08
 origem: escrito
 
@@ -167,6 +167,9 @@ saidas:
     formatos: [xlsx, csv]
   - dataset: prova_prt_car
     rotulo: Proprietário por mensagem, pelo CAR
+    formatos: [xlsx, csv]
+  - dataset: prova_tip_est
+    rotulo: Estados da mensagem (domínio TIP_EST_MSG)
     formatos: [xlsx, csv]
 
 limites:

@@ -257,6 +257,18 @@ parecer e a da base são iguais. A diferença de um dia não é regra fixa.
   rejeitada pelo Bacen. Até lá, o caso mostra o CAR de cada mensagem com o estado ao lado, sem escolher sozinho.
 - **0.1 a 0.4 fechados.** Da etapa 0 falta a 0.5, as sondas no servidor, que só travam o PDF e a etapa 2.
 
+**COR0005 no leiaute do Bacen** (DRN COR 5.12, páginas 16 a 18). É a requisição da IF para alterar campos complementares
+da cédula: vencimento, liberações, cooperados, **gleba com geometria em WKT** (`WKTPart`), encargos, **proprietário**
+(tipo de pessoa, CPF/CNPJ, CIB, SNCR, **número do CAR**, outorga d'água, percentual de preservação), desclassificação
+total e parcial, parcelas e bônus. O grupo Proprietário é exatamente a `PRT_BEM_RLCD_MSG`. A COR0001 também traz gleba
+em WKT. Para o bloco 1.4, vale procurar no RCO a geometria da gleba por mensagem: daria o mapa da contratação sem
+depender do Oracle.
+
+**Prova 0.5.2: o que é o estado 5.** O DRN não trata do estado da mensagem. Esse estado é do RCO (`MSG.CD_EST_MSG`), com
+domínio em `DB2RCO.TIP_EST_MSG`. O modelo `.erwin` descreve a tabela, mas não traz os valores. A 0.5.2 lê o domínio, e
+o relatório lista os estados e escreve o texto ao lado de cada mensagem. O caso também leva esse texto
+(`Mensagem.estado_texto`).
+
 Para rodar, na máquina do banco: copiar `referencias/gabarito.csv`, que não vai ao Git, e executar
 `python diagnostico/prova_gleba.py`. O relatório fica em `saidas/prova_gleba.txt`.
 

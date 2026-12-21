@@ -23,6 +23,10 @@
    prova_prt_car  linhas de PRT_BEM_RLCD_MSG pelo NR_CAR: o da operacao hoje
                   (PRT_BEM) e os do gabarito, com e sem hifen.
 
+   0.5.2:
+   prova_tip_est  o dominio TIP_EST_MSG: o texto de cada CD_EST_MSG. Os
+                  casos 3 e 4 tem COR0005 com estado 5 e um terceiro CAR.
+
    As tres consultas de linhas trazem todas as colunas (P.*). O relatorio
    descobre qual coluna casa com os numeros das mensagens.
 
@@ -182,6 +186,16 @@
               with ur
         );
 
+        disconnect from DB2RCO;
+    quit;
+
+    /* Dominio dos estados: so codigos e textos, nenhum dado de cliente. */
+    proc sql;
+        connect using DB2RCO;
+        create table work.prova_tip_est as
+        select * from connection to DB2RCO (
+            select * from DB2RCO.TIP_EST_MSG with ur
+        );
         disconnect from DB2RCO;
     quit;
 

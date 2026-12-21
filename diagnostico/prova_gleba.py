@@ -42,6 +42,7 @@ sys.path.insert(0, str(RAIZ))
 
 from nucleo import configuracoes, executor, libnames, parametros  # noqa: E402
 from nucleo.catalogo import validar_nome  # noqa: E402
+from nucleo.envio import estados_da_mensagem  # noqa: E402
 from nucleo import modelo as mod  # noqa: E402
 
 CONFIG = RAIZ / "sas_config.py"
@@ -860,6 +861,7 @@ def mensagens_rco(caso, quadros) -> list[str]:
             if gleba and gleba not in gleba_da.setdefault(cod, []):
                 gleba_da[cod].append(gleba)
 
+    estados = estados_da_mensagem(quadros)
     texto = [f"Mensagens do RCO: {len(msg)}, da mais antiga para a mais nova"]
 
     for _, linha in msg.iterrows():
@@ -868,10 +870,13 @@ def mensagens_rco(caso, quadros) -> list[str]:
         inclusao = str(linha.get("IN_MSG_INCL", "") or "").strip().upper() == "S"
         rotulo = ", ".join(p for p in ("inclusão" if inclusao else "", tipo) if p) or "sem tipo"
         estado = linha.get("CD_EST_MSG")
+        tem_estado = isinstance(estado, (int, float)) and not pd.isna(estado)
+        texto_estado = estados.get(int(estado), "") if tem_estado else ""
         partes = [
             f"Mensagem {cod} ({_quando_da_mensagem(cod) or 'sem data no número'})",
             rotulo,
-            f"estado {estado:g}" if isinstance(estado, (int, float)) and not pd.isna(estado) else "",
+            (f"estado {estado:g}" + (f" ({texto_estado})" if texto_estado else ""))
+            if tem_estado else "",
         ]
         if car_da.get(cod):
             partes.append("CAR " + "; ".join(_qual_car(c, caso) for c in car_da[cod]))
@@ -933,6 +938,11 @@ def montar_relatorio(casos, quadros, etapas, colunas) -> str:
             texto += [f"    {dono}.{tabela}: {', '.join(nomes)}" for (dono, tabela), nomes in soltas.items()]
 
     texto += diagnostico_proprietario(casos, quadros)
+
+    estados = estados_da_mensagem(quadros)
+    if estados:
+        texto += ["", "ESTADOS DA MENSAGEM (DB2RCO.TIP_EST_MSG)"]
+        texto += [f"  {codigo}: {descricao}" for codigo, descricao in sorted(estados.items())]
 
     for ordem, caso in enumerate(casos, start=1):
         texto += ["", f"CASO {ordem} (final {caso['NR_UNCO_OPR'][-4:]})"]
