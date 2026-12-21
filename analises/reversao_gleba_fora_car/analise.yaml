@@ -1,0 +1,415 @@
+# Modelo de análise: reversão de desclassificação por gleba fora do CAR.
+#
+# Lido por portal/motor.py. Cada item e cada texto traz a versão em que
+# entrou ("de") e, se saiu, a versão a partir da qual saiu ("ate"). Nada é
+# apagado: o parecer antigo continua mostrando o que se verificava na época.
+#
+# O CHECKLIST É O DE EXEMPLO (telas aprovadas em 17/12/2026). Os itens
+# definitivos ainda serão escolhidos com a área (PROPOSTA.md, decisões em
+# aberto). O modelo tem versões: trocar os itens é publicar a 1.1.
+#
+# Marcadores {{campo}} nos textos de partida vêm do caso (contrato/caso.py).
+
+id: reversao_gleba_fora_car
+nome: "Reversão de desclassificação: gleba fora do CAR"
+contrato: "1.0"
+captura: prova_gleba
+
+versoes:
+  - versao: "1.0"
+    data: 2026-12-21
+    motivo: Primeira versão, com o checklist de exemplo das telas aprovadas.
+
+secoes:
+  - {id: abertura, titulo: Abertura}
+  - {id: identificacao, titulo: "1. Identificação da operação"}
+  - {id: geografica, titulo: "2. Análise geográfica"}
+  - {id: regularidade, titulo: "3. Regularidade ambiental e fundiária"}
+  - {id: mcr, titulo: "4. Adequação ao Manual de Crédito Rural"}
+  - {id: pendencias, titulo: "5. Pendências e diligências"}
+  - {id: conclusao, titulo: "6. Conclusão"}
+  - {id: manifestacao, titulo: "7. Manifestação da Diretoria"}
+
+# Item pendente vai para esta seção, qualquer que seja a dele.
+secao_das_pendencias: pendencias
+
+# O título do parecer sai do entendimento: não há campo de título separado.
+entendimentos:
+  - id: favoravel
+    titulo: Favorável à reversão
+    aceita_pendencia: false
+    conclusao: >-
+      Na contratação, a gleba estava dentro do CAR informado. A divergência
+      decorre de alteração cadastral posterior, e os documentos comprovam a
+      continuidade do imóvel.
+  - id: desfavoravel
+    titulo: Desfavorável à reversão
+    conclusao: >-
+      Não foi comprovado o vínculo entre o CAR informado na operação e o
+      cadastro que hoje cobre a gleba. As evidências não sustentam a reversão.
+  - id: diligencia
+    titulo: Dependente de diligência
+    conclusao: >-
+      A alteração do CAR ocorreu depois da contratação, e a gleba permanece
+      coberta por outro cadastro. Falta comprovar, pela matrícula, o vínculo
+      entre os dois registros. A análise fica condicionada a essa diligência.
+  - id: inconclusivo
+    titulo: Inconclusivo
+    conclusao: >-
+      As evidências reunidas não permitem afirmar nem afastar a regularidade
+      na data da contratação.
+
+# Dados do caso que o parecer exige. Se não vierem nem forem corrigidos com
+# motivo, o envio trava.
+campos_do_caso:
+  - {id: numero_unico, rotulo: Número único, obrigatorio: true}
+  - {id: ref_bacen, rotulo: Referência Bacen, obrigatorio: true}
+  - {id: data_emissao, rotulo: Formalização, obrigatorio: true}
+  - {id: desclassificacao_data, rotulo: Desclassificação, obrigatorio: true}
+  - {id: desclassificacao_motivo, rotulo: Motivo da desclassificação, obrigatorio: true}
+  - {id: desclassificacao_supervisao, rotulo: Desclassificação veio de supervisão do Banco Central, obrigatorio: true}
+  - {id: car_contratacao, rotulo: CAR informado na contratação, obrigatorio: true}
+  - {id: car_atual, rotulo: CAR na operação hoje}
+  - {id: car_novo, rotulo: CAR apresentado na defesa}
+  - {id: gleba_utilizada, rotulo: Gleba utilizada, obrigatorio: true}
+  - {id: gleba_informada, rotulo: Gleba informada}
+  - {id: situacao_car_contratacao, rotulo: Situação do CAR na contratação}
+  - {id: situacao_car_hoje, rotulo: Situação do CAR hoje}
+
+# preenchimento:
+#   automatico      o dado vem na captura; o sistema sugere, uma pessoa confirma
+#   parcial         o sistema traz o dado; o analista completa ou interpreta
+#   analista        depende de documento ou de julgamento técnico
+#   falta_consulta  seria automático, mas a captura ainda não traz o dado
+#
+# sugestao (só itens automáticos ou parciais):
+#   {presentes: [campos]}     Conforme se todos vieram; senão Pendente
+#   {medidas_das_glebas: true} Conforme se toda gleba tem área dentro do CAR
+#                              na contratação e hoje, com o denominador
+#   {garantido_pelo_modelo: texto}  o próprio sistema impede o erro
+itens:
+  # ---- Identificação e escopo ----
+  - id: objeto_motivo
+    nome: Objeto e motivo da desclassificação
+    grupo: Identificação e escopo
+    preenchimento: parcial
+    secao: identificacao
+    fonte: Desclassificação (DB2COP.DSCL_OPR)
+    orientacao: Confirme na requisição o complemento do motivo registrado.
+    sugestao: {presentes: [desclassificacao_motivo, desclassificacao_data]}
+    de: "1.0"
+  - id: identificadores
+    nome: Identificadores conferidos
+    grupo: Identificação e escopo
+    preenchimento: automatico
+    secao: identificacao
+    fonte: Cédula e mensagens do RCO
+    orientacao: Operação, referência Bacen, CAR e gleba vêm da mesma captura e devem conferir entre si.
+    sugestao: {presentes: [numero_unico, ref_bacen, car_contratacao, gleba_utilizada]}
+    de: "1.0"
+  - id: dados_contratuais
+    nome: Dados contratuais conferidos
+    grupo: Identificação e escopo
+    preenchimento: falta_consulta
+    secao: identificacao
+    fonte: Contrato (produto, modalidade, valor)
+    orientacao: Produto, modalidade e valor ainda não vêm na captura. Confira no Sisbb.
+    de: "1.0"
+  - id: imovel_titulares
+    nome: Imóvel e titulares identificados
+    grupo: Identificação e escopo
+    preenchimento: parcial
+    secao: identificacao
+    fonte: Proprietário por mensagem (RCO) e cadastro do imóvel
+    orientacao: Localize imóvel, SNCR e vínculo do mutuário. Anexe a matrícula.
+    de: "1.0"
+
+  # ---- Histórico temporal ----
+  - id: data_contratacao
+    nome: Data da contratação comprovada
+    grupo: Histórico temporal
+    preenchimento: automatico
+    secao: geografica
+    fonte: Emissão da cédula (CDL_RRL.DT_EMS)
+    orientacao: É a data usada para escolher a versão do CAR.
+    sugestao: {presentes: [data_emissao]}
+    de: "1.0"
+  - id: alteracoes_cadastrais
+    nome: Alterações cadastrais rastreadas
+    grupo: Histórico temporal
+    preenchimento: parcial
+    secao: geografica
+    fonte: Mensagens do RCO e versões do CAR (Oracle)
+    orientacao: Relacione as alterações da operação no Sicor e as versões do CAR. O banco não informa o motivo da retificação.
+    de: "1.0"
+  - id: fiscalizacao_desclassificacao
+    nome: Fiscalização e desclassificação contextualizadas
+    grupo: Histórico temporal
+    preenchimento: parcial
+    secao: geografica
+    fonte: Desclassificação (DB2COP.DSCL_OPR)
+    orientacao: Confirme se a desclassificação veio de supervisão do Banco Central.
+    sugestao: {presentes: [desclassificacao_data, desclassificacao_supervisao]}
+    de: "1.0"
+  - id: situacao_atual
+    nome: Situação atual confrontada com a histórica
+    grupo: Histórico temporal
+    preenchimento: automatico
+    secao: geografica
+    fonte: Versões do CAR (Oracle)
+    orientacao: Compara a versão do CAR vigente na contratação com a de hoje.
+    sugestao: {presentes: [situacao_car_contratacao, situacao_car_hoje]}
+    de: "1.0"
+
+  # ---- Evidências cadastrais e fundiárias ----
+  - id: car_sicor
+    nome: CAR/SICAR e Sicor confrontados
+    grupo: Evidências cadastrais e fundiárias
+    preenchimento: parcial
+    secao: regularidade
+    fonte: SICAR e mensagens do RCO
+    orientacao: Veja qual CAR está no Sicor hoje e se outro cadastro cobre a gleba.
+    de: "1.0"
+  - id: matricula
+    nome: Matrícula e averbações examinadas
+    grupo: Evidências cadastrais e fundiárias
+    preenchimento: analista
+    secao: regularidade
+    fonte: Documento
+    orientacao: Anexe a matrícula e registre as averbações de CAR, com data.
+    de: "1.0"
+  - id: sigef_snci
+    nome: SNCR, SIGEF/INCRA e SNCI consultados
+    grupo: Evidências cadastrais e fundiárias
+    preenchimento: parcial
+    secao: regularidade
+    fonte: SIGEF e SNCI
+    orientacao: A ausência de parcela certificada é uma limitação, não prova de irregularidade.
+    de: "1.0"
+  - id: sobreposicoes
+    nome: Sobreposições de terceiros investigadas
+    grupo: Evidências cadastrais e fundiárias
+    preenchimento: parcial
+    secao: regularidade
+    fonte: SICAR, CAR vizinhos
+    orientacao: Avalie se a sobreposição é conflito ou ajuste de divisa.
+    de: "1.0"
+  - id: documentos_fatos
+    nome: Documentos associados ao fato que comprovam
+    grupo: Evidências cadastrais e fundiárias
+    preenchimento: analista
+    secao: regularidade
+    fonte: Documento
+    orientacao: Vincule cada documento ao fato que ele sustenta.
+    de: "1.0"
+
+  # ---- Análise geoespacial e imagens ----
+  - id: geometrias_datas
+    nome: Geometrias comparadas nas datas relevantes
+    grupo: Análise geoespacial e imagens
+    preenchimento: automatico
+    secao: geografica
+    fonte: Oracle (gleba e versões do CAR)
+    orientacao: Gleba e CAR na contratação e hoje.
+    sugestao: {medidas_das_glebas: true}
+    de: "1.0"
+  - id: percentuais
+    nome: Percentuais com denominador
+    grupo: Análise geoespacial e imagens
+    preenchimento: automatico
+    secao: geografica
+    fonte: Cálculo em área (Oracle)
+    orientacao: Todo percentual informa a área da gleba. Nenhum percentual aprova sozinho.
+    sugestao: {medidas_das_glebas: true}
+    de: "1.0"
+  - id: deslocamentos
+    nome: Deslocamentos e divergências avaliados
+    grupo: Análise geoespacial e imagens
+    preenchimento: falta_consulta
+    secao: geografica
+    fonte: Cálculo geodésico
+    orientacao: A distância entre as versões do CAR ainda não é calculada (bloco 1.4).
+    de: "1.0"
+  - id: mapas
+    nome: Mapas legíveis e identificados
+    grupo: Análise geoespacial e imagens
+    preenchimento: falta_consulta
+    secao: geografica
+    fonte: Gerador de pranchas
+    orientacao: As pranchas com legenda, escala e norte chegam no bloco 1.4.
+    de: "1.0"
+  - id: metodo
+    nome: Método apropriado à ocorrência
+    grupo: Análise geoespacial e imagens
+    preenchimento: analista
+    secao: geografica
+    fonte: Análise técnica
+    orientacao: Confirme se a comparação de perímetros responde à pergunta do caso.
+    de: "1.0"
+
+  # ---- Fundamentação e suficiência ----
+  - id: fatos_indicios
+    nome: Fatos, indícios e alegações diferenciados
+    grupo: Fundamentação e suficiência
+    preenchimento: analista
+    secao: mcr
+    fonte: Análise técnica
+    orientacao: Separe o que está provado do que foi declarado.
+    de: "1.0"
+  - id: normas
+    nome: Normas pertinentes verificadas
+    grupo: Fundamentação e suficiência
+    preenchimento: parcial
+    secao: mcr
+    fonte: Biblioteca do modelo
+    orientacao: Confirme a aplicação ao caso das normas do modelo, com vigência.
+    de: "1.0"
+  - id: contradicoes
+    nome: Contradições e lacunas enfrentadas
+    grupo: Fundamentação e suficiência
+    preenchimento: parcial
+    secao: mcr
+    fonte: Comparação de dados e avisos da captura
+    orientacao: Explique cada aviso da captura e cada divergência entre as fontes.
+    de: "1.0"
+  - id: suficiencia
+    nome: Suficiência probatória avaliada
+    grupo: Fundamentação e suficiência
+    preenchimento: analista
+    secao: mcr
+    fonte: Análise técnica
+    orientacao: As evidências bastam para concluir?
+    de: "1.0"
+  - id: competencia
+    nome: Competência decisória respeitada
+    grupo: Fundamentação e suficiência
+    preenchimento: parcial
+    secao: mcr
+    fonte: Texto do modelo
+    orientacao: A ressalva padrão já está no texto. Confirme a origem da desclassificação.
+    sugestao: {presentes: [desclassificacao_supervisao]}
+    de: "1.0"
+
+  # ---- Conclusão e revisão final ----
+  - id: conclusao_evidencias
+    nome: Conclusão decorre das evidências
+    grupo: Conclusão e revisão final
+    preenchimento: analista
+    secao: conclusao
+    fonte: Análise técnica
+    orientacao: Escreva a conclusão e cite as evidências que a sustentam.
+    de: "1.0"
+  - id: diligencias
+    nome: Diligências descritas objetivamente
+    grupo: Conclusão e revisão final
+    preenchimento: parcial
+    secao: conclusao
+    fonte: Checklist
+    orientacao: A lista sai dos itens marcados como pendentes.
+    de: "1.0"
+  - id: titulo_coerente
+    nome: Título, conteúdo e resultado coerentes
+    grupo: Conclusão e revisão final
+    preenchimento: automatico
+    secao: conclusao
+    fonte: Regra do modelo
+    orientacao: O título sai do entendimento escolhido.
+    sugestao: {garantido_pelo_modelo: "O título sai do entendimento escolhido, então não diverge da conclusão."}
+    de: "1.0"
+  - id: sem_residuos
+    nome: Sem resíduos de outro parecer
+    grupo: Conclusão e revisão final
+    preenchimento: automatico
+    secao: conclusao
+    fonte: Regra do modelo
+    orientacao: Identificadores e figuras saem do próprio caso.
+    sugestao: {garantido_pelo_modelo: "Identificadores e figuras saem do próprio caso."}
+    de: "1.0"
+  - id: tom
+    nome: Tom e profundidade adequados
+    grupo: Conclusão e revisão final
+    preenchimento: analista
+    secao: conclusao
+    fonte: Análise técnica
+    orientacao: Leitura final do texto.
+    de: "1.0"
+
+# Textos do parecer. quem:
+#   analista    escreve; texto de partida precisa ser editado ou marcado como correto
+#   adaptavel   texto do modelo; quem adaptar fica marcado para a Diretoria
+#   fixo        só a área muda, no modelo
+#   diretoria   escrito na validação
+# partida: texto inicial, com {{campo}} do caso, ou "conclusao_do_entendimento".
+textos:
+  - id: motivo_desclassificacao
+    titulo: Motivo da desclassificação
+    secao: abertura
+    quem: analista
+    obrigatorio: true
+    orientacao: O que foi apontado, por quem e em que documento. O código do motivo já vem da captura.
+    partida: "Motivo {{desclassificacao_motivo}}, registrado em {{desclassificacao_data}}."
+    de: "1.0"
+  - id: motivo_entendimento
+    titulo: Motivo do entendimento
+    secao: abertura
+    quem: analista
+    obrigatorio: true
+    orientacao: Uma ou duas frases que expliquem o resultado a quem só vai ler esta parte.
+    de: "1.0"
+  - id: objeto
+    titulo: Objeto
+    secao: identificacao
+    quem: adaptavel
+    obrigatorio: true
+    orientacao: Texto da área. Adapte só se o pedido tiver outro alcance.
+    partida: Análise do pedido de reversão da desclassificação motivada por gleba situada fora do perímetro do CAR.
+    de: "1.0"
+  - id: leitura_figuras
+    titulo: O que as figuras mostram
+    secao: geografica
+    quem: analista
+    obrigatorio: true
+    orientacao: Interprete as figuras. Diga também o que elas não provam.
+    de: "1.0"
+  - id: car_matricula_sigef
+    titulo: CAR, matrícula e SIGEF
+    secao: regularidade
+    quem: analista
+    obrigatorio: true
+    orientacao: Relacione o CAR anterior, o atual, as matrículas e as parcelas. Cite o documento que liga um ao outro.
+    de: "1.0"
+  - id: finalidade_car
+    titulo: Finalidade da exigência do CAR
+    secao: mcr
+    quem: adaptavel
+    obrigatorio: true
+    orientacao: Texto da área. Se adaptar, a Diretoria vê que foi alterado.
+    partida: >-
+      O registro do CAR no crédito rural permite identificar e localizar o
+      empreendimento financiado e conferir a operação com a legislação ambiental.
+    de: "1.0"
+  - id: conclusao
+    titulo: Conclusão
+    secao: conclusao
+    quem: analista
+    obrigatorio: true
+    orientacao: O texto de partida muda com o entendimento escolhido. Ajuste aos fatos deste caso.
+    partida: conclusao_do_entendimento
+    de: "1.0"
+  - id: ressalva
+    titulo: Ressalva de competência
+    secao: conclusao
+    quem: fixo
+    obrigatorio: true
+    orientacao: Ninguém altera no parecer. Só a área, no modelo.
+    partida: >-
+      Este parecer não substitui a decisão do diretor responsável pela área de
+      crédito rural nem a autorização do Banco Central, quando exigida.
+    de: "1.0"
+  - id: manifestacao
+    titulo: Manifestação
+    secao: manifestacao
+    quem: diretoria
+    obrigatorio: true
+    orientacao: Escrita na tela de validação. Fecha o parecer, com nome, data e hora.
+    de: "1.0"

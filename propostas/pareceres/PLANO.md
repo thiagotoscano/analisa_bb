@@ -308,6 +308,21 @@ certificado nem servidor.
   - **Captura definitiva:** a prova serve de captura por ora. Ao fazer `modelos/reversao_gleba_fora_car`, só muda o
     mapa `FONTES` em `envio.py`.
 
+- **1.2 feito, 21/12/2026.** O modelo está em `analises/reversao_gleba_fora_car/analise.yaml`, versão 1.0, e o motor em
+  `portal/motor.py`.
+  - **O modelo:** oito seções, quatro entendimentos, os campos do caso que o parecer exige, os 28 itens do checklist de
+    exemplo (a revisar com a área) e os nove textos das telas, cada um com quem escreve.
+  - **O que o motor faz:**
+    - confere o modelo e lista todos os problemas de uma vez;
+    - aplica as versões, com `de`, `ate` e alterações por versão, e mostra a diferença entre duas versões;
+    - sugere a situação dos itens objetivos a partir do caso, sem marcar nada;
+    - monta o texto de partida com os dados do caso. Um dado que faltou vira `[falta: …]` e trava o envio;
+    - aplica as travas do envio, inclusive dado obrigatório do caso e "favorável com pendência";
+    - tira o título do entendimento;
+    - monta o parecer por seção, e o item pendente vai para "Pendências e diligências".
+  - Três itens ficam como "falta a consulta", porque a captura ainda não traz o dado: dados contratuais, deslocamento
+    entre versões do CAR e mapas. Os dois últimos chegam no bloco 1.4.
+
 - **Você:** Word padrão, textos-base e checklist provisório. O modelo tem versões, então o checklist pode mudar depois.
 - **Pronto quando:** um analista conclui um caso real sem ajuda.
 - **Decisão, 21/12/2026: o visual é o das telas aprovadas** (`telas.html`, análise individual e parecer). Um spike
