@@ -34,7 +34,7 @@ if atualizado_com_o_app_aberto():
     )
     st.stop()
 
-from nucleo import acervo_sql, area, arquivos, cache, catalogo, configuracoes
+from nucleo import acervo_sql, animacao, area, arquivos, cache, catalogo, configuracoes
 from nucleo import executor, historico, hive, juncao
 from nucleo import libnames, metadados
 from nucleo import exportacao, geometria, oracle, parametros, rascunho
@@ -401,6 +401,11 @@ def _conectar(usuario: str, senha: str, cfg: configuracoes.Configuracoes) -> Non
         return
 
     encerrar()
+    espera = st.empty()
+    espera.markdown(
+        animacao.html_espera("conexao", f"Abrindo sessão no {cfg.servidor}"),
+        unsafe_allow_html=True,
+    )
     barra = st.progress(0.0, text="Abrindo sessão...")
 
     try:
@@ -435,11 +440,13 @@ def _conectar(usuario: str, senha: str, cfg: configuracoes.Configuracoes) -> Non
 
     except Exception as erro:
         barra.empty()
+        espera.empty()
         encerrar()
         st.error(f"{type(erro).__name__}: {erro}")
         return
 
     barra.empty()
+    espera.empty()
     _gravar_configuracoes(cfg)
     _ir_para(EXPLORADOR)
     st.rerun()
@@ -688,14 +695,40 @@ def _registrando(origem: str, alvo: str, **campos):
             st.toast(f"A consulta não entrou no histórico: {erro}")
 
 
+@contextmanager
+def _esperando(fase: str, estado: str):
+    """
+    A animacao de espera (nucleo/animacao.py) enquanto o bloco roda. Devolve
+    uma funcao para trocar a fase e o estado, por exemplo a cada etapa.
+    """
+    lugar = st.empty()
+
+    def mudar(nova_fase: str, novo_estado: str) -> None:
+        lugar.markdown(animacao.html_espera(nova_fase, novo_estado), unsafe_allow_html=True)
+
+    mudar(fase, estado)
+    try:
+        yield mudar
+    finally:
+        lugar.empty()
+
+
 def _executar_modelo(sas, modelo, preparado, valores: dict):
     """Roda um modelo com barra de progresso e anota no historico."""
     barra = st.progress(0.0, text="Preparando...")
+    descricoes = {e.id: e.descricao for e in modelo.etapas}
+    mudar_espera = []
 
     def andamento(feito: int, total: int, etapa: str) -> None:
         barra.progress((feito - 1) / total, text=f"Etapa {feito}/{total}: {etapa}")
+        descricao = descricoes.get(etapa, "")
+        if mudar_espera:
+            mudar_espera[0](
+                animacao.fase_da_etapa(etapa, descricao),
+                f"Etapa {feito} de {total}: {descricao or etapa}",
+            )
 
-    with st.spinner("Executando no SAS..."), _registrando(
+    with _esperando("captura", "Preparando os parâmetros no SAS") as mudar, _registrando(
         "Modelo",
         modelo.nome,
         filtros=preparado.resumo(),
@@ -705,6 +738,7 @@ def _executar_modelo(sas, modelo, preparado, valores: dict):
             "valores": historico.valores_para_registro(modelo, valores),
         },
     ) as consulta:
+        mudar_espera.append(mudar)
         execucao = executor.executar(
             sas,
             modelo,
@@ -1942,7 +1976,7 @@ def _detalhe(sas, servidor: str, libref: str, tabela: str) -> None:
         chave_ext = f"ext_{libref}_{tabela}"
 
         if st.button("Extrair", type="primary", disabled=onde is None):
-            with st.spinner("Extraindo..."):
+            with _esperando("captura", f"Extraindo {libref}.{tabela}"):
                 try:
                     pedido = {
                         "libref": libref, "tabela": tabela,
