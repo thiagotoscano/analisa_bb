@@ -1,6 +1,6 @@
 id: prova_gleba
 nome: Prova - da operação à gleba e ao CAR
-versao: "0.4.1"
+versao: "0.5.0"
 servidor: ANL08
 origem: escrito
 
@@ -102,6 +102,11 @@ etapas:
     depende: [car_novo]
     descricao: Colunas com CAR no nome nos schemas da operação, só pelo catálogo
 
+  - id: mensagens
+    programa: 11_mensagens.sas
+    depende: [campos_car]
+    descricao: Mensagens do RCO em ordem, com o CAR de cada uma (inclusão e alterações)
+
 saidas:
   - dataset: prova_base
     rotulo: Operações
@@ -144,6 +149,12 @@ saidas:
     formatos: [xlsx, csv]
   - dataset: prova_cat_car
     rotulo: Colunas de CAR no DB2
+    formatos: [xlsx, csv]
+  - dataset: prova_msg
+    rotulo: Mensagens do RCO
+    formatos: [xlsx, csv]
+  - dataset: prova_prt_msg
+    rotulo: Proprietário e CAR por mensagem
     formatos: [xlsx, csv]
 
 limites:

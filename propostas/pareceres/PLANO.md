@@ -216,7 +216,8 @@ parecer e a da base são iguais. A diferença de um dia não é regra fixa.
   É a mensagem do Sicor para eventos posteriores à contratação: alteração de parcelas, encargos, glebas, dados do
   imóvel e também desclassificação (a fonte é uma busca, ainda sem conferir no catálogo do Bacen).
 - Uma das COR0005 e a "alteração" já trazem o **CAR novo**, e a "alteração" troca também a gleba utilizada. A tela
-  mostra só o final do número das mensagens, então a ordem entre elas vem das datas, que a prova ainda não lê.
+  lista da mais nova para a mais antiga. O número da mensagem começa pela data e hora (AAAAMMDDHHMM), e a ordem sai
+  dele. A prova 0.5.0 lê as mensagens (`MSG`) e o CAR de cada uma (`PRT_BEM_RLCD_MSG`).
 - O imóvel rural no MCI também já tem o CAR novo.
 - Por isso `PRT_BEM.NR_CAR` traz o CAR novo: guarda o estado atual, não o da contratação.
 - **Consequência para a prova:** o CAR e a gleba da contratação vêm da mensagem de **inclusão**
@@ -240,12 +241,15 @@ certificado nem servidor.
 | 1.1 Contrato e envio | Esquema do caso, com valor, fonte e data de cada campo. Botão no ANALISA que gera o arquivo |
 | 1.2 Motor do modelo | Lê `analise.yaml`: itens, campos, versões, regras e travas |
 | 1.3 Telas | Análise individual e parecer, com edição no lugar, colagem de imagem e gravação automática |
-| 1.4 Mapas | Figuras na contratação e hoje, área, percentual com denominador e distância |
+| 1.4 Mapas | Figuras na contratação e hoje, área, percentual com denominador e distância. **Prancha A4** com legenda, escala, norte, texto e marcações do analista. Camadas: CAR vizinhos (estilo CAR Polygon), embargos, autos de infração e outras bases, a combinar conforme o projeto evolui |
 | 1.5 Word e PDF | Documento pelo modelo, sem o nome do analista nem nas propriedades do arquivo |
 | 1.6 Caso real | Um analista faz um parecer do começo ao fim, e se mede o tempo |
 
 - **Você:** Word padrão, textos-base e checklist provisório. O modelo tem versões, então o checklist pode mudar depois.
 - **Pronto quando:** um analista conclui um caso real sem ajuda.
+- **Decisão, 21/12/2026: o visual é o das telas aprovadas** (`telas.html`, análise individual e parecer). Um spike
+  em Streamlit com três layouts foi comparado e preterido. Entram na tela: as mensagens do RCO em ordem (inclusão e
+  alterações, com o CAR e a gleba de cada uma) e o mapa com a prancha A4 e as camadas do bloco 1.4.
 
 ## Etapa 2: portal e validação
 

@@ -66,6 +66,7 @@ TABELAS = (
     ("DB2RCO", "CDL_RRL"),
     ("DB2RCO", "MSG"),
     ("DB2RCO", "LCZC_EPRD_DTNC_MSG"),
+    ("DB2RCO", "PRT_BEM_RLCD_MSG"),
     ("DB2RCO", "OPR_NO_BC"),
     ("DB2RCO", "EPRD_OPR_NO_BC"),
     ("DB2GST", "OPR_FCH_SRVC_TCN"),
@@ -439,6 +440,7 @@ def comparar(caso: dict[str, str], quadros: dict[str, pd.DataFrame]) -> list[str
             texto.append("Gleba informada: NÃO ENCONTRADA no Oracle")
 
     texto += car_gravado(caso, quadros)
+    texto += mensagens_rco(caso, quadros)
 
     # ---- CAR ----
     if not caso["CAR"]:
@@ -624,6 +626,104 @@ def car_gravado(caso, quadros) -> list[str]:
             else:
                 achados.append(f"{car or valor} (outro)")
         texto.append(f"CAR na base, {origem}: {'; '.join(achados)}")
+
+    return texto
+
+
+def _quando_da_mensagem(codigo: str) -> str:
+    """O numero da mensagem comeca por AAAAMMDDHHMM. Vazio se nao comecar."""
+    numero = digitos(codigo)
+    quando = pd.to_datetime(numero[:12], format="%Y%m%d%H%M", errors="coerce")
+    return "" if pd.isna(quando) else f"{quando:%d/%m/%Y %H:%M}"
+
+
+def _qual_car(car: str, caso) -> str:
+    if not car:
+        return "sem CAR"
+    if car == caso["CAR_NOVO"]:
+        return f"{car} (É O CAR NOVO do parecer)"
+    if car == caso["CAR"]:
+        return f"{car} (é o informado)"
+    return f"{car} (outro)"
+
+
+def mensagens_rco(caso, quadros) -> list[str]:
+    """
+    As mensagens do RCO da operacao, da mais antiga para a mais nova, com
+    o CAR e a gleba utilizada de cada uma.
+
+    A inclusao traz o CAR e a gleba da contratacao. Se a agencia alterou a
+    operacao depois da defesa, o CAR novo aparece nas alteracoes, e o
+    PRT_BEM (estado atual) passa a trazer o novo: foi o caso 6.
+    """
+    msg = _linhas(quadros, "prova_msg", "OPR_TXT", digitos(caso["NR_UNCO_OPR"]))
+    if msg.empty:
+        return []
+
+    msg = msg.assign(_COD=msg["CD_MSG"].astype(str).str.strip())
+    msg = msg.drop_duplicates("_COD").sort_values("_COD")
+
+    # CAR por mensagem: so se a tabela do proprietario tiver o CD_MSG.
+    car_da: dict[str, list[str]] = {}
+    prt = _linhas(quadros, "prova_prt_msg", "OPR_TXT", digitos(caso["NR_UNCO_OPR"]))
+    if len(prt) and "CD_MSG" in prt.columns and "NR_CAR" in prt.columns:
+        for cod, valor in zip(prt["CD_MSG"].astype(str).str.strip(), prt["NR_CAR"]):
+            car = normalizar_car(valor)
+            if car and car not in car_da.setdefault(cod, []):
+                car_da[cod].append(car)
+
+    gleba_da: dict[str, list[str]] = {}
+    rco = quadros.get("prova_rco", pd.DataFrame())
+    if len(rco) and "CD_MSG" in rco.columns:
+        do_caso = rco[rco["OPR_TXT"].map(digitos) == digitos(caso["NR_UNCO_OPR"])]
+        for cod, utzo in zip(do_caso["CD_MSG"].astype(str).str.strip(), do_caso["UTZO_TXT"]):
+            gleba = digitos(utzo)
+            if gleba and gleba not in gleba_da.setdefault(cod, []):
+                gleba_da[cod].append(gleba)
+
+    texto = [f"Mensagens do RCO: {len(msg)}, da mais antiga para a mais nova"]
+
+    for _, linha in msg.iterrows():
+        cod = linha["_COD"]
+        tipo = str(linha.get("CD_TIP_MSG", "") or "").strip()
+        inclusao = str(linha.get("IN_MSG_INCL", "") or "").strip().upper() == "S"
+        rotulo = ", ".join(p for p in ("inclusão" if inclusao else "", tipo) if p) or "sem tipo"
+        estado = linha.get("CD_EST_MSG")
+        partes = [
+            f"Mensagem {cod} ({_quando_da_mensagem(cod) or 'sem data no número'})",
+            rotulo,
+            f"estado {estado:g}" if isinstance(estado, (int, float)) and not pd.isna(estado) else "",
+        ]
+        if car_da.get(cod):
+            partes.append("CAR " + "; ".join(_qual_car(c, caso) for c in car_da[cod]))
+        if gleba_da.get(cod):
+            partes.append("gleba utilizada " + ", ".join(gleba_da[cod]))
+        texto.append("  " + ", ".join(p for p in partes if p))
+
+    if not car_da:
+        if len(prt) and "NR_CAR" in prt.columns:
+            cars = sorted({c for c in prt["NR_CAR"].map(normalizar_car) if c})
+            texto.append(
+                "CAR por mensagem: a tabela do proprietário não tem CD_MSG; CARs dela: "
+                + ("; ".join(_qual_car(c, caso) for c in cars) or "nenhum")
+            )
+        else:
+            texto.append("CAR por mensagem: NÃO VEIO")
+        return texto
+
+    # A inclusao e a primeira com CAR, se o indicador faltar.
+    incluidas = msg[msg.get("IN_MSG_INCL", pd.Series("", index=msg.index))
+                    .astype(str).str.strip().str.upper() == "S"]["_COD"].tolist()
+    com_car = [c for c in msg["_COD"] if car_da.get(c)]
+    primeira = next((c for c in incluidas if car_da.get(c)), com_car[0] if com_car else "")
+    ultima = com_car[-1] if com_car else ""
+
+    if primeira:
+        texto.append(f"CAR na inclusão: {'; '.join(_qual_car(c, caso) for c in car_da[primeira])}")
+    if ultima and ultima != primeira:
+        texto.append(
+            f"CAR na última mensagem: {'; '.join(_qual_car(c, caso) for c in car_da[ultima])}"
+        )
 
     return texto
 

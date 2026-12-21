@@ -371,6 +371,66 @@ def test_car_novo_conta_so_a_versao_vigente_do_novo():
     ]
 
 
+def _quadros_com_mensagens(prt_com_cd_msg=True):
+    # O caso 6: a inclusao com o CAR antigo; uma alteracao COR0005 depois
+    # da defesa troca o CAR pelo novo e a gleba utilizada.
+    quadros = _quadros()
+    inclusao, alteracao = "20250218101500000001", "20260818151600000002"
+    quadros["prova_msg"] = pd.DataFrame({
+        "OPR_TXT": [OPERACAO] * 2,
+        "CD_MSG": [alteracao, inclusao],
+        "CD_TIP_MSG": ["COR0005", "COR0001"],
+        "CD_EST_MSG": [3.0, 3.0],
+        "IN_MSG_INCL": ["N", "S"],
+    })
+    prt = pd.DataFrame({
+        "OPR_TXT": [OPERACAO] * 2,
+        "NR_CAR": [CAR.replace("-", ""), NOVO],
+    })
+    if prt_com_cd_msg:
+        prt["CD_MSG"] = [inclusao, alteracao]
+    quadros["prova_prt_msg"] = prt
+    quadros["prova_rco"] = pd.DataFrame({
+        "OPR_TXT": [OPERACAO] * 2,
+        "UTZO_TXT": ["0000011112222", "0000099990000"],
+        "INFD_TXT": ["0000033334444"] * 2,
+        "CD_MSG": [inclusao, alteracao],
+    })
+    return quadros
+
+
+def test_mensagens_do_rco_em_ordem_com_car_e_gleba():
+    linhas = pg.mensagens_rco(_caso(CAR_NOVO=NOVO), _quadros_com_mensagens())
+
+    assert linhas == [
+        "Mensagens do RCO: 2, da mais antiga para a mais nova",
+        f"  Mensagem 20250218101500000001 (18/02/2025 10:15), inclusão, COR0001, estado 3, "
+        f"CAR {CAR} (é o informado), gleba utilizada 11112222",
+        f"  Mensagem 20260818151600000002 (18/08/2026 15:16), COR0005, estado 3, "
+        f"CAR {NOVO} (É O CAR NOVO do parecer), gleba utilizada 99990000",
+        f"CAR na inclusão: {CAR} (é o informado)",
+        f"CAR na última mensagem: {NOVO} (É O CAR NOVO do parecer)",
+    ]
+
+
+def test_mensagens_sem_cd_msg_no_proprietario_listam_os_cars():
+    linhas = pg.mensagens_rco(_caso(CAR_NOVO=NOVO), _quadros_com_mensagens(False))
+    assert linhas[-1] == (
+        "CAR por mensagem: a tabela do proprietário não tem CD_MSG; CARs dela: "
+        f"{CAR} (é o informado); {NOVO} (É O CAR NOVO do parecer)"
+    )
+
+
+def test_mensagens_saem_mascaradas_no_relatorio():
+    texto = pg.montar_relatorio([_caso(CAR_NOVO=NOVO)], _quadros_com_mensagens(), [], [])
+    assert "20260818151600000002" not in texto and NOVO not in texto
+    assert "Mensagem ...0002 (18/08/2026 15:16)" in texto
+
+
+def test_sem_mensagens_o_relatorio_nao_muda():
+    assert pg.mensagens_rco(_caso(), _quadros()) == []
+
+
 def test_sem_car_novo_o_relatorio_nao_muda():
     texto = "\n".join(pg.comparar(_caso(), _quadros_com_novo()))
     assert "CAR novo" not in texto
