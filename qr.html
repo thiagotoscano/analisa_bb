@@ -63,7 +63,7 @@
     <h1>Texto para QR</h1>
     <p>Cole o texto aqui (Ctrl+V). Os QR aparecem ao lado na hora.</p>
     <textarea id="entrada" autofocus spellcheck="false" placeholder="Cole aqui o texto..."></textarea>
-    <span class="rotulo">O que sai desta máquina (números longos e CAR só com o final):</span>
+    <span class="rotulo">O que sai desta máquina (números longos e CAR só com o final, CPF e CNPJ ocultos). Nomes NÃO são ocultados: confira antes de ler o QR.</span>
     <pre id="mascarado"></pre>
   </section>
   <section id="painel">
@@ -2389,6 +2389,9 @@ var AQR = (function () {
 
   function mascarar(texto) {
     texto = texto.replace(/\b([A-Z]{2})-?\d{7}-?[A-F0-9]{28}([A-F0-9]{4})\b/g, "$1-...$2");
+    // CPF e CNPJ com pontuacao: grupos curtos demais para a regra abaixo.
+    texto = texto.replace(/(?<!\d)\d{3}\.\d{3}\.\d{3}-\d{2}(?!\d)/g, "CPF ***");
+    texto = texto.replace(/(?<!\d)\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}(?!\d)/g, "CNPJ ***");
     return texto.replace(/\d{3,}(\d{4})(?!\d)/g, "...$1");
   }
 

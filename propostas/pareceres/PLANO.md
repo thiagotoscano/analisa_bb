@@ -209,6 +209,20 @@ parecer e a da base são iguais. A diferença de um dia não é regra fixa.
 - Corrigido na prova: fica só a versão do CAR novo vigente hoje, a mesma da conta da gleba. Falta rodar de novo
   para ter um número por caso.
 
+**Caso 6, conferido no Sisbb, 21/12/2026.** A operação foi **alterada no Sicor depois da defesa**.
+
+- A mensagem de inclusão do RCO traz o CAR antigo e a gleba utilizada da contratação.
+- Depois vieram cinco alterações: quatro pela mensagem COR0005 e uma marcada só como "alteração". O COR0005 não é erro.
+  É a mensagem do Sicor para eventos posteriores à contratação: alteração de parcelas, encargos, glebas, dados do
+  imóvel e também desclassificação (a fonte é uma busca, ainda sem conferir no catálogo do Bacen).
+- Uma das COR0005 e a "alteração" já trazem o **CAR novo**, e a "alteração" troca também a gleba utilizada. A tela
+  mostra só o final do número das mensagens, então a ordem entre elas vem das datas, que a prova ainda não lê.
+- O imóvel rural no MCI também já tem o CAR novo.
+- Por isso `PRT_BEM.NR_CAR` traz o CAR novo: guarda o estado atual, não o da contratação.
+- **Consequência para a prova:** o CAR e a gleba da contratação vêm da mensagem de **inclusão**
+  (`PRT_BEM_RLCD_MSG`, por mensagem). E quando a agência altera a operação, o CAR novo aparece na base, nas mensagens
+  de alteração.
+
 Para rodar, na máquina do banco: copiar `referencias/gabarito.csv`, que não vai ao Git, e executar
 `python diagnostico/prova_gleba.py`. O relatório fica em `saidas/prova_gleba.txt`.
 

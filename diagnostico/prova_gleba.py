@@ -111,6 +111,10 @@ def mascarar(texto: str) -> str:
     texto = re.sub(
         r"\b([A-Z]{2})-?\d{7}-?[A-F0-9]{28}([A-F0-9]{4})\b", r"\1-...\2", texto
     )
+    # CPF e CNPJ com pontuacao escapavam da regra dos numeros longos: os
+    # grupos tem menos de 7 digitos. Saem inteiros, sem final.
+    texto = re.sub(r"(?<!\d)\d{3}\.\d{3}\.\d{3}-\d{2}(?!\d)", "CPF ***", texto)
+    texto = re.sub(r"(?<!\d)\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}(?!\d)", "CNPJ ***", texto)
     return re.sub(r"\d{3,}(\d{4})(?!\d)", r"...\1", texto)
 
 

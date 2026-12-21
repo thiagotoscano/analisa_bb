@@ -136,6 +136,11 @@ def test_relatorio_nao_traz_numero_completo():
     assert "CASO 1 (final 0017)" in texto
 
 
+def test_mascara_cpf_e_cnpj_formatados():
+    texto = pg.mascarar("CPF/CNPJ : 123.456.789-01 - Tit. e 12.345.678/0001-90; data 13/02/1988")
+    assert texto == "CPF/CNPJ : CPF *** - Tit. e CNPJ ***; data 13/02/1988"
+
+
 @pytest.mark.parametrize("escrito", [CAR, CAR.replace("-", ""), CAR.lower()])
 def test_car_com_e_sem_hifen(escrito):
     assert pg.normalizar_car(escrito) == CAR
