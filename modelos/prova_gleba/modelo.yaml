@@ -1,6 +1,6 @@
 id: prova_gleba
 nome: Prova - da operação à gleba e ao CAR
-versao: "0.5.0"
+versao: "0.5.1"
 servidor: ANL08
 origem: escrito
 
@@ -155,6 +155,18 @@ saidas:
     formatos: [xlsx, csv]
   - dataset: prova_prt_msg
     rotulo: Proprietário e CAR por mensagem
+    formatos: [xlsx, csv]
+  - dataset: prova_msg_cat
+    rotulo: Colunas das tabelas de mensagem e proprietário (catálogo)
+    formatos: [xlsx, csv]
+  - dataset: prova_prt_tam
+    rotulo: Tamanho e faixa de cédulas das tabelas do proprietário
+    formatos: [xlsx, csv]
+  - dataset: prova_prt_cod
+    rotulo: Proprietário por mensagem, pelo número da mensagem
+    formatos: [xlsx, csv]
+  - dataset: prova_prt_car
+    rotulo: Proprietário por mensagem, pelo CAR
     formatos: [xlsx, csv]
 
 limites:

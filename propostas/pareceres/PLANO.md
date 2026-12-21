@@ -3,7 +3,8 @@
 Escrito em 17/12/2026. Complementa a [PROPOSTA.md](PROPOSTA.md), que diz **o que** construir. Este diz **como**, com que
 stack, em que ordem e quanto deve custar em tempo e tokens.
 
-**Situação em 17/12/2026:** etapa 0 iniciada. A prova da gleba e do CAR está escrita e ainda não rodou no SAS.
+**Situação em 21/12/2026:** etapa 0 quase fechada. A prova rodou seis vezes. A 0.5.1 vai rodar no SAS para descobrir de onde
+vem o CAR de cada mensagem. Faltam as sondas no servidor (0.5).
 
 ## Resumo
 
@@ -224,6 +225,25 @@ parecer e a da base são iguais. A diferença de um dia não é regra fixa.
   (`PRT_BEM_RLCD_MSG`, por mensagem). E quando a agência altera a operação, o CAR novo aparece na base, nas mensagens
   de alteração.
 
+**Sexta execução (prova 0.5.0), 21/12/2026.** Todas as etapas rodaram.
+
+- As mensagens do RCO batem com o Sisbb. No caso 6, a última mensagem (18/08/2026, COR0001) troca a gleba utilizada.
+- **CAR antigo dentro do CAR novo**, agora um número por caso: 99,17% no caso 3, 100% no caso 5 e 93,98% no caso 6.
+  O caso 4 não tem versão vigente na contratação. Falta conferir o caso 6 com o parecer.
+- A "última versão" do CAR antigo deixa restos de polígono (0,02 e 1,69 ha) e dá 0%. Na montagem do parecer isso
+  vira aviso, não resultado.
+- **O CAR por mensagem não veio.** `PRT_BEM_RLCD_MSG` voltou vazia pela cédula, embora tenha a coluna
+  `NR_CAD_CDL_RRL`.
+
+**Prova 0.5.1: por que o CAR por mensagem não veio.** No passo 11, sem dado novo de cliente no relatório:
+
+- Lê no catálogo as colunas de `PRT_BEM_RLCD_MSG`, `PRT_BEM` e `MSG` e o número de linhas de cada tabela (`CARDF`).
+- Conta as linhas das duas tabelas do proprietário e diz se as cédulas da prova cabem na faixa de `NR_CAD_CDL_RRL`.
+- Busca as linhas pelo número das mensagens (se houver `CD_MSG`) e pelo CAR: o de `PRT_BEM` e os do gabarito, com e
+  sem hífen.
+- O relatório descobre sozinho qual coluna casa com o número da mensagem e usa essa coluna para dar o CAR de cada
+  mensagem.
+
 Para rodar, na máquina do banco: copiar `referencias/gabarito.csv`, que não vai ao Git, e executar
 `python diagnostico/prova_gleba.py`. O relatório fica em `saidas/prova_gleba.txt`.
 
@@ -275,6 +295,8 @@ certificado nem servidor.
 | 3.4 Triagem | Grupos por situação geográfica e operações que dividem o CAR |
 | 3.5 Rascunhos e saída | Texto-base por grupo, revisão um a um, pacote por operação e planilha-resumo |
 
+- **Captura noturna**, quando todo o SAS estiver pronto: as consultas rodam de madrugada, por modelo ou do projeto
+  todo, logo depois do retorno do Bacen. De manhã o analista já encontra os casos capturados.
 - **Pronto quando:** uma requisição real sai completa. O primeiro lote deve ser pequeno, por causa do firewall do SICAR.
 
 ## Etapa 4: novos modelos

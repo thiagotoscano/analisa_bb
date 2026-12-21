@@ -416,9 +416,75 @@ def test_mensagens_do_rco_em_ordem_com_car_e_gleba():
 def test_mensagens_sem_cd_msg_no_proprietario_listam_os_cars():
     linhas = pg.mensagens_rco(_caso(CAR_NOVO=NOVO), _quadros_com_mensagens(False))
     assert linhas[-1] == (
-        "CAR por mensagem: a tabela do proprietário não tem CD_MSG; CARs dela: "
-        f"{CAR} (é o informado); {NOVO} (É O CAR NOVO do parecer)"
+        "CAR por mensagem: nenhuma coluna do proprietário casa com o número "
+        f"da mensagem; CARs dela: {CAR} (é o informado); {NOVO} (É O CAR NOVO do parecer)"
     )
+
+
+def test_coluna_da_mensagem_e_descoberta_pelo_valor():
+    # 0.5.1: a chave pode ter outro nome; vale a coluna cujos valores sao
+    # numeros de mensagem.
+    quadros = _quadros_com_mensagens(False)
+    inclusao, alteracao = "20250218101500000001", "20260818151600000002"
+    quadros["prova_prt_msg"]["NR_MSG_SICOR"] = [inclusao, alteracao]
+
+    linhas = pg.mensagens_rco(_caso(CAR_NOVO=NOVO), quadros)
+
+    assert f"CAR na inclusão: {CAR} (é o informado)" in linhas
+    assert f"CAR na última mensagem: {NOVO} (É O CAR NOVO do parecer)" in linhas
+
+
+def test_proprietario_achado_pelo_car_sem_a_operacao():
+    # Pelo CAR, a linha vem sem OPR_TXT: entra no caso pelo CAR e pela
+    # mensagem; a de outro CAR e outra mensagem fica de fora.
+    quadros = _quadros_com_mensagens(False)
+    inclusao = "20250218101500000001"
+    del quadros["prova_prt_msg"]
+    outro = "GO-7654321-" + "EF56" * 8
+    quadros["prova_prt_car"] = pd.DataFrame({
+        "CD_MSG": [inclusao, "20240101000000000009"],
+        "NR_CAR": [CAR, outro],
+    })
+
+    prt = pg.proprietario_do_caso(_caso(CAR_NOVO=NOVO), quadros)
+
+    assert prt["NR_CAR"].tolist() == [CAR]
+    linhas = pg.mensagens_rco(_caso(CAR_NOVO=NOVO), quadros)
+    assert f"CAR na inclusão: {CAR} (é o informado)" in linhas
+
+
+def test_coluna_da_mensagem_vazia_quando_nada_casa():
+    prt = pd.DataFrame({"NR_CAR": [CAR], "OUTRA": ["123"]})
+    assert pg.coluna_da_mensagem(prt, ["20250218101500000001"]) == ""
+    assert pg.coluna_da_mensagem(pd.DataFrame(), ["1"]) == ""
+
+
+def test_diagnostico_do_proprietario_no_relatorio():
+    quadros = _quadros_com_mensagens(False)
+    quadros["prova_msg_cat"] = pd.DataFrame({
+        "TBNAME": ["PRT_BEM_RLCD_MSG"] * 3 + ["MSG"] * 2,
+        "COLNO": [1, 2, 3, 1, 2],
+        "NAME": ["NR_CAD_CDL_RRL", "NR_SEQL_MSG", "NR_CAR", "NR_CAD_CDL_RRL", "CD_MSG"],
+        "COLTYPE": ["DECIMAL", "DECIMAL", "CHAR", "DECIMAL", "CHAR"],
+        "LENGTH": [11, 5, 45, 11, 20],
+        "CARDF": [0.0] * 3 + [9_000_000.0] * 2,
+    })
+    quadros["prova_prt_tam"] = pd.DataFrame({
+        "TABELA": ["PRT_BEM_RLCD_MSG", "PRT_BEM"],
+        "LINHAS": [0, 1_234_567],
+        "MENOR_CDL": ["", "000010"],
+        "MAIOR_CDL": ["", "000900"],
+    })
+
+    texto = pg.montar_relatorio([_caso(CAR_NOVO=NOVO)], quadros, [], [])
+
+    assert "PROPRIETÁRIO POR MENSAGEM (DB2RCO.PRT_BEM_RLCD_MSG)" in texto
+    assert "PRT_BEM_RLCD_MSG: 3 colunas, 0 linhas pelo catálogo" in texto
+    assert "colunas: NR_CAD_CDL_RRL, NR_SEQL_MSG, NR_CAR" in texto
+    assert "colunas em comum com MSG: NR_CAD_CDL_RRL" in texto
+    assert "PRT_BEM: 1.234.567 linhas contadas, cédulas da prova dentro da faixa: 1 de 1" in texto
+    assert "busca pela cédula: 2 linhas, nenhuma coluna casa com o número da mensagem" in texto
+    assert "busca pelo número da mensagem: 0 linhas" in texto
 
 
 def test_mensagens_saem_mascaradas_no_relatorio():

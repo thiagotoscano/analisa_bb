@@ -647,6 +647,175 @@ def _qual_car(car: str, caso) -> str:
     return f"{car} (outro)"
 
 
+TABELA_PRT_MSG = "PRT_BEM_RLCD_MSG"
+QUADROS_PRT_MSG = ("prova_prt_msg", "prova_prt_cod", "prova_prt_car")
+
+
+def _cedulas_do_caso(caso, quadros) -> set[str]:
+    cdl = _linhas(quadros, "prova_cdl", "OPR_TXT", digitos(caso["NR_UNCO_OPR"]))
+    return {digitos(c) for c in cdl.get("CDL_TXT", [])} - {""}
+
+
+def _cars_do_caso(caso, quadros) -> set[str]:
+    cars = {caso["CAR"], caso["CAR_NOVO"]}
+    gravados = quadros.get("prova_car_base")
+    if gravados is not None and len(gravados):
+        do_caso = gravados[gravados["OPR"] == digitos(caso["NR_UNCO_OPR"])]
+        cars |= {normalizar_car(v) for v in do_caso["VALOR"]}
+    return cars - {""}
+
+
+def coluna_da_mensagem(prt: pd.DataFrame, codigos) -> str:
+    """
+    A coluna do proprietario cujos valores sao numeros de mensagem. A 0.5.0
+    supunha CD_MSG; a 0.5.1 procura em todas. Vazio se nenhuma casa.
+    """
+    procurados = {digitos(c) for c in codigos} - {""}
+    if prt is None or prt.empty or not procurados:
+        return ""
+
+    acertos = {}
+    for coluna in prt.columns:
+        if coluna == "OPR_TXT":
+            continue
+        valores = prt[coluna].map(digitos)
+        acertos[coluna] = int(valores.isin(procurados).sum())
+
+    # Empate: o CD_MSG primeiro, depois a ordem das colunas.
+    melhor = max(acertos, key=lambda c: (acertos[c], c == "CD_MSG"), default="")
+    return melhor if melhor and acertos[melhor] > 0 else ""
+
+
+def proprietario_do_caso(caso, quadros) -> pd.DataFrame:
+    """
+    As linhas de PRT_BEM_RLCD_MSG do caso, das tres buscas: pela cedula
+    (OPR_TXT), pelo numero da mensagem e pelo CAR. As duas ultimas nao
+    trazem a operacao; a linha e do caso se casar com uma mensagem, a
+    cedula ou um CAR dele.
+    """
+    operacao = digitos(caso["NR_UNCO_OPR"])
+    msg = _linhas(quadros, "prova_msg", "OPR_TXT", operacao)
+    codigos = {digitos(c) for c in msg.get("CD_MSG", [])} - {""}
+    cedulas = _cedulas_do_caso(caso, quadros)
+    cars = _cars_do_caso(caso, quadros)
+    partes = []
+
+    for nome in QUADROS_PRT_MSG:
+        quadro = quadros.get(nome)
+        if quadro is None or quadro.empty:
+            continue
+        quadro = quadro.copy()
+        quadro.columns = [str(c).strip().upper() for c in quadro.columns]
+
+        if "OPR_TXT" in quadro.columns:
+            partes.append(quadro[quadro["OPR_TXT"].map(digitos) == operacao])
+            continue
+
+        do_caso = pd.Series(False, index=quadro.index)
+        for coluna in quadro.columns:
+            valores = quadro[coluna].map(digitos)
+            do_caso |= valores.isin(codigos) | (
+                valores.isin(cedulas) if coluna == "NR_CAD_CDL_RRL" else False
+            )
+        if "NR_CAR" in quadro.columns:
+            do_caso |= quadro["NR_CAR"].map(normalizar_car).isin(cars)
+        partes.append(quadro[do_caso])
+
+    partes = [p for p in partes if len(p)]
+    if not partes:
+        return pd.DataFrame()
+
+    return pd.concat(partes, ignore_index=True).drop_duplicates(
+        subset=[c for c in partes[0].columns if c != "OPR_TXT"]
+    )
+
+
+def _numero(valor) -> str:
+    numero = pd.to_numeric(valor, errors="coerce")
+    return "?" if pd.isna(numero) else f"{numero:,.0f}".replace(",", ".")
+
+
+def diagnostico_proprietario(casos, quadros) -> list[str]:
+    """
+    Secao do relatorio: por que o CAR por mensagem nao veio. Catalogo,
+    tamanho da tabela, faixa de cedulas e qual coluna casa com as mensagens.
+    """
+    cat = quadros.get("prova_msg_cat")
+    tam = quadros.get("prova_prt_tam")
+    if (cat is None or cat.empty) and (tam is None or tam.empty):
+        return []
+
+    texto = ["", f"PROPRIETÁRIO POR MENSAGEM (DB2RCO.{TABELA_PRT_MSG})"]
+
+    if cat is not None and len(cat):
+        cat = cat.assign(
+            _T=cat["TBNAME"].astype(str).str.strip().str.upper(),
+            _N=cat["NAME"].astype(str).str.strip().str.upper(),
+        )
+        for tabela, grupo in cat.groupby("_T", sort=True):
+            grupo = grupo.sort_values("COLNO") if "COLNO" in grupo else grupo
+            cardf = grupo["CARDF"].iloc[0] if "CARDF" in grupo else None
+            texto.append(
+                f"  {tabela}: {len(grupo)} colunas, {_numero(cardf)} linhas pelo catálogo"
+            )
+            if tabela == TABELA_PRT_MSG:
+                texto.append(f"    colunas: {', '.join(grupo['_N'])}")
+        em_comum = sorted(
+            set(cat.loc[cat["_T"] == TABELA_PRT_MSG, "_N"])
+            & set(cat.loc[cat["_T"] == "MSG", "_N"])
+        )
+        texto.append(
+            f"  colunas em comum com MSG: {', '.join(em_comum) or 'nenhuma'}"
+        )
+
+    cedulas = set()
+    for caso in casos:
+        cedulas |= _cedulas_do_caso(caso, quadros)
+
+    if tam is not None and len(tam):
+        for _, linha in tam.iterrows():
+            menor, maior = digitos(linha.get("MENOR_CDL")), digitos(linha.get("MAIOR_CDL"))
+            faixa = ""
+            if menor and maior and cedulas:
+                dentro = sum(int(menor) <= int(c) <= int(maior) for c in cedulas)
+                faixa = f", cédulas da prova dentro da faixa: {dentro} de {len(cedulas)}"
+            texto.append(
+                f"  {str(linha.get('TABELA', '')).strip()}: "
+                f"{_numero(linha.get('LINHAS'))} linhas contadas{faixa}"
+            )
+
+    codigos = set()
+    msg = quadros.get("prova_msg")
+    if msg is not None and "CD_MSG" in msg.columns:
+        codigos = {digitos(c) for c in msg["CD_MSG"]} - {""}
+
+    rotulos = {
+        "prova_prt_msg": "pela cédula",
+        "prova_prt_cod": "pelo número da mensagem",
+        "prova_prt_car": "pelo CAR",
+    }
+    for nome, rotulo in rotulos.items():
+        quadro = quadros.get(nome)
+        if quadro is None or quadro.empty:
+            texto.append(f"  busca {rotulo}: 0 linhas")
+            continue
+        quadro = quadro.copy()
+        quadro.columns = [str(c).strip().upper() for c in quadro.columns]
+        partes = [f"  busca {rotulo}: {len(quadro)} linhas"]
+        chave = coluna_da_mensagem(quadro, codigos)
+        if chave:
+            casam = int(quadro[chave].map(digitos).isin(codigos).sum())
+            partes.append(f"a coluna {chave} casa com o número da mensagem em {casam}")
+        else:
+            partes.append("nenhuma coluna casa com o número da mensagem")
+        if "NR_CAD_CDL_RRL" in quadro.columns and cedulas:
+            daqui = int(quadro["NR_CAD_CDL_RRL"].map(digitos).isin(cedulas).sum())
+            partes.append(f"{daqui} com a cédula da prova")
+        texto.append(", ".join(partes))
+
+    return texto
+
+
 def mensagens_rco(caso, quadros) -> list[str]:
     """
     As mensagens do RCO da operacao, da mais antiga para a mais nova, com
@@ -663,13 +832,17 @@ def mensagens_rco(caso, quadros) -> list[str]:
     msg = msg.assign(_COD=msg["CD_MSG"].astype(str).str.strip())
     msg = msg.drop_duplicates("_COD").sort_values("_COD")
 
-    # CAR por mensagem: so se a tabela do proprietario tiver o CD_MSG.
+    # CAR por mensagem: pela coluna do proprietario que casa com o numero
+    # da mensagem, qualquer que seja o nome dela.
     car_da: dict[str, list[str]] = {}
-    prt = _linhas(quadros, "prova_prt_msg", "OPR_TXT", digitos(caso["NR_UNCO_OPR"]))
-    if len(prt) and "CD_MSG" in prt.columns and "NR_CAR" in prt.columns:
-        for cod, valor in zip(prt["CD_MSG"].astype(str).str.strip(), prt["NR_CAR"]):
+    prt = proprietario_do_caso(caso, quadros)
+    chave = coluna_da_mensagem(prt, msg["_COD"])
+    if chave and "NR_CAR" in prt.columns:
+        por_digito = {digitos(c): c for c in msg["_COD"]}
+        for valor_chave, valor in zip(prt[chave], prt["NR_CAR"]):
+            cod = por_digito.get(digitos(valor_chave))
             car = normalizar_car(valor)
-            if car and car not in car_da.setdefault(cod, []):
+            if cod and car and car not in car_da.setdefault(cod, []):
                 car_da[cod].append(car)
 
     gleba_da: dict[str, list[str]] = {}
@@ -704,7 +877,8 @@ def mensagens_rco(caso, quadros) -> list[str]:
         if len(prt) and "NR_CAR" in prt.columns:
             cars = sorted({c for c in prt["NR_CAR"].map(normalizar_car) if c})
             texto.append(
-                "CAR por mensagem: a tabela do proprietário não tem CD_MSG; CARs dela: "
+                "CAR por mensagem: nenhuma coluna do proprietário casa com o número "
+                "da mensagem; CARs dela: "
                 + ("; ".join(_qual_car(c, caso) for c in cars) or "nenhum")
             )
         else:
@@ -751,6 +925,8 @@ def montar_relatorio(casos, quadros, etapas, colunas) -> str:
             # nao e lida aqui, mas precisa aparecer.
             texto.append("  sem a chave da operação ou da cédula (não lidas):")
             texto += [f"    {dono}.{tabela}: {', '.join(nomes)}" for (dono, tabela), nomes in soltas.items()]
+
+    texto += diagnostico_proprietario(casos, quadros)
 
     for ordem, caso in enumerate(casos, start=1):
         texto += ["", f"CASO {ordem} (final {caso['NR_UNCO_OPR'][-4:]})"]
