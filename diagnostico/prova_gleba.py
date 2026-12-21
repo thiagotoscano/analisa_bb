@@ -745,6 +745,12 @@ def diagnostico_proprietario(casos, quadros) -> list[str]:
     if (cat is None or cat.empty) and (tam is None or tam.empty):
         return []
 
+    # A 0.5.1 devolveu a contagem com os nomes em outra caixa: "?" no relatorio.
+    if cat is not None:
+        cat = cat.rename(columns=lambda c: str(c).strip().upper())
+    if tam is not None:
+        tam = tam.rename(columns=lambda c: str(c).strip().upper())
+
     texto = ["", f"PROPRIETÁRIO POR MENSAGEM (DB2RCO.{TABELA_PRT_MSG})"]
 
     if cat is not None and len(cat):

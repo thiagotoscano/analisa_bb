@@ -3,8 +3,8 @@
 Escrito em 17/12/2026. Complementa a [PROPOSTA.md](PROPOSTA.md), que diz **o que** construir. Este diz **como**, com que
 stack, em que ordem e quanto deve custar em tempo e tokens.
 
-**Situação em 21/12/2026:** etapa 0 quase fechada. A prova rodou seis vezes. A 0.5.1 vai rodar no SAS para descobrir de onde
-vem o CAR de cada mensagem. Faltam as sondas no servidor (0.5).
+**Situação em 21/12/2026:** etapa 0 fechada nos blocos 0.1 a 0.4, depois de sete execuções. Faltam as sondas no servidor
+(0.5). A etapa 1 começou pelo bloco 1.1.
 
 ## Resumo
 
@@ -243,6 +243,19 @@ parecer e a da base são iguais. A diferença de um dia não é regra fixa.
   sem hífen.
 - O relatório descobre sozinho qual coluna casa com o número da mensagem e usa essa coluna para dar o CAR de cada
   mensagem.
+
+**Sétima execução (prova 0.5.1), 21/12/2026.** O CAR por mensagem veio.
+
+- `PRT_BEM_RLCD_MSG` tem 30 milhões de linhas e se liga às mensagens por **`CD_MSG`**. O `NR_CAD_CDL_RRL` dela não é o
+  da cédula, e por isso a busca pela cédula voltava vazia. A captura passa a ser `CDL_RRL` → `MSG` →
+  `PRT_BEM_RLCD_MSG` pelo `CD_MSG`.
+- **CAR na inclusão:** bate com o CAR informado nos seis casos que o têm no gabarito. No caso 7 ele vem da base.
+- **Caso 6 confirmado:** a inclusão traz o CAR antigo, e o CAR novo aparece na COR0005 de 22/06/2026 e na mensagem de
+  18/08/2026, que troca a gleba.
+- **Casos 3 e 4:** duas COR0005 com **estado 5** (23/02 e 17/04/2026) trazem um terceiro CAR, que não é o novo do
+  gabarito, e as mensagens seguintes, com estado 4, não o repetem. Falta saber o que é o estado 5, se é mensagem
+  rejeitada pelo Bacen. Até lá, o caso mostra o CAR de cada mensagem com o estado ao lado, sem escolher sozinho.
+- **0.1 a 0.4 fechados.** Da etapa 0 falta a 0.5, as sondas no servidor, que só travam o PDF e a etapa 2.
 
 Para rodar, na máquina do banco: copiar `referencias/gabarito.csv`, que não vai ao Git, e executar
 `python diagnostico/prova_gleba.py`. O relatório fica em `saidas/prova_gleba.txt`.

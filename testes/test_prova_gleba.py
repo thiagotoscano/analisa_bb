@@ -470,8 +470,8 @@ def test_diagnostico_do_proprietario_no_relatorio():
         "CARDF": [0.0] * 3 + [9_000_000.0] * 2,
     })
     quadros["prova_prt_tam"] = pd.DataFrame({
-        "TABELA": ["PRT_BEM_RLCD_MSG", "PRT_BEM"],
-        "LINHAS": [0, 1_234_567],
+        "Tabela": ["PRT_BEM_RLCD_MSG", "PRT_BEM"],
+        "linhas": [0, 1_234_567],
         "MENOR_CDL": ["", "000010"],
         "MAIOR_CDL": ["", "000900"],
     })
