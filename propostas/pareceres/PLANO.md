@@ -6,7 +6,7 @@ stack, em que ordem e quanto deve custar em tempo e tokens.
 **Situação em 22/12/2026:** etapa 0 fechada nos blocos 0.1 a 0.4, depois de sete execuções. Faltam as sondas no servidor
 (0.5). Na etapa 1, os blocos 1.1 a 1.5 e 1.7 estão feitos, e o 1.6 está pronto para o caso real
 ([CASO_REAL.md](CASO_REAL.md)). A 0.6.1 levou 28 min, 25 deles na etapa 12. A 0.6.4 levou 5 min, com a etapa 12 em 11 s. A
-0.6.5 corrige a identificação da operação e da dependência e espera rodar. O 1.8 traz a captura para dentro do portal.
+0.6.5 (3 min 20 s) acertou a operação e o prefixo; falta uma fonte do nome da dependência. O 1.8 traz a captura para dentro do portal.
 
 ## Resumo
 
@@ -537,6 +537,16 @@ certificado nem servidor.
   nome nas duas tabelas do MST. A etapa 7 traz `NR_OPR`. O caso usa a operação da desclassificação, o sistema
   condutor da cédula e o prefixo atual; se o original for outro, ele aparece como "na contratação". O QR lista,
   por caso, todos os prefixos da cédula e do contrato e os nomes achados.
+
+- **Prova 0.6.5 rodada, 22/12/2026 (décima segunda execução).** **3 min 20 s** no total; a etapa 13 caiu para 4 s.
+  - Operação certa nos 7 casos: COP nos casos 1, 2 e 7, pela `DSCL_OPR.NR_OPR` (o caso 1 termina em 9257, como o
+    analista conferiu no Sisbb); XER com a agência nos casos 3 a 6, pelo TCOP183. O sistema condutor da cédula
+    separa os dois.
+  - Prefixo: o original e o atual são iguais nos 7 casos e batem com o do contrato. O caso 1 é 2009, Correntina,
+    como o analista confirmou.
+  - O nome da dependência não veio: a chave da captura não tem acesso a `DB2MST.TAB_DEPE_CFMD_BCRO` (SQL0551N). A
+    `PTAT` é de pontos de atendimento e não tem as agências. Falta uma fonte com acesso; até lá, o analista informa
+    o nome em Dados da operação.
 
 - **1.8 a fazer: a captura dentro do portal.** O portal roda na mesma máquina que o ANALISA, com o mesmo SAS. Em vez
   de executar a prova no app, baixar o JSON e anexá-lo:
