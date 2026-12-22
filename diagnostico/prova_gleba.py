@@ -1024,70 +1024,87 @@ def mensagens_rco(caso, quadros) -> list[str]:
     return texto
 
 
-# Tabelas da operacao cujas colunas a 0.6.4 lista, e o que procurar nelas.
+# Tabelas cujas colunas a etapa 13 lista (0.6.4 e 0.6.5), e o que procurar nelas.
 TABELAS_DA_IDENTIFICACAO = (
     ("DB2RCO", "CDL_RRL"), ("DB2RCO", "OPR_NO_BC"), ("DB2COP", "DSCL_OPR"),
     ("DB2OPR", "CTR_OPR"), ("DB2COP", "TCOP100"),
+    ("DB2MST", "TAB_DEPE_CFMD_BCRO"), ("DB2MST", "PTAT"),
 )
+INTEIRAS = ("DSCL_OPR", "TAB_DEPE_CFMD_BCRO", "PTAT")
 COLUNA_DE_IDENTIFICACAO = re.compile(r"PRF|DEPE|_AG\b|_AG_|SIS|NR_OPR|EST|TIP|UNCO")
+
+
+def _prefixos_da_linha(quadro, operacao) -> list[str]:
+    """'CD_PRF_ATU_CDU 2009' de cada coluna de prefixo com valor. Prefixo não é dado de cliente."""
+    if quadro is None or not len(quadro) or "OPR_TXT" not in quadro.columns:
+        return []
+    linhas = quadro[quadro["OPR_TXT"].map(digitos) == operacao]
+    if not len(linhas):
+        return []
+    linha = linhas.iloc[0]
+    return [f"{c} {digitos(linha[c])}" for c in linhas.columns
+            if str(c).upper().startswith(("CD_PRF", "PRF_")) and digitos(linha[c])]
 
 
 def diagnostico_identificacao(casos, quadros) -> list[str]:
     """
-    Prova 0.6.4: de onde vem a operacao (COP/XER), o prefixo e o nome da
-    dependencia. So nomes de coluna, prefixo e nome da agencia: nada do
-    cliente. O numero da operacao sai mascarado, como todo numero longo.
+    De onde vem a operacao (COP/XER), o prefixo e o nome da dependencia.
+    So nomes de coluna, prefixo e nome da agencia: nada do cliente. O
+    numero da operacao sai mascarado, como todo numero longo.
     """
-    texto = ["", "IDENTIFICAÇÃO (0.6.4)"]
+    texto = ["", "IDENTIFICAÇÃO (etapa 13)"]
     cat = quadros.get("prova_cat_ident")
     if cat is None or not len(cat):
-        texto.append("  o catálogo não veio (etapa identificacao)")
+        texto.append("  o catálogo não veio")
     else:
         cat = cat.copy()
         cat.columns = [str(c).upper() for c in cat.columns]
         for dono, tabela in TABELAS_DA_IDENTIFICACAO:
-            nomes = [str(n).strip() for n in cat[(cat["TBCREATOR"].str.strip() == dono)
-                                                 & (cat["TBNAME"].str.strip() == tabela)]["NAME"]]
+            nomes = [str(n).strip() for n in cat[(cat["TBCREATOR"].astype(str).str.strip() == dono)
+                                                 & (cat["TBNAME"].astype(str).str.strip() == tabela)]["NAME"]]
             if not nomes:
                 texto.append(f"  {dono}.{tabela}: não está no catálogo")
                 continue
-            # A DSCL_OPR inteira: a dúvida dos dois domínios de estado.
-            mostrar = nomes if tabela == "DSCL_OPR" else [n for n in nomes if COLUNA_DE_IDENTIFICACAO.search(n)]
+            mostrar = nomes if tabela in INTEIRAS else [n for n in nomes if COLUNA_DE_IDENTIFICACAO.search(n)]
             texto.append(f"  {dono}.{tabela} ({len(nomes)} colunas): {', '.join(mostrar) or 'nenhuma de prefixo ou sistema'}")
-        tabelas = {}
-        for _, linha in cat.iterrows():
-            chave = f"{str(linha['TBCREATOR']).strip()}.{str(linha['TBNAME']).strip()}"
-            if (str(linha["TBCREATOR"]).strip(), str(linha["TBNAME"]).strip()) in TABELAS_DA_IDENTIFICACAO:
-                continue
-            tabelas.setdefault(chave, []).append(str(linha["NAME"]).strip())
-        texto.append(f"  tabelas com nome de dependência e prefixo: {len(tabelas)}")
-        texto += [f"    {t}: {', '.join(c)}" for t, c in list(tabelas.items())[:12]]
 
     depe = quadros.get("prova_depe")
     if depe is not None and len(depe):
-        origem = str(depe.iloc[0].get("ORIGEM", "")).strip()
-        texto.append(f"  nomes de dependência: {len(depe)} linhas, de {origem}")
+        por_origem = depe.groupby(depe["ORIGEM"].astype(str).str.strip()).size()
+        texto.append("  nomes de dependência: " + ", ".join(f"{o} {n} linhas" for o, n in por_origem.items()))
+        nomes = {}
+        for _, linha in depe.iterrows():
+            nomes.setdefault(digitos(linha["PRF"]), []).append(envio.nome_proprio(str(linha["NM_DEPE"])))
+        texto += [f"    {prf}: {' | '.join(dict.fromkeys(n))}" for prf, n in sorted(nomes.items(), key=lambda x: int(x[0] or 0))]
     else:
         texto.append("  nomes de dependência: não vieram")
 
     for ordem, caso in enumerate(casos, start=1):
+        operacao = digitos(caso["NR_UNCO_OPR"])
+        cdl = quadros.get("prova_cdl_tudo")
+        sistema = ""
+        if cdl is not None and len(cdl) and "SG_SIS_CDU_CDL" in cdl.columns:
+            linhas = cdl[cdl["OPR_TXT"].map(digitos) == operacao]
+            sistema = str(linhas.iloc[0]["SG_SIS_CDU_CDL"]).strip() if len(linhas) else ""
+        texto.append(f"  caso {ordem}: sistema condutor {sistema or 'não veio'}")
+        texto.append(f"    prefixos na cédula: {', '.join(_prefixos_da_linha(cdl, operacao)) or 'nenhum'}")
+        texto.append(f"    prefixos no contrato: {', '.join(_prefixos_da_linha(quadros.get('prova_ctr'), operacao)) or 'nenhum'}")
         try:
             montado = envio.montar_caso(
                 caso["NR_UNCO_OPR"], quadros, modelo="prova_gleba", versao="",
                 executada_em=pd.Timestamp.now().to_pydatetime(),
             )
         except envio.SemDados:
-            texto.append(f"  caso {ordem}: sem cédula, sem identificação")
+            texto.append("    sem cédula, o caso não monta")
             continue
-        partes = []
         for nome in ("operacao", "dependencia"):
             c = montado.campos.get(nome)
             if c is None or c.valor is None:
-                partes.append(f"{nome} não veio")
+                texto.append(f"    no caso, {nome}: não veio")
             else:
                 coluna = ".".join(x for x in (c.fonte.tabela, c.fonte.coluna) if x)
-                partes.append(f"{nome} {c.valor} ({coluna})")
-        texto.append(f"  caso {ordem}: " + "; ".join(partes))
+                nota = f"; {c.fonte.observacao}" if c.fonte.observacao else ""
+                texto.append(f"    no caso, {nome}: {c.valor} ({coluna}{nota})")
     return texto
 
 

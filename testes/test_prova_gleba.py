@@ -672,15 +672,19 @@ def test_relatorio_mostra_a_identificacao_sem_dado_de_cliente():
     quadros = quadros_do_envio()
     quadros["prova_cat_ident"] = pd.DataFrame({
         "TBCREATOR": ["DB2RCO", "DB2RCO", "DB2COP", "DB2COP", "DB2MST", "DB2MST"],
-        "TBNAME": ["CDL_RRL", "CDL_RRL", "DSCL_OPR", "DSCL_OPR", "DEPE", "DEPE"],
-        "NAME": ["NR_UNCO_OPR", "CD_PRF_DEPE", "CD_EST_DSCL_OPR", "VL_DSCL", "CD_PRF_DEPE", "NM_DEPE"],
+        "TBNAME": ["CDL_RRL", "CDL_RRL", "DSCL_OPR", "DSCL_OPR", "TAB_DEPE_CFMD_BCRO", "TAB_DEPE_CFMD_BCRO"],
+        "NAME": ["NR_UNCO_OPR", "CD_PRF_ATU_CDU", "CD_EST_DSCL_OPR", "VL_DSCL", "CD_PRF_DEPE", "NM_DEPE"],
     })
     texto = pg.montar_relatorio([_caso()], quadros, [], [])
-    assert "IDENTIFICAÇÃO (0.6.4)" in texto
-    assert "DB2RCO.CDL_RRL (2 colunas): NR_UNCO_OPR, CD_PRF_DEPE" in texto
+    assert "IDENTIFICAÇÃO (etapa 13)" in texto
+    assert "DB2RCO.CDL_RRL (2 colunas): NR_UNCO_OPR, CD_PRF_ATU_CDU" in texto
     assert "DB2COP.DSCL_OPR (2 colunas): CD_EST_DSCL_OPR, VL_DSCL" in texto
-    assert "DB2MST.DEPE: CD_PRF_DEPE, NM_DEPE" in texto
-    assert "operacao COP ...9257 (TCOP183_TXT.NRO_OPER)" in texto
-    assert "dependencia 2209 – Correntina (CDL_RRL.CD_PRF_DEPE)" in texto
+    assert "DB2MST.TAB_DEPE_CFMD_BCRO (2 colunas): CD_PRF_DEPE, NM_DEPE" in texto
+    assert "DB2MST.PTAT: não está no catálogo" in texto
+    assert "caso 1: sistema condutor COP" in texto
+    assert "prefixos na cédula: CD_PRF_OGNL_CDU 2209, CD_PRF_ATU_CDU 2209, CD_PRF_OUTRO 9999" in texto
+    assert "    2209: Correntina" in texto
+    assert "no caso, operacao: COP ...9257 (DSCL_OPR.NR_OPR" in texto
+    assert "no caso, dependencia: 2209 – Correntina (CDL_RRL.CD_PRF_ATU_CDU" in texto
     assert "4 – Desclassificação acatada" in texto
     assert "200909257" not in texto

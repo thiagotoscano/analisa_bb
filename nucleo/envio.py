@@ -47,8 +47,9 @@ FONTES = {
 }
 
 # A coluna do prefixo da dependencia, na ordem de preferencia. Fora destas,
-# vale a primeira CD_PRF... que vier, dita na observacao.
-COLUNAS_DO_PREFIXO = ("CD_PRF_DEPE", "CD_PRF_AG", "CD_PRF_DEPE_CDU", "CD_PRF_DEPE_CTRA")
+# vale a primeira CD_PRF... que vier, dita na fonte.
+# 0.6.4: CDL_RRL.CD_PRF_ATU_CDU (atual) e CD_PRF_OGNL_CDU (original).
+COLUNAS_DO_PREFIXO = ("CD_PRF_ATU_CDU", "CD_PRF_DEPE_CDU", "CD_PRF_DEPE", "CD_PRF_OGNL_CDU")
 
 # Dominio de MSG.CD_EST_MSG como esta em DB2RCO.TIP_EST_MSG (prova 0.5.3,
 # 21/12/2026). O dicionario do RCO de 12/05/2026 trazia outra lista (4
@@ -271,50 +272,61 @@ class _Montagem:
         return set(cdl["CDL_TXT"].map(digitos)) - {""}, emissao
 
     # ---- identificacao: operacao e dependencia ----
-    def identificacao(self) -> None:
+    def identificacao(self, cedulas: set[str]) -> None:
         """
         A operacao como o analista a procura no Sisbb: COP basta o numero;
         XER precisa tambem do prefixo da agencia. E a dependencia, prefixo
         e nome, para o topo da analise.
-        """
-        numero = sistema = ""
-        fonte = ("RESULTS", "TCOP183_TXT", "NRO_OPER")
-        base = _quadro(self.quadros, FONTES["base"])
-        if len(base) and "NR_UNCO_OPR" in base.columns:
-            base = base[base["NR_UNCO_OPR"].map(digitos) == self.operacao]
-        if len(base) and "NRO_OPER" in base.columns:
-            numero = digitos(base.iloc[0].get("NRO_OPER"))
-            sistema = _texto(base.iloc[0].get("SG_SIS_OGM", "")).upper()
-        if not numero:
-            bc = _da_operacao(self.quadros, FONTES["opr_bc"], "OPR_TXT", self.operacao)
-            if len(bc) and "NR_OPR_TXT" in bc.columns:
-                numero = digitos(bc.iloc[0].get("NR_OPR_TXT"))
-                sistema = sistema or _texto(bc.iloc[0].get("SG_SIS_OGM", "")).upper()
-                fonte = ("DB2RCO", "OPR_NO_BC", "NR_OPR")
 
-        prefixo, onde = self._prefixo()
+        Prova 0.6.4: o TCOP183 nao traz a operacao em 3 dos 7 casos, e o
+        SG_SIS_OGM dele e o sistema de origem da proposta (veio "PNG"), nao
+        COP ou XER. O numero vem da desclassificacao (DSCL_OPR.NR_OPR); o
+        sistema, do condutor da cedula (CDL_RRL.SG_SIS_CDU_CDL).
+        """
+        cdl = _da_operacao(self.quadros, FONTES["com_prefixo"][0], "OPR_TXT", self.operacao)
+        linha_cdl = cdl.iloc[0] if len(cdl) else {}
+        sistema = _texto(linha_cdl.get("SG_SIS_CDU_CDL", "")).upper() if len(cdl) else ""
+
+        numero, fonte = "", ("DB2COP", "DSCL_OPR", "NR_OPR")
+        dscl = _quadro(self.quadros, FONTES["desclassificacao"])
+        if len(dscl) and {"CDL_TXT", "NR_OPR"} <= set(dscl.columns):
+            dscl = dscl[dscl["CDL_TXT"].map(digitos).isin(cedulas)]
+            numero = digitos(dscl.iloc[0]["NR_OPR"]) if len(dscl) else ""
+        if not numero:
+            base = _quadro(self.quadros, FONTES["base"])
+            if len(base) and {"NR_UNCO_OPR", "NRO_OPER"} <= set(base.columns):
+                base = base[base["NR_UNCO_OPR"].map(digitos) == self.operacao]
+                numero = digitos(base.iloc[0]["NRO_OPER"]) if len(base) else ""
+                fonte = ("RESULTS", "TCOP183_TXT", "NRO_OPER")
+
+        atual, onde = self._prefixo()
+        original = digitos(linha_cdl.get("CD_PRF_OGNL_CDU")) if len(cdl) else ""
         if numero:
             rotulo = f"{sistema} {numero}".strip()
-            observacao = "SG_SIS_OGM e o número da operação"
+            observacao = "sistema condutor: CDL_RRL.SG_SIS_CDU_CDL" if sistema else "sem o sistema condutor"
             if sistema == "XER":
-                if prefixo:
-                    rotulo += f", agência {prefixo}"
+                if atual:
+                    rotulo += f", agência {atual}"
                 else:
                     observacao = "o XER só individualiza a operação com o prefixo da agência"
             self.campo("operacao", rotulo, *fonte, observacao=observacao)
         else:
             self.campo("operacao", None, *fonte)
 
-        nome, origem_nome = self._nome_da_dependencia(prefixo)
-        if prefixo:
+        if atual:
+            nome, origem_nome = self._nome_da_dependencia(atual)
+            notas = [f"nome em {origem_nome}" if nome else "nome da dependência não veio"]
+            if original and original != atual:
+                nome_orig, _ = self._nome_da_dependencia(original)
+                notas.append(f"na contratação: {original}" + (f" – {nome_orig}" if nome_orig else ""))
             self.campo(
-                "dependencia", f"{prefixo} – {nome}" if nome else prefixo, *onde,
-                observacao=f"nome em {origem_nome}" if nome else "nome da dependência não veio",
+                "dependencia", f"{atual} – {nome}" if nome else atual, *onde,
+                observacao="; ".join(notas),
             )
         else:
             self.campo(
-                "dependencia", None, "DB2RCO", "CDL_RRL", "CD_PRF...",
-                observacao="a captura ainda não traz o prefixo (prova 0.6.4)",
+                "dependencia", None, "DB2RCO", "CDL_RRL", "CD_PRF_ATU_CDU",
+                observacao="a captura não trouxe o prefixo",
             )
 
     def _prefixo(self) -> tuple[str, tuple[str, str, str]]:
@@ -340,10 +352,14 @@ class _Montagem:
         if not prefixo or depe.empty or "PRF" not in depe.columns:
             return "", ""
         linhas = depe[depe["PRF"].map(digitos) == prefixo]
-        if linhas.empty:
-            return "", ""
-        linha = linhas.iloc[0]
-        return nome_proprio(_texto(linha.get("NM_DEPE", ""))), _texto(linha.get("ORIGEM", "")) or "DB2"
+        if "ORIGEM" in linhas.columns:
+            # a tabela de dependências antes da de pontos de atendimento
+            linhas = linhas.assign(_O=~linhas["ORIGEM"].astype(str).str.contains("TAB_DEPE")).sort_values("_O")
+        for _, linha in linhas.iterrows():
+            nome = nome_proprio(_texto(linha.get("NM_DEPE", "")))
+            if nome:
+                return nome, _texto(linha.get("ORIGEM", "")) or "DB2"
+        return "", ""
 
     # ---- desclassificacao ----
     def desclassificacao(self, cedulas: set[str]) -> None:
@@ -659,7 +675,7 @@ def montar_caso(
     m = _Montagem(operacao, quadros, agora or datetime.now())
 
     cedulas, emissao = m.cedula()
-    m.identificacao()
+    m.identificacao(cedulas)
     m.desclassificacao(cedulas)
     mensagens = m.mensagens()
     car_contratacao, car_atual = m.car_e_gleba(mensagens)

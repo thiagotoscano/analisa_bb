@@ -3,6 +3,17 @@
 A versão em uso aparece no rodapé da barra lateral e vem de `nucleo/versao.py`.
 Cada versão tem uma tag `v<versão>` no Git.
 
+## 1.7.1 — 2026-12-22
+
+Pareceres:
+
+- A prova da gleba (0.6.5) corrige a identificação: o número da operação vem da
+  desclassificação, o sistema (COP ou XER) vem do condutor da cédula, e o nome da
+  dependência vem do cadastro do MST. Quando a agência mudou depois da
+  contratação, a de origem aparece junto.
+- A etapa da identificação deixou de varrer o catálogo inteiro do DB2. Na 0.6.4
+  ela levava quase 2 minutos.
+
 ## 1.7.0 — 2026-12-22
 
 Pareceres, ajustes do primeiro uso:

@@ -5,7 +5,9 @@
    da primeira execucao desta prova. DB2COP.OPR_RRL_DSCF, citada no
    dicionario, nao existe nesse schema.
 
-   O motivo vem em codigo (CD_MTV_DSCL_OPR); o texto do motivo ainda nao.
+   O motivo vem em codigo (CD_MTV_DSCL_OPR); o texto sai de nucleo/dominios.py.
+   0.6.5: NR_OPR e NR_PRPT, o numero da operacao e da proposta no COP. Nos
+   casos 1, 2 e 7 o TCOP183 nao trouxe a operacao.
    ===================================================================== */
 
 %macro prova_dscl;
@@ -32,6 +34,8 @@
             select
                 DIGITS(D.NR_CAD_CDL_RRL) as CDL_TXT,
                 D.NR_DSCL_OPR,
+                D.NR_OPR,
+                D.NR_PRPT,
                 D.CD_TIP_DSCL_OPR,
                 D.DT_DSCL_OPR,
                 D.CD_MTV_DSCL_OPR,

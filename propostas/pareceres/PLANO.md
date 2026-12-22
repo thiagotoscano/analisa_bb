@@ -5,8 +5,8 @@ stack, em que ordem e quanto deve custar em tempo e tokens.
 
 **Situação em 22/12/2026:** etapa 0 fechada nos blocos 0.1 a 0.4, depois de sete execuções. Faltam as sondas no servidor
 (0.5). Na etapa 1, os blocos 1.1 a 1.5 e 1.7 estão feitos, e o 1.6 está pronto para o caso real
-([CASO_REAL.md](CASO_REAL.md)). A 0.6.1 levou 28 min, 25 deles na etapa 12. A 0.6.4 refaz essa etapa, acha o CAR pela
-operação, procura o prefixo da dependência e espera rodar. O 1.8 traz a captura para dentro do portal.
+([CASO_REAL.md](CASO_REAL.md)). A 0.6.1 levou 28 min, 25 deles na etapa 12. A 0.6.4 levou 5 min, com a etapa 12 em 11 s. A
+0.6.5 corrige a identificação da operação e da dependência e espera rodar. O 1.8 traz a captura para dentro do portal.
 
 ## Resumo
 
@@ -518,6 +518,25 @@ certificado nem servidor.
     diz onde informar.
   - **Word.** A prancha (imagem deitada) vai numa página A4 deitada só dela, com cabeçalho e rodapé próprios; o resto
     continua em retrato. Conferido no Word desta máquina: 3 páginas, a do meio deitada.
+
+- **Prova 0.6.4 rodada, 22/12/2026 (décima primeira execução).** **5 min 07 s** no total, contra 28 min 42 s da 0.6.1:
+  a etapa 12 (geometria) caiu de 25 min 52 s para 11 s, com as 78 geometrias completas.
+  - A etapa 13 nova levou 1 min 50 s: a busca por nome de coluna no catálogo inteiro varre o SYSCOLUMNS. Ela achou:
+    - na `CDL_RRL`, o sistema condutor (`SG_SIS_CDU_CDL`) e dois prefixos, o original (`CD_PRF_OGNL_CDU`) e o atual
+      (`CD_PRF_ATU_CDU`);
+    - na `CTR_OPR`, `CD_PRF_DEPE_CDU`, `CD_PRF_DEPE_NEGR` e `CD_PRF_DEPE_EXEC`;
+    - na `DSCL_OPR`, `NR_OPR` e `NR_PRPT`, que a etapa 7 não trazia. A `DSCL_OPR` tem uma só coluna de estado, então
+      vale o domínio EST_DSCL;
+    - os nomes em `DB2MST.TAB_DEPE_CFMD_BCRO` (`NM_DEPE`) e `DB2MST.PTAT` (`NM_RDZ_PTAT`).
+  - Três falhas: o nome da dependência não veio, porque o catálogo guardou só a coluna do nome dessas tabelas, e não
+    a do prefixo; a operação não veio nos casos 1, 2 e 7, sem linha no TCOP183 e com `OPR_NO_BC` vazia; e o
+    `SG_SIS_OGM` do TCOP183 é o sistema de origem da proposta (veio "PNG"), não COP ou XER.
+  - No caso 1, o exemplo do analista (2209 – Correntina), o prefixo atual veio 2009. Falta ver se o original é 2209,
+    isto é, se a operação mudou de agência.
+- **Prova 0.6.5, 22/12/2026 (ANALISA 1.7.1).** A etapa 13 lê o catálogo só pelo nome das tabelas (índice) e busca o
+  nome nas duas tabelas do MST. A etapa 7 traz `NR_OPR`. O caso usa a operação da desclassificação, o sistema
+  condutor da cédula e o prefixo atual; se o original for outro, ele aparece como "na contratação". O QR lista,
+  por caso, todos os prefixos da cédula e do contrato e os nomes achados.
 
 - **1.8 a fazer: a captura dentro do portal.** O portal roda na mesma máquina que o ANALISA, com o mesmo SAS. Em vez
   de executar a prova no app, baixar o JSON e anexá-lo:

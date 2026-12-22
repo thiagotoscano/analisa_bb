@@ -38,6 +38,7 @@ def _quadros():
         "prova_dscl": pd.DataFrame({
             "CDL_TXT": ["0077"], "DT_DSCL_OPR": pd.to_datetime(["2026-05-25"]),
             "CD_MTV_DSCL_OPR": ["999"], "CD_TIP_DSCL_OPR": [1.0], "CD_EST_DSCL_OPR": [4.0],
+            "NR_OPR": [200909257.0],
         }),
         "prova_msg": pd.DataFrame({
             "OPR_TXT": [OPERACAO] * 2,
@@ -59,11 +60,12 @@ def _quadros():
             "NR_UTZO_GER": ["11112222"], "CD_OBJ_ESPA": ["33334444"], "TEM_GEOMETRIA": [1.0],
         }),
         "prova_base": pd.DataFrame({
-            "NR_UNCO_OPR": [OPERACAO], "NRO_OPER": [200909257.0], "SG_SIS_OGM": ["COP"],
+            "NR_UNCO_OPR": [OPERACAO], "NRO_OPER": [4000999.0], "SG_SIS_OGM": ["PNG"],
             "NRO_PROP": [100200300.0], "NR_REF_RCR": ["20990000001"], "DTA_PARA_FORM": pd.to_datetime(["2025-02-18"]),
         }),
         "prova_cdl_tudo": pd.DataFrame({
-            "OPR_TXT": [OPERACAO], "CD_PRF_DEPE": [2209.0], "CD_PRF_OUTRO": [9999.0],
+            "OPR_TXT": [OPERACAO], "SG_SIS_CDU_CDL": ["COP"],
+            "CD_PRF_OGNL_CDU": [2209.0], "CD_PRF_ATU_CDU": [2209.0], "CD_PRF_OUTRO": [9999.0],
         }),
         "prova_depe": pd.DataFrame({
             "PRF": [2209.0], "NM_DEPE": ["CORRENTINA"], "ORIGEM": ["DB2MST.DEPE.NM_DEPE"],
@@ -121,27 +123,39 @@ def test_operacao_e_dependencia():
     caso = _montar()
     assert caso.campos["operacao"].valor == "COP 200909257"
     assert caso.campos["dependencia"].valor == "2209 – Correntina"
-    assert caso.campos["dependencia"].fonte.coluna == "CD_PRF_DEPE"
+    assert caso.campos["dependencia"].fonte.coluna == "CD_PRF_ATU_CDU"
+    assert (caso.campos["operacao"].fonte.tabela, caso.campos["operacao"].fonte.coluna) == ("DSCL_OPR", "NR_OPR")
     assert "DB2MST.DEPE" in caso.campos["dependencia"].fonte.observacao
 
 
 def test_xer_pede_o_prefixo():
     quadros = _quadros()
-    quadros["prova_base"]["SG_SIS_OGM"] = ["XER"]
+    quadros["prova_cdl_tudo"]["SG_SIS_CDU_CDL"] = ["XER"]
     assert _montar(quadros).campos["operacao"].valor == "XER 200909257, agência 2209"
-    del quadros["prova_cdl_tudo"]
+    quadros["prova_cdl_tudo"] = quadros["prova_cdl_tudo"].drop(columns=["CD_PRF_OGNL_CDU", "CD_PRF_ATU_CDU", "CD_PRF_OUTRO"])
     caso = _montar(quadros)
     assert caso.campos["operacao"].valor == "XER 200909257"
     assert "prefixo" in caso.campos["operacao"].fonte.observacao
     assert caso.campos["dependencia"].situacao == "nao_veio"
 
 
-def test_sem_tcop183_a_operacao_vem_do_bacen():
+def test_sem_nr_opr_na_desclassificacao_vale_o_tcop183():
     quadros = _quadros()
-    del quadros["prova_base"]
-    quadros["prova_opr_bc"] = pd.DataFrame({"OPR_TXT": [OPERACAO], "NR_OPR_TXT": ["000200909257"], "SG_SIS_OGM": ["COP"]})
+    quadros["prova_dscl"] = quadros["prova_dscl"].drop(columns=["NR_OPR"])
     campo = _montar(quadros).campos["operacao"]
-    assert (campo.valor, campo.fonte.tabela) == ("COP 200909257", "OPR_NO_BC")
+    assert (campo.valor, campo.fonte.tabela) == ("COP 4000999", "TCOP183_TXT")
+
+
+def test_dependencia_mudou_desde_a_contratacao():
+    quadros = _quadros()
+    quadros["prova_cdl_tudo"]["CD_PRF_ATU_CDU"] = [2009.0]
+    quadros["prova_depe"] = pd.DataFrame({
+        "PRF": [2209.0, 2009.0, 2009.0], "NM_DEPE": ["CORRENTINA", "PA CENTRO", "SANTA MARIA DA VITORIA"],
+        "ORIGEM": ["DB2MST.TAB_DEPE_CFMD_BCRO.NM_DEPE", "DB2MST.PTAT.NM_RDZ_PTAT", "DB2MST.TAB_DEPE_CFMD_BCRO.NM_DEPE"],
+    })
+    campo = _montar(quadros).campos["dependencia"]
+    assert campo.valor == "2009 – Santa Maria da Vitoria"
+    assert "na contratação: 2209 – Correntina" in campo.fonte.observacao
 
 
 def test_desclassificacao_com_o_texto_do_dominio():
