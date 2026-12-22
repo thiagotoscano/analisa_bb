@@ -259,3 +259,26 @@ table.msgs td.car{font-size:13px;overflow-wrap:anywhere}
 table.msgs .sec{font-size:12px;color:var(--muted);text-align:right}
 table.msgs td.sec{white-space:nowrap}
 @media(max-width:1300px){.ident{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* captura pelo portal (bloco 1.8) */
+.gc{grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr)}
+@media(max-width:1080px){.gc{grid-template-columns:minmax(0,1fr)}}
+.gc .solta{margin-top:12px}
+.campos-cap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px 16px;margin:12px 0 14px}
+@media(max-width:700px){.campos-cap{grid-template-columns:minmax(0,1fr)}}
+input[type=password]{width:100%;border:1px solid #b9c0cf;border-radius:8px;background:#fff;padding:9px 11px;min-height:42px}
+#capAndamento:not(:empty){margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.passos{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:2px}
+.passos li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:5px 6px;border-radius:6px;font-size:14px}
+.passos li .t{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.passos li .d{grid-column:2/4;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.passos li[data-s="rodando"]{background:#eef0ff;font-weight:500}
+.passos li[data-s="falhou"] .d{color:var(--vermelho)}
+.passos li[data-s="a fazer"],.passos li[data-s="pulado"]{color:var(--muted)}
+.passos .ic::before{font-weight:700}
+.passos [data-s="ok"] .ic::before{content:"✓";color:var(--verde)}
+.passos [data-s="falhou"] .ic::before{content:"✕";color:var(--vermelho)}
+.passos [data-s="rodando"] .ic::before{content:"…";color:var(--eletrico)}
+.passos [data-s="a fazer"] .ic::before{content:"·"}
+.passos [data-s="pulado"] .ic::before{content:"–"}
+.cap-fim{margin-top:10px}

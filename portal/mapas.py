@@ -145,9 +145,9 @@ def _camada_car(car, versao, papel, faltas) -> Optional[Camada]:
 
 
 FALTA_CAR_NOVO = (
-    "CAR novo da defesa não informado. Ele é apontado no ANALISA, em “Caso para o parecer”, "
-    "antes de baixar o arquivo do caso; assim a geometria vem junto. Informar só o código em "
-    "Dados da operação não traz o desenho."
+    "CAR novo da defesa não informado. Para trazer as versões e o desenho, use “Capturar de "
+    "novo” na Análise individual e digite o CAR novo: o portal captura no SAS e abre uma "
+    "análise nova. Informar só o código em Dados da operação não traz o desenho."
 )
 
 # Acima disto (vértices de um vezes vértices do outro), a distância entre dois

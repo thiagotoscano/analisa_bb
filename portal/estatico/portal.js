@@ -106,7 +106,7 @@ function desenharLista() {
       <td class="n">${a.avaliados} de ${a.itens}</td>
       <td>${a.pode_enviar ? '<span class="ch ok">Pronta</span>' : '<span class="ch esp">Em andamento</span>'}</td>
       <td class="peq">${esc(a.atualizada_em.replace('T', ' '))}</td></tr>`).join('')
-    : '<tr><td colspan="8" class="vazio">Nenhuma análise ainda. As telas Análise individual, Mapas e Parecer abrem depois que um caso entra aqui. O arquivo do caso sai do ANALISA (run_app.bat): Executar modelo, a prova com o número único e, no fim, “Caso para o parecer”.</td></tr>';
+    : '<tr><td colspan="8" class="vazio">Nenhuma análise ainda. As telas Análise individual, Mapas e Parecer abrem depois que um caso entra aqui: pela captura acima, com o número único, ou pelo arquivo do caso gerado no ANALISA.</td></tr>';
 }
 
 async function abrirArquivo(arquivo) {
@@ -117,6 +117,75 @@ async function abrirArquivo(arquivo) {
     if (r.mesma_operacao.length) toast(`Já havia ${r.mesma_operacao.length} análise(s) desta operação. Esta é uma nova.`);
     await abrir(r.id);
   } catch (e) { toast(e.message); }
+}
+
+/* ---------- captura pelo portal (bloco 1.8) ---------- */
+/* A senha sai do campo direto para o POST e o campo é limpo: não fica em P,
+   nem no endereço, nem no armazenamento do navegador. */
+const CAP = {id: null, timer: null, estado: null};
+const SITUACAO_CAP = {rodando: 'Capturando', pronta: 'Pronta', falhou: 'Não terminou'};
+const tempo = s => s >= 60 ? `${Math.floor(s / 60)} min ${String(Math.round(s % 60)).padStart(2, '0')} s` : `${Math.round(s)} s`;
+
+async function iniciarCaptura(ev) {
+  ev.preventDefault();
+  const senha = $('#capSenha');
+  const corpo = JSON.stringify({numero: $('#capNumero').value, car_novo: $('#capCar').value,
+    usuario: $('#capUsuario').value, senha: senha.value});
+  senha.value = '';
+  $('#capIniciar').disabled = true;
+  try {
+    acompanhar(await api('/api/capturas', {metodo: 'POST', tipo: 'application/json', corpo}));
+  } catch (e) { toast(e.message); $('#capIniciar').disabled = false; }
+}
+
+function acompanhar(cap) {
+  const terminou = CAP.estado?.id === cap.id && CAP.estado.situacao === 'rodando';
+  CAP.id = cap.id; CAP.estado = cap;
+  desenharCaptura();
+  clearTimeout(CAP.timer);
+  $('#capIniciar').disabled = cap.situacao === 'rodando';
+  if (cap.situacao === 'rodando') { CAP.timer = setTimeout(consultarCaptura, 1500); return; }
+  if (terminou && cap.situacao === 'pronta' && cap.analise_id) {
+    if (cap.mesma_operacao.length) toast(`Já havia ${cap.mesma_operacao.length} análise(s) deste número único. Esta é uma nova.`);
+    carregarLista();
+    if (P.tela === 'lista') abrir(cap.analise_id);
+  }
+}
+
+async function consultarCaptura() {
+  try { acompanhar(await api(`/api/capturas/${CAP.id}`)); }
+  catch (e) { toast(e.message); CAP.timer = setTimeout(consultarCaptura, 4000); }
+}
+
+function desenharCaptura() {
+  const c = CAP.estado, caixa = $('#capAndamento');
+  if (!c) { caixa.innerHTML = ''; return; }
+  const ch = c.situacao === 'pronta' ? 'ok' : c.situacao === 'falhou' ? 'nao' : 'esp';
+  caixa.innerHTML = `<div class="linha"><b class="flex1">Número único ${esc(c.numero_unico)}${c.car_novo ? ` · CAR novo ${esc(c.car_novo)}` : ''}</b>
+      <span class="ch ${ch}">${SITUACAO_CAP[c.situacao] || esc(c.situacao)}</span><span class="peq mut">${tempo(c.segundos)}</span></div>
+    <ol class="passos">${c.passos.map(p => `<li data-s="${esc(p.situacao)}"><span class="ic" aria-label="${esc(p.situacao)}"></span>
+      <span>${esc(p.titulo)}</span><span class="t">${p.situacao === 'ok' || p.situacao === 'falhou' ? tempo(p.segundos) : p.situacao === 'rodando' ? 'rodando' : ''}</span>
+      ${p.detalhe ? `<span class="d">${esc(p.detalhe)}</span>` : ''}</li>`).join('')}</ol>
+    ${c.erro ? `<p class="cap-fim"><b>${esc(c.erro)}</b></p>` : ''}
+    ${c.avisos.map(a => `<p class="cap-fim peq">${esc(a)}</p>`).join('')}
+    ${c.analise_id ? `<p class="cap-fim"><button class="btn s" type="button" data-abrir="${esc(c.analise_id)}">Abrir a análise</button></p>` : ''}`;
+}
+
+/* ao recarregar a página, mostra a última captura: a que roda, ou como a anterior terminou */
+async function retomarCaptura() {
+  try {
+    const ultima = (await api('/api/capturas'))[0];
+    if (ultima) acompanhar(ultima);
+  } catch (_) { /* portal antigo, sem captura */ }
+}
+
+function recapturar() {
+  const car = (P.est?.campos || []).find(c => c.id === 'car_novo')?.valor || '';
+  $('#capNumero').value = P.est?.operacao || '';
+  $('#capCar').value = /^[A-Z]{2}-\d{7}-/.test(car) ? car : '';
+  ir('lista');
+  ($('#capUsuario').value ? $('#capCar') : $('#capUsuario')).focus();
+  toast('Confira o CAR novo e digite a senha do SAS. A captura abre uma análise nova.');
 }
 
 async function abrir(id, tela = 'analise') {
@@ -439,6 +508,7 @@ document.addEventListener('click', async ev => {
   const d = alvo.dataset;
   if (d.ir) return ir(d.ir);
   if (d.abrir) return abrir(d.abrir);
+  if (d.recapturar) return recapturar();
   if (d.aba) { P.aba = d.aba; P.corrigindo = null; desenharCaso(); return $('#caso').scrollIntoView({block: 'nearest', behavior: 'smooth'}); }
   if (d.filtro) { P.filtro = d.filtro; return desenharAnalise(); }
   if (d.copiar) {
@@ -529,5 +599,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const inicio = location.hash.match(/^#\/(analise|mapa|parecer)\/([0-9a-f]{16})(?:\/(contratacao|hoje|novo))?$/);
   ir('lista');
   carregarLista();
+  $('#formCaptura').addEventListener('submit', iniciarCaptura);
+  retomarCaptura();
   if (inicio) { if (inicio[3]) M.fig = inicio[3]; abrir(inicio[2], inicio[1]); }
 });

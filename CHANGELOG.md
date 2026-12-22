@@ -3,6 +3,20 @@
 A versão em uso aparece no rodapé da barra lateral e vem de `nucleo/versao.py`.
 Cada versão tem uma tag `v<versão>` no Git.
 
+## 1.8.0 — 2026-12-22
+
+Pareceres, captura no portal:
+
+- **Nova análise pela captura.** Em Minhas análises, digite o número único, o CAR
+  novo da defesa (se houver), a chave e a senha do SAS. O portal roda a captura,
+  mostra o tempo de cada etapa e abre a análise. Não precisa mais gerar o arquivo
+  do caso no app e soltá-lo no portal, mas esse caminho continua valendo.
+- A senha do SAS só abre a sessão: não fica no portal nem em disco. A do Oracle
+  SIGRO é a salva em Configurações.
+- Uma etapa que falha não impede o caso. O que ela traria fica como pendência.
+- **Capturar de novo**, na Análise individual, refaz a captura do mesmo número
+  único, por exemplo com o CAR novo que a defesa trouxe depois.
+
 ## 1.7.1 — 2026-12-22
 
 Pareceres:

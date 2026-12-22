@@ -4,9 +4,9 @@ Escrito em 17/12/2026. Complementa a [PROPOSTA.md](PROPOSTA.md), que diz **o que
 stack, em que ordem e quanto deve custar em tempo e tokens.
 
 **Situação em 22/12/2026:** etapa 0 fechada nos blocos 0.1 a 0.4, depois de sete execuções. Faltam as sondas no servidor
-(0.5). Na etapa 1, os blocos 1.1 a 1.5 e 1.7 estão feitos, e o 1.6 está pronto para o caso real
+(0.5). Na etapa 1, os blocos 1.1 a 1.5, 1.7 e 1.8 estão feitos, e o 1.6 está pronto para o caso real
 ([CASO_REAL.md](CASO_REAL.md)). A 0.6.1 levou 28 min, 25 deles na etapa 12. A 0.6.4 levou 5 min, com a etapa 12 em 11 s. A
-0.6.5 (3 min 20 s) acertou a operação e o prefixo; falta uma fonte do nome da dependência. O 1.8 traz a captura para dentro do portal.
+0.6.5 (3 min 20 s) acertou a operação e o prefixo; falta uma fonte do nome da dependência. Com o 1.8, a captura roda dentro do portal.
 
 ## Resumo
 
@@ -548,12 +548,18 @@ certificado nem servidor.
     `PTAT` é de pontos de atendimento e não tem as agências. Falta uma fonte com acesso; até lá, o analista informa
     o nome em Dados da operação.
 
-- **1.8 a fazer: a captura dentro do portal.** O portal roda na mesma máquina que o ANALISA, com o mesmo SAS. Em vez
-  de executar a prova no app, baixar o JSON e anexá-lo:
-  - o analista digita o número único (e, se houver, o CAR novo da defesa) e a chave do SAS no portal;
-  - o portal roda a captura pelo `saspy`, com as credenciais do Oracle já salvas em Configurações, e abre o caso;
-  - o CAR novo digitado depois, em Dados da operação, também pode buscar a geometria;
-  - o tempo de cada etapa aparece enquanto roda. A prova leva hoje alguns minutos; o lote noturno fica na etapa 3.
+- **1.8 feito, 22/12/2026 (ANALISA 1.8.0): a captura dentro do portal.** Em Minhas análises, o painel **Nova análise
+  pela captura** recebe o número único, o CAR novo da defesa (opcional), a chave e a senha do SAS:
+  - o portal abre a sessão, atribui as libraries (as do Oracle com a senha salva em Configurações), roda a prova
+    0.6.5 passo a passo, monta o caso e abre a análise. O arquivo do caso continua aceito, como caminho alternativo;
+  - a tela mostra o tempo de cada etapa enquanto roda, e o detalhe de cada falha;
+  - como na prova, uma etapa que falha não para as outras: a da identificação (sem acesso à tabela de dependências)
+    vira pendência, e o caso abre assim mesmo;
+  - a senha do SAS só passa da requisição para a abertura da sessão: não fica no portal, no estado da tela, nem em
+    disco. Uma captura por vez;
+  - o CAR novo que chega depois entra por **Capturar de novo**, na Análise individual: a nova captura traz as versões
+    e a geometria e abre uma análise nova do mesmo número único. Preencher o CAR novo na análise que já existe fica
+    para quando o caso puder ser atualizado sem perder o que o analista já escreveu.
 
 - **Você:** Word padrão, textos-base e checklist provisório. O modelo tem versões, então o checklist pode mudar depois.
 - **Pronto quando:** um analista conclui um caso real sem ajuda.

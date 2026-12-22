@@ -267,7 +267,7 @@ def test_mapa_tem_as_tres_figuras_com_origem_das_medidas(servico, com_mapa):
     assert any("100,00% (10,00 de 10,00 ha)" in m_["valor"] for m_ in contr["medidas"])
     # a versão de hoje do CAR não veio com geometria: dito, não escondido
     assert any("não trouxe a geometria" in f for f in m["figuras"][1]["faltas"])
-    assert any(f.startswith("CAR novo da defesa não informado. Ele é apontado no ANALISA")
+    assert any(f.startswith("CAR novo da defesa não informado. Para trazer as versões")
                for f in m["figuras"][2]["faltas"])
     assert m["pranchas"] == {} and m["a_combinar"]
 

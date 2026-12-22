@@ -6,26 +6,25 @@ o tempo de trabalho. No fim, um QR leva de volta o tempo e as contagens, sem dad
 ## Antes
 
 1. Atualize a máquina: `exportar_pendrive.bat` aqui, `importar.bat` e `atualizar.bat` lá. O rodapé do app deve mostrar
-   ANALISA 1.6.0.
+   ANALISA 1.8.0.
 2. Escolha uma demanda nova, que ainda não tenha parecer. Ela não precisa estar no gabarito da prova.
 3. Anote só para você quanto tempo um parecer desses leva do jeito de hoje. O portal pede esse número no fim.
 
-## No app (captura)
+## No portal (captura e análise)
 
-1. **Executar modelo** → *Prova - da operação à gleba e ao CAR* (0.6.5).
-2. Em **Operações**, só o número único. O CAR não precisa: a captura acha o da operação e o de cada mensagem do RCO.
-   Se a defesa trouxe um CAR novo, ponha-o em **CAR informado**. Assim ele vem com versões e geometria.
-3. Execute. O relatório mostra o tempo de cada etapa. A prova inteira deve levar poucos minutos.
-4. Em **Caso para o parecer**, escolha a operação e, se houver, o CAR novo da defesa. Baixe o arquivo do caso. Ele
-   tem dados de cliente: fica na máquina.
-
-## No portal (análise)
-
-1. Abra o `portal.bat` e, em **Minhas análises**, solte o arquivo do caso.
-2. Trabalhe como num parecer de verdade: checklist, dados, mapas e prancha, textos, entendimento.
-3. O tempo só conta com a aba do portal em uso. Pausas, outras janelas e o Sisbb não contam. O tempo em outros
+1. Abra o `portal.bat`. Em **Minhas análises**, no painel **Nova análise pela captura**, digite:
+   - o número único (17 dígitos);
+   - o CAR novo da defesa, se houver, para ele vir com versões e geometria;
+   - a sua chave e a senha do SAS. A senha só abre a sessão: não fica no portal nem em disco.
+   A do Oracle SIGRO é a salva em Configurações do ANALISA.
+2. Clique em **Capturar e abrir**. O portal mostra o tempo de cada etapa e abre a análise no fim; leva uns 3 minutos.
+   A etapa de identificação falha por falta de permissão na tabela de dependências; o nome da dependência fica como
+   pendência e você o informa em Dados da operação.
+   Se preferir o caminho antigo: no app, Executar modelo → prova → **Caso para o parecer**, e solte o arquivo aqui.
+3. Trabalhe como num parecer de verdade: checklist, dados, mapas e prancha, textos, entendimento.
+4. O tempo só conta com a aba do portal em uso. Pausas, outras janelas e o Sisbb não contam. O tempo em outros
    sistemas entra na sua estimativa e nas anotações.
-4. Gere o **Word** e o **PDF**. Se o PDF não sair, o portal registra o motivo e oferece a impressão do navegador.
+5. Gere o **Word** e o **PDF**. Se o PDF não sair, o portal registra o motivo e oferece a impressão do navegador.
 
 ## No fim
 

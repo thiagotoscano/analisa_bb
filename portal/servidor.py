@@ -22,6 +22,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
+from portal.captura import Capturas
 from portal.pdf import FalhaNaConversao, SemConversor
 from portal.servico import EntradaInvalida, NaoEncontrada, Servico
 
@@ -34,6 +35,10 @@ ROTAS = [
     ("GET", r"/", "pagina"),
     ("GET", r"/estatico/(?P<arquivo>[\w.-]+)", "estatico"),
     ("GET", r"/api/analises", "listar"),
+    # A captura pelo portal (bloco 1.8): a senha vai no corpo do POST e não fica.
+    ("GET", r"/api/capturas", "capturas"),
+    ("POST", r"/api/capturas", "iniciar_captura"),
+    ("GET", r"/api/capturas/(?P<id>[0-9a-f]{16})", "captura"),
     ("POST", r"/api/analises", "abrir_caso"),
     ("GET", r"/api/analises/(?P<id>[0-9a-f]{16})", "estado"),
     ("GET", r"/api/analises/(?P<id>[0-9a-f]{16})/mapa", "mapa"),
@@ -73,6 +78,7 @@ CSP_RELATORIO = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; f
 
 class Tratador(BaseHTTPRequestHandler):
     servico: Servico  # definido em criar()
+    capturas: Capturas
     server_version = "ANALISA-Pareceres"
 
     def log_message(self, formato, *args):  # sem dado de cliente no console
@@ -178,6 +184,20 @@ class Tratador(BaseHTTPRequestHandler):
         texto = self._corpo().decode("utf-8-sig")
         self._json(self.servico.abrir_caso(texto), HTTPStatus.CREATED)
 
+    def _r_capturas(self):
+        self._json(self.capturas.listar())
+
+    def _r_iniciar_captura(self):
+        dados = json.loads(self._corpo() or b"{}")
+        if not isinstance(dados, dict):
+            raise EntradaInvalida("esperava um objeto JSON")
+        argumentos = {k: dados[k] for k in ("numero", "usuario", "senha", "car_novo") if k in dados}
+        del dados
+        self._json(self.capturas.iniciar(**argumentos), HTTPStatus.ACCEPTED)
+
+    def _r_captura(self, id):  # noqa: A002
+        self._json(self.capturas.estado(id))
+
     def _r_estado(self, id):  # noqa: A002
         self._json(self.servico.estado(id))
 
@@ -237,7 +257,11 @@ class Tratador(BaseHTTPRequestHandler):
         self._json(resultado)
 
 
-def criar(servico: Servico | None = None, porta: int = PORTA) -> ThreadingHTTPServer:
+def criar(servico: Servico | None = None, porta: int = PORTA,
+          capturas: Capturas | None = None) -> ThreadingHTTPServer:
     """O servidor, ainda parado. porta=0 escolhe uma livre (testes)."""
-    tratador = type("TratadorDoPortal", (Tratador,), {"servico": servico or Servico()})
+    servico = servico or Servico()
+    tratador = type("TratadorDoPortal", (Tratador,), {
+        "servico": servico, "capturas": capturas or Capturas(servico),
+    })
     return ThreadingHTTPServer(("127.0.0.1", porta), tratador)
