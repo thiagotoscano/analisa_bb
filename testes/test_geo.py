@@ -110,3 +110,18 @@ def test_fatia_com_espaco_na_emenda_nao_perde_o_espaco():
     (g,) = geo.juntar_fatias(quadro)
     assert g.wkt == wkt and g.completa
     assert math.isclose(geo.area(geo.ler_wkt(g.wkt)), 50)
+
+
+def test_juntar_fatias_destroca_o_espaco_que_vem_como_sublinhado():
+    # A etapa 12 (0.6.2) manda espaço como "_": o SAS apagaria o espaço
+    # no fim da fatia ("0 0, 10" + " 0" viraria "0 0, 100").
+    wkt = "POLYGON ((0 0, 10 0, 10 10, 0 10, 0 0))"
+    corte = wkt.index(" 0,", 12) + 1  # a primeira fatia termina num espaço
+    fatias = [wkt[:corte].replace(" ", "_").rstrip(), wkt[corte:].replace(" ", "_")]
+    assert fatias[0].endswith("_")
+    quadro = pd.DataFrame({
+        "TIPO": ["CAR", "CAR"], "ID": ["GO-1", "GO-1"], "VERSAO": ["7", "7"],
+        "TAM_WKT": [len(wkt)] * 2, "PARTE": [1, 2], "WKT_PARTE": fatias,
+    })
+    (car,) = geo.juntar_fatias(quadro)
+    assert car.wkt == wkt and car.completa

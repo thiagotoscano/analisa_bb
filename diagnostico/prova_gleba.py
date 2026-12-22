@@ -28,7 +28,9 @@ Uso:
     python diagnostico/prova_gleba.py --car-na-base le as colunas de CAR do catalogo
 
 O relatorio traz o tempo de cada etapa, de cada leitura e o total: a 0.6.0
-levou uns 20 minutos, e a 0.6.1 cortou o que ja estava respondido.
+levou uns 20 minutos, e a 0.6.1 cortou o que ja estava respondido. A 0.6.1
+mostrou que 25 dos 28 minutos eram da etapa 12; a 0.6.2 a refez em duas
+consultas curtas.
 """
 
 from __future__ import annotations

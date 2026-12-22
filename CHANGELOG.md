@@ -3,6 +3,16 @@
 A versão em uso aparece no rodapé da barra lateral e vem de `nucleo/versao.py`.
 Cada versão tem uma tag `v<versão>` no Git.
 
+## 1.5.1 — 2026-12-22
+
+Pareceres:
+
+- A prova da gleba (0.6.2) busca a geometria em duas consultas curtas. Na
+  0.6.1, a etapa 12 levava 25 dos 28 minutos, porque o Oracle relia as
+  geometrias para cada fatia possível (250 vezes).
+- Uma geometria com mais de 4.000 caracteres não chega mais emendada errada
+  quando uma fatia termina em espaço.
+
 ## 1.5.0 — 2026-12-22
 
 Pareceres, etapa 1, Word e PDF:

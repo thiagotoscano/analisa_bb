@@ -5,7 +5,7 @@ stack, em que ordem e quanto deve custar em tempo e tokens.
 
 **Situação em 22/12/2026:** etapa 0 fechada nos blocos 0.1 a 0.4, depois de sete execuções. Faltam as sondas no servidor
 (0.5). Na etapa 1, os blocos 1.1 a 1.5 estão feitos; o próximo é o 1.6 (caso real, medindo o tempo). A geometria foi
-conferida na prova 0.6.0. A 0.6.1, mais leve e com o tempo de cada etapa, espera rodar.
+conferida na prova 0.6.0. A 0.6.1 levou 28 min, 25 deles na etapa 12. A 0.6.2 refaz essa etapa e espera rodar.
 
 ## Resumo
 
@@ -450,6 +450,24 @@ certificado nem servidor.
     tempo leva.
   - **Falta da área:** o Word padrão (`parecer.docx`). Quando vier, o cabeçalho, o rodapé e os estilos dele substituem
     os de agora, e o conteúdo continua vindo do portal.
+
+- **Prova 0.6.1 rodada, 22/12/2026 (décima execução). Levou 28 min 42 s.**
+  - **O tempo estava quase todo numa etapa.** Somadas, as etapas 1 a 11 levaram menos de 3 minutos. A etapa 12
+    (geometrias) levou 25 min 52 s.
+  - **A causa.** O gerador das fatias (`connect by level <= 250`) entrava como o lado de fora da junção. O Oracle
+    estima uma linha para ele, então refazia a leitura das geometrias para cada uma das 250 fatias possíveis. Dá 250
+    leituras de uns 6 s, o mesmo tempo das etapas 6 e 9, que leem as mesmas versões uma vez só.
+  - **O resto confirmou a 0.6.0.**
+    - 70 geometrias (10 glebas e 60 versões de CAR), todas inteiras e numa fatia só.
+    - As mesmas distâncias.
+    - O caso 4 já desenha a versão anterior mais próxima, com aviso.
+    - Os 12 estados da `TIP_EST_MSG`.
+  - **Caso 7, novo.** Não tem CAR no gabarito. A prova não desenha o CAR dele, que só a captura de verdade traz.
+  - **Prova 0.6.2.**
+    - A etapa 12 faz duas consultas: uma mede quantas fatias a maior geometria precisa, e a outra gera só essas.
+      Com uma fatia são duas leituras, em vez de 250.
+    - O espaço vai como "_" e volta no Python, porque o SAS apaga o espaço no fim de cada fatia.
+    - A parte do CAR na consulta ganhou nomes de coluna próprios. Sem gleba na lista, a consulta quebraria.
 
 - **Você:** Word padrão, textos-base e checklist provisório. O modelo tem versões, então o checklist pode mudar depois.
 - **Pronto quando:** um analista conclui um caso real sem ajuda.

@@ -158,7 +158,8 @@ def juntar_fatias(quadro: Optional[pd.DataFrame]) -> list[Geometria]:
         [q["TIPO"].map(_texto), q["ID"].map(_texto), "_V"], sort=False
     ):
         grupo = grupo.sort_values("PARTE")
-        wkt = "".join(_texto(p, aparar=False) for p in grupo["WKT_PARTE"]).strip()
+        # A etapa 12 manda espaço como "_" (o SAS apaga espaço no fim da fatia).
+        wkt = "".join(_texto(p, aparar=False) for p in grupo["WKT_PARTE"]).replace("_", " ").strip()
         tamanho = pd.to_numeric(grupo["TAM_WKT"].iloc[0], errors="coerce")
         partes = list(grupo["PARTE"].dropna().astype(int))
         sequencia = partes == list(range(1, len(partes) + 1))
