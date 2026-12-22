@@ -13,6 +13,7 @@ Proteções, mesmo sendo local:
 
 from __future__ import annotations
 
+import html
 import json
 import mimetypes
 import re
@@ -40,6 +41,9 @@ ROTAS = [
     ("GET", r"/api/analises/(?P<id>[0-9a-f]{16})/figuras/(?P<arquivo>[0-9a-f]{64}\.\w+)", "figura"),
     # Word e PDF por POST: só a tela do portal pede (cabeçalho X-Portal).
     ("POST", r"/api/analises/(?P<id>[0-9a-f]{16})/documento/(?P<formato>docx|pdf)", "documento"),
+    # Medição do caso real (bloco 1.6): o sinal não devolve o estado inteiro.
+    ("POST", r"/api/analises/(?P<id>[0-9a-f]{16})/sinal", "sinal"),
+    ("GET", r"/api/analises/(?P<id>[0-9a-f]{16})/relatorio", "relatorio"),
     ("POST", r"/api/analises/(?P<id>[0-9a-f]{16})/(?P<acao>[a-z_]+)", "acao"),
 ]
 
@@ -56,7 +60,15 @@ ACOES = {
     "legendar_figura": ("arquivo", "legenda"),
     "remover_figura": ("arquivo",),
     "gravar_prancha": ("figura", "titulo", "texto", "marcacoes", "ocultas"),
+    "anotar_medicao": ("estimativa_min", "observacao"),
 }
+
+# A página do QR é gerada aqui, sem script: só estilo embutido e SVG.
+CSP_PADRAO = (
+    "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; "
+    "script-src 'self'; frame-ancestors 'none'"
+)
+CSP_RELATORIO = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; frame-ancestors 'none'"
 
 
 class Tratador(BaseHTTPRequestHandler):
@@ -67,7 +79,8 @@ class Tratador(BaseHTTPRequestHandler):
         pass
 
     # ---- respostas ----
-    def _responder(self, status: int, corpo: bytes, tipo: str, arquivo: str = "") -> None:
+    def _responder(self, status: int, corpo: bytes, tipo: str, arquivo: str = "",
+                   csp: str = CSP_PADRAO) -> None:
         self.send_response(status)
         self.send_header("Content-Type", tipo)
         if arquivo:
@@ -76,11 +89,7 @@ class Tratador(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
-        self.send_header(
-            "Content-Security-Policy",
-            "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; "
-            "script-src 'self'; frame-ancestors 'none'",
-        )
+        self.send_header("Content-Security-Policy", csp)
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(corpo)
@@ -191,6 +200,28 @@ class Tratador(BaseHTTPRequestHandler):
             nome, corpo = self.servico.pdf(id)
             tipo = "application/pdf"
         self._responder(200, corpo, tipo, nome)
+
+    def _r_sinal(self, id):  # noqa: A002
+        dados = json.loads(self._corpo() or b"{}")
+        if not isinstance(dados, dict):
+            raise EntradaInvalida("esperava um objeto JSON")
+        self._json(self.servico.sinal(id, dados.get("tela")))
+
+    def _r_relatorio(self, id):  # noqa: A002
+        texto = self.servico.relatorio_caso_real(id)
+        try:
+            from diagnostico import qr
+
+            pagina = qr.pagina(texto, "Caso real (bloco 1.6)")
+        except ImportError:
+            pagina = (
+                "<!DOCTYPE html><meta charset='utf-8'><title>Caso real</title>"
+                "<p>Sem o segno para o QR. Instale uma vez: "
+                "<code>.venv\\Scripts\\python.exe -m pip install --no-index "
+                "pacotes\\segno-1.6.6-py3-none-any.whl</code></p><pre>"
+                + html.escape(texto) + "</pre>"
+            )
+        self._responder(200, pagina.encode("utf-8"), "text/html; charset=utf-8", csp=CSP_RELATORIO)
 
     def _r_acao(self, id, acao):  # noqa: A002
         if acao not in ACOES:

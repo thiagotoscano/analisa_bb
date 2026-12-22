@@ -9,10 +9,11 @@ montado. A tela só desenha o que recebe: nenhuma regra mora no JavaScript.
 from __future__ import annotations
 
 import json
+from datetime import datetime
 from typing import Any, Optional
 
 from contrato import caso as ct
-from portal import documento, mapas, motor, pdf
+from portal import documento, mapas, medicao, motor, pdf
 from portal.armazem import Armazem, EntradaInvalida, NaoEncontrada  # noqa: F401
 
 ROTULO_SITUACAO_CAMPO = {
@@ -160,6 +161,7 @@ class Servico:
                 ],
             })
 
+        historico = self.armazem.historico(registro.id)
         rotulos = {c.id: c for c in modelo.campos_do_caso}
         campos = []
         for nome, campo in caso.campos.items():
@@ -212,7 +214,8 @@ class Servico:
                           for d in documento.DADOS_DA_FOLHA if d in caso.campos],
                 "medidas": documento.medidas([_gleba(g) for g in caso.glebas]),
             },
-            "historico": self.armazem.historico(registro.id)[-30:],
+            "historico": historico[-30:],
+            "medicao": medicao.para_tela(self.armazem.ler_medicao(registro.id), historico),
         }
 
     # ---- ações ----
@@ -363,7 +366,12 @@ class Servico:
     def pdf(self, id_: str) -> tuple[str, bytes]:
         """O parecer em PDF, convertido do mesmo .docx."""
         nome, docx = self._docx(id_)
-        conteudo = pdf.converter(docx)
+        try:
+            conteudo = pdf.converter(docx)
+        except (pdf.SemConversor, pdf.FalhaNaConversao) as erro:
+            # A medição do caso real quer saber se o Word da máquina converteu.
+            self.armazem.anotar(id_, "PDF não saiu", {"motivo": str(erro)[:300]})
+            raise
         self.armazem.anotar(id_, "gerou o PDF", {"conversor": pdf.conversor()})
         return nome[:-len("docx")] + "pdf", conteudo
 
@@ -376,6 +384,51 @@ class Servico:
             for f in registro.analise.figuras
         ]
         return documento.nome_do_arquivo(est["operacao"], "docx"), documento.parecer_docx(est, imagens)
+
+    # ---- medição do caso real (bloco 1.6) ----
+    def sinal(self, id_: str, tela: Any) -> dict:
+        """A tela avisa que o analista está trabalhando nela (a cada 30 s)."""
+        self._abrir(id_)
+        _existe(tela, medicao.TELAS, "tela")
+        with self.armazem.trava_medicao:
+            dados = self.armazem.ler_medicao(id_)
+            contou = medicao.contar_sinal(dados, tela, datetime.now())
+            if contou:
+                self.armazem.gravar_medicao(id_, dados)
+        return {"contou": contou, "ativo": medicao.tempo(medicao.ativo(dados))}
+
+    def anotar_medicao(self, id_: str, estimativa_min: Any = None, observacao: Any = None) -> dict:
+        self._abrir(id_)
+        with self.armazem.trava_medicao:
+            dados = self.armazem.ler_medicao(id_)
+            if estimativa_min is not None:
+                if estimativa_min == "":
+                    dados.pop("estimativa_min", None)
+                else:
+                    try:
+                        minutos = int(str(estimativa_min).strip())
+                    except ValueError as erro:
+                        raise EntradaInvalida("o tempo de hoje vai em minutos, só o número") from erro
+                    if not 0 < minutos <= medicao.MAX_ESTIMATIVA:
+                        raise EntradaInvalida(f"o tempo de hoje vai de 1 a {medicao.MAX_ESTIMATIVA} minutos")
+                    dados["estimativa_min"] = minutos
+            if observacao is not None:
+                texto = str(observacao)
+                if len(texto) > medicao.MAX_OBSERVACAO:
+                    raise EntradaInvalida(f"anotação com no máximo {medicao.MAX_OBSERVACAO} caracteres")
+                dados["observacao"] = texto
+            self.armazem.gravar_medicao(id_, dados)
+        return self.estado(id_)
+
+    def relatorio_caso_real(self, id_: str) -> str:
+        """O texto que volta por QR: contagens e tempo, sem dado de cliente."""
+        from nucleo.versao import VERSAO
+
+        registro, _, _ = self._abrir(id_)
+        return medicao.relatorio(
+            self.estado(id_), self.armazem.ler_medicao(id_), self.armazem.historico(id_),
+            VERSAO, n_pranchas=len(registro.analise.pranchas),
+        )
 
     # ---- mapas (bloco 1.4) ----
     def mapa(self, id_: str) -> dict:

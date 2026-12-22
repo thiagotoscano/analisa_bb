@@ -4,8 +4,9 @@ Escrito em 17/12/2026. Complementa a [PROPOSTA.md](PROPOSTA.md), que diz **o que
 stack, em que ordem e quanto deve custar em tempo e tokens.
 
 **Situação em 22/12/2026:** etapa 0 fechada nos blocos 0.1 a 0.4, depois de sete execuções. Faltam as sondas no servidor
-(0.5). Na etapa 1, os blocos 1.1 a 1.5 estão feitos; o próximo é o 1.6 (caso real, medindo o tempo). A geometria foi
-conferida na prova 0.6.0. A 0.6.1 levou 28 min, 25 deles na etapa 12. A 0.6.2 refaz essa etapa e espera rodar.
+(0.5). Na etapa 1, os blocos 1.1 a 1.5 estão feitos, e o 1.6 está pronto para o caso real
+([CASO_REAL.md](CASO_REAL.md)). A 0.6.1 levou 28 min, 25 deles na etapa 12. A 0.6.3 refaz essa etapa, acha o CAR pela
+operação e espera rodar.
 
 ## Resumo
 
@@ -468,6 +469,28 @@ certificado nem servidor.
       Com uma fatia são duas leituras, em vez de 250.
     - O espaço vai como "_" e volta no Python, porque o SAS apaga o espaço no fim de cada fatia.
     - A parte do CAR na consulta ganhou nomes de coluna próprios. Sem gleba na lista, a consulta quebraria.
+
+- **1.6 preparado, 22/12/2026 (ANALISA 1.6.0).** O que falta é o caso real em si, na máquina do banco, pelo roteiro
+  [CASO_REAL.md](CASO_REAL.md).
+  - **Captura sem digitar o CAR (prova 0.6.3).** O caso 7 da 0.6.1 mostrou que, sem o CAR no gabarito, a prova não
+    trazia CAR nenhum. A etapa das mensagens do RCO passou para antes da etapa 5. A etapa 5 junta três fontes:
+    - o CAR digitado;
+    - o da operação hoje (`PRT_BEM.NR_CAR`);
+    - o de cada mensagem (`PRT_BEM_RLCD_MSG.NR_CAR`).
+    Cada código é posto no formato do Oracle e conferido antes de ir à consulta.
+  - **Tempo de trabalho.** A tela manda um sinal a cada 30 s, só com a aba visível, em foco e usada nos últimos 2
+    minutos. Cada sinal conta 30 s para a tela de onde veio (análise, mapas, parecer). Duas abas não contam em dobro.
+    O relógio sai do histórico: do caso aberto ao primeiro Word e ao primeiro PDF. Fica em `medicao.json`, ao lado
+    da análise.
+  - **Painel Caso real**, na tela Parecer. Mostra o tempo e guarda a estimativa do jeito de hoje e as anotações do
+    analista.
+  - **Relatório em QR.** Gerado no portal, pela mesma rotina do QR da prova. Leva:
+    - o tempo, o entendimento e as contagens: checklist, sugestões aceitas e mudadas, campos por situação (com os
+      ids), textos e figuras;
+    - as travas, as vezes que o Word e o PDF saíram, as falhas do PDF, os avisos e as anotações.
+    Não leva texto do parecer nem o nome de quem trabalhou. Número longo e CAR saem só com o final.
+  - **O que o caso real vai responder:** o tempo contra o de hoje, quanto das sugestões o analista aceita, que campos
+    ele corrige, se o PDF sai pelo Word do banco e o que ele ainda muda à mão no Word.
 
 - **Você:** Word padrão, textos-base e checklist provisório. O modelo tem versões, então o checklist pode mudar depois.
 - **Pronto quando:** um analista conclui um caso real sem ajuda.

@@ -5,6 +5,8 @@ portal_dados/, fora do Git (tem dados de cliente).
     portal_dados/analises/<id>/analise.json    estado atual da análise
     portal_dados/analises/<id>/historico.jsonl  cada mudança, só acréscimo
     portal_dados/analises/<id>/figuras/<hash>   imagens, nome pelo hash
+    portal_dados/analises/<id>/medicao.json     tempo por tela e anotações do
+                                                caso real (bloco 1.6)
 
 O id é aleatório, não sequencial: quando houver pareceres restritos, um
 número pulado denunciaria o que foi ocultado (PROPOSTA.md).
@@ -21,6 +23,7 @@ import json
 import os
 import re
 import secrets
+import threading
 from datetime import datetime
 from pathlib import Path
 
@@ -62,6 +65,8 @@ class Registro:
 class Armazem:
     def __init__(self, pasta: Path = PASTA):
         self.pasta = Path(pasta) / "analises"
+        # O sinal de presença chega de várias abas ao mesmo tempo.
+        self.trava_medicao = threading.Lock()
 
     # ---- caminhos ----
     def _dir(self, id_: str) -> Path:
@@ -143,6 +148,22 @@ class Armazem:
         if not arquivo.exists():
             return []
         return [json.loads(l) for l in arquivo.read_text(encoding="utf-8").splitlines() if l.strip()]
+
+    # ---- medição do caso real (bloco 1.6) ----
+    def ler_medicao(self, id_: str) -> dict:
+        arquivo = self._dir(id_) / "medicao.json"
+        if not arquivo.exists():
+            return {}
+        try:
+            return json.loads(arquivo.read_text(encoding="utf-8"))
+        except ValueError:
+            return {}
+
+    def gravar_medicao(self, id_: str, dados: dict) -> None:
+        destino = self._dir(id_) / "medicao.json"
+        temporario = destino.with_suffix(".tmp")
+        temporario.write_text(json.dumps(dados, ensure_ascii=False, indent=1), encoding="utf-8")
+        os.replace(temporario, destino)
 
     # ---- figuras ----
     def guardar_figura(self, id_: str, conteudo: bytes, tipo: str) -> str:

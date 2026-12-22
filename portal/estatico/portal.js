@@ -273,11 +273,43 @@ function desenharParecer() {
     return `<h2>${esc(s.titulo)}</h2>${corpo}`;
   }).join('');
 
+  desenharMedicao();
   $('#folhaBox').innerHTML = `<article class="folha${origem ? ' origem' : ''}">
     <header>${LOGO}<div><h1>${esc(e.titulo)}</h1><p class="mut">${esc(e.modelo.nome)}</p></div></header>
     <dl>${dl}</dl>${secoes}
     <p class="rod">Minuta, ainda sem validação da Diretoria.</p></article>`;
 }
+
+/* ---------- caso real (bloco 1.6) ---------- */
+function desenharMedicao() {
+  const caixa = $('#medicaoBox'), m = P.est.medicao;
+  if (caixa.contains(document.activeElement)) return;  // não apaga o que está sendo digitado
+  caixa.innerHTML = `<h2>Caso real</h2>
+    <p class="peq mut">Tempo de trabalho neste caso, contado só com a aba em uso.</p>
+    <div class="num" id="medAtivo">${esc(m.ativo)}</div>
+    <p class="peq">${m.telas.map(t => `${esc(t.rotulo)}: <b>${esc(t.tempo)}</b>`).join(' · ')}</p>
+    <label class="c" for="medEstimativa">Do jeito de hoje, quantos minutos este parecer levaria?</label>
+    <input id="medEstimativa" inputmode="numeric" autocomplete="off" value="${m.estimativa_min ?? ''}">
+    <label class="c" for="medObs">O que ajudou e o que atrapalhou</label>
+    <textarea id="medObs" placeholder="Sem nome de cliente nem CPF">${esc(m.observacao)}</textarea>
+    <a class="btn s" href="/api/analises/${P.id}/relatorio" target="_blank" rel="noopener">Relatório em QR</a>
+    <p class="peq mut">Leva o tempo e as contagens, sem texto do parecer nem nome. Números longos e CAR saem só com o final.</p>`;
+}
+
+/* Sinal de presença: a cada 30 s, só com a aba visível, em foco e usada
+   nos últimos 2 minutos. O servidor conta 30 s por sinal aceito. */
+let ultimaMexida = Date.now();
+['pointerdown', 'keydown', 'wheel', 'input', 'scroll'].forEach(t =>
+  addEventListener(t, () => { ultimaMexida = Date.now(); }, {passive: true, capture: true}));
+setInterval(() => {
+  if (!P.id || !['analise', 'mapa', 'parecer'].includes(P.tela)) return;
+  if (document.visibilityState !== 'visible' || !document.hasFocus() || Date.now() - ultimaMexida > 120000) return;
+  fetch(`/api/analises/${P.id}/sinal`, {method: 'POST', headers: {'X-Portal': '1', 'Content-Type': 'application/json'},
+    body: JSON.stringify({tela: P.tela})})
+    .then(r => r.ok ? r.json() : null)
+    .then(d => { if (d && $('#medAtivo')) $('#medAtivo').textContent = d.ativo; })
+    .catch(() => {});
+}, 30000);
 
 function medidasDoParecer() {  // a frase vem do servidor: a mesma do Word
   return P.est.folha.medidas.map(m =>
@@ -387,6 +419,8 @@ document.addEventListener('change', ev => {
   if (ev.target.id === 'soFalta') return desenharAnalise();
   if (ev.target.id === 'entendimento') return acao('escolher_entendimento', {entendimento: ev.target.value});
   if (ev.target.id === 'verOrigem') return desenharParecer();
+  if (ev.target.id === 'medEstimativa') return acao('anotar_medicao', {estimativa_min: ev.target.value.trim()});
+  if (ev.target.id === 'medObs') return acao('anotar_medicao', {observacao: ev.target.value});
   if (ev.target.id === 'arqCaso') { abrirArquivo(ev.target.files[0]); ev.target.value = ''; }
   if (ev.target.id === 'arqImg') { [...ev.target.files].forEach(enviarImagem); ev.target.value = ''; }
 });

@@ -15,29 +15,82 @@
                   As etapas 6, 9 e 12 so cruzam estas. Antes cruzavam todas
                   (5.980 e 2.433 intersecoes na 0.6.0), e a prova levava
                   uns 20 minutos.
+
+   0.6.3: O CAR VEM DA OPERACAO. Ninguem precisa digitar o CAR: entram o
+   da operacao hoje (PRT_BEM.NR_CAR) e o de cada mensagem do RCO
+   (PRT_BEM_RLCD_MSG.NR_CAR, inclusao e alteracoes), da etapa 11, que
+   agora roda antes desta. O CAR digitado continua valendo e soma.
+   Todo codigo e normalizado para UF-1234567-32 caracteres (com e sem
+   hifen nas bases) e conferido pelo formato antes de ir ao Oracle.
    ===================================================================== */
+
+/* 1 se o conjunto existe e tem a coluna, 0 se nao. */
+%macro prova_tem_coluna(ds, coluna);
+    %local id n;
+    %let n=0;
+    %if %sysfunc(exist(&ds)) %then %do;
+        %let id=%sysfunc(open(&ds));
+        %if &id %then %do;
+            %let n=%sysfunc(varnum(&id, &coluna));
+            %let id=%sysfunc(close(&id));
+        %end;
+    %end;
+    %eval(&n > 0)
+%mend prova_tem_coluna;
 
 %macro prova_car;
 
     %global prova_cars;
+    %local fontes sep;
     %let prova_cars=;
+    %let fontes=;
+    %let sep=;
 
-    %if not %sysfunc(exist(work.p_cars)) %then %do;
-        %put NOTE: Nenhum CAR informado.;
+    %if %prova_tem_coluna(work.p_cars, CD_CAR) %then %do;
+        %let fontes=&fontes &sep select CD_CAR as CAR from work.p_cars;
+        %let sep=union all;
+    %end;
+    %if %prova_tem_coluna(work.prova_prt_bem, NR_CAR) %then %do;
+        %let fontes=&fontes &sep select NR_CAR as CAR from work.prova_prt_bem;
+        %let sep=union all;
+    %end;
+    %if %prova_tem_coluna(work.prova_prt_cod, NR_CAR) %then %do;
+        %let fontes=&fontes &sep select NR_CAR as CAR from work.prova_prt_cod;
+        %let sep=union all;
+    %end;
+
+    %if %length(%superq(fontes)) = 0 %then %do;
+        %put NOTE: Nenhum CAR digitado nem achado na operacao.;
         %return;
     %end;
+
+    proc sql;
+        create table work.prova_cars_todos as
+        select distinct upcase(compress(CAR, , "kad")) as LIMPO length=80
+          from (&fontes);
+    quit;
+
+    data work.prova_cars_lista;
+        set work.prova_cars_todos;
+        length CD_CAR $ 44;
+        if prxmatch("/^[A-Z]{2}[0-9]{7}[A-F0-9]{32}$/", strip(LIMPO)) then do;
+            CD_CAR = catx("-", substr(LIMPO, 1, 2), substr(LIMPO, 3, 7), substr(LIMPO, 10, 32));
+            output;
+        end;
+        keep CD_CAR;
+    run;
 
     proc sql noprint;
         select distinct cats("'", CD_CAR, "'")
           into :prova_cars separated by ", "
-          from work.p_cars
-         where prxmatch("/^[A-Za-z0-9-]+$/", strip(CD_CAR)) > 0;
+          from work.prova_cars_lista;
     quit;
 
     %if %length(%superq(prova_cars)) = 0 %then %do;
         %put NOTE: Nenhum codigo de CAR valido.;
         %return;
     %end;
+    %put NOTE: CARs para o Oracle: &sqlobs..;
 
     proc sql;
         connect using ORASIG;

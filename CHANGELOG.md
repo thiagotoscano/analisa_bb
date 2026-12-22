@@ -3,6 +3,20 @@
 A versão em uso aparece no rodapé da barra lateral e vem de `nucleo/versao.py`.
 Cada versão tem uma tag `v<versão>` no Git.
 
+## 1.6.0 — 2026-12-22
+
+Pareceres, etapa 1, caso real:
+
+- A prova da gleba (0.6.3) acha o CAR pela operação: o de hoje e o de cada
+  mensagem do RCO. Não é mais preciso digitar o CAR. O digitado continua valendo
+  e soma.
+- No portal, a tela **Parecer** ganha o painel **Caso real**. Ele mostra o tempo de
+  trabalho em cada tela, contado só com a aba em uso, e guarda a estimativa do
+  jeito de hoje e as anotações do analista.
+- **Relatório em QR** leva o tempo e as contagens do caso, sem texto do parecer
+  nem nomes. O roteiro está em `propostas/pareceres/CASO_REAL.md`.
+- Quando o PDF não sai, o motivo fica no histórico.
+
 ## 1.5.1 — 2026-12-22
 
 Pareceres:

@@ -1,6 +1,6 @@
 id: prova_gleba
 nome: Prova - da operação à gleba e ao CAR
-versao: "0.6.2"
+versao: "0.6.3"
 servidor: ANL08
 origem: escrito
 
@@ -38,7 +38,9 @@ parametros:
     origem: [digitacao, planilha]
     obrigatorio: false
     max_itens: 50
-    ajuda: Com hífens, como UF-1234567-XXXX. Sem ele, as etapas de CAR não rodam.
+    ajuda: >
+      Opcional. A captura acha o CAR pela operação (o de hoje e o de cada
+      mensagem do RCO). Digite só para incluir outro, como UF-1234567-XXXX.
 
   - id: pares_car
     titulo: CAR novo apresentado na defesa
@@ -72,10 +74,15 @@ etapas:
     depende: [rota_rco]
     descricao: Confere no Oracle SIGRO se a utilização existe e tem geometria
 
+  - id: mensagens
+    programa: 11_mensagens.sas
+    depende: [oracle]
+    descricao: Mensagens do RCO em ordem, com o CAR de cada uma (inclusão e alterações)
+
   - id: car_versoes
     programa: 05_car_versoes.sas
-    depende: [oracle]
-    descricao: Versões de cada CAR, com vigência e área
+    depende: [mensagens]
+    descricao: Versões de cada CAR (o digitado e o achado na operação), com vigência e área
 
   - id: sobreposicao
     programa: 06_sobreposicao.sas
@@ -102,14 +109,9 @@ etapas:
     depende: [car_novo]
     descricao: Colunas com CAR no nome nos schemas da operação, só pelo catálogo
 
-  - id: mensagens
-    programa: 11_mensagens.sas
-    depende: [campos_car]
-    descricao: Mensagens do RCO em ordem, com o CAR de cada uma (inclusão e alterações)
-
   - id: geometrias
     programa: 12_geometrias.sas
-    depende: [mensagens]
+    depende: [campos_car]
     descricao: Geometria (WKT) da gleba e do CAR na contratação, hoje e novo, para os mapas
 
 saidas:

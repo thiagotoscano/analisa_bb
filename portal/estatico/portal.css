@@ -221,3 +221,8 @@ td .ch{margin-top:2px}
 .camadas small{display:block;color:var(--muted);overflow-wrap:anywhere}
 .amostra.vazia{border-color:var(--line)}
 #mapaLado .lista.faltas li{padding-left:22px}#mapaLado .lista.faltas li::before{content:"!";color:var(--vermelho)}
+/* caso real (bloco 1.6) */
+#medicaoBox input,#medicaoBox textarea{width:100%;margin-bottom:10px}
+#medicaoBox textarea{min-height:90px}
+#medicaoBox .num{margin:4px 0}
+#medicaoBox .btn{display:inline-block;margin:4px 0 6px;text-decoration:none}
