@@ -312,3 +312,14 @@ def test_servidor_mapa_e_prancha(no_ar):
                               json.dumps({"figura": "hoje", "titulo": "T", "apagar": 1}).encode())
     assert status == 200 and json.loads(dados)["pranchas"]["hoje"]["titulo"] == "T"
     assert _pedir(no_ar, "GET", "/estatico/mapa.js")[0] == 200
+
+
+def test_mapa_usa_a_versao_anterior_quando_a_data_cai_num_buraco(servico):
+    from testes.test_envio import _com_geometria, _quadros
+    import pandas as pd
+    quadros = _com_geometria(_quadros())
+    quadros["prova_car"] = quadros["prova_car"].assign(DT_FIM_VGC=pd.to_datetime(["2025-01-10", None]))
+    id_ = servico.abrir_caso(ct.para_json(_montar(quadros)))["id"]
+    contr = servico.mapa(id_)["figuras"][0]
+    assert [c["papel"] for c in contr["camadas"]] == ["gleba", "car_contratacao"]
+    assert any("desenhada a anterior mais próxima, de 01/01/2020 a 10/01/2025" in f for f in contr["faltas"])

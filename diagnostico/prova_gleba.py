@@ -25,6 +25,10 @@ Uso:
     python diagnostico/prova_gleba.py --guardar
     python diagnostico/prova_gleba.py --qr          relatorio em QR code
     python diagnostico/prova_gleba.py --colunas     inclui as colunas das tabelas
+    python diagnostico/prova_gleba.py --car-na-base le as colunas de CAR do catalogo
+
+O relatorio traz o tempo de cada etapa, de cada leitura e o total: a 0.6.0
+levou uns 20 minutos, e a 0.6.1 cortou o que ja estava respondido.
 """
 
 from __future__ import annotations
@@ -33,6 +37,7 @@ import argparse
 import getpass
 import re
 import sys
+import time
 from pathlib import Path
 
 import pandas as pd
@@ -612,7 +617,15 @@ def car_gravado(caso, quadros) -> list[str]:
     """
     gravados = quadros.get("prova_car_base")
     if gravados is None or gravados.empty:
-        return []
+        # Sem --car-na-base: o CAR da operacao hoje vem da etapa 11.
+        bem = quadros.get("prova_prt_bem")
+        if bem is None or bem.empty or "NR_CAR" not in bem.columns:
+            return []
+        gravados = pd.DataFrame({
+            "OPR": bem["OPR_TXT"].map(digitos),
+            "ORIGEM": "DB2RCO.PRT_BEM.NR_CAR",
+            "VALOR": bem["NR_CAR"].map(lambda v: str(v or "").strip()),
+        })
 
     operacao = digitos(caso["NR_UNCO_OPR"])
     linhas = gravados[gravados["OPR"] == operacao]
@@ -1172,6 +1185,18 @@ def ler_car_na_base(sas, quadros, casos) -> tuple[pd.DataFrame, list]:
     return pd.DataFrame(resultado, columns=["OPR", "ORIGEM", "VALOR"]), falhas
 
 
+def duracao(segundos: float) -> str:
+    """12 s, 3 min 05 s, 1 h 02 min."""
+    segundos = int(round(segundos))
+    if segundos < 60:
+        return f"{segundos} s"
+    minutos, segundos = divmod(segundos, 60)
+    if minutos < 60:
+        return f"{minutos} min {segundos:02d} s"
+    horas, minutos = divmod(minutos, 60)
+    return f"{horas} h {minutos:02d} min"
+
+
 def rodar_etapas(sas, modelo) -> tuple[list, dict[str, pd.DataFrame]]:
     """Roda todas as etapas, mesmo depois de um erro, e colhe as saidas."""
     etapas = []
@@ -1181,17 +1206,19 @@ def rodar_etapas(sas, modelo) -> tuple[list, dict[str, pd.DataFrame]]:
         codigo = modelo.sas_da_etapa(etapa)
         executor.verificar_programa(codigo, etapa.id)
 
+        comeco = time.monotonic()
         try:
             log = sas.submit(codigo, results="TEXT").get("LOG", "")
         except Exception as erro:
-            etapas.append((etapa.id, "FALHOU", "", f"{type(erro).__name__}: {erro}"[:300]))
+            etapas.append((etapa.id, "FALHOU", duracao(time.monotonic() - comeco),
+                           f"{type(erro).__name__}: {erro}"[:300]))
             continue
 
         falhou = "ERROR:" in log.upper()
         etapas.append((
             etapa.id,
             "FALHOU" if falhou else "ok",
-            "",
+            duracao(time.monotonic() - comeco),
             executor._erro_do_log(log) if falhou else "",
         ))
 
@@ -1204,12 +1231,16 @@ def rodar_etapas(sas, modelo) -> tuple[list, dict[str, pd.DataFrame]]:
             etapas.append((saida.dataset, "-", "não foi produzida", ""))
             continue
 
-        etapas.append((saida.dataset, "-", f"{linhas} linhas", ""))
-
+        comeco = time.monotonic()
         if 0 < linhas <= modelo.max_registros:
             quadros[saida.dataset] = sas.sasdata2dataframe(
                 table=saida.dataset, libref="WORK"
             )
+        lido = time.monotonic() - comeco
+        etapas.append((
+            saida.dataset, "-",
+            f"{linhas} linhas" + (f", lidas em {duracao(lido)}" if lido >= 1 else ""), "",
+        ))
 
     return etapas, quadros
 
@@ -1266,6 +1297,8 @@ def main() -> int:
                         help="grava os quadros em saidas/, com numeros completos")
     parser.add_argument("--colunas", action="store_true",
                         help="lista tambem as colunas das tabelas dos proximos blocos")
+    parser.add_argument("--car-na-base", action="store_true",
+                        help="le as colunas de CAR achadas no catalogo (lento; a etapa 11 ja traz a PRT_BEM)")
     parser.add_argument("--qr", action="store_true",
                         help="mostra o relatorio em QR code, para ler com o celular")
     args = parser.parse_args()
@@ -1299,6 +1332,7 @@ def main() -> int:
 
     import saspy
 
+    comeco_total = time.monotonic()
     print("\nConectando...")
 
     try:
@@ -1329,11 +1363,14 @@ def main() -> int:
         feitas, quadros = rodar_etapas(sas, modelo)
         etapas += feitas
 
-        print("\nCAR gravado na base")
-        gravados, falhas = ler_car_na_base(sas, quadros, casos)
-        etapas += falhas
-        if len(gravados):
-            quadros["prova_car_base"] = gravados
+        if args.car_na_base:
+            print("\nCAR gravado na base")
+            comeco = time.monotonic()
+            gravados, falhas = ler_car_na_base(sas, quadros, casos)
+            etapas += falhas
+            etapas.append(("car_na_base", "ok", duracao(time.monotonic() - comeco), ""))
+            if len(gravados):
+                quadros["prova_car_base"] = gravados
 
         colunas = []
         if args.colunas:
@@ -1353,6 +1390,7 @@ def main() -> int:
                           encoding="utf-8-sig")
         print("\nOs CSVs em saidas/ têm números completos. Não os tire desta máquina.")
 
+    etapas.append(("total", "-", duracao(time.monotonic() - comeco_total), ""))
     relatorio = montar_relatorio(casos, quadros, etapas, colunas)
     destino = SAIDAS / "prova_gleba.txt"
     destino.write_text(relatorio, encoding="utf-8-sig")

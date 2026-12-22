@@ -4,8 +4,8 @@ Escrito em 17/12/2026. Complementa a [PROPOSTA.md](PROPOSTA.md), que diz **o que
 stack, em que ordem e quanto deve custar em tempo e tokens.
 
 **Situação em 21/12/2026:** etapa 0 fechada nos blocos 0.1 a 0.4, depois de sete execuções. Faltam as sondas no servidor
-(0.5). Na etapa 1, os blocos 1.1 a 1.4 estão feitos; o próximo é o 1.5 (Word e PDF). A prova 0.6.0, com a
-geometria, espera rodar na máquina do banco.
+(0.5). Na etapa 1, os blocos 1.1 a 1.4 estão feitos; o próximo é o 1.5 (Word e PDF). A geometria foi conferida
+na prova 0.6.0. A 0.6.1, mais leve e com o tempo de cada etapa, espera rodar.
 
 ## Resumo
 
@@ -401,6 +401,31 @@ certificado nem servidor.
     dependem de captura ainda não definida.
   - **Sem imagem de satélite.** O portal não busca mapa de fundo na internet. Isso fica para quando houver uma
     fonte de imagem aprovada.
+
+- **Prova 0.6.0 rodada, 22/12/2026 (nona execução). Levou uns 20 minutos.**
+  - **A geometria chegou inteira.** Vieram 45 geometrias (10 glebas e 35 versões de CAR), todas completas, todas em
+    SRID 4674 e todas cabendo numa fatia só. As distâncias batem com o Oracle: onde ele diz 0% hoje, o portal mede
+    a gleba fora do CAR. Casos 1 e 2: 1,64 km, com o CAR deslocado 3,56 km. Caso 3: 413 m e 460 m. Caso 5: 1,27 km.
+    No caso 6 o CAR de hoje ainda cobre a gleba.
+  - **As versões do CAR são semanais e têm intervalos.** Cada versão vale uma semana (por exemplo, de 02/06 a
+    08/06/2025). A data da contratação do caso 4 (01/08/2025) cai num intervalo sem versão. O caso e o mapa passam a
+    usar a anterior mais próxima, com aviso.
+  - **"Cancelad" é corte da base.** A coluna `TX_EST_CAR` é VARCHAR2 de 8 caracteres. O caso completa o valor para
+    "Cancelado" e diz na observação que ele veio cortado.
+  - **O RCO não guarda a geometria.** Nenhuma coluna do RCO tem WKT, coordenada ou LOB: as 15 achadas eram de crédito
+    (o "CRD" do nome). A geometria continua vindo do Oracle.
+  - **Tempo.** A prova não media o tempo de cada etapa. O peso estava em três lugares:
+    - as consultas de diagnóstico da etapa 11, que varriam tabelas de 15 a 30 milhões de linhas, uma delas com
+      `upper()`, que impede o índice;
+    - as interseções de todas as versões do CAR (5.980 na etapa 6 e 2.433 na etapa 9);
+    - a leitura do "CAR gravado na base".
+  - **Prova 0.6.1.**
+    - Saem as buscas já respondidas.
+    - A etapa 5 escolhe uma vez as versões que o parecer usa: a de cada data de emissão (ou a anterior mais
+      próxima) e a mais recente. As etapas 6, 9 e 12 só cruzam essas.
+    - A leitura do "CAR gravado na base" fica opcional (`--car-na-base`); sem ela, o relatório usa a `PRT_BEM` da
+      etapa 11.
+    - O relatório mostra o tempo de cada etapa, de cada leitura e o total.
 
 - **Você:** Word padrão, textos-base e checklist provisório. O modelo tem versões, então o checklist pode mudar depois.
 - **Pronto quando:** um analista conclui um caso real sem ajuda.

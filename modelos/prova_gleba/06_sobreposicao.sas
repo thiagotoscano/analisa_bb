@@ -4,8 +4,9 @@
    A conta e feita no Oracle, sem trazer geometria. O denominador do
    percentual e a area da gleba, calculada pela mesma funcao.
 
-   Cruza todas as glebas com todas as versoes: serve para poucos casos. A
-   captura em lote vai precisar ligar cada gleba so ao CAR da operacao.
+   Cruza as glebas com as versoes escolhidas na etapa 5 (prova_car_sel),
+   e nao mais com todas: na 0.6.0 eram 5.980 intersecoes. A captura em lote
+   vai precisar ligar cada gleba so ao CAR da operacao.
    ===================================================================== */
 
 %macro prova_sobrep;
@@ -88,6 +89,8 @@
              where glba.cd_obj_espa_glba in (&objetos)
                and glba.gem_dois_dim_obj_espa is not null
                and car.CD_CAR in (&prova_cars)
+               %if %length(%superq(prova_versoes)) %then
+               and car.CD_IDFR_CAR in (&prova_versoes);
         );
 
         disconnect from ORASIG;

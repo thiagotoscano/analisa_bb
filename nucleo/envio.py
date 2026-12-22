@@ -139,6 +139,40 @@ def vigente_em(versoes: pd.DataFrame, data) -> pd.DataFrame:
     return versoes[(inicio <= dia) & (fim.isna() | (fim > dia))]
 
 
+def vigente_ou_anterior(versoes: pd.DataFrame, data) -> tuple[pd.DataFrame, bool]:
+    """
+    A versao vigente na data; se a data cai num intervalo sem versao (o
+    caso 4: o CAR tem versoes semanais com buracos), a ultima iniciada antes
+    dela. O segundo valor diz se e a vigente de fato.
+    """
+    vigentes = vigente_em(versoes, data)
+    if len(vigentes) or versoes.empty or data is None:
+        return vigentes, True
+    inicio = pd.to_datetime(versoes["DT_INC_VGC"], errors="coerce").dt.normalize()
+    antes = versoes[inicio <= pd.Timestamp(data).normalize()]
+    if antes.empty:
+        return antes, True
+    inicio_antes = pd.to_datetime(antes["DT_INC_VGC"], errors="coerce")
+    return antes[inicio_antes == inicio_antes.max()], False
+
+
+# A coluna TX_EST_CAR do Oracle guarda 8 caracteres (prova 0.6.0): o valor
+# chega cortado. So o que se sabe completar entra aqui.
+SITUACAO_CORTADA = {"CANCELAD": "Cancelado"}
+
+
+def situacao_do_car(valor) -> str:
+    texto = _texto(valor)
+    return SITUACAO_CORTADA.get(texto.upper(), texto)
+
+
+def _intervalo(linhas: pd.DataFrame) -> str:
+    linha = linhas.iloc[0]
+    inicio, fim = _data(linha.get("DT_INC_VGC")), _data(linha.get("DT_FIM_VGC"))
+    de = f"{inicio:%d/%m/%Y}" if inicio is not None else "?"
+    return f"de {de} a {fim:%d/%m/%Y}" if fim is not None else f"de {de}, ainda vigente"
+
+
 def _quando_da_mensagem(codigo: str) -> str:
     quando = pd.to_datetime(digitos(codigo)[:12], format="%Y%m%d%H%M", errors="coerce")
     return "" if pd.isna(quando) else f"{quando:%Y-%m-%dT%H:%M}"
@@ -384,7 +418,7 @@ class _Montagem:
                     ct.VersaoCar(
                         inicio=_iso(_data(v.get("DT_INC_VGC"))),
                         fim=_iso(_data(v.get("DT_FIM_VGC"))),
-                        situacao=_texto(v.get("TX_EST_CAR", "")),
+                        situacao=situacao_do_car(v.get("TX_EST_CAR", "")),
                         area_ha=(
                             None if pd.isna(pd.to_numeric(v.get("AREA_CAR_HA"), errors="coerce"))
                             else float(v.get("AREA_CAR_HA"))
@@ -400,13 +434,28 @@ class _Montagem:
             if len(versoes) and car_contratacao else pd.DataFrame()
         )
         for nome, quando in (("situacao_car_contratacao", emissao), ("situacao_car_hoje", self.hoje)):
-            linhas = vigente_em(do_contratado, quando) if len(do_contratado) else do_contratado
-            situacao = ", ".join(sorted(set(linhas["TX_EST_CAR"].map(_texto)))) if len(linhas) else ""
+            linhas, exata = (
+                vigente_ou_anterior(do_contratado, quando) if len(do_contratado) else (do_contratado, True)
+            )
+            brutas = set(linhas["TX_EST_CAR"].map(_texto)) if len(linhas) else set()
+            situacao = ", ".join(sorted({situacao_do_car(b) for b in brutas}))
+            observacao = (
+                "versão vigente na data" if situacao and exata
+                else f"sem versão na data; vale a anterior mais próxima, {_intervalo(linhas)}"
+                if situacao else "sem versão vigente na data"
+            )
+            if any(situacao_do_car(b) != b for b in brutas):
+                observacao += "; o Oracle guarda 8 letras e o valor veio cortado"
             self.campo(
                 nome, situacao, "ORASIG", "CAR_ORG_EXNO", "TX_EST_CAR",
                 situacao="calculado" if situacao else "nao_veio",
-                observacao="versão vigente na data" if situacao else "sem versão vigente na data",
+                observacao=observacao,
             )
+            if situacao and not exata:
+                self.avisos.append(
+                    f"a data da formalização cai num intervalo sem versão do CAR {car_contratacao}: "
+                    f"o caso usa a anterior mais próxima, {_intervalo(linhas)}"
+                )
 
         return resultado
 
@@ -437,7 +486,7 @@ class _Montagem:
                     & (sobrep["CD_CAR"].map(normalizar_car) == car_contratacao)
                 ]
                 for nome, quando in (("dentro_car_contratacao", emissao), ("dentro_car_hoje", self.hoje)):
-                    linhas = vigente_em(da_gleba, quando)
+                    linhas, _ = vigente_ou_anterior(da_gleba, quando)
                     if len(linhas):
                         linha = linhas.iloc[0]
                         total = float(linha["AREA_GLEBA_HA"])

@@ -3,6 +3,17 @@
 A versão em uso aparece no rodapé da barra lateral e vem de `nucleo/versao.py`.
 Cada versão tem uma tag `v<versão>` no Git.
 
+## 1.4.1 — 2026-12-22
+
+Pareceres:
+
+- A prova da gleba (0.6.1) fica bem mais leve. As consultas de diagnóstico já
+  respondidas saíram, e a sobreposição só cruza as versões do CAR que o parecer
+  usa. O relatório passa a mostrar o tempo de cada etapa e o total.
+- Quando a data da formalização cai num intervalo sem versão do CAR, o caso usa a
+  versão anterior mais próxima e avisa.
+- A situação "Cancelad", cortada pelo Oracle, aparece como "Cancelado".
+
 ## 1.4.0 — 2026-12-21
 
 Pareceres, etapa 1, mapas:

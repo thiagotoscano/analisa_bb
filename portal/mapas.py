@@ -96,12 +96,25 @@ def _ler(wkt: str, nome: str, faltas: list[str]):
         return None
 
 
-def _vigente(car: ct.Car, dia: str) -> Optional[ct.VersaoCar]:
-    """A versão que valia no dia (AAAA-MM-DD), pela mesma regra da captura."""
+def _vigente(car: ct.Car, dia: str, faltas: Optional[list] = None) -> Optional[ct.VersaoCar]:
+    """
+    A versão que valia no dia (AAAA-MM-DD), pela mesma regra da captura. Se
+    o dia cai num intervalo sem versão, a anterior mais próxima, dito em
+    faltas (a mesma regra do caso, em nucleo/envio.py).
+    """
     for v in car.versoes:
         if v.inicio and v.inicio[:10] <= dia and (not v.fim or v.fim[:10] > dia):
             return v
-    return None
+    antes = [v for v in car.versoes if v.inicio and v.inicio[:10] <= dia]
+    if not antes:
+        return None
+    v = max(antes, key=lambda x: x.inicio)
+    if faltas is not None:
+        faltas.append(
+            f"CAR {car.codigo}: sem versão na data da formalização; desenhada a anterior mais próxima, "
+            f"de {_data(v.inicio)}" + (f" a {_data(v.fim)}" if v.fim else "")
+        )
+    return v
 
 
 def _ultima(car: ct.Car) -> Optional[ct.VersaoCar]:
@@ -161,7 +174,7 @@ def montar(caso: ct.Caso) -> list[Figura]:
             elif not emissao:
                 f.faltas.append("sem data de formalização para escolher a versão do CAR")
             else:
-                c = _camada_car(car_contr, _vigente(car_contr, emissao), "car_contratacao", f.faltas)
+                c = _camada_car(car_contr, _vigente(car_contr, emissao, f.faltas), "car_contratacao", f.faltas)
                 if c:
                     f.camadas.append(c)
         elif id_ == "hoje":

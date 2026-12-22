@@ -649,3 +649,17 @@ def test_relatorio_confere_a_geometria_sem_mostrar_coordenada():
 def test_relatorio_sem_etapa_12_nao_tem_secao():
     texto = pg.montar_relatorio([_caso()], _quadros(), [], [])
     assert "GEOMETRIA" not in texto
+
+
+# ---- 0.6.1: tempo e CAR da operação pela etapa 11 ----
+
+@pytest.mark.parametrize("segundos, texto", [
+    (0.4, "0 s"), (59, "59 s"), (65, "1 min 05 s"), (1200, "20 min 00 s"), (3725, "1 h 02 min"),
+])
+def test_duracao(segundos, texto):
+    assert pg.duracao(segundos) == texto
+
+
+def test_car_na_base_sem_a_leitura_lenta_vem_da_prt_bem():
+    quadros = {"prova_prt_bem": pd.DataFrame({"OPR_TXT": [OPERACAO], "NR_CAR": [CAR]})}
+    assert pg.car_gravado(_caso(), quadros) == [f"CAR na base, DB2RCO.PRT_BEM.NR_CAR: {CAR} (é o informado)"]

@@ -260,3 +260,28 @@ def test_car_novo_apontado_vira_dado_do_analista_com_versoes():
     # no caso 6 o CAR novo ja e o atual da operacao: entra uma vez so
     assert [c.codigo for c in caso.cars].count(NOVO) == 1
     assert caso.glebas[0].dentro_car_novo.percentual == pytest.approx(99.0)
+
+
+# ---- prova 0.6.0: buraco entre versões e situação cortada ----
+
+def test_data_num_buraco_entre_versoes_usa_a_anterior_com_aviso():
+    quadros = _quadros()
+    fim = pd.to_datetime(["2025-01-10", None])
+    quadros["prova_car"] = quadros["prova_car"].assign(DT_FIM_VGC=fim)
+    quadros["prova_sobrep"] = quadros["prova_sobrep"].assign(DT_FIM_VGC=fim)
+
+    caso = _montar(quadros)
+
+    campo = caso.campos["situacao_car_contratacao"]
+    assert campo.valor == "Pendente" and "anterior mais próxima, de 01/01/2020 a 10/01/2025" in campo.fonte.observacao
+    assert caso.glebas[0].dentro_car_contratacao.percentual == pytest.approx(100.0)
+    assert any("intervalo sem versão do CAR" in a for a in caso.avisos)
+
+
+def test_situacao_cortada_pelo_oracle_volta_inteira():
+    quadros = _quadros()
+    quadros["prova_car"] = quadros["prova_car"].assign(TX_EST_CAR=["Pendente", "Cancelad"])
+    caso = _montar(quadros)
+    campo = caso.campos["situacao_car_hoje"]
+    assert campo.valor == "Cancelado" and "veio cortado" in campo.fonte.observacao
+    assert caso.cars[0].versoes[1].situacao == "Cancelado"

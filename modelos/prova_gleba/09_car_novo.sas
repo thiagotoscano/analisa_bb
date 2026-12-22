@@ -10,8 +10,9 @@
    Cada par chega como ANTIGO>NOVO. Cada codigo e conferido antes de
    entrar no literal do Oracle: so letras, digitos e hifen.
 
-   Todas as versoes do antigo contra a versao vigente do novo: o relatorio
-   escolhe a versao do antigo pela data da contratacao.
+   As versoes do antigo escolhidas na etapa 5 (a da contratacao e a mais
+   recente) contra a versao vigente do novo. Na 0.6.0 eram todas: 2.433
+   intersecoes.
    ===================================================================== */
 
 %macro prova_car_novo;
@@ -72,7 +73,9 @@
               from pares p
               join ORASIG.CAR_ORG_EXNO a on a.CD_CAR = p.CD_ANTIGO
               join ORASIG.CAR_ORG_EXNO n on n.CD_CAR = p.CD_NOVO
-             where n.DT_FIM_VGC is null or n.DT_FIM_VGC > sysdate
+             where (n.DT_FIM_VGC is null or n.DT_FIM_VGC > sysdate)
+               %if %symexist(prova_versoes) %then %if %length(%superq(prova_versoes)) %then
+               and a.CD_IDFR_CAR in (&prova_versoes);
         );
 
         disconnect from ORASIG;
