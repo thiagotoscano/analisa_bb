@@ -105,7 +105,7 @@ function desenharLista() {
       <td class="n">${a.avaliados} de ${a.itens}</td>
       <td>${a.pode_enviar ? '<span class="ch ok">Pronta</span>' : '<span class="ch esp">Em andamento</span>'}</td>
       <td class="peq">${esc(a.atualizada_em.replace('T', ' '))}</td></tr>`).join('')
-    : '<tr><td colspan="6" class="vazio">Nenhuma análise ainda. Abra um caso acima.</td></tr>';
+    : '<tr><td colspan="6" class="vazio">Nenhuma análise ainda. As telas Análise individual, Mapas e Parecer abrem depois que um caso entra aqui. O arquivo do caso sai do ANALISA (run_app.bat): Executar modelo, a prova com o número da operação e, no fim, “Caso para o parecer”.</td></tr>';
 }
 
 async function abrirArquivo(arquivo) {
