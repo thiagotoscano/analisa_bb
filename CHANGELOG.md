@@ -3,6 +3,26 @@
 A versão em uso aparece no rodapé da barra lateral e vem de `nucleo/versao.py`.
 Cada versão tem uma tag `v<versão>` no Git.
 
+## 1.7.0 — 2026-12-22
+
+Pareceres, ajustes do primeiro uso:
+
+- **Número único, operação e dependência.** O topo da análise mostra a
+  dependência (prefixo e nome), o número único, a operação (COP, ou XER com o
+  prefixo da agência) e a referência Bacen, com botão de copiar. A lista, o
+  parecer e a prancha também.
+- A prova da gleba (0.6.4) procura o prefixo e o nome da dependência e traz a
+  operação do COP ou do XER.
+- Motivo, tipo e estado da desclassificação aparecem com o texto: "999 – Outros",
+  "4 – Desclassificação acatada".
+- Os painéis da análise viraram cards, todos à vista. O checklist tem filtros por
+  situação, com contagem.
+- Mensagens do RCO: o número da mensagem, a data e hora, o CAR e a gleba em
+  destaque; tipo e estado menores, à direita.
+- Mapas: a prancha ocupa a largura da tela. Linhas mostram a distância entre os
+  pontos mais próximos da gleba e dos CARs, e uma seta o deslocamento do CAR.
+- No Word, a prancha vai numa página deitada.
+
 ## 1.6.0 — 2026-12-22
 
 Pareceres, etapa 1, caso real:

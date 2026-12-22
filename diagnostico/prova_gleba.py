@@ -50,7 +50,7 @@ sys.path.insert(0, str(RAIZ))
 from nucleo import configuracoes, executor, libnames, parametros  # noqa: E402
 from nucleo.catalogo import validar_nome  # noqa: E402
 from nucleo.envio import estados_da_mensagem  # noqa: E402
-from nucleo import envio, geo  # noqa: E402
+from nucleo import dominios, envio, geo  # noqa: E402
 from portal import mapas  # noqa: E402
 from nucleo import modelo as mod  # noqa: E402
 
@@ -375,8 +375,9 @@ def comparar(caso: dict[str, str], quadros: dict[str, pd.DataFrame]) -> list[str
             texto.append(
                 "Desclassificação: "
                 + (f"{quando:%d/%m/%Y}" if quando is not None else "sem data")
-                + f", motivo {str(linha['CD_MTV_DSCL_OPR']).strip()}"
-                + f", tipo {linha['CD_TIP_DSCL_OPR']}, estado {linha['CD_EST_DSCL_OPR']}"
+                + f", motivo {dominios.descrever('desclassificacao_motivo', linha['CD_MTV_DSCL_OPR'])[0]}"
+                + f", tipo {dominios.descrever('desclassificacao_tipo', linha['CD_TIP_DSCL_OPR'])[0]}"
+                + f", estado {dominios.descrever('desclassificacao_estado', linha['CD_EST_DSCL_OPR'])[0]}"
             )
 
     # ---- os dois caminhos ----
@@ -1023,6 +1024,73 @@ def mensagens_rco(caso, quadros) -> list[str]:
     return texto
 
 
+# Tabelas da operacao cujas colunas a 0.6.4 lista, e o que procurar nelas.
+TABELAS_DA_IDENTIFICACAO = (
+    ("DB2RCO", "CDL_RRL"), ("DB2RCO", "OPR_NO_BC"), ("DB2COP", "DSCL_OPR"),
+    ("DB2OPR", "CTR_OPR"), ("DB2COP", "TCOP100"),
+)
+COLUNA_DE_IDENTIFICACAO = re.compile(r"PRF|DEPE|_AG\b|_AG_|SIS|NR_OPR|EST|TIP|UNCO")
+
+
+def diagnostico_identificacao(casos, quadros) -> list[str]:
+    """
+    Prova 0.6.4: de onde vem a operacao (COP/XER), o prefixo e o nome da
+    dependencia. So nomes de coluna, prefixo e nome da agencia: nada do
+    cliente. O numero da operacao sai mascarado, como todo numero longo.
+    """
+    texto = ["", "IDENTIFICAÇÃO (0.6.4)"]
+    cat = quadros.get("prova_cat_ident")
+    if cat is None or not len(cat):
+        texto.append("  o catálogo não veio (etapa identificacao)")
+    else:
+        cat = cat.copy()
+        cat.columns = [str(c).upper() for c in cat.columns]
+        for dono, tabela in TABELAS_DA_IDENTIFICACAO:
+            nomes = [str(n).strip() for n in cat[(cat["TBCREATOR"].str.strip() == dono)
+                                                 & (cat["TBNAME"].str.strip() == tabela)]["NAME"]]
+            if not nomes:
+                texto.append(f"  {dono}.{tabela}: não está no catálogo")
+                continue
+            # A DSCL_OPR inteira: a dúvida dos dois domínios de estado.
+            mostrar = nomes if tabela == "DSCL_OPR" else [n for n in nomes if COLUNA_DE_IDENTIFICACAO.search(n)]
+            texto.append(f"  {dono}.{tabela} ({len(nomes)} colunas): {', '.join(mostrar) or 'nenhuma de prefixo ou sistema'}")
+        tabelas = {}
+        for _, linha in cat.iterrows():
+            chave = f"{str(linha['TBCREATOR']).strip()}.{str(linha['TBNAME']).strip()}"
+            if (str(linha["TBCREATOR"]).strip(), str(linha["TBNAME"]).strip()) in TABELAS_DA_IDENTIFICACAO:
+                continue
+            tabelas.setdefault(chave, []).append(str(linha["NAME"]).strip())
+        texto.append(f"  tabelas com nome de dependência e prefixo: {len(tabelas)}")
+        texto += [f"    {t}: {', '.join(c)}" for t, c in list(tabelas.items())[:12]]
+
+    depe = quadros.get("prova_depe")
+    if depe is not None and len(depe):
+        origem = str(depe.iloc[0].get("ORIGEM", "")).strip()
+        texto.append(f"  nomes de dependência: {len(depe)} linhas, de {origem}")
+    else:
+        texto.append("  nomes de dependência: não vieram")
+
+    for ordem, caso in enumerate(casos, start=1):
+        try:
+            montado = envio.montar_caso(
+                caso["NR_UNCO_OPR"], quadros, modelo="prova_gleba", versao="",
+                executada_em=pd.Timestamp.now().to_pydatetime(),
+            )
+        except envio.SemDados:
+            texto.append(f"  caso {ordem}: sem cédula, sem identificação")
+            continue
+        partes = []
+        for nome in ("operacao", "dependencia"):
+            c = montado.campos.get(nome)
+            if c is None or c.valor is None:
+                partes.append(f"{nome} não veio")
+            else:
+                coluna = ".".join(x for x in (c.fonte.tabela, c.fonte.coluna) if x)
+                partes.append(f"{nome} {c.valor} ({coluna})")
+        texto.append(f"  caso {ordem}: " + "; ".join(partes))
+    return texto
+
+
 def montar_relatorio(casos, quadros, etapas, colunas) -> str:
     texto = ["PROVA DA ETAPA 0: OPERAÇÃO, GLEBA E CAR", "", "ETAPAS"]
 
@@ -1056,6 +1124,7 @@ def montar_relatorio(casos, quadros, etapas, colunas) -> str:
         texto += [f"  {codigo}: {descricao}" for codigo, descricao in sorted(estados.items())]
 
     texto += diagnostico_geometria(casos, quadros)
+    texto += diagnostico_identificacao(casos, quadros)
 
     for ordem, caso in enumerate(casos, start=1):
         texto += ["", f"CASO {ordem} (final {caso['NR_UNCO_OPR'][-4:]})"]

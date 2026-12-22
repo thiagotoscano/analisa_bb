@@ -186,12 +186,15 @@ td .ch{margin-top:2px}
 .empurra{margin-left:auto}
 .dado .corr{grid-template-columns:minmax(0,1fr)}
 /* mapas (bloco 1.4) */
-.gm{grid-template-columns:minmax(0,2.2fr) minmax(300px,1fr)}
-@media(max-width:1080px){.gm{grid-template-columns:minmax(0,1fr)}}
+/* 1.7: a prancha (A4 deitado) usa a largura toda; os controles vêm embaixo, lado a lado */
+.gm{grid-template-columns:minmax(0,1fr)}
+#mapaLado{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+#mapaLado .painel+.painel{margin-top:0}
+.folha-mapa svg{max-width:1180px;margin:0 auto}
+@media(max-width:1080px){#mapaLado{grid-template-columns:minmax(0,1fr)}}
 .folha-mapa svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.08);background:#fff}
 #prancha.mirando{cursor:crosshair}
 #prancha [data-marca]{cursor:grab}
-#mapaLado .painel+.painel{margin-top:16px}
 #mapaLado textarea{min-height:90px}
 .marcas li{gap:6px}
 .marcas input{min-height:32px;padding:4px 8px}
@@ -220,9 +223,39 @@ td .ch{margin-top:2px}
 .camadas .camada .amostra{margin-top:3px}
 .camadas small{display:block;color:var(--muted);overflow-wrap:anywhere}
 .amostra.vazia{border-color:var(--line)}
+.amostra.linha-dist{border:0;border-top:2px dashed #B3261E;height:0;margin-top:9px}
 #mapaLado .lista.faltas li{padding-left:22px}#mapaLado .lista.faltas li::before{content:"!";color:var(--vermelho)}
 /* caso real (bloco 1.6) */
 #medicaoBox input,#medicaoBox textarea{width:100%;margin-bottom:10px}
 #medicaoBox textarea{min-height:90px}
 #medicaoBox .num{margin:4px 0}
 #medicaoBox .btn{display:inline-block;margin:4px 0 6px;text-decoration:none}
+/* bloco 1.7: identificação no topo, filtros do checklist, cards do caso, RCO */
+.ident{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.id-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;position:relative}
+.id-card.forte{border:2px solid var(--azul-inst);background:#f5f6ff}
+.id-rot{font-size:13px;color:var(--muted);font-weight:500}
+.id-val{font-size:18px;font-weight:700;color:var(--azul-inst);overflow-wrap:anywhere;line-height:1.25}
+.id-card.forte .id-val{font-size:22px}
+.id-fonte{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.id-copiar{position:absolute;top:8px;right:8px;min-height:28px!important;padding:2px 9px!important;font-size:12.5px!important}
+.filtros{display:flex;flex-wrap:wrap;gap:6px}
+.filtro{border:1px solid #b9c0cf;background:#fff;border-radius:999px;padding:4px 12px;font-size:13.5px;cursor:pointer;min-height:32px}
+.filtro b{font-weight:700;margin-left:2px;color:var(--muted)}
+.filtro[aria-pressed=true]{background:var(--azul-inst);border-color:var(--azul-inst);color:#fff}
+.filtro[aria-pressed=true] b{color:#fff}
+.filtro[disabled]{opacity:.45;cursor:default}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.card{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 11px;cursor:pointer;font-size:13.5px;min-height:84px}
+.card b{color:var(--azul-inst);font-size:14px;line-height:1.2}
+.card span:not(.ch){color:var(--muted)}
+.card:hover{background:#f3f5ff}
+.card[aria-pressed=true]{border:2px solid var(--eletrico);background:#f5f6ff;padding:9px 10px}
+.card .ch{font-size:12px;padding:1px 8px;margin-top:auto}
+.card-tit{font-size:17px;margin-bottom:8px;padding-top:12px;border-top:1px solid var(--line)}
+table.msgs .msg-cod{font-variant-numeric:tabular-nums;font-size:14.5px}
+table.msgs .nw{white-space:nowrap}
+table.msgs td.car{font-size:13px;overflow-wrap:anywhere}
+table.msgs .sec{font-size:12px;color:var(--muted);text-align:right}
+table.msgs td.sec{white-space:nowrap}
+@media(max-width:1300px){.ident{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}

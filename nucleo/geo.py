@@ -283,11 +283,17 @@ def _segmentos(poligonos: list[Poligono]):
             yield from zip(anel, anel[1:] + anel[:1])
 
 
-def _dist_ponto_segmento(p: Ponto, a: Ponto, b: Ponto) -> float:
+def _projecao(p: Ponto, a: Ponto, b: Ponto) -> Ponto:
+    """O ponto do segmento ab mais perto de p."""
     (px, py), (ax, ay), (bx, by) = p, a, b
     dx, dy = bx - ax, by - ay
     t = 0.0 if dx == dy == 0 else max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)))
-    return math.hypot(px - (ax + t * dx), py - (ay + t * dy))
+    return ax + t * dx, ay + t * dy
+
+
+def _dist_ponto_segmento(p: Ponto, a: Ponto, b: Ponto) -> float:
+    q = _projecao(p, a, b)
+    return math.hypot(p[0] - q[0], p[1] - q[1])
 
 
 def _cruzam(a: Ponto, b: Ponto, c: Ponto, d: Ponto) -> bool:
@@ -297,18 +303,19 @@ def _cruzam(a: Ponto, b: Ponto, c: Ponto, d: Ponto) -> bool:
     return ((d1 > 0) != (d2 > 0)) and ((d3 > 0) != (d4 > 0))
 
 
-def distancia(a: list[Poligono], b: list[Poligono]) -> float:
+def mais_proximos(a: list[Poligono], b: list[Poligono]) -> tuple[float, Optional[Ponto], Optional[Ponto]]:
     """
-    Menor distancia em metros entre duas geometrias; 0 se elas se tocam ou
+    Menor distancia em metros entre duas geometrias e os dois pontos onde
+    ela acontece (um em a, outro em b). (0, None, None) se elas se tocam ou
     uma esta dentro da outra. Forca bruta com corte por caixa: serve para
     as poucas geometrias de um parecer, nao para lote.
     """
     if not a or not b:
         raise GeometriaInvalida("geometria vazia")
     if dentro(a[0][0][0], b) or dentro(b[0][0][0], a):
-        return 0.0
+        return 0.0, None, None
     seg_a, seg_b = list(_segmentos(a)), list(_segmentos(b))
-    melhor = math.inf
+    melhor, par = math.inf, (None, None)
     for p1, p2 in seg_a:
         ax0, ax1 = min(p1[0], p2[0]), max(p1[0], p2[0])
         ay0, ay1 = min(p1[1], p2[1]), max(p1[1], p2[1])
@@ -318,10 +325,16 @@ def distancia(a: list[Poligono], b: list[Poligono]) -> float:
                     or min(q1[1], q2[1]) - ay1 > melhor or ay0 - max(q1[1], q2[1]) > melhor):
                 continue
             if _cruzam(p1, p2, q1, q2):
-                return 0.0
-            melhor = min(
-                melhor,
-                _dist_ponto_segmento(p1, q1, q2), _dist_ponto_segmento(p2, q1, q2),
-                _dist_ponto_segmento(q1, p1, p2), _dist_ponto_segmento(q2, p1, p2),
-            )
-    return melhor
+                return 0.0, None, None
+            for de, segmento, de_a in ((p1, (q1, q2), True), (p2, (q1, q2), True),
+                                       (q1, (p1, p2), False), (q2, (p1, p2), False)):
+                ponto = _projecao(de, *segmento)
+                d = math.hypot(de[0] - ponto[0], de[1] - ponto[1])
+                if d < melhor:
+                    melhor, par = d, ((de, ponto) if de_a else (ponto, de))
+    return melhor, par[0], par[1]
+
+
+def distancia(a: list[Poligono], b: list[Poligono]) -> float:
+    """Menor distancia em metros entre duas geometrias; 0 se elas se tocam."""
+    return mais_proximos(a, b)[0]

@@ -12,7 +12,7 @@ o tempo de trabalho. No fim, um QR leva de volta o tempo e as contagens, sem dad
 
 ## No app (captura)
 
-1. **Executar modelo** → *Prova - da operação à gleba e ao CAR* (0.6.3).
+1. **Executar modelo** → *Prova - da operação à gleba e ao CAR* (0.6.4).
 2. Em **Operações**, só o número único. O CAR não precisa: a captura acha o da operação e o de cada mensagem do RCO.
    Se a defesa trouxe um CAR novo, ponha-o em **CAR informado**. Assim ele vem com versões e geometria.
 3. Execute. O relatório mostra o tempo de cada etapa. A prova inteira deve levar poucos minutos.

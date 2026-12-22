@@ -13,7 +13,7 @@ let tt;
 const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 4200); };
 
 /* ---------- estado da página ---------- */
-const P = {tela: 'lista', id: null, est: null, aba: 'Dados da operação', editando: null, corrigindo: null};
+const P = {tela: 'lista', id: null, est: null, aba: 'Dados da operação', editando: null, corrigindo: null, filtro: 'todos'};
 const rascunho = {};      // chave do campo -> último valor digitado
 const timers = {};        // chave -> timer do salvamento automático
 
@@ -100,12 +100,13 @@ async function carregarLista() {
 
 function desenharLista() {
   $('#linhasLista').innerHTML = lista.length ? lista.map(a => `<tr class="clic" data-abrir="${a.id}">
-      <td><b>${esc(a.operacao)}</b></td><td>${esc(a.modelo)} <span class="mut peq">v${esc(a.versao)}</span></td>
+      <td><b>${esc(a.operacao)}</b></td><td>${a.dependencia ? esc(a.dependencia) : '<span class="mut">não veio</span>'}</td>
+      <td>${esc(a.operacao_sisbb)}</td><td>${esc(a.modelo)} <span class="mut peq">v${esc(a.versao)}</span></td>
       <td>${a.entendimento ? esc(a.entendimento) : '<span class="mut">a escolher</span>'}</td>
       <td class="n">${a.avaliados} de ${a.itens}</td>
       <td>${a.pode_enviar ? '<span class="ch ok">Pronta</span>' : '<span class="ch esp">Em andamento</span>'}</td>
       <td class="peq">${esc(a.atualizada_em.replace('T', ' '))}</td></tr>`).join('')
-    : '<tr><td colspan="6" class="vazio">Nenhuma análise ainda. As telas Análise individual, Mapas e Parecer abrem depois que um caso entra aqui. O arquivo do caso sai do ANALISA (run_app.bat): Executar modelo, a prova com o número da operação e, no fim, “Caso para o parecer”.</td></tr>';
+    : '<tr><td colspan="8" class="vazio">Nenhuma análise ainda. As telas Análise individual, Mapas e Parecer abrem depois que um caso entra aqui. O arquivo do caso sai do ANALISA (run_app.bat): Executar modelo, a prova com o número único e, no fim, “Caso para o parecer”.</td></tr>';
 }
 
 async function abrirArquivo(arquivo) {
@@ -135,21 +136,50 @@ const abertos = new Set();
 
 function falta(i) { return !i.situacao || (i.pede_explicacao && !i.explicacao.trim()); }
 
+/* Filtros do checklist: [id, rótulo, o item entra?] */
+const FILTROS = [
+  ['todos', 'Todos', () => true],
+  ['falta', 'Falta avaliar ou explicar', falta],
+  ['nao_avaliado', 'Não avaliado', i => !i.situacao],
+  ...['Conforme', 'Não conforme', 'Pendente', 'Não se aplica'].map(s => [s, s, i => i.situacao === s]),
+];
+
+/* O topo: como o analista acha a operação no Sisbb. Copiar ajuda a colar na transação. */
+const IDENT = [['dependencia', 'Dependência'], ['numero_unico', 'Número único'], ['operacao', 'Operação'], ['ref_bacen', 'Referência Bacen']];
+
+function desenharIdent() {
+  const id = P.est.identificacao || {};
+  $('#ident').innerHTML = IDENT.map(([k, rot]) => {
+    const c = id[k], v = c?.valor || '';
+    const copia = v && k !== 'dependencia' ? (v.match(/\d[\d./-]*/g) || []).sort((a, b) => b.length - a.length)[0] : '';
+    return `<div class="id-card${k === 'dependencia' ? ' forte' : ''}"><span class="id-rot">${rot}</span>
+      <span class="id-val">${v ? esc(v) : '<span class="falta">não veio</span>'}</span>
+      <span class="id-fonte">${c ? esc(c.fonte) + (c.observacao ? ` · ${esc(c.observacao)}` : '') : 'a captura ainda não traz (prova 0.6.4)'}</span>
+      ${copia ? `<button class="btn s x id-copiar" data-copiar="${esc(copia)}" aria-label="Copiar ${rot}">Copiar</button>` : ''}</div>`;
+  }).join('');
+}
+
 function desenharAnalise() {
   const e = P.est;
-  $('#anTitulo').textContent = `Operação ${e.operacao}`;
-  $('#anSub').textContent = `${e.modelo.nome}, modelo v${e.modelo.versao}. Captura ${e.captura.modelo} v${e.captura.versao}, em ${e.captura.executada_em.replace('T', ' ')}.`;
+  const dep = e.identificacao?.dependencia?.valor;
+  $('#anTitulo').textContent = `Número único ${e.operacao}`;
+  $('#anSub').textContent = `${dep ? `Dependência ${dep}. ` : ''}${e.modelo.nome}, modelo v${e.modelo.versao}. Captura ${e.captura.modelo} v${e.captura.versao}, em ${e.captura.executada_em.replace('T', ' ')}.`;
+  desenharIdent();
   const {avaliados, total} = e.progresso;
   $('#progTxt').textContent = `${avaliados} de ${total} itens avaliados`;
   $('#progBar').style.width = (100 * avaliados / total) + '%';
 
-  const so = $('#soFalta').checked;
+  const filtro = FILTROS.find(f => f[0] === P.filtro) || FILTROS[0];
+  $('#filtros').innerHTML = FILTROS.map(([id, rot, entra]) => {
+    const n = e.itens.filter(entra).length;
+    return `<button class="filtro" data-filtro="${esc(id)}" aria-pressed="${id === filtro[0]}"${n || id === 'todos' ? '' : ' disabled'}>${esc(rot)} <b>${n}</b></button>`;
+  }).join('');
   const grupos = [...new Set(e.itens.map(i => i.grupo))];
   $('#checklist').innerHTML = grupos.map(g => {
-    const itens = e.itens.filter(i => i.grupo === g && (!so || falta(i)));
+    const itens = e.itens.filter(i => i.grupo === g && filtro[2](i));
     if (!itens.length) return '';
     return `<div class="painel grupo"><h2>${esc(g)}</h2>${itens.map(item).join('')}</div>`;
-  }).join('') || '<div class="painel vazio">Nada falta avaliar ou explicar.</div>';
+  }).join('') || `<div class="painel vazio">Nenhum item em “${esc(filtro[1])}”.</div>`;
   desenharCaso();
 }
 
@@ -172,15 +202,40 @@ function item(i) {
 
 const ABAS = ['Dados da operação', 'Mensagens do RCO', 'Glebas e CAR', 'Imagens', 'Avisos e pendências', 'Histórico'];
 
+/* Os seis painéis em cards, todos à vista, cada um com o resumo; o escolhido abre embaixo. */
+function resumo(a) {
+  const e = P.est, plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+  if (a === 'Dados da operação') {
+    const faltam = e.campos.filter(c => !c.valor).length;
+    return [plural(e.campos.length, 'dado', 'dados'), faltam ? [`${faltam} sem valor`, 'nao'] : ['todos com valor', 'ok']];
+  }
+  if (a === 'Mensagens do RCO') {
+    const inc = e.mensagens.find(m => m.inclusao);
+    return [plural(e.mensagens.length, 'mensagem', 'mensagens'), inc ? [`inclusão ${inc.data_hora.slice(0, 10)}`, 'auto'] : ['sem inclusão', 'nao']];
+  }
+  if (a === 'Glebas e CAR') return [`${plural(e.glebas.length, 'gleba', 'glebas')} · ${plural(e.cars.length, 'CAR', 'CARs')}`, null];
+  if (a === 'Imagens') {
+    const sem = e.figuras.filter(f => !f.legenda.trim()).length;
+    return [plural(e.figuras.length, 'imagem', 'imagens'), sem ? [`${sem} sem legenda`, 'nao'] : null];
+  }
+  if (a === 'Avisos e pendências') {
+    const n = e.avisos.length + e.pendencias.length;
+    return [`${plural(e.avisos.length, 'aviso', 'avisos')} · ${plural(e.pendencias.length, 'pendência', 'pendências')}`, n ? ['ver', 'esp'] : ['nada', 'ok']];
+  }
+  const ult = e.historico[e.historico.length - 1];
+  return [ult ? ult.o_que : 'sem registro', ult ? [ult.quando.slice(11, 16), 'neu'] : null];
+}
+
 function desenharCaso() {
-  const e = P.est;
-  const conta = {'Avisos e pendências': e.avisos.length + e.pendencias.length, 'Imagens': e.figuras.length};
-  $('#abasCaso').innerHTML = ABAS.map(a => `<button role="tab" aria-selected="${a === P.aba}" data-aba="${a}">${a}${conta[a] ? ` (${conta[a]})` : ''}</button>`).join('');
+  $('#cardsCaso').innerHTML = ABAS.map(a => {
+    const [txt, chip] = resumo(a);
+    return `<button class="card" data-aba="${a}" aria-pressed="${a === P.aba}"><b>${a}</b><span>${esc(txt)}</span>${chip ? `<span class="ch ${chip[1]}">${esc(chip[0])}</span>` : ''}</button>`;
+  }).join('');
   const html = {
     'Dados da operação': abaDados, 'Mensagens do RCO': abaMensagens, 'Glebas e CAR': abaGlebas,
     'Imagens': abaImagens, 'Avisos e pendências': abaAvisos, 'Histórico': abaHistorico,
   }[P.aba]();
-  $('#caso').innerHTML = html;
+  $('#caso').innerHTML = `<h2 class="card-tit">${esc(P.aba)}</h2>${html}`;
 }
 
 function abaDados() {
@@ -207,10 +262,11 @@ function abaMensagens() {
   const m = P.est.mensagens;
   if (!m.length) return '<p class="vazio">A captura não trouxe mensagens do RCO.</p>';
   return `<p class="mut peq">Da mais antiga para a mais nova. A inclusão traz o CAR e a gleba da contratação. “Respondida” só diz que o Bacen respondeu, não que aceitou.</p>
-    <div class="rol"><table><thead><tr><th>Data e hora</th><th>Tipo</th><th>Estado</th><th>CAR</th><th>Gleba utilizada</th></tr></thead><tbody>
-    ${m.map(x => `<tr><td>${esc(x.data_hora)}${x.inclusao ? ' <span class="ch auto">inclusão</span>' : ''}</td><td>${esc(x.tipo)}</td>
-      <td>${x.estado ?? ''} ${x.estado_texto ? `<span class="peq mut">${esc(x.estado_texto)}</span>` : ''}</td>
-      <td class="peq">${x.cars.map(esc).join('<br>')}</td><td>${x.glebas_utilizadas.map(esc).join(', ')}</td></tr>`).join('')}
+    <div class="rol"><table class="msgs"><thead><tr><th>Mensagem RCO</th><th>Data e hora</th><th>CAR</th><th>Gleba utilizada</th><th class="sec">Tipo · estado</th></tr></thead><tbody>
+    ${m.map(x => `<tr><td><b class="msg-cod">${esc(x.codigo)}</b>${x.inclusao ? ' <span class="ch auto">inclusão</span>' : ''}</td>
+      <td class="nw">${esc(x.data_hora)}</td>
+      <td class="car">${x.cars.map(esc).join('<br>') || '<span class="mut">sem CAR</span>'}</td><td>${x.glebas_utilizadas.map(esc).join(', ') || '<span class="mut">—</span>'}</td>
+      <td class="sec">${esc(x.tipo)}<br>${x.estado ?? ''}${x.estado_texto ? ` ${esc(x.estado_texto.toLowerCase())}` : ''}</td></tr>`).join('')}
     </tbody></table></div>`;
 }
 
@@ -229,7 +285,7 @@ function abaGlebas() {
     : '<p class="mut peq">Sem versões no Oracle.</p>'}`).join('');
   return `<p class="mut peq">Todo percentual traz a área da gleba. Nenhum percentual aprova sozinho.</p>${glebas}
     <h2>CAR</h2>${cars || '<p class="vazio">Sem CAR no caso.</p>'}
-    <div class="alerta inf">O mapa das duas datas e a prancha A4 chegam no bloco 1.4.</div>`;
+    <p class="peq"><button class="btn s" data-ir="mapa">Ver nos mapas</button></p>`;
 }
 
 function abaImagens() {
@@ -383,7 +439,12 @@ document.addEventListener('click', async ev => {
   const d = alvo.dataset;
   if (d.ir) return ir(d.ir);
   if (d.abrir) return abrir(d.abrir);
-  if (d.aba) { P.aba = d.aba; P.corrigindo = null; return desenharCaso(); }
+  if (d.aba) { P.aba = d.aba; P.corrigindo = null; desenharCaso(); return $('#caso').scrollIntoView({block: 'nearest', behavior: 'smooth'}); }
+  if (d.filtro) { P.filtro = d.filtro; return desenharAnalise(); }
+  if (d.copiar) {
+    try { await navigator.clipboard.writeText(d.copiar); toast(`${d.copiar} copiado.`); } catch (_) { toast('O navegador não deixou copiar.'); }
+    return;
+  }
   if (d.abre) { abertos.add(d.abre); desenhar(); return $(`#e-${d.abre}`)?.focus(); }
   if (d.aceita) return acao('avaliar_item', {item: d.aceita, situacao: d.sit});
   if (alvo.id === 'confAuto') return acao('confirmar_sugestoes');
@@ -407,7 +468,7 @@ document.addEventListener('click', async ev => {
   if (alvo.id === 'baixarWord') return baixar('docx');
   if (alvo.id === 'baixarPdf') return baixar('pdf');
   if (d.irItem) {
-    abertos.add(d.irItem); $('#soFalta').checked = false; ir('analise');
+    abertos.add(d.irItem); P.filtro = 'todos'; ir('analise');
     const caixa = $(`#e-${d.irItem}`); caixa?.scrollIntoView({block: 'center'}); caixa?.focus();
   }
 });
@@ -416,7 +477,6 @@ document.addEventListener('change', ev => {
   const d = ev.target.dataset;
   if (d.sitItem) return acao('avaliar_item', {item: d.sitItem, situacao: ev.target.value});
   if (d.levar) return acao('avaliar_item', {item: d.levar, levar_ao_parecer: ev.target.checked});
-  if (ev.target.id === 'soFalta') return desenharAnalise();
   if (ev.target.id === 'entendimento') return acao('escolher_entendimento', {entendimento: ev.target.value});
   if (ev.target.id === 'verOrigem') return desenharParecer();
   if (ev.target.id === 'medEstimativa') return acao('anotar_medicao', {estimativa_min: ev.target.value.trim()});

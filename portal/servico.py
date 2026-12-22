@@ -13,6 +13,7 @@ from datetime import datetime
 from typing import Any, Optional
 
 from contrato import caso as ct
+from nucleo import dominios
 from portal import documento, mapas, medicao, motor, pdf
 from portal.armazem import Armazem, EntradaInvalida, NaoEncontrada  # noqa: F401
 
@@ -36,6 +37,9 @@ ROTULO_QUEM = {
     "diretoria": "Diretoria escreve",
 }
 
+
+# O que vai no topo da análise, nesta ordem.
+IDENTIFICACAO = ("dependencia", "numero_unico", "operacao", "ref_bacen")
 
 # Limites da prancha: o que a tela grava cabe nisto.
 MAX_MARCACOES = 60
@@ -71,6 +75,8 @@ class Servico:
             resultado.append({
                 "id": r.id,
                 "operacao": _valor(r.analise.caso, "numero_unico"),
+                "operacao_sisbb": _valor(r.analise.caso, "operacao"),
+                "dependencia": _valor(r.analise.caso, "dependencia"),
                 "modelo": modelo.nome,
                 "versao": r.analise.modelo_versao,
                 "entendimento": entendimento.titulo if entendimento else "",
@@ -166,13 +172,15 @@ class Servico:
         campos = []
         for nome, campo in caso.campos.items():
             definicao = rotulos.get(nome)
+            # Caso gerado antes do 1.7 traz só o código: o texto vem do domínio.
+            valor, do_dominio = dominios.descrever(nome, _mostrar(campo.valor))
             campos.append({
                 "id": nome,
                 "rotulo": definicao.rotulo if definicao else nome,
                 "obrigatorio": bool(definicao and definicao.obrigatorio),
-                "valor": _mostrar(campo.valor),
+                "valor": valor,
                 "fonte": _fonte(campo.fonte),
-                "observacao": campo.fonte.observacao,
+                "observacao": "; ".join(o for o in (campo.fonte.observacao, do_dominio) if o),
                 "situacao": campo.situacao,
                 "situacao_rotulo": ROTULO_SITUACAO_CAMPO.get(campo.situacao, campo.situacao),
                 "original": _mostrar(campo.original),
@@ -213,6 +221,11 @@ class Servico:
                 "dados": [next(c for c in campos if c["id"] == d)
                           for d in documento.DADOS_DA_FOLHA if d in caso.campos],
                 "medidas": documento.medidas([_gleba(g) for g in caso.glebas]),
+            },
+            # O topo da análise: como o analista acha a operação no Sisbb.
+            "identificacao": {
+                c["id"]: {"valor": c["valor"], "fonte": c["fonte"], "observacao": c["observacao"]}
+                for c in campos if c["id"] in IDENTIFICACAO
             },
             "historico": historico[-30:],
             "medicao": medicao.para_tela(self.armazem.ler_medicao(registro.id), historico),
@@ -442,6 +455,8 @@ class Servico:
         return {
             **figuras,
             "operacao": _valor(a.caso, "numero_unico"),
+            "operacao_sisbb": _valor(a.caso, "operacao"),
+            "dependencia": _valor(a.caso, "dependencia"),
             "pranchas": a.pranchas,
             "figuras_no_parecer": [{"arquivo": f.arquivo, "legenda": f.legenda} for f in a.figuras],
         }

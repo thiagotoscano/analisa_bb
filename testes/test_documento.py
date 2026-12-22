@@ -242,3 +242,41 @@ def test_servidor_baixa_word_e_pdf(no_ar, aberto, monkeypatch):
 def test_servidor_documento_so_com_cabecalho_do_portal(no_ar, aberto):
     assert _post(no_ar, f"/api/analises/{aberto}/documento/docx", portal=False)[0] == 403
     assert _post(no_ar, f"/api/analises/{aberto}/documento/odt")[0] == 404
+
+
+# ---- prancha deitada (bloco 1.7) ----
+
+def _png_de(largura, altura):
+    import zlib
+    linha = b"\x00" + b"\xff\xff\xff" * largura
+    dados = zlib.compress(linha * altura)
+    pedaco = lambda tipo, d: struct.pack(">I", len(d)) + tipo + d + struct.pack(">I", zlib.crc32(tipo + d))
+    return (b"\x89PNG\r\n\x1a\n" + pedaco(b"IHDR", struct.pack(">IIBBBBB", largura, altura, 8, 2, 0, 0, 0))
+            + pedaco(b"IDAT", dados) + pedaco(b"IEND", b""))
+
+
+def test_prancha_deitada_vai_numa_pagina_deitada():
+    est = {
+        "titulo": "Parecer técnico", "modelo": {"nome": "Modelo"},
+        "folha": {"dados": [], "medidas": []},
+        "parecer": [{"id": "geografica", "titulo": "2. Análise geográfica", "trechos": []},
+                    {"id": "conclusao", "titulo": "3. Conclusão", "trechos": []}],
+    }
+    imagens = [documento.Imagem(_png_de(2339, 1654), "png", "Prancha"),
+               documento.Imagem(_png_de(400, 600), "png", "Recorte")]
+    xml = _partes(documento.parecer_docx(est, imagens))["word/document.xml"]
+    corpo = ET.fromstring(xml).find(W + "body")
+    secoes = [s for s in corpo.iter(W + "sectPr")]
+    orient = [s.find(W + "pgSz").get(W + "orient") for s in secoes]
+    # retrato até a prancha, deitada só para ela, retrato de novo para o recorte e a conclusão
+    assert orient == [None, "landscape", None]
+    larg = int(secoes[1].find(W + "pgSz").get(W + "w"))
+    assert larg > int(secoes[0].find(W + "pgSz").get(W + "w"))
+    assert corpo[-1].tag == W + "sectPr"
+
+
+def test_deitada_e_caber_na_paisagem():
+    assert documento.deitada(297, 210) and not documento.deitada(400, 600)
+    retrato = documento.caber(2339, 1654)
+    deitado = documento.caber(2339, 1654, paisagem=True)
+    assert deitado[0] > retrato[0] * 1.3

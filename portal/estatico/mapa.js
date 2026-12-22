@@ -18,9 +18,10 @@ const ESTILO = {
   car_atual: {fill: '#7B3FE4', 'fill-opacity': '.07', stroke: '#7B3FE4', 'stroke-width': '.6', 'stroke-dasharray': '1 1'},
   car_novo: {fill: '#00875A', 'fill-opacity': '.10', stroke: '#00875A', 'stroke-width': '.7'},
 };
-const ORDEM = ['car_contratacao', 'car_hoje', 'car_atual', 'car_novo', 'gleba'];  // gleba por cima
+const ORDEM = ['car_contratacao', 'car_hoje', 'car_atual', 'car_novo', 'gleba'];  // gleba por cima; o da contratação, de fundo
 
 const M = {fig: 'contratacao', ferramenta: 'nenhuma', arrasto: null};
+const DISTANCIAS = 'distancias';  // em "ocultas", como uma camada: esconde as linhas de distância
 
 const attrs = o => Object.entries(o).map(([k, v]) => `${k}="${esc(v)}"`).join(' ');
 const num = x => Number(x).toLocaleString('pt-BR', {maximumFractionDigits: 0});
@@ -111,11 +112,13 @@ function svgPrancha() {
   // cabeçalho
   partes.push(`<svg x="8" y="6" width="11" height="11" ${LOGO.slice(4, LOGO.indexOf('>'))}>${LOGO.slice(LOGO.indexOf('>') + 1, -6)}</svg>`);
   partes.push(textoSvg(22, 11.5, [titulo], 5, 'font-weight="700" fill="#002060"'));
-  partes.push(textoSvg(22, 17, [`Operação ${P.mapa.operacao} · ${fig.titulo}`], 3, 'fill="#555"'));
+  const ident = [`Número único ${P.mapa.operacao}`, P.mapa.operacao_sisbb && `Operação ${P.mapa.operacao_sisbb}`,
+    P.mapa.dependencia && `Dependência ${P.mapa.dependencia}`, fig.titulo].filter(Boolean).join(' · ');
+  partes.push(textoSvg(22, 17, [ident], 3, 'fill="#555"'));
   partes.push(`<line x1="8" y1="19.5" x2="${A4.w - 8}" y2="19.5" stroke="#002060" stroke-width=".5"/>`);
 
   // mapa
-  partes.push(`<defs><clipPath id="corte"><rect x="${QUADRO.x}" y="${QUADRO.y}" width="${QUADRO.w}" height="${QUADRO.h}"/></clipPath></defs>`);
+  partes.push(`<defs><marker id="seta" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#002060"/></marker><clipPath id="corte"><rect x="${QUADRO.x}" y="${QUADRO.y}" width="${QUADRO.w}" height="${QUADRO.h}"/></clipPath></defs>`);
   partes.push(`<rect x="${QUADRO.x}" y="${QUADRO.y}" width="${QUADRO.w}" height="${QUADRO.h}" fill="#F4F6F8" stroke="#888" stroke-width=".3"/>`);
   if (t) {
     const camadas = fig.camadas.filter(c => !pr.ocultas.includes(c.id))
@@ -128,6 +131,17 @@ function svgPrancha() {
       if (m.tipo === 'ponto') partes.push(`<circle data-marca="${i}" cx="${X}" cy="${Y}" r="1.5" fill="#D92D20" stroke="#fff" stroke-width=".5"/>`);
       partes.push(`<text data-marca="${i}" x="${X + (m.tipo === 'ponto' ? 2.2 : 0)}" y="${Y + 1}" font-size="3" font-family="${FONTE_SVG}" font-weight="600" ${halo}>${esc(m.rotulo || (m.tipo === 'ponto' ? `Ponto ${i + 1}` : 'Texto'))}</text>`);
     });
+    // distâncias: pontos mais próximos (tracejado) e centro a centro (seta)
+    if (!pr.ocultas.includes(DISTANCIAS)) {
+      const vis = new Set(camadas.map(c => c.id));
+      (fig.ligacoes || []).filter(l => vis.has(l.de) && vis.has(l.para)).forEach(l => {
+        const [x1, y1, x2, y2] = [t.X(l.p[0]), t.Y(l.p[1]), t.X(l.q[0]), t.Y(l.q[1])];
+        const centro = l.tipo === 'centro', cor = centro ? '#002060' : '#B3261E';
+        partes.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${cor}" stroke-width=".6"${centro ? ' marker-end="url(#seta)"' : ' stroke-dasharray="1.6 .9"'}/>`);
+        if (!centro) [[x1, y1], [x2, y2]].forEach(([x, y]) => partes.push(`<circle cx="${x}" cy="${y}" r=".8" fill="${cor}"/>`));
+        partes.push(`<text x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 - 1.2}" font-size="2.8" text-anchor="middle" font-family="${FONTE_SVG}" font-weight="700" stroke="#fff" stroke-width=".9" paint-order="stroke" fill="${cor}">${esc(l.valor)}</text>`);
+      });
+    }
     partes.push('</g>');
 
     // norte
@@ -159,6 +173,16 @@ function svgPrancha() {
     partes.push(textoSvg(LADO.x + 8, y, linhas, 2.8));
     y += linhas.length * 3.64 + 2;
   });
+  if (!pr.ocultas.includes(DISTANCIAS) && (fig.ligacoes || []).length) {
+    if (fig.ligacoes.some(l => l.tipo === 'proximos')) {
+      partes.push(`<line x1="${LADO.x}" y1="${y - 1}" x2="${LADO.x + 6}" y2="${y - 1}" stroke="#B3261E" stroke-width=".6" stroke-dasharray="1.6 .9"/>`);
+      partes.push(textoSvg(LADO.x + 8, y, ['Distância, pontos mais próximos *'], 2.8)); y += 4.6;
+    }
+    if (fig.ligacoes.some(l => l.tipo === 'centro')) {
+      partes.push(`<line x1="${LADO.x}" y1="${y - 1}" x2="${LADO.x + 6}" y2="${y - 1}" stroke="#002060" stroke-width=".6" marker-end="url(#seta)"/>`);
+      partes.push(textoSvg(LADO.x + 8, y, ['Deslocamento, centro a centro *'], 2.8)); y += 4.6;
+    }
+  }
   if (pr.marcacoes.some(m => m.tipo === 'ponto')) {
     partes.push(`<circle cx="${LADO.x + 3}" cy="${y - 1}" r="1.3" fill="#D92D20"/>`);
     partes.push(textoSvg(LADO.x + 8, y, ['Marcação do analista'], 2.8)); y += 5.5;
@@ -167,7 +191,7 @@ function svgPrancha() {
   y += 2;
   partes.push(textoSvg(LADO.x, y, ['Medidas'], 3.6, 'font-weight="700" fill="#002060"')); y += 5.5;
   fig.medidas.forEach(m => {
-    const linhas = quebrar(`${m.rotulo}: ${m.valor}${m.origem.startsWith('aprox') ? ' *' : ''}`, 40);
+    const linhas = quebrar(`${m.rotulo}: ${m.valor}${m.origem.startsWith('aprox') ? '*' : ''}`, 40);
     partes.push(textoSvg(LADO.x, y, linhas, 2.8)); y += linhas.length * 3.64 + 1.4;
   });
   if (!fig.medidas.length) { partes.push(textoSvg(LADO.x, y, ['Sem medida nesta figura.'], 2.8, 'fill="#777"')); y += 4.5; }
@@ -190,11 +214,16 @@ function svgPrancha() {
 }
 
 /* ---------- a tela ---------- */
+function semCar(f) {
+  if (f.id === 'novo') return f.camadas.some(c => c.papel === 'car_novo') ? '' : ' <span class="mut">(não informado)</span>';
+  return f.camadas.some(c => c.papel !== 'gleba') ? '' : ' <span class="mut">(sem CAR)</span>';
+}
+
 function desenharMapa() {
   if (!P.mapa) { $('#mapaBox').innerHTML = '<p class="vazio">Carregando o mapa…</p>'; return; }
   const fig = figuraAtual(), pr = prancha();
   $('#abasMapa').innerHTML = P.mapa.figuras.map(f =>
-    `<button role="tab" aria-selected="${f.id === M.fig}" data-fig="${f.id}">${esc(f.titulo)}${f.camadas.some(c => c.papel !== 'gleba') ? '' : ' <span class="mut">(sem CAR)</span>'}</button>`).join('');
+    `<button role="tab" aria-selected="${f.id === M.fig}" data-fig="${f.id}">${esc(f.titulo)}${semCar(f)}</button>`).join('');
   $('#mapaBox').innerHTML = svgPrancha();
   $('#prancha').classList.toggle('mirando', M.ferramenta !== 'nenhuma');
 
@@ -217,6 +246,8 @@ function desenharMapa() {
     <div class="painel"><h2>Camadas</h2>
       <ul class="lista camadas">${fig.camadas.map(c => `<li><label class="camada"><input type="checkbox" data-camada="${esc(c.id)}"${pr.ocultas.includes(c.id) ? '' : ' checked'}>
         <span class="amostra ${c.papel}"></span><span class="flex1"><b>${esc(c.legenda)}</b><small>${esc(c.rotulo)}${c.detalhe ? ` · ${esc(c.detalhe)}` : ''}</small></span></label></li>`).join('') || '<li class="mut">Nenhuma geometria nesta figura.</li>'}
+        ${(fig.ligacoes || []).length ? `<li><label class="camada"><input type="checkbox" data-camada="${DISTANCIAS}"${pr.ocultas.includes(DISTANCIAS) ? '' : ' checked'}>
+          <span class="amostra linha-dist"></span><span class="flex1"><b>Distâncias no mapa</b><small>${fig.ligacoes.length} ${fig.ligacoes.length === 1 ? 'linha' : 'linhas'}: pontos mais próximos e centro a centro</small></span></label></li>` : ''}
         ${P.mapa.a_combinar.map(n => `<li class="mut"><label class="camada"><input type="checkbox" disabled><span class="amostra vazia"></span><span class="flex1">${esc(n)} <span class="ch neu">a combinar</span></span></label></li>`).join('')}</ul>
       <p class="peq mut">Fonte: ${esc(P.mapa.fonte)}.</p></div>
     <div class="painel"><h2>Medidas</h2>

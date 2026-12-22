@@ -36,7 +36,7 @@ DIRETORIA = "A Diretoria escreve na validação."
 
 # Os dados da operação no alto da folha (os mesmos da tela).
 DADOS_DA_FOLHA = (
-    "numero_unico", "ref_bacen", "data_emissao", "desclassificacao_data",
+    "numero_unico", "operacao", "dependencia", "ref_bacen", "data_emissao", "desclassificacao_data",
     "car_contratacao", "gleba_utilizada",
 )
 # As figuras entram no fim desta seção; sem ela, numa seção própria.
@@ -55,6 +55,14 @@ EMU_POR_TWIP = 635
 EMU_POR_PIXEL = 9525  # a 96 dpi
 MAX_LARGURA_EMU = LARGURA_UTIL * EMU_POR_TWIP
 MAX_ALTURA_EMU = 11500 * EMU_POR_TWIP  # cabe com a legenda numa página
+
+# A prancha do mapa é A4 deitado (297 x 210): imagem bem mais larga que alta
+# vai numa página deitada só dela, e não espremida na largura do retrato.
+PAISAGEM = (PAGINA[1], PAGINA[0])
+MARGENS_PAISAGEM = {"top": 1134, "right": 1134, "bottom": 1134, "left": 1134, "header": 567, "footer": 567}
+RAZAO_PAISAGEM = 1.3
+MAX_LARGURA_PAISAGEM_EMU = (PAISAGEM[0] - 2 * 1134) * EMU_POR_TWIP
+MAX_ALTURA_PAISAGEM_EMU = 9000 * EMU_POR_TWIP  # cabe com a legenda e o cabeçalho
 LOGO_EMU = 330000  # 0,92 cm
 
 FALTA = re.compile(r"(\[falta:[^\]]*\])")
@@ -156,13 +164,50 @@ def tamanho_em_pixels(conteudo: bytes, extensao: str) -> tuple[int, int]:
     raise ImagemInvalida(f"formato {extensao} não entra no Word")
 
 
-def caber(largura_px: int, altura_px: int) -> tuple[int, int]:
+def deitada(largura_px: int, altura_px: int) -> bool:
+    """A imagem pede página deitada (a prancha A4 do mapa)."""
+    return altura_px > 0 and largura_px / altura_px >= RAZAO_PAISAGEM
+
+
+def caber(largura_px: int, altura_px: int, paisagem: bool = False) -> tuple[int, int]:
     """Tamanho em EMU: o natural a 96 dpi, reduzido para caber na página."""
     if largura_px <= 0 or altura_px <= 0:
         raise ImagemInvalida("imagem sem tamanho")
     cx, cy = largura_px * EMU_POR_PIXEL, altura_px * EMU_POR_PIXEL
-    fator = min(1.0, MAX_LARGURA_EMU / cx, MAX_ALTURA_EMU / cy)
+    if paisagem:
+        fator = min(1.0, MAX_LARGURA_PAISAGEM_EMU / cx, MAX_ALTURA_PAISAGEM_EMU / cy)
+    else:
+        fator = min(1.0, MAX_LARGURA_EMU / cx, MAX_ALTURA_EMU / cy)
     return int(cx * fator), int(cy * fator)
+
+
+def _secao_pr(paisagem: bool) -> str:
+    """As propriedades de uma seção: A4 retrato ou deitado, com cabeçalho e rodapé."""
+    (w, h), m = (PAISAGEM, MARGENS_PAISAGEM) if paisagem else (PAGINA, MARGENS)
+    orientacao = ' w:orient="landscape"' if paisagem else ""
+    n = "2" if paisagem else ""
+    return (
+        f'<w:sectPr><w:headerReference w:type="default" r:id="rIdCab{n}"/>'
+        f'<w:footerReference w:type="default" r:id="rIdRod{n}"/>'
+        f'<w:pgSz w:w="{w}" w:h="{h}"{orientacao}/>'
+        f'<w:pgMar w:top="{m["top"]}" w:right="{m["right"]}" w:bottom="{m["bottom"]}" '
+        f'w:left="{m["left"]}" w:header="{m["header"]}" w:footer="{m["footer"]}" w:gutter="0"/>'
+        '<w:cols w:space="708"/><w:docGrid w:linePitch="360"/></w:sectPr>'
+    )
+
+
+def _em_secoes(blocos: list[tuple[str, bool]]) -> str:
+    """
+    O corpo com a quebra de seção onde a orientação muda. No Word a seção
+    termina no parágrafo que leva o sectPr; a última vai no fim do body.
+    """
+    saida, atual = [], False
+    for xml, paisagem in blocos:
+        if paisagem != atual:
+            saida.append(f"<w:p><w:pPr>{_secao_pr(atual)}</w:pPr></w:p>")
+            atual = paisagem
+        saida.append(xml)
+    return "".join(saida) + _secao_pr(atual)
 
 
 # ============================================================
@@ -314,28 +359,37 @@ CONFIGURACOES = f"""<w:settings {XMLNS}>
 <w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat>
 </w:settings>"""
 
-CABECALHO = (
-    f"<w:hdr {XMLNS}>"
-    f'<w:p><w:pPr><w:pStyle w:val="Header"/>'
-    f'<w:pBdr><w:bottom w:val="single" w:sz="18" w:space="4" w:color="{AZUL}"/></w:pBdr>'
-    f'<w:tabs><w:tab w:val="right" w:pos="{LARGURA_UTIL}"/></w:tabs></w:pPr>'
-    + _desenho("rIdLogo", LOGO_EMU, LOGO_EMU, 1000, "Logo do Banco do Brasil", "Banco do Brasil")
-    + _run("  Banco do Brasil", negrito=True, cor=AZUL, tam=22)
-    + _run("\t" + CLASSIFICACAO, cor=CINZA, tam=18)
-    + "</w:p></w:hdr>"
-)
+def _cabecalho(largura: int) -> str:
+    return (
+        f"<w:hdr {XMLNS}>"
+        f'<w:p><w:pPr><w:pStyle w:val="Header"/>'
+        f'<w:pBdr><w:bottom w:val="single" w:sz="18" w:space="4" w:color="{AZUL}"/></w:pBdr>'
+        f'<w:tabs><w:tab w:val="right" w:pos="{largura}"/></w:tabs></w:pPr>'
+        + _desenho("rIdLogo", LOGO_EMU, LOGO_EMU, 1000, "Logo do Banco do Brasil", "Banco do Brasil")
+        + _run("  Banco do Brasil", negrito=True, cor=AZUL, tam=22)
+        + _run("\t" + CLASSIFICACAO, cor=CINZA, tam=18)
+        + "</w:p></w:hdr>"
+    )
 
-RODAPE_XML = (
-    f"<w:ftr {XMLNS}>"
-    f'<w:p><w:pPr><w:pStyle w:val="Footer"/>'
-    f'<w:pBdr><w:top w:val="single" w:sz="4" w:space="4" w:color="{LINHA}"/></w:pBdr>'
-    f'<w:tabs><w:tab w:val="right" w:pos="{LARGURA_UTIL}"/></w:tabs></w:pPr>'
-    + _run(RODAPE + "\tPágina ")
-    + '<w:fldSimple w:instr=" PAGE "><w:r><w:t>1</w:t></w:r></w:fldSimple>'
-    + _run(" de ")
-    + '<w:fldSimple w:instr=" NUMPAGES "><w:r><w:t>1</w:t></w:r></w:fldSimple>'
-    + "</w:p></w:ftr>"
-)
+
+def _rodape(largura: int) -> str:
+    return (
+        f"<w:ftr {XMLNS}>"
+        f'<w:p><w:pPr><w:pStyle w:val="Footer"/>'
+        f'<w:pBdr><w:top w:val="single" w:sz="4" w:space="4" w:color="{LINHA}"/></w:pBdr>'
+        f'<w:tabs><w:tab w:val="right" w:pos="{largura}"/></w:tabs></w:pPr>'
+        + _run(RODAPE + "\tPágina ")
+        + '<w:fldSimple w:instr=" PAGE "><w:r><w:t>1</w:t></w:r></w:fldSimple>'
+        + _run(" de ")
+        + '<w:fldSimple w:instr=" NUMPAGES "><w:r><w:t>1</w:t></w:r></w:fldSimple>'
+        + "</w:p></w:ftr>"
+    )
+
+
+# Retrato (1) e deitada (2): o "#interna" e o número da página vão à margem direita de cada uma.
+LARGURA_PAISAGEM = PAISAGEM[0] - MARGENS_PAISAGEM["left"] - MARGENS_PAISAGEM["right"]
+CABECALHO, CABECALHO_PAISAGEM = _cabecalho(LARGURA_UTIL), _cabecalho(LARGURA_PAISAGEM)
+RODAPE_XML, RODAPE_PAISAGEM = _rodape(LARGURA_UTIL), _rodape(LARGURA_PAISAGEM)
 
 
 def _tipos(extensoes: set[str]) -> str:
@@ -352,6 +406,8 @@ def _tipos(extensoes: set[str]) -> str:
         f'<Override PartName="/word/settings.xml" ContentType="{base}.settings+xml"/>'
         f'<Override PartName="/word/header1.xml" ContentType="{base}.header+xml"/>'
         f'<Override PartName="/word/footer1.xml" ContentType="{base}.footer+xml"/>'
+        f'<Override PartName="/word/header2.xml" ContentType="{base}.header+xml"/>'
+        f'<Override PartName="/word/footer2.xml" ContentType="{base}.footer+xml"/>'
         '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>'
         '<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>'
         "</Types>"
@@ -396,7 +452,7 @@ def parecer_docx(estado: dict, imagens: list[Imagem], agora: datetime | None = N
     figuras da análise na ordem dela, já lidas do disco.
     """
     agora = agora or datetime.now(timezone.utc)
-    corpo: list[str] = [
+    corpo: list = [
         _p(_run(estado["titulo"]), "Title"),
         _p(_run(estado["modelo"]["nome"]), "Subtitle"),
         _tabela_dados(estado["folha"]["dados"]),
@@ -407,16 +463,20 @@ def parecer_docx(estado: dict, imagens: list[Imagem], agora: datetime | None = N
         ("rIdConfig", f"{REL}/settings", "settings.xml"),
         ("rIdCab", f"{REL}/header", "header1.xml"),
         ("rIdRod", f"{REL}/footer", "footer1.xml"),
+        ("rIdCab2", f"{REL}/header", "header2.xml"),
+        ("rIdRod2", f"{REL}/footer", "footer2.xml"),
     ]
     midia: dict[str, bytes] = {}
 
-    def figuras() -> list[str]:
-        saida = []
+    def figuras() -> list:
+        saida: list = []
         for n, img in enumerate(imagens, start=1):
             legenda = img.legenda.strip()
             extensao = "jpg" if img.extensao == "jpeg" else img.extensao
             try:
-                cx, cy = caber(*tamanho_em_pixels(img.conteudo, extensao))
+                tamanho = tamanho_em_pixels(img.conteudo, extensao)
+                paisagem = deitada(*tamanho)
+                cx, cy = caber(*tamanho, paisagem=paisagem)
             except ImagemInvalida as erro:
                 saida.append(_p(_run(f"Figura {n}: {erro}. Inclua de novo como PNG ou JPEG.",
                                      marca=True), "Caption"))
@@ -425,11 +485,11 @@ def parecer_docx(estado: dict, imagens: list[Imagem], agora: datetime | None = N
             midia[nome] = img.conteudo
             rid = f"rIdFig{n}"
             relacoes.append((rid, f"{REL}/image", f"media/{nome}"))
-            saida.append(_p(_desenho(rid, cx, cy, n, f"Figura {n}", legenda or f"Figura {n}"), "Figura"))
+            desenho = _p(_desenho(rid, cx, cy, n, f"Figura {n}", legenda or f"Figura {n}"), "Figura")
             texto = _run(f"Figura {n}." + (f" {legenda}" if legenda else ""))
             if not legenda:
                 texto += _run(" [sem legenda]", marca=True)
-            saida.append(_p(texto, "Caption"))
+            saida.append((desenho + _p(texto, "Caption"), paisagem))
         return saida
 
     figuras_postas = False
@@ -451,16 +511,8 @@ def parecer_docx(estado: dict, imagens: list[Imagem], agora: datetime | None = N
         corpo.append(_p(_run("Figuras"), "Heading1"))
         corpo += figuras()
 
-    m = MARGENS
-    secao_pr = (
-        '<w:sectPr><w:headerReference w:type="default" r:id="rIdCab"/>'
-        '<w:footerReference w:type="default" r:id="rIdRod"/>'
-        f'<w:pgSz w:w="{PAGINA[0]}" w:h="{PAGINA[1]}"/>'
-        f'<w:pgMar w:top="{m["top"]}" w:right="{m["right"]}" w:bottom="{m["bottom"]}" '
-        f'w:left="{m["left"]}" w:header="{m["header"]}" w:footer="{m["footer"]}" w:gutter="0"/>'
-        '<w:cols w:space="708"/><w:docGrid w:linePitch="360"/></w:sectPr>'
-    )
-    documento = f"<w:document {XMLNS}><w:body>{''.join(corpo)}{secao_pr}</w:body></w:document>"
+    blocos = [b if isinstance(b, tuple) else (b, False) for b in corpo]
+    documento = f"<w:document {XMLNS}><w:body>{_em_secoes(blocos)}</w:body></w:document>"
 
     extensoes = {n.rsplit(".", 1)[1] for n in midia} | {"png"}
     partes = {
@@ -480,6 +532,9 @@ def parecer_docx(estado: dict, imagens: list[Imagem], agora: datetime | None = N
         "word/header1.xml": CABECALHO,
         "word/_rels/header1.xml.rels": _rels([("rIdLogo", f"{REL}/image", "media/logo.png")]),
         "word/footer1.xml": RODAPE_XML,
+        "word/header2.xml": CABECALHO_PAISAGEM,
+        "word/_rels/header2.xml.rels": _rels([("rIdLogo", f"{REL}/image", "media/logo.png")]),
+        "word/footer2.xml": RODAPE_PAISAGEM,
     }
 
     saida = BytesIO()

@@ -267,7 +267,8 @@ def test_mapa_tem_as_tres_figuras_com_origem_das_medidas(servico, com_mapa):
     assert any("100,00% (10,00 de 10,00 ha)" in m_["valor"] for m_ in contr["medidas"])
     # a versão de hoje do CAR não veio com geometria: dito, não escondido
     assert any("não trouxe a geometria" in f for f in m["figuras"][1]["faltas"])
-    assert "CAR novo da defesa não informado" in m["figuras"][2]["faltas"]
+    assert any(f.startswith("CAR novo da defesa não informado. Ele é apontado no ANALISA")
+               for f in m["figuras"][2]["faltas"])
     assert m["pranchas"] == {} and m["a_combinar"]
 
 
@@ -323,3 +324,38 @@ def test_mapa_usa_a_versao_anterior_quando_a_data_cai_num_buraco(servico):
     contr = servico.mapa(id_)["figuras"][0]
     assert [c["papel"] for c in contr["camadas"]] == ["gleba", "car_contratacao"]
     assert any("desenhada a anterior mais próxima, de 01/01/2020 a 10/01/2025" in f for f in contr["faltas"])
+
+
+# ---- distâncias desenhadas (bloco 1.7) ----
+
+def _quadrado(x0, y0, lado):
+    return (f"POLYGON(({x0} {y0}, {x0 + lado} {y0}, {x0 + lado} {y0 + lado}, "
+            f"{x0} {y0 + lado}, {x0} {y0}))")
+
+
+def test_mapa_liga_os_pontos_mais_proximos_e_os_centros():
+    from portal import mapas
+    car_a, car_b = "GO-1234567-" + "AB12" * 8, "GO-1234567-" + "CD34" * 8
+    campo = lambda v: ct.Campo(v, ct.Fonte("x"))
+    caso = ct.Caso(
+        "1.1", "reversao_gleba_fora_car", ct.Captura("prova_gleba", "0.6.4", "2026-12-22T10:00:00"),
+        campos={"data_emissao": campo("2025-02-18"), "car_novo": campo(car_b)},
+        glebas=[ct.Gleba("1", "2", 1.0, geometria_wkt=_quadrado(-45.0, -12.0, 0.001))],
+        cars=[
+            ct.Car(car_a, "contratacao", [ct.VersaoCar("2020-01-01", "", "Ativo", 1.0, "1",
+                                                          _quadrado(-44.99, -12.0, 0.002))]),
+            ct.Car(car_b, "novo", [ct.VersaoCar("2026-01-01", "", "Ativo", 1.0, "2",
+                                                   _quadrado(-44.98, -12.0, 0.002))]),
+        ],
+    )
+    figuras = {f["id"]: f for f in mapas.para_tela(caso)["figuras"]}
+    novo = figuras["novo"]
+    # o CAR da contratação entra de fundo na figura do CAR novo
+    assert {c["papel"] for c in novo["camadas"]} == {"gleba", "car_novo", "car_contratacao"}
+    proximos = [l for l in novo["ligacoes"] if l["tipo"] == "proximos"]
+    assert len(proximos) == 3   # gleba-novo, gleba-contratação, novo-contratação
+    gleba_novo = next(l for l in proximos if l["de"].startswith("gleba") and "car_novo" in l["para"])
+    # a gleba termina em -44.999 e o CAR novo começa em -44.98: ~2 km a leste, na mesma latitude
+    assert gleba_novo["q"][0] - gleba_novo["p"][0] > 1900 and abs(gleba_novo["q"][1] - gleba_novo["p"][1]) < 1
+    assert any(l["tipo"] == "centro" for l in novo["ligacoes"])
+    assert any(m["rotulo"].startswith("Deslocamento do CAR novo") for m in novo["medidas"])

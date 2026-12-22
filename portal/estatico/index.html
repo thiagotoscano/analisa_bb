@@ -27,25 +27,26 @@
     </div>
   </div>
   <div class="painel"><div class="rol"><table>
-    <thead><tr><th>Operação</th><th>Modelo</th><th>Entendimento</th><th class="n">Checklist</th><th>Envio</th><th>Atualizada</th></tr></thead>
+    <thead><tr><th>Número único</th><th>Dependência</th><th>Operação</th><th>Modelo</th><th>Entendimento</th><th class="n">Checklist</th><th>Envio</th><th>Atualizada</th></tr></thead>
     <tbody id="linhasLista"></tbody></table></div></div>
 </section>
 
 <!-- ANÁLISE INDIVIDUAL -->
 <section class="tela" id="t-analise">
-  <div class="cab"><div><h1 id="anTitulo">Operação</h1><p id="anSub"></p></div>
+  <div class="cab"><div><h1 id="anTitulo">Análise individual</h1><p id="anSub"></p></div>
     <div class="linha"><span class="salvo" id="salvoA" aria-live="polite"></span><button class="btn p" data-ir="parecer">Ver parecer</button></div></div>
+  <div class="ident" id="ident"></div>
   <div class="grade ga">
     <div>
       <div class="painel">
         <div class="linha"><b id="progTxt" class="flex1"></b><button class="btn s" id="confAuto">Confirmar os automáticos</button></div>
         <div class="prog"><i id="progBar"></i></div>
-        <div class="linha"><label class="linha"><input type="checkbox" id="soFalta"> Mostrar só o que falta avaliar ou explicar</label></div>
+        <div class="filtros" id="filtros" role="group" aria-label="Mostrar os itens"></div>
         <p class="peq mut">Os campos com contorno roxo são seus. O que você escrever neles entra no parecer, na seção indicada. A sugestão do sistema não marca nada: quem decide é você.</p>
       </div>
       <div id="checklist"></div>
     </div>
-    <div class="painel grudado"><div class="abas" id="abasCaso" role="tablist"></div><div id="caso"></div></div>
+    <div class="painel"><div class="cards" id="cardsCaso"></div><div id="caso"></div></div>
   </div>
 </section>
 
@@ -56,7 +57,7 @@
     <div class="linha"><span class="salvo" aria-live="polite"></span><button class="btn s" id="prImprimir">Imprimir a prancha</button><button class="btn p" id="prLevar">Levar ao parecer</button></div></div>
   <div class="grade gm">
     <div class="painel"><div class="abas" id="abasMapa" role="tablist"></div><div id="mapaBox" class="folha-mapa"></div></div>
-    <div id="mapaLado" class="grudado"></div>
+    <div id="mapaLado"></div>
   </div>
 </section>
 

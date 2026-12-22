@@ -58,6 +58,16 @@ def _quadros():
         "prova_utzo": pd.DataFrame({
             "NR_UTZO_GER": ["11112222"], "CD_OBJ_ESPA": ["33334444"], "TEM_GEOMETRIA": [1.0],
         }),
+        "prova_base": pd.DataFrame({
+            "NR_UNCO_OPR": [OPERACAO], "NRO_OPER": [200909257.0], "SG_SIS_OGM": ["COP"],
+            "NRO_PROP": [100200300.0], "NR_REF_RCR": ["20990000001"], "DTA_PARA_FORM": pd.to_datetime(["2025-02-18"]),
+        }),
+        "prova_cdl_tudo": pd.DataFrame({
+            "OPR_TXT": [OPERACAO], "CD_PRF_DEPE": [2209.0], "CD_PRF_OUTRO": [9999.0],
+        }),
+        "prova_depe": pd.DataFrame({
+            "PRF": [2209.0], "NM_DEPE": ["CORRENTINA"], "ORIGEM": ["DB2MST.DEPE.NM_DEPE"],
+        }),
         "prova_car": versoes,
         "prova_sobrep": versoes.assign(
             CD_OBJ_ESPA_GLBA="33334444", AREA_GLEBA_HA=10.0, AREA_DENTRO_HA=[10.0, 0.0],
@@ -80,7 +90,7 @@ def test_caso_6_completo():
     assert campos["ref_bacen"] == "20990000001"
     assert campos["data_emissao"] == "2025-02-18"
     assert campos["desclassificacao_data"] == "2026-05-25"
-    assert campos["desclassificacao_motivo"] == "999"
+    assert campos["desclassificacao_motivo"] == "999 – Outros"
     assert campos["car_contratacao"] == ANTIGO
     assert campos["car_atual"] == NOVO
     assert campos["gleba_utilizada"] == "11112222"
@@ -105,6 +115,44 @@ def test_gleba_com_denominador_na_contratacao_e_hoje():
     assert gleba.dentro_car_contratacao == ct.Medida(10.0, 10.0)
     assert gleba.dentro_car_hoje == ct.Medida(0.0, 10.0)
     assert trocada.vigente is False and trocada.gleba == ""
+
+
+def test_operacao_e_dependencia():
+    caso = _montar()
+    assert caso.campos["operacao"].valor == "COP 200909257"
+    assert caso.campos["dependencia"].valor == "2209 – Correntina"
+    assert caso.campos["dependencia"].fonte.coluna == "CD_PRF_DEPE"
+    assert "DB2MST.DEPE" in caso.campos["dependencia"].fonte.observacao
+
+
+def test_xer_pede_o_prefixo():
+    quadros = _quadros()
+    quadros["prova_base"]["SG_SIS_OGM"] = ["XER"]
+    assert _montar(quadros).campos["operacao"].valor == "XER 200909257, agência 2209"
+    del quadros["prova_cdl_tudo"]
+    caso = _montar(quadros)
+    assert caso.campos["operacao"].valor == "XER 200909257"
+    assert "prefixo" in caso.campos["operacao"].fonte.observacao
+    assert caso.campos["dependencia"].situacao == "nao_veio"
+
+
+def test_sem_tcop183_a_operacao_vem_do_bacen():
+    quadros = _quadros()
+    del quadros["prova_base"]
+    quadros["prova_opr_bc"] = pd.DataFrame({"OPR_TXT": [OPERACAO], "NR_OPR_TXT": ["000200909257"], "SG_SIS_OGM": ["COP"]})
+    campo = _montar(quadros).campos["operacao"]
+    assert (campo.valor, campo.fonte.tabela) == ("COP 200909257", "OPR_NO_BC")
+
+
+def test_desclassificacao_com_o_texto_do_dominio():
+    campos = _montar().campos
+    assert campos["desclassificacao_tipo"].valor == "1 – Desclassificação total"
+    assert campos["desclassificacao_estado"].valor == "4 – Desclassificação acatada"
+    assert "EST_DSCL" in campos["desclassificacao_estado"].fonte.observacao
+
+
+def test_nome_proprio():
+    assert envio.nome_proprio("SAO JOSE DO RIO PRETO") == "Sao Jose do Rio Preto"
 
 
 def test_pendencias_e_avisos():

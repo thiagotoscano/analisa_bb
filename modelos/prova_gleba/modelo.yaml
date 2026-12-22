@@ -1,6 +1,6 @@
 id: prova_gleba
 nome: Prova - da operação à gleba e ao CAR
-versao: "0.6.3"
+versao: "0.6.4"
 servidor: ANL08
 origem: escrito
 
@@ -109,9 +109,14 @@ etapas:
     depende: [car_novo]
     descricao: Colunas com CAR no nome nos schemas da operação, só pelo catálogo
 
+  - id: identificacao
+    programa: 13_identificacao.sas
+    depende: [campos_car]
+    descricao: Operação COP ou XER, prefixo e nome da dependência (catálogo e linhas da operação)
+
   - id: geometrias
     programa: 12_geometrias.sas
-    depende: [campos_car]
+    depende: [identificacao]
     descricao: Geometria (WKT) da gleba e do CAR na contratação, hoje e novo, para os mapas
 
 saidas:
@@ -169,6 +174,18 @@ saidas:
   - dataset: prova_tip_est
     rotulo: Estados da mensagem (domínio TIP_EST_MSG)
     formatos: [xlsx, csv]
+  - dataset: prova_cat_ident
+    rotulo: Colunas das tabelas da operação e de dependências (catálogo)
+    formatos: [xlsx, csv]
+  - dataset: prova_cdl_tudo
+    rotulo: Cédula inteira (CDL_RRL)
+    formatos: [xlsx, csv]
+  - dataset: prova_opr_bc_tudo
+    rotulo: Operação no Bacen inteira (OPR_NO_BC)
+    formatos: [xlsx, csv]
+  - dataset: prova_depe
+    rotulo: Dependência (prefixo e nome)
+    formatos: [xlsx, csv]
   - dataset: prova_geo
     rotulo: Geometria da gleba e do CAR (WKT em fatias)
     formatos: [csv]
@@ -186,5 +203,5 @@ avisos:
 
 observacoes: >
   Fontes: RESULTS.TCOP183_TXT, DB2COP.LCZC_GEO_EPRD_OBJ, DB2RCO (CDL_RRL, MSG,
-  LCZC_EPRD_DTNC_MSG), DB2COP.DSCL_OPR, DB2OPR.CTR_OPR e ORASIG (UTZO_GER_OBJ_NEG_CRD, OBJ_ESPA_CPTD_GLBA,
+  LCZC_EPRD_DTNC_MSG), DB2COP.DSCL_OPR, DB2OPR.CTR_OPR, o catálogo SYSIBM.SYSCOLUMNS e ORASIG (UTZO_GER_OBJ_NEG_CRD, OBJ_ESPA_CPTD_GLBA,
   CAR_ORG_EXNO).

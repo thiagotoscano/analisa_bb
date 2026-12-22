@@ -63,6 +63,8 @@ entendimentos:
 # motivo, o envio trava.
 campos_do_caso:
   - {id: numero_unico, rotulo: Número único, obrigatorio: true}
+  - {id: operacao, rotulo: Operação}
+  - {id: dependencia, rotulo: Dependência}
   - {id: ref_bacen, rotulo: Referência Bacen, obrigatorio: true}
   - {id: data_emissao, rotulo: Formalização, obrigatorio: true}
   - {id: desclassificacao_data, rotulo: Desclassificação, obrigatorio: true}

@@ -7,8 +7,10 @@ Tudo vem do caso: a geometria (WKT da etapa 12 da captura) e as medidas de
 o que o Oracle não mediu, com a origem dita na tela:
 
 - distância entre a gleba e o CAR, quando a gleba está fora dele;
-- deslocamento do CAR entre a versão da contratação e a de hoje, de
-  centroide a centroide.
+- deslocamento do CAR (hoje e o novo) em relação à versão da contratação,
+  de centroide a centroide;
+- os pontos mais próximos entre gleba e CAR e entre dois CARs, para o mapa
+  desenhar a distância (bloco 1.7).
 
 Essas duas são "aproximação plana no portal" (nucleo/geo.py): boas para o
 texto do parecer, que fala em metros, não para cartório.
@@ -64,6 +66,8 @@ class Figura:
     camadas: list[Camada] = field(default_factory=list)
     medidas: list[dict] = field(default_factory=list)
     faltas: list[str] = field(default_factory=list)
+    # segmentos para desenhar: pontos mais próximos e centro a centro (no plano)
+    ligacoes: list[dict] = field(default_factory=list)
 
 
 def _data(texto: str) -> str:
@@ -140,6 +144,24 @@ def _camada_car(car, versao, papel, faltas) -> Optional[Camada]:
     return Camada(f"{papel}:{car.codigo}:{versao.id}", papel, rotulo, poligonos, detalhe)
 
 
+FALTA_CAR_NOVO = (
+    "CAR novo da defesa não informado. Ele é apontado no ANALISA, em “Caso para o parecer”, "
+    "antes de baixar o arquivo do caso; assim a geometria vem junto. Informar só o código em "
+    "Dados da operação não traz o desenho."
+)
+
+# Acima disto (vértices de um vezes vértices do outro), a distância entre dois
+# CARs não é calculada no portal: levaria segundos para uma linha no mapa.
+MAX_PARES_DE_VERTICES = 3_000_000
+
+
+def _referencia(car: ct.Car, emissao: str) -> Optional[Camada]:
+    """O CAR da contratação, de fundo, nas figuras de hoje e do CAR novo."""
+    if not emissao:
+        return None
+    return _camada_car(car, _vigente(car, emissao), "car_contratacao", [])
+
+
 def montar(caso: ct.Caso) -> list[Figura]:
     """As três figuras, ainda em graus."""
     faltas_gerais: list[str] = []
@@ -184,19 +206,28 @@ def montar(caso: ct.Caso) -> list[Figura]:
                 c = _camada_car(car_contr, _ultima(car_contr), "car_hoje", f.faltas)
                 if c:
                     f.camadas.append(c)
+                    ref = _referencia(car_contr, emissao)
+                    if ref and ref.id.split(":")[-1] != c.id.split(":")[-1]:
+                        f.camadas.append(ref)
             if car_atual is not None and car_atual is not car_contr:
                 c = _camada_car(car_atual, _ultima(car_atual), "car_atual", f.faltas)
                 if c:
                     f.camadas.append(c)
         else:
             if not codigo_novo:
-                f.faltas.append("CAR novo da defesa não informado")
+                f.faltas.append(FALTA_CAR_NOVO)
             elif car_novo is None:
-                f.faltas.append(f"CAR {codigo_novo}: não veio na captura, então não há geometria")
+                f.faltas.append(
+                    f"CAR {codigo_novo}: não veio na captura, então não há geometria. "
+                    "Gere o caso de novo no ANALISA com este CAR em “CAR novo apresentado na defesa”."
+                )
             else:
                 c = _camada_car(car_novo, _ultima(car_novo), "car_novo", f.faltas)
                 if c:
                     f.camadas.append(c)
+            ref = _referencia(car_contr, emissao) if car_contr is not None else None
+            if ref and (car_novo is None or car_novo.codigo != car_contr.codigo):
+                f.camadas.append(ref)
 
         # Medidas do Oracle: percentual sempre com o denominador.
         qual = {"contratacao": "do CAR informado, versão da contratação",
@@ -213,18 +244,53 @@ def montar(caso: ct.Caso) -> list[Figura]:
     return figuras
 
 
+def _vertices(poligonos) -> int:
+    return sum(len(anel) for pol in poligonos for anel in pol)
+
+
+def _ligar(figura: Figura, a: Camada, b: Camada, plano: geo.Plano, rotulo: str, tipo: str) -> Optional[float]:
+    ma, mb = plano.metros(a.poligonos), plano.metros(b.poligonos)
+    if tipo == "car" and _vertices(ma) * _vertices(mb) > MAX_PARES_DE_VERTICES:
+        return None
+    d, p, q = geo.mais_proximos(ma, mb)
+    if p is not None and d > 0:
+        figura.ligacoes.append({
+            "tipo": "proximos", "de": a.id, "para": b.id, "valor": _metros(d), "rotulo": rotulo,
+            "p": [round(p[0], 2), round(p[1], 2)], "q": [round(q[0], 2), round(q[1], 2)],
+        })
+    return d
+
+
 def _medidas_planas(figura: Figura, plano: geo.Plano) -> None:
     glebas = [c for c in figura.camadas if c.papel == "gleba"]
     cars = [c for c in figura.camadas if c.papel != "gleba"]
     for g in glebas:
-        pg = plano.metros(g.poligonos)
         for c in cars:
-            d = geo.distancia(pg, plano.metros(c.poligonos))
+            rotulo = f"Distância da {g.rotulo.lower()} ao {PAPEIS[c.papel]}"
+            d = _ligar(figura, g, c, plano, rotulo, "gleba")
             figura.medidas.append({
-                "rotulo": f"Distância da {g.rotulo.lower()} ao {PAPEIS[c.papel]}",
+                "rotulo": rotulo,
                 "valor": "encosta ou está dentro" if d == 0 else _metros(d),
                 "origem": ORIGEM_PLANO,
             })
+    for i, a in enumerate(cars):
+        for b in cars[i + 1:]:
+            rotulo = f"Distância entre o {PAPEIS[a.papel]} e o {PAPEIS[b.papel]}"
+            d = _ligar(figura, a, b, plano, rotulo, "car")
+            if d:
+                figura.medidas.append({"rotulo": rotulo, "valor": _metros(d), "origem": ORIGEM_PLANO})
+
+
+def _deslocamento(figura: Figura, de: Camada, para: Camada, plano: geo.Plano, rotulo: str) -> None:
+    (x1, y1) = geo.centroide(plano.metros(de.poligonos))
+    (x2, y2) = geo.centroide(plano.metros(para.poligonos))
+    d = ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5
+    figura.medidas.append({"rotulo": rotulo, "valor": _metros(d), "origem": ORIGEM_PLANO})
+    if d > 0:
+        figura.ligacoes.append({
+            "tipo": "centro", "de": de.id, "para": para.id, "valor": _metros(d), "rotulo": rotulo,
+            "p": [round(x1, 2), round(y1, 2)], "q": [round(x2, 2), round(y2, 2)],
+        })
 
 
 def para_tela(caso: ct.Caso) -> dict:
@@ -238,25 +304,18 @@ def para_tela(caso: ct.Caso) -> dict:
         plano = geo.Plano.para(so_glebas or todas)
 
     saida = []
-    centroides = {}
     for f in figuras:
         if plano is not None:
             _medidas_planas(f, plano)
-            for c in f.camadas:
-                if c.papel in ("car_contratacao", "car_hoje"):
-                    centroides[c.papel] = geo.centroide(plano.metros(c.poligonos))
+            por_papel = {c.papel: c for c in f.camadas}
+            base = por_papel.get("car_contratacao")
+            for papel, rotulo in (
+                ("car_hoje", "Deslocamento do CAR informado desde a contratação (centro a centro)"),
+                ("car_novo", "Deslocamento do CAR novo em relação ao da contratação (centro a centro)"),
+            ):
+                if base is not None and papel in por_papel:
+                    _deslocamento(f, base, por_papel[papel], plano, rotulo)
         saida.append(f)
-
-    if len(centroides) == 2:
-        (x1, y1), (x2, y2) = centroides["car_contratacao"], centroides["car_hoje"]
-        desloc = ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5
-        for f in saida:
-            if f.id == "hoje":
-                f.medidas.append({
-                    "rotulo": "Deslocamento do CAR informado desde a contratação (centro a centro)",
-                    "valor": _metros(desloc),
-                    "origem": ORIGEM_PLANO,
-                })
 
     def camada(c: Camada) -> dict:
         aneis = [
@@ -277,6 +336,7 @@ def para_tela(caso: ct.Caso) -> dict:
                 "camadas": [camada(c) for c in f.camadas] if plano else [],
                 "medidas": f.medidas,
                 "faltas": f.faltas,
+                "ligacoes": f.ligacoes if plano else [],
             }
             for f in saida
         ],

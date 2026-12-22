@@ -4,9 +4,9 @@ Escrito em 17/12/2026. Complementa a [PROPOSTA.md](PROPOSTA.md), que diz **o que
 stack, em que ordem e quanto deve custar em tempo e tokens.
 
 **Situação em 22/12/2026:** etapa 0 fechada nos blocos 0.1 a 0.4, depois de sete execuções. Faltam as sondas no servidor
-(0.5). Na etapa 1, os blocos 1.1 a 1.5 estão feitos, e o 1.6 está pronto para o caso real
-([CASO_REAL.md](CASO_REAL.md)). A 0.6.1 levou 28 min, 25 deles na etapa 12. A 0.6.3 refaz essa etapa, acha o CAR pela
-operação e espera rodar.
+(0.5). Na etapa 1, os blocos 1.1 a 1.5 e 1.7 estão feitos, e o 1.6 está pronto para o caso real
+([CASO_REAL.md](CASO_REAL.md)). A 0.6.1 levou 28 min, 25 deles na etapa 12. A 0.6.4 refaz essa etapa, acha o CAR pela
+operação, procura o prefixo da dependência e espera rodar. O 1.8 traz a captura para dentro do portal.
 
 ## Resumo
 
@@ -311,6 +311,8 @@ certificado nem servidor.
 | 1.4 Mapas | Figuras na contratação e hoje, área, percentual com denominador e distância. **Prancha A4** com legenda, escala, norte, texto e marcações do analista. Camadas: CAR vizinhos (estilo CAR Polygon), embargos, autos de infração e outras bases, a combinar conforme o projeto evolui |
 | 1.5 Word e PDF | Documento pelo modelo, sem o nome do analista nem nas propriedades do arquivo |
 | 1.6 Caso real | Um analista faz um parecer do começo ao fim, e se mede o tempo |
+| 1.7 Ajustes do primeiro uso | Número único, operação COP/XER e dependência no topo; cards; filtros; RCO; distâncias no mapa; prancha deitada no Word; textos dos domínios da desclassificação |
+| 1.8 Captura no portal | O analista digita o número único (e, se houver, o CAR novo) no portal, que roda a captura no SAS desta máquina e abre o caso, sem baixar nem anexar arquivo |
 
 **Andamento**
 
@@ -491,6 +493,38 @@ certificado nem servidor.
     Não leva texto do parecer nem o nome de quem trabalhou. Número longo e CAR saem só com o final.
   - **O que o caso real vai responder:** o tempo contra o de hoje, quanto das sugestões o analista aceita, que campos
     ele corrige, se o PDF sai pelo Word do banco e o que ele ainda muda à mão no Word.
+
+- **1.7 feito, 22/12/2026 (ANALISA 1.7.0).** Sugestões do analista depois de abrir o portal sem caso:
+  - **Nomes.** Número único é o número único; **operação** é o número do COP (basta ele) ou do XER (precisa do prefixo
+    da agência). O topo da análise mostra dependência (prefixo e nome), número único, operação e referência Bacen,
+    com botão de copiar para levar ao Sisbb. A lista, a folha do parecer e a prancha também.
+  - **Captura (prova 0.6.4).** A operação e o sistema vêm da etapa 1 (`TCOP183_TXT.NRO_OPER`, `SG_SIS_OGM`) ou da
+    `OPR_NO_BC`. O prefixo, ainda não: a etapa 13 nova lê o catálogo do DB2 (colunas da `CDL_RRL`, `OPR_NO_BC`,
+    `DSCL_OPR`, `CTR_OPR`, `TCOP100` e tabelas com nome e prefixo de dependência), traz a cédula e a operação no
+    Bacen inteiras e, se achar a tabela de dependências, o nome. O caso usa a primeira coluna `CD_PRF...` que vier,
+    com a coluna dita na fonte. O QR mostra o que foi achado, sem dado de cliente.
+  - **Desclassificação com texto.** Motivo (MTV_DSCL, domínio Bacen), tipo (TIP_DSCL) e situação (EST_DSCL) saem como
+    "999 – Outros", com a origem ao lado. As tabelas são "Somente Lógico" no dicionário, então a lista mora em
+    `nucleo/dominios.py`. O estado segue EST_DSCL, e não TIP_EST_DSCL: nas provas, toda operação a reverter veio com 4,
+    "acatada"; em TIP_EST_DSCL o 4 seria "revertida parcialmente". A 0.6.4 lista a `DSCL_OPR` inteira para confirmar.
+  - **Análise individual.** Os seis painéis da direita viraram cards, todos à vista, com um resumo e um selo; o
+    escolhido abre embaixo. O checklist tem filtros com contagem: Todos, Falta avaliar ou explicar, Não avaliado,
+    Conforme, Não conforme, Pendente e Não se aplica. Na tabela do RCO, o foco é a mensagem, a data e hora, o CAR e a
+    gleba; tipo e estado vão menores, à direita.
+  - **Mapas.** A prancha ocupa a largura da tela, com os controles embaixo. Linhas tracejadas ligam os pontos mais
+    próximos entre a gleba e cada CAR e entre dois CARs, com a distância escrita; uma seta liga os centros do CAR da
+    contratação e do de hoje ou do novo. O CAR da contratação entra de fundo nas figuras de hoje e do CAR novo. Tudo
+    se esconde pela camada "Distâncias no mapa". Na aba do CAR novo, "(não informado)" troca o "(sem CAR)", e o aviso
+    diz onde informar.
+  - **Word.** A prancha (imagem deitada) vai numa página A4 deitada só dela, com cabeçalho e rodapé próprios; o resto
+    continua em retrato. Conferido no Word desta máquina: 3 páginas, a do meio deitada.
+
+- **1.8 a fazer: a captura dentro do portal.** O portal roda na mesma máquina que o ANALISA, com o mesmo SAS. Em vez
+  de executar a prova no app, baixar o JSON e anexá-lo:
+  - o analista digita o número único (e, se houver, o CAR novo da defesa) e a chave do SAS no portal;
+  - o portal roda a captura pelo `saspy`, com as credenciais do Oracle já salvas em Configurações, e abre o caso;
+  - o CAR novo digitado depois, em Dados da operação, também pode buscar a geometria;
+  - o tempo de cada etapa aparece enquanto roda. A prova leva hoje alguns minutos; o lote noturno fica na etapa 3.
 
 - **Você:** Word padrão, textos-base e checklist provisório. O modelo tem versões, então o checklist pode mudar depois.
 - **Pronto quando:** um analista conclui um caso real sem ajuda.

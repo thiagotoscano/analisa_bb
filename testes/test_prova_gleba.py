@@ -208,7 +208,7 @@ def test_etapas_seguem_depois_de_um_erro():
     etapas, quadros = pg.rodar_etapas(sas, modelo)
 
     assert len(sas.rodou) == len(modelo.etapas)
-    assert [e[0] for e in etapas if e[1] == "FALHOU"] == ["rota_cop", "desclassificacao", "campos_car"]
+    assert [e[0] for e in etapas if e[1] == "FALHOU"] == ["rota_cop", "desclassificacao", "campos_car", "identificacao"]
     assert quadros == {}
 
 
@@ -663,3 +663,24 @@ def test_duracao(segundos, texto):
 def test_car_na_base_sem_a_leitura_lenta_vem_da_prt_bem():
     quadros = {"prova_prt_bem": pd.DataFrame({"OPR_TXT": [OPERACAO], "NR_CAR": [CAR]})}
     assert pg.car_gravado(_caso(), quadros) == [f"CAR na base, DB2RCO.PRT_BEM.NR_CAR: {CAR} (é o informado)"]
+
+
+# ---- identificação (0.6.4) ----
+
+def test_relatorio_mostra_a_identificacao_sem_dado_de_cliente():
+    from testes.test_envio import _quadros as quadros_do_envio
+    quadros = quadros_do_envio()
+    quadros["prova_cat_ident"] = pd.DataFrame({
+        "TBCREATOR": ["DB2RCO", "DB2RCO", "DB2COP", "DB2COP", "DB2MST", "DB2MST"],
+        "TBNAME": ["CDL_RRL", "CDL_RRL", "DSCL_OPR", "DSCL_OPR", "DEPE", "DEPE"],
+        "NAME": ["NR_UNCO_OPR", "CD_PRF_DEPE", "CD_EST_DSCL_OPR", "VL_DSCL", "CD_PRF_DEPE", "NM_DEPE"],
+    })
+    texto = pg.montar_relatorio([_caso()], quadros, [], [])
+    assert "IDENTIFICAÇÃO (0.6.4)" in texto
+    assert "DB2RCO.CDL_RRL (2 colunas): NR_UNCO_OPR, CD_PRF_DEPE" in texto
+    assert "DB2COP.DSCL_OPR (2 colunas): CD_EST_DSCL_OPR, VL_DSCL" in texto
+    assert "DB2MST.DEPE: CD_PRF_DEPE, NM_DEPE" in texto
+    assert "operacao COP ...9257 (TCOP183_TXT.NRO_OPER)" in texto
+    assert "dependencia 2209 – Correntina (CDL_RRL.CD_PRF_DEPE)" in texto
+    assert "4 – Desclassificação acatada" in texto
+    assert "200909257" not in texto

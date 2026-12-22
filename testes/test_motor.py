@@ -169,7 +169,7 @@ def test_sugestao_nao_preenche_o_checklist(vista, analise):
 
 def test_texto_de_partida_com_dados_do_caso(vista, analise):
     texto = vista.texto("motivo_desclassificacao")
-    assert motor.texto_de_partida(vista, texto, analise.caso) == "Motivo 999, registrado em 25/05/2026."
+    assert motor.texto_de_partida(vista, texto, analise.caso) == "Motivo 999 – Outros, registrado em 25/05/2026."
 
     analise.caso.campos["desclassificacao_data"].valor = None
     analise.caso.campos["desclassificacao_data"].situacao = "nao_veio"
