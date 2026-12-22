@@ -21,6 +21,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
+from portal.pdf import FalhaNaConversao, SemConversor
 from portal.servico import EntradaInvalida, NaoEncontrada, Servico
 
 ESTATICO = Path(__file__).resolve().parent / "estatico"
@@ -37,6 +38,8 @@ ROTAS = [
     ("GET", r"/api/analises/(?P<id>[0-9a-f]{16})/mapa", "mapa"),
     ("POST", r"/api/analises/(?P<id>[0-9a-f]{16})/figuras", "incluir_figura"),
     ("GET", r"/api/analises/(?P<id>[0-9a-f]{16})/figuras/(?P<arquivo>[0-9a-f]{64}\.\w+)", "figura"),
+    # Word e PDF por POST: só a tela do portal pede (cabeçalho X-Portal).
+    ("POST", r"/api/analises/(?P<id>[0-9a-f]{16})/documento/(?P<formato>docx|pdf)", "documento"),
     ("POST", r"/api/analises/(?P<id>[0-9a-f]{16})/(?P<acao>[a-z_]+)", "acao"),
 ]
 
@@ -64,9 +67,11 @@ class Tratador(BaseHTTPRequestHandler):
         pass
 
     # ---- respostas ----
-    def _responder(self, status: int, corpo: bytes, tipo: str) -> None:
+    def _responder(self, status: int, corpo: bytes, tipo: str, arquivo: str = "") -> None:
         self.send_response(status)
         self.send_header("Content-Type", tipo)
+        if arquivo:
+            self.send_header("Content-Disposition", f'attachment; filename="{arquivo}"')
         self.send_header("Content-Length", str(len(corpo)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
@@ -96,7 +101,18 @@ class Tratador(BaseHTTPRequestHandler):
         tamanho = int(self.headers.get("Content-Length") or 0)
         if tamanho > MAX_CORPO:
             raise EntradaInvalida("envio grande demais")
+        self._lido = True
         return self.rfile.read(tamanho) if tamanho else b""
+
+    def _descartar_corpo(self) -> None:
+        """
+        Lê o corpo que ninguém leu (rota inexistente, recusa). No Windows,
+        fechar a conexão com dado não lido derruba a resposta no cliente.
+        """
+        tamanho = int(self.headers.get("Content-Length") or 0)
+        if not getattr(self, "_lido", False) and 0 < tamanho <= MAX_CORPO:
+            self.rfile.read(tamanho)
+        self._lido = True
 
     def _despachar(self, metodo: str) -> None:
         if not self._host_valido():
@@ -116,13 +132,22 @@ class Tratador(BaseHTTPRequestHandler):
                     return self._erro(HTTPStatus.UNPROCESSABLE_ENTITY, str(erro))
                 except json.JSONDecodeError:
                     return self._erro(HTTPStatus.BAD_REQUEST, "JSON inválido")
+                except SemConversor as erro:
+                    return self._erro(HTTPStatus.SERVICE_UNAVAILABLE, str(erro))
+                except FalhaNaConversao as erro:
+                    return self._erro(HTTPStatus.BAD_GATEWAY, f"o PDF não saiu: {erro}")
         self._erro(HTTPStatus.NOT_FOUND, "não encontrado")
 
     def do_GET(self):  # noqa: N802
+        self._lido = False
         self._despachar("GET")
 
     def do_POST(self):  # noqa: N802
-        self._despachar("POST")
+        self._lido = False
+        try:
+            self._despachar("POST")
+        finally:
+            self._descartar_corpo()
 
     # ---- rotas ----
     def _r_pagina(self):
@@ -157,6 +182,15 @@ class Tratador(BaseHTTPRequestHandler):
         caminho = self.servico.armazem.caminho_da_figura(id, unquote(arquivo))
         tipo = mimetypes.guess_type(caminho.name)[0] or "application/octet-stream"
         self._responder(200, caminho.read_bytes(), tipo)
+
+    def _r_documento(self, id, formato):  # noqa: A002
+        if formato == "docx":
+            nome, corpo = self.servico.documento(id)
+            tipo = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        else:
+            nome, corpo = self.servico.pdf(id)
+            tipo = "application/pdf"
+        self._responder(200, corpo, tipo, nome)
 
     def _r_acao(self, id, acao):  # noqa: A002
         if acao not in ACOES:

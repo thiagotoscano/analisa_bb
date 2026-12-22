@@ -264,10 +264,7 @@ function desenharParecer() {
   const origem = $('#verOrigem').checked;
   $('#legOrigem').classList.toggle('oculto', !origem);
 
-  const campo = id => e.campos.find(c => c.id === id);
-  const dl = ['numero_unico', 'ref_bacen', 'data_emissao', 'desclassificacao_data', 'car_contratacao', 'gleba_utilizada']
-    .map(campo).filter(Boolean)
-    .map(c => `<div><dt>${esc(c.rotulo)}</dt><dd><span data-o="a">${c.valor ? esc(c.valor) : '<span class="falta">não veio</span>'}</span></dd></div>`).join('');
+  const dl = e.folha.dados.map(c => `<div><dt>${esc(c.rotulo)}</dt><dd><span data-o="a">${c.valor ? esc(c.valor) : '<span class="falta">não veio</span>'}</span></dd></div>`).join('');
 
   const secoes = e.parecer.map(s => {
     let corpo = s.trechos.map(trecho).join('');
@@ -282,9 +279,46 @@ function desenharParecer() {
     <p class="rod">Minuta, ainda sem validação da Diretoria.</p></article>`;
 }
 
-function medidasDoParecer() {
-  return P.est.glebas.filter(g => g.contratacao || g.hoje).map(g =>
-    `<div class="bloco a"><div class="cabb"><span class="ch auto">Dado capturado</span></div><p><span data-o="a">A gleba da utilização ${esc(g.utilizacao)}, com ${n2(g.area_ha)} ha, tinha ${g.contratacao ? `${n2(g.contratacao.percentual)}% (${n2(g.contratacao.dentro_ha)} ha)` : 'área não calculada'} dentro do CAR na contratação. Hoje tem ${g.hoje ? `${n2(g.hoje.percentual)}% (${n2(g.hoje.dentro_ha)} ha)` : 'área não calculada'}.</span></p></div>`).join('');
+function medidasDoParecer() {  // a frase vem do servidor: a mesma do Word
+  return P.est.folha.medidas.map(m =>
+    `<div class="bloco a"><div class="cabb"><span class="ch auto">Dado capturado</span></div><p><span data-o="a">${esc(m)}</span></p></div>`).join('');
+}
+
+/* A página do parecer é A4 retrato; a da prancha, deitada. O @page não
+   depende de classe, então o retrato entra só durante esta impressão. */
+function imprimirParecer() {
+  const estilo = Object.assign(document.createElement('style'), {id: 'paginaParecer', textContent: '@page{size:A4 portrait;margin:18mm 15mm 18mm 25mm}'});
+  document.head.append(estilo);
+  document.body.classList.add('so-parecer');
+  window.print();
+}
+window.addEventListener('afterprint', () => $('#paginaParecer')?.remove());
+
+/* Word e PDF: o servidor gera; a tela só baixa. Sem Word nem LibreOffice
+   na máquina, o PDF sai pela impressão do navegador (Salvar como PDF). */
+async function baixar(formato) {
+  const botao = $(formato === 'docx' ? '#baixarWord' : '#baixarPdf');
+  botao.disabled = true; salvo(formato === 'docx' ? 'Gerando o Word…' : 'Gerando o PDF…');
+  try {
+    const r = await fetch(`/api/analises/${P.id}/documento/${formato}`, {method: 'POST', headers: {'X-Portal': '1'}});
+    if (!r.ok) {
+      const dados = await r.json().catch(() => ({}));
+      if (r.status === 503 && formato === 'pdf') {
+        salvo('');
+        toast('Sem Word nem LibreOffice nesta máquina. Na impressão, escolha “Salvar como PDF”.');
+        imprimirParecer(); return;
+      }
+      throw new Error(dados.erro || `erro ${r.status}`);
+    }
+    const nome = (r.headers.get('Content-Disposition') || '').match(/filename="([^"]+)"/)?.[1] || `parecer.${formato}`;
+    const url = URL.createObjectURL(await r.blob());
+    const a = Object.assign(document.createElement('a'), {href: url, download: nome});
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    salvo('Baixado'); toast(`${nome} baixado. Nele não vai o nome de quem gerou.`);
+  } catch (e) {
+    salvo('Não gerou', true); toast(e.message);
+  } finally { botao.disabled = false; }
 }
 
 function trecho(t) {
@@ -338,6 +372,8 @@ document.addEventListener('click', async ev => {
   }
   if (d.partida) { P.editando = null; return acao('voltar_a_partida', {texto: d.partida}); }
   if (d.correto) return acao('marcar_correto', {texto: d.correto});
+  if (alvo.id === 'baixarWord') return baixar('docx');
+  if (alvo.id === 'baixarPdf') return baixar('pdf');
   if (d.irItem) {
     abertos.add(d.irItem); $('#soFalta').checked = false; ir('analise');
     const caixa = $(`#e-${d.irItem}`); caixa?.scrollIntoView({block: 'center'}); caixa?.focus();

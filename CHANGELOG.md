@@ -3,6 +3,19 @@
 A versão em uso aparece no rodapé da barra lateral e vem de `nucleo/versao.py`.
 Cada versão tem uma tag `v<versão>` no Git.
 
+## 1.5.0 — 2026-12-22
+
+Pareceres, etapa 1, Word e PDF:
+
+- Na tela **Parecer**, os botões **Word** e **PDF** funcionam. O documento sai em
+  A4 retrato, com logotipo, classificação `#interna`, título pelo entendimento,
+  dados da operação, seções, medidas e figuras com legenda. O rodapé diz que é
+  minuta. O que falta preencher sai marcado em amarelo.
+- O arquivo não leva o nome de quem gerou, nem nas propriedades. O Word também é
+  instruído a não gravar o nome quando o analista editar e salvar.
+- O PDF é convertido do mesmo Word: pelo LibreOffice, se houver, ou pelo Word da
+  máquina. Sem nenhum dos dois, a tela abre a impressão da folha para salvar como PDF.
+
 ## 1.4.1 — 2026-12-22
 
 Pareceres:

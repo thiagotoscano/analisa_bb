@@ -334,4 +334,4 @@ document.addEventListener('pointerup', () => {
   M.arrasto = null;
   gravarPrancha({marcacoes: prancha().marcacoes}, true); desenharMapa();
 });
-window.addEventListener('afterprint', () => document.body.classList.remove('so-prancha'));
+window.addEventListener('afterprint', () => document.body.classList.remove('so-prancha', 'so-parecer'));

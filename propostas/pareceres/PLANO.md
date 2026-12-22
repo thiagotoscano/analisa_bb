@@ -3,9 +3,9 @@
 Escrito em 17/12/2026. Complementa a [PROPOSTA.md](PROPOSTA.md), que diz **o que** construir. Este diz **como**, com que
 stack, em que ordem e quanto deve custar em tempo e tokens.
 
-**Situação em 21/12/2026:** etapa 0 fechada nos blocos 0.1 a 0.4, depois de sete execuções. Faltam as sondas no servidor
-(0.5). Na etapa 1, os blocos 1.1 a 1.4 estão feitos; o próximo é o 1.5 (Word e PDF). A geometria foi conferida
-na prova 0.6.0. A 0.6.1, mais leve e com o tempo de cada etapa, espera rodar.
+**Situação em 22/12/2026:** etapa 0 fechada nos blocos 0.1 a 0.4, depois de sete execuções. Faltam as sondas no servidor
+(0.5). Na etapa 1, os blocos 1.1 a 1.5 estão feitos; o próximo é o 1.6 (caso real, medindo o tempo). A geometria foi
+conferida na prova 0.6.0. A 0.6.1, mais leve e com o tempo de cada etapa, espera rodar.
 
 ## Resumo
 
@@ -64,8 +64,8 @@ um pacote montado fora, e o portal segue o mesmo caminho.
 | Arquivos | Pasta no servidor, com nome pelo hash | Evita repetição e mostra se algo foi alterado |
 | Mapa e medidas | shapely, pyproj e matplotlib, com `geo.py` e `analise.py` do app do CAR | Área e sobreposição prontas. Falta a distância entre versões |
 | SICAR e INCRA | `fontes/` do app do CAR, num pacote comum | Evita a terceira cópia do mesmo código |
-| Word | docxtpl, com `parecer.docx` feito no Word | A área muda o documento sem mexer em código |
-| PDF | LibreOffice no servidor. Se não houver, Word na máquina do analista | Decidir na etapa 0 |
+| Word | Escrito direto em XML, só com a biblioteca padrão (`portal/documento.py`) | A máquina do banco não tem docxtpl nem python-docx. O `parecer.docx` da área, quando vier, entra como molde |
+| PDF | LibreOffice, se houver. Se não, o Word da máquina do analista. Sem nenhum, a impressão do navegador | O PDF sai do mesmo .docx |
 | Fila | Tabela no banco e um segundo serviço systemd | Um processo só consulta o SICAR, com ritmo controlado |
 | Login | Sessão no servidor e senha com scrypt, a partir do `auth_db.py` do InfoGEO | Faltam perfis, bloqueio e trilha |
 | Histórico | Tabela só de acréscimo, com hash encadeado, a partir do `historico.py` do BBDATACUBE | Sustenta a reedição e as restrições |
@@ -426,6 +426,30 @@ certificado nem servidor.
     - A leitura do "CAR gravado na base" fica opcional (`--car-na-base`); sem ela, o relatório usa a `PRT_BEM` da
       etapa 11.
     - O relatório mostra o tempo de cada etapa, de cada leitura e o total.
+
+- **1.5 feito, 22/12/2026 (ANALISA 1.5.0).** Word e PDF do parecer, pelos botões da tela Parecer.
+  - **Word sem pacote novo.** O .docx é escrito direto em XML (`portal/documento.py`). Traz:
+    - o cabeçalho com o logotipo, "Banco do Brasil" e a classificação `#interna`, como nos pareceres da área;
+    - o título pelo entendimento, os dados da operação e as seções na ordem do modelo;
+    - as medidas, os trechos do checklist e as figuras com legenda numerada;
+    - o rodapé "Minuta, ainda sem validação da Diretoria", com a página.
+    A página é A4 retrato, com as margens dos pareceres da área. O que falta (`[falta: ...]`, texto a preencher,
+    figura sem legenda) sai marcado em amarelo.
+  - **Sem o nome de quem gerou.** As propriedades do arquivo saem sem autor e sem "modificado por". O arquivo pede ao
+    Word que tire os dados pessoais ao salvar, então o analista que editar e salvar também não deixa o nome. O
+    histórico do portal continua registrando quem gerou: ele fica na máquina e não vai no arquivo.
+  - **PDF do mesmo .docx.** A conversão usa o LibreOffice, se houver, ou então o Word da máquina pelo PowerShell,
+    sem arquivo de script, para não esbarrar na política de execução. O Word exporta sem as propriedades: o PDF sai
+    sem autor. Se a conversão travar (prazo de 3 min) ou falhar, o portal fecha só o Word que ele abriu. O do analista
+    fica aberto. Sem Word nem LibreOffice, a tela abre a impressão da folha em A4 retrato, para "Salvar como PDF".
+  - **Uma folha só.** Os dados do alto e a frase das medidas passaram para o servidor (`estado().folha`). A tela e o
+    Word usam os mesmos.
+  - **Conferido aqui.** O Word abriu o arquivo e gerou o PDF. Nem o .docx nem o PDF trazem o usuário do Windows ou o
+    do Office.
+  - **A conferir na máquina do banco:** se o Word abre pelo PowerShell (alguma política pode bloquear o COM) e quanto
+    tempo leva.
+  - **Falta da área:** o Word padrão (`parecer.docx`). Quando vier, o cabeçalho, o rodapé e os estilos dele substituem
+    os de agora, e o conteúdo continua vindo do portal.
 
 - **Você:** Word padrão, textos-base e checklist provisório. O modelo tem versões, então o checklist pode mudar depois.
 - **Pronto quando:** um analista conclui um caso real sem ajuda.

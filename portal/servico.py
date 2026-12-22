@@ -12,7 +12,7 @@ import json
 from typing import Any, Optional
 
 from contrato import caso as ct
-from portal import mapas, motor
+from portal import documento, mapas, motor, pdf
 from portal.armazem import Armazem, EntradaInvalida, NaoEncontrada  # noqa: F401
 
 ROTULO_SITUACAO_CAMPO = {
@@ -206,6 +206,12 @@ class Servico:
                 for c in caso.cars
             ],
             "figuras": [{"arquivo": f.arquivo, "legenda": f.legenda} for f in a.figuras],
+            # O alto da folha e as medidas: a tela e o Word usam os mesmos.
+            "folha": {
+                "dados": [next(c for c in campos if c["id"] == d)
+                          for d in documento.DADOS_DA_FOLHA if d in caso.campos],
+                "medidas": documento.medidas([_gleba(g) for g in caso.glebas]),
+            },
             "historico": self.armazem.historico(registro.id)[-30:],
         }
 
@@ -346,6 +352,30 @@ class Servico:
         self.armazem.salvar(registro, "tirou imagem do caso", {"arquivo": arquivo})
         return self.estado(id_)
 
+
+    # ---- Word e PDF (bloco 1.5) ----
+    def documento(self, id_: str) -> tuple[str, bytes]:
+        """O parecer em .docx: nome do arquivo e conteúdo."""
+        nome, conteudo = self._docx(id_)
+        self.armazem.anotar(id_, "gerou o Word", {})
+        return nome, conteudo
+
+    def pdf(self, id_: str) -> tuple[str, bytes]:
+        """O parecer em PDF, convertido do mesmo .docx."""
+        nome, docx = self._docx(id_)
+        conteudo = pdf.converter(docx)
+        self.armazem.anotar(id_, "gerou o PDF", {"conversor": pdf.conversor()})
+        return nome[:-len("docx")] + "pdf", conteudo
+
+    def _docx(self, id_: str) -> tuple[str, bytes]:
+        est = self.estado(id_)
+        registro, _, _ = self._abrir(id_)
+        imagens = [
+            documento.Imagem(self.armazem.caminho_da_figura(id_, f.arquivo).read_bytes(),
+                             f.arquivo.rsplit(".", 1)[1], f.legenda)
+            for f in registro.analise.figuras
+        ]
+        return documento.nome_do_arquivo(est["operacao"], "docx"), documento.parecer_docx(est, imagens)
 
     # ---- mapas (bloco 1.4) ----
     def mapa(self, id_: str) -> dict:

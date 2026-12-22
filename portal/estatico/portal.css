@@ -206,6 +206,13 @@ td .ch{margin-top:2px}
   body.so-prancha *{visibility:hidden}
   body.so-prancha #prancha,body.so-prancha #prancha *{visibility:visible}
   body.so-prancha #prancha{position:fixed;left:0;top:0;width:297mm;height:210mm;border:0;box-shadow:none;border-radius:0}
+  /* o parecer, quando não há Word para o PDF: só a folha (A4 retrato, pelo estilo que baixar() põe) */
+  body.so-parecer .topo,body.so-parecer .aviso,body.so-parecer nav,body.so-parecer .tela:not(#t-parecer),
+  body.so-parecer #t-parecer>.cab,body.so-parecer .grudado,body.so-parecer .cabb,body.so-parecer #toast{display:none!important}
+  body.so-parecer,body.so-parecer .casca,body.so-parecer main,body.so-parecer .grade.gp{display:block;padding:0;margin:0;background:#fff}
+  body.so-parecer .folha{border:0;box-shadow:none;padding:0;max-width:none}
+  body.so-parecer .folha [data-o]{background:none!important}
+  body.so-parecer .folha .bloco{border:0;background:none;padding:0;margin:0 0 8px;break-inside:avoid}
 }
 #mapaLado .lista li{padding-left:0}#mapaLado .lista li::before{content:none}
 .camadas .camada{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
