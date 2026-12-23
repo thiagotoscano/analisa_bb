@@ -40,15 +40,16 @@
                     Prefixo e nome de agencia nao sao dado de cliente.
    ===================================================================== */
 
-%macro prova_depe_de(dono, tabela, fim=);
+%macro prova_depe_de(dono, tabela, fim=, uf=);
     /* Le o nome da dependencia numa tabela. As colunas vem do catalogo:
          prefixo  a primeira com PRF ou PREF no nome, as com DEPE antes;
          nome     NM_DEPE, NOM_DEPE, ou a primeira de texto NM.../NOM...,
                   as com DEPE antes e as reduzidas (RDZ) depois.
        Prefixo de texto vai com e sem zeros a esquerda.
        fim=  coluna da data de encerramento: so vale a linha em 31/12/9999,
-             o nome vigente. DATE() serve para DATE, TIMESTAMP e texto. */
-    %local col_prf tipo_prf tam_prf col_nome valores tem_fim vigente;
+             o nome vigente. DATE() serve para DATE, TIMESTAMP e texto.
+       uf=   coluna da sigla da UF da dependencia, se a tabela tiver. */
+    %local col_prf tipo_prf tam_prf col_nome valores tem_fim vigente tem_uf col_uf;
     %let col_prf=;
     %let col_nome=;
 
@@ -102,6 +103,19 @@
         %else %put NOTE: PROVA_DEPE &dono..&tabela sem a coluna &fim: vale toda linha.;
     %end;
 
+    %let col_uf=;
+    %let tem_uf=0;
+    %if %length(&uf) %then %do;
+        proc sql noprint;
+            select count(*) into :tem_uf trimmed
+              from work.prova_cat_ident
+             where strip(TBCREATOR) = "&dono" and strip(TBNAME) = "&tabela"
+               and strip(NAME) = "&uf";
+        quit;
+        %if &tem_uf > 0 %then %let col_uf = , &uf as UF_BRUTO;
+        %else %put NOTE: PROVA_DEPE &dono..&tabela sem a coluna &uf: sem UF.;
+    %end;
+
     %put NOTE: PROVA_DEPE &dono..&tabela: prefixo &col_prf (&tipo_prf), nome &col_nome &vigente..;
 
     %if %sysfunc(exist(work.prova_depe_1)) %then %do;
@@ -112,7 +126,7 @@
         connect using DB2COP;
         create table work.prova_depe_1 as
         select * from connection to DB2COP (
-            select &col_prf as PRF_BRUTO, &col_nome as NM_BRUTO
+            select &col_prf as PRF_BRUTO, &col_nome as NM_BRUTO &col_uf
               from &dono..&tabela
              where &col_prf in (&valores)
                    &vigente
@@ -125,12 +139,15 @@
 
     /* prefixo sempre em texto, sem zero a esquerda: a tabela pode guarda-lo
        como numero ou como texto */
-    data work.prova_depe_1(keep=ORIGEM PRF NM_DEPE);
-        length ORIGEM $60 PRF $12 NM_DEPE $200;
+    data work.prova_depe_1(keep=ORIGEM PRF NM_DEPE UF);
+        length ORIGEM $60 PRF $12 NM_DEPE $200 UF $2;
         set work.prova_depe_1;
         ORIGEM = "&dono..&tabela..&col_nome";
         PRF = cats(input(compress(cats(PRF_BRUTO), , "kd"), ?? 12.));
         NM_DEPE = strip(NM_BRUTO);
+        %if &tem_uf > 0 %then %do;
+        UF = upcase(strip(UF_BRUTO));
+        %end;
     run;
 
     proc append base=work.prova_depe data=work.prova_depe_1 force; run;
@@ -238,7 +255,7 @@
         proc delete data=work.prova_depe; run;
     %end;
     /* DB2MST.TAB_DEPE_CFMD_BCRO e PTAT: so no catalogo (ver 0.6.5) */
-    %prova_depe_de(DB2MCI, TAB_DEPENDENCIA, fim=DTA_ENCERRAMENTO);
+    %prova_depe_de(DB2MCI, TAB_DEPENDENCIA, fim=DTA_ENCERRAMENTO, uf=END_SIGL_UF);
     %prova_depe_de(DB2COP, TB_DEPENDENCIA);
     %prova_depe_de(DB2MCO, TB_DEPENDENCIA___B);
     %prova_depe_de(DB2MCI, DEPENDENCIA);

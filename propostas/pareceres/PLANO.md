@@ -576,7 +576,8 @@ certificado nem servidor.
   o nome vigente (`DTA_ENCERRAMENTO` em 31/12/9999).
   Resultado: as quatro cópias não estão no catálogo; `DB2MCI.TAB_DEPENDENCIA` (`COD_PREF_DEPE`, `NOM_DEPENDENCIA`)
   deu o nome certo nos 7 casos, em 3 min 05 s. Cada prefixo tem duas linhas vigentes, o nome e o `SAA-<nome>` (posto
-  de atendimento eletrônico): o SAA só vale se não houver outro nome (ANALISA 1.8.4). É a fonte do nome no bloco 1.9.
+  de atendimento eletrônico): o SAA só vale se não houver outro nome (ANALISA 1.8.4). A 0.6.8 (ANALISA 1.8.5) traz também a UF
+  (`END_SIGL_UF`): "2009 – Correntina – BA". É a fonte do nome no bloco 1.9.
 
 - **1.9 a fazer: o resumo da operação.** Inspirado na tela de resultado do projeto Audit de um colega, que situa o
   analista na operação. Um quadro no topo da Análise individual, com a origem de cada campo, como o resto do caso:

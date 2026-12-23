@@ -3,6 +3,11 @@
 A versão em uso aparece no rodapé da barra lateral e vem de `nucleo/versao.py`.
 Cada versão tem uma tag `v<versão>` no Git.
 
+## 1.8.5 — 2026-12-23
+
+- A dependência vem com a UF: "2009 – Correntina – BA". A prova da gleba (0.6.8)
+  lê também `END_SIGL_UF` de `DB2MCI.TAB_DEPENDENCIA`.
+
 ## 1.8.4 — 2026-12-23
 
 - O nome da dependência vem de `DB2MCI.TAB_DEPENDENCIA` (prova 0.6.7). Quando o

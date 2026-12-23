@@ -690,6 +690,18 @@ def test_relatorio_mostra_a_identificacao_sem_dado_de_cliente():
     assert "200909257" not in texto
 
 
+def test_relatorio_mostra_a_uf_da_dependencia():
+    from testes.test_envio import _quadros as quadros_do_envio
+    quadros = quadros_do_envio()
+    quadros["prova_depe"] = pd.DataFrame({
+        "PRF": ["2209"], "NM_DEPE": ["CORRENTINA"], "UF": ["BA"],
+        "ORIGEM": ["DB2MCI.TAB_DEPENDENCIA.NOM_DEPENDENCIA"],
+    })
+    texto = pg.montar_relatorio([_caso()], quadros, [], [])
+    assert "    2209: Correntina – BA" in texto
+    assert "no caso, dependencia: 2209 – Correntina – BA (CDL_RRL.CD_PRF_ATU_CDU" in texto
+
+
 def test_relatorio_lista_as_copias_da_tabela_de_dependencias():
     from testes.test_envio import _quadros as quadros_do_envio
     quadros = quadros_do_envio()
@@ -709,7 +721,7 @@ def test_etapa_13_tenta_as_cinco_tabelas_e_nao_le_o_mst():
     codigo = (pg.MODELO / "13_identificacao.sas").read_text(encoding="utf-8")
     chamadas = re.findall(r"^\s*%prova_depe_de\((\w+), (\w+)[,)]", codigo, re.M)
     # a do MCI primeiro, so com o nome vigente
-    assert "%prova_depe_de(DB2MCI, TAB_DEPENDENCIA, fim=DTA_ENCERRAMENTO);" in codigo
+    assert "%prova_depe_de(DB2MCI, TAB_DEPENDENCIA, fim=DTA_ENCERRAMENTO, uf=END_SIGL_UF);" in codigo
     assert chamadas == [("DB2MCI", "TAB_DEPENDENCIA"), ("DB2COP", "TB_DEPENDENCIA"), ("DB2MCO", "TB_DEPENDENCIA___B"),
                         ("DB2MCI", "DEPENDENCIA"), ("DB2RCO", "DEPE")]
     verificar_programa(codigo, "identificacao")

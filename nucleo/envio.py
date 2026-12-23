@@ -358,6 +358,9 @@ class _Montagem:
         achados = []
         for _, linha in linhas.iterrows():
             nome = nome_proprio(_texto(linha.get("NM_DEPE", "")))
+            uf = _texto(linha.get("UF", "")).upper()
+            if nome and len(uf) == 2 and uf.isalpha():
+                nome = f"{nome} – {uf}"
             if nome:
                 achados.append((nome, _texto(linha.get("ORIGEM", "")) or "DB2"))
         # TAB_DEPENDENCIA tem, no mesmo prefixo, o nome e o "SAA-<nome>" (posto

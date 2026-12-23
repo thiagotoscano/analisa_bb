@@ -181,6 +181,17 @@ def test_nome_da_dependencia_deixa_o_saa_se_houver_outro():
     assert _montar(quadros).campos["dependencia"].valor == "2209 – Correntina"
 
 
+def test_nome_da_dependencia_com_a_uf():
+    """0.6.8: END_SIGL_UF da TAB_DEPENDENCIA vai junto do nome."""
+    quadros = _quadros()
+    quadros["prova_depe"] = pd.DataFrame({
+        "PRF": ["2009", "2009"], "NM_DEPE": ["SAA-CORRENTINA", "CORRENTINA"], "UF": ["ba", "BA"],
+        "ORIGEM": ["DB2MCI.TAB_DEPENDENCIA.NOM_DEPENDENCIA"] * 2,
+    })
+    quadros["prova_cdl_tudo"]["CD_PRF_ATU_CDU"] = 2009
+    assert _montar(quadros).campos["dependencia"].valor == "2009 – Correntina – BA"
+
+
 def test_nome_da_dependencia_so_com_saa_usa_o_saa():
     quadros = _quadros()
     quadros["prova_depe"] = pd.DataFrame({

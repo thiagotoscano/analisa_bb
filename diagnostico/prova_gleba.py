@@ -1086,7 +1086,9 @@ def diagnostico_identificacao(casos, quadros) -> list[str]:
         texto.append("  nomes de dependência: " + ", ".join(f"{o} {n} linhas" for o, n in por_origem.items()))
         nomes = {}
         for _, linha in depe.iterrows():
-            nomes.setdefault(digitos(linha["PRF"]), []).append(envio.nome_proprio(str(linha["NM_DEPE"])))
+            uf = str(linha.get("UF", "") or "").strip().upper()
+            uf = f" – {uf}" if len(uf) == 2 and uf.isalpha() else ""
+            nomes.setdefault(digitos(linha["PRF"]), []).append(envio.nome_proprio(str(linha["NM_DEPE"])) + uf)
         texto += [f"    {prf}: {' | '.join(dict.fromkeys(n))}" for prf, n in sorted(nomes.items(), key=lambda x: int(x[0] or 0))]
     else:
         texto.append("  nomes de dependência: não vieram")
