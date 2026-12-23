@@ -591,6 +591,22 @@ certificado nem servidor.
   `DSCL_OPR.NR_PRPT`), pela operação (`DSCL_OPR.NR_OPR` ou `TCOP183_TXT.NRO_OPER`) e pelo número único, e conta as
   propostas sem número único na `RESULTS.TCOP183_TXT`. Daí sai a busca da "Nova análise pela captura".
 
+  **Resultado (23/12/2026, 18 min 55 s, a etapa 14 em 58 s):**
+  - **proposta:** `DB2COP.TCOP183.NRO_PROP` achou os 7 casos, uma linha cada. A linha traz `NRO_OPER` (a operação,
+    COP ou XER), `SGL_SIST_RSPV_CNDU` (COP ou XER), `PRF_DEPE` (a agência), `COD_SITU_PROP` (5 nos 7, todos
+    formalizados), `DTA_PROP` e `NRO_UNIC_OPR`, que vem preenchido nos XER e vazio nos COP;
+  - **operação COP:** `DB2COP.TCOP100.NRO_OPER` achou os 3 casos COP, e a linha traz `NRO_PROP` e o número único em
+    `NRO_OPER_BASE_OPR`. Pela proposta, a `TCOP100` dá a mesma linha;
+  - **operação XER:** o número do XER na `TCOP100` cai em outras operações (numeração diferente). O caminho é a
+    `TCOP183` por `NRO_OPER` com `PRF_DEPE` e `SGL_SIST_RSPV_CNDU = 'XER'`, ou a `DB2COP.TCOP406P`
+    (`PRF_DEPE`, `NRO_OPER_XER`); ainda não testados direto;
+  - **número único:** `TCOP183.NRO_UNIC_OPR` nos XER e `TCOP100.NRO_OPER_BASE_OPR` nos COP;
+  - **`RESULTS.TCOP183_TXT`:** 77,7 milhões de linhas, 41,7 milhões sem número único, com proposta de hoje: a cópia
+    traz a fase de proposta, mas lê-la inteira leva quase 1 min. A busca vai direto à `DB2COP.TCOP183`, pelo índice;
+  - falta o domínio de `COD_SITU_PROP`, para saber quando a proposta ainda não foi formalizada;
+  - a etapa das mensagens do RCO levou 14 min nesta rodada (foi de 14 a 28 s nas anteriores), e as outras também
+    ficaram mais lentas: parece carga do DB2 na hora. Acompanhar na próxima rodada.
+
 - **1.9 a fazer: o resumo da operação.** Inspirado na tela de resultado do projeto Audit de um colega, que situa o
   analista na operação. Um quadro no topo da Análise individual, com a origem de cada campo, como o resto do caso:
   - **informações gerais:** operação, data de formalização, situação da proposta, estado de condução e a data dele,

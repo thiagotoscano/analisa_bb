@@ -1,6 +1,9 @@
 /* =====================================================================
    Etapa 14 - busca pela proposta e pela operacao (prova 0.6.9)
 
+   0.6.10: o apelido da coluna longa saia colado ("ASNRO_UNIC_OPR"), porque
+   o cats() tira o espaco de ") as "; agora vai com catx.
+
    Na fase de proposta ainda nao ha numero unico: ele so existe depois da
    formalizacao. Esta etapa mapeia como chegar a operacao por outros
    numeros, usando os casos da prova, que ja tem os tres:
@@ -68,7 +71,7 @@
     proc sql noprint;
         select case
                  when strip(COLTYPE) in ("DECIMAL", "BIGINT") and LENGTH >= 16
-                   then cats("DIGITS(T.", NAME, ") as ", NAME)
+                   then catx(" ", cats("DIGITS(T.", NAME, ")"), "as", NAME)
                  else cats("T.", NAME)
                end
           into :lista separated by ", "

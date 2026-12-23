@@ -756,3 +756,10 @@ def test_relatorio_mapeia_proposta_e_operacao_sem_dado_de_cliente():
     assert "TCOP100 pela NRO_OPER (operacao): 1 linha(s); unico em NR_UNCO_OPR" in texto
     assert "COD_SITU_OPER=3" in texto
     assert unico not in texto and operacao not in texto
+
+
+def test_etapa_14_poe_espaco_no_apelido_da_coluna_longa():
+    """0.6.9: cats() colou o "as" no nome e o DB2 devolveu ASNRO_UNIC_OPR."""
+    codigo = (pg.MODELO / "14_proposta.sas").read_text(encoding="utf-8")
+    assert 'catx(" ", cats("DIGITS(T.", NAME, ")"), "as", NAME)' in codigo
+    assert 'cats("DIGITS(T.", NAME, ") as ", NAME)' not in codigo

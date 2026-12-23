@@ -3,6 +3,14 @@
 A versão em uso aparece no rodapé da barra lateral e vem de `nucleo/versao.py`.
 Cada versão tem uma tag `v<versão>` no Git.
 
+## 1.8.8 — 2026-12-23
+
+- Prova da gleba 0.6.10: na etapa 14, o apelido das colunas de número longo
+  saía colado ao nome (`ASNRO_UNIC_OPR`), e a busca pelo número único aparecia
+  com 0 linhas embora tivesse achado.
+- O resultado da 0.6.9 fica no PLANO: o mapa da busca pela proposta e pela
+  operação.
+
 ## 1.8.7 — 2026-12-23
 
 - A prova da gleba (0.6.9) ganha a etapa 14: como achar a operação sem o
