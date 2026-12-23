@@ -76,3 +76,12 @@ catalogo/
 # Analises, casos e imagens com dados de cliente. Nunca versionar.
 # ---------------------------------------------------------------
 /portal_dados/
+
+# ---------------------------------------------------------------
+# PROJETO SAS DO COLEGA E TELAS DE REFERENCIA (dados de cliente)
+# As planilhas tem numeros de operacao e de proposta; as capturas de
+# tela, nome de cliente. O SQL extraido fica em
+# modelos/audit_captura/original/, limpo.
+# ---------------------------------------------------------------
+/modelos/Projeto SAS para laudos Audit/
+/modelos/Captura de tela*

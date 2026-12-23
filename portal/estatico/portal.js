@@ -331,12 +331,13 @@ function abaMensagens() {
   const m = P.est.mensagens;
   if (!m.length) return '<p class="vazio">A captura não trouxe mensagens do RCO.</p>';
   return `<p class="mut peq">Da mais antiga para a mais nova. A inclusão traz o CAR e a gleba da contratação. “Respondida” só diz que o Bacen respondeu, não que aceitou.</p>
-    <div class="rol"><table class="msgs"><thead><tr><th>Mensagem RCO</th><th>Data e hora</th><th>CAR</th><th>Gleba utilizada</th><th class="sec">Tipo · estado</th></tr></thead><tbody>
-    ${m.map(x => `<tr><td><b class="msg-cod">${esc(x.codigo)}</b>${x.inclusao ? ' <span class="ch auto">inclusão</span>' : ''}</td>
+    <div class="rol"><table class="msgs"><thead><tr><th>Mensagem RCO</th><th>Data e hora</th><th>Gleba utilizada</th><th class="sec">Tipo · estado</th></tr></thead>
+    ${m.map(x => `<tbody><tr><td><b class="msg-cod">${esc(x.codigo)}</b>${x.inclusao ? ' <span class="ch auto">inclusão</span>' : ''}</td>
       <td class="nw">${esc(x.data_hora)}</td>
-      <td class="car">${x.cars.map(esc).join('<br>') || '<span class="mut">sem CAR</span>'}</td><td>${x.glebas_utilizadas.map(esc).join(', ') || '<span class="mut">—</span>'}</td>
-      <td class="sec">${esc(x.tipo)}<br>${x.estado ?? ''}${x.estado_texto ? ` ${esc(x.estado_texto.toLowerCase())}` : ''}</td></tr>`).join('')}
-    </tbody></table></div>`;
+      <td>${x.glebas_utilizadas.map(esc).join(', ') || '<span class="mut">—</span>'}</td>
+      <td class="sec">${esc(x.tipo)}<br>${x.estado ?? ''}${x.estado_texto ? ` ${esc(x.estado_texto.toLowerCase())}` : ''}</td></tr>
+      <tr class="car-linha"><td colspan="4"><span class="car-rot">CAR</span>${x.cars.map(c => `<span class="car">${esc(c)}</span>`).join(' ') || '<span class="mut">sem CAR</span>'}</td></tr></tbody>`).join('')}
+    </table></div>`;
 }
 
 function medida(x) {

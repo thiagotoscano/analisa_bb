@@ -8,6 +8,7 @@ de comandos destrutivos.
 
 from __future__ import annotations
 
+import re
 import textwrap
 from datetime import date
 from pathlib import Path
@@ -110,8 +111,8 @@ def test_audit_carrega_e_valida():
     modelo = mod.carregar(AUDIT)
 
     assert modelo.id == "audit_captura"
-    assert len(modelo.etapas) == 6
-    assert len(modelo.saidas) == 4
+    assert len(modelo.etapas) == 7
+    assert len(modelo.saidas) == 6
 
 
 def test_audit_roda_a_base_antes_de_tudo_que_depende_dela():
@@ -124,6 +125,7 @@ def test_audit_roda_a_base_antes_de_tudo_que_depende_dela():
         assert ordem.index("base") < ordem.index(dependente)
 
     assert ordem.index("itens") < ordem.index("atni")
+    assert ordem.index("glebas") < ordem.index("glebas_oracle")
 
 
 def test_audit_declara_as_contagens_de_referencia():
@@ -131,11 +133,44 @@ def test_audit_declara_as_contagens_de_referencia():
     modelo = mod.carregar(AUDIT)
 
     assert modelo.referencia == {
-        "audit_itens": 77,
-        "audit_dados_atni": 47,
-        "audit_imovel_car": 47,
-        "audit_glebas": 47,
+        "audit_itens": 24,
+        "audit_dados_atni": 1,
+        "audit_imovel_car": 42,
+        "audit_glebas": 56,
+        "audit_glebas_controle": 54,
     }
+
+
+def test_audit_le_as_tabelas_grandes_so_nas_chaves_da_lista():
+    """
+    No .egp, juntar a WORK com TCOP117, CLIENTE, CTR_OPR e END_CLI pela
+    library trazia a tabela inteira do DB2: 2 h 29 min para 24 operacoes.
+    Na 2.0.0 elas so aparecem dentro de SQL direto com a lista no IN.
+    """
+    modelo = mod.carregar(AUDIT)
+    codigo = "\n".join(modelo.sas_da_etapa(e) for e in modelo.etapas)
+
+    for tabela in ("DB2COP.TCOP117", "DB2COP.TCOP142", "DB2MCI.CLIENTE", "DB2OPR.CTR_OPR",
+                   "DB2MCI.END_CLI", "DB2GST.EXEC", "DB2MCI.IMOVEL_RURAL", "DB2MCI.BEM",
+                   "DB2COP.LCZC_GEO_EPRD_OBJ"):
+        assert not re.search(rf"(?i)\bjoin\s+{re.escape(tabela)}\b", codigo), tabela
+        assert re.search(rf"(?i)from\s+{re.escape(tabela)}\b[^;]*?in \(&audit_lista\)", codigo, re.S), tabela
+
+
+def test_audit_sem_senha_no_programa():
+    modelo = mod.carregar(AUDIT)
+    for e in modelo.etapas:
+        assert not re.search(r"(?i)password\s*=|%let\s+\w*senha\w*\s*=", modelo.sas_da_etapa(e)), e.id
+
+
+def test_sql_original_do_egp_sem_senha_nem_caminho_pessoal():
+    texto = (AUDIT / "original" / "egp_atualizado.sas").read_text(encoding="utf-8")
+    assert "Query Builder 13" in texto and "GerarGlebas" in texto
+    assert not re.search(r"(?i)onedrive|users\\|_CLIENTPROJECT", texto)
+    # o programa de libnames pessoal (senhas de Postgres, ticket do Hive) ficou de fora
+    assert not re.search(r"(?i)postgres|tickets_m7|LIBNAME\s+BACKUP", texto)
+    for achado in re.finditer(r"(?i)(senha_oracle\s*=|password\s*=)\s*(\S+)", texto):
+        assert achado.group(2).startswith("***"), achado.group(0)
 
 
 def test_audit_avisa_que_ainda_nao_foi_validado():

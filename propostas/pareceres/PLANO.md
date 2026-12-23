@@ -561,6 +561,12 @@ certificado nem servidor.
     e a geometria e abre uma análise nova do mesmo número único. Preencher o CAR novo na análise que já existe fica
     para quando o caso puder ser atualizado sem perder o que o analista já escreveu.
 
+- **Captura Audit 2.0.0, 23/12/2026 (ANALISA 1.8.1).** O `.egp` atualizado do colega foi convertido no modelo
+  `audit_captura`. O SQL original, com o tempo de cada tarefa, está em `modelos/audit_captura/original/`. O `.egp` levou
+  2 h 29 min para 24 operações, quase tudo em cinco junções que traziam tabelas inteiras do DB2. O modelo agora as lê
+  só nas chaves da lista, por SQL direto. A etapa 7 nova traz a gleba e o WKT do Oracle (GerarGlebas). Falta rodar no
+  banco e comparar as contagens. Na mesma versão, o CAR das mensagens do RCO ganhou uma linha própria no portal.
+
 - **Você:** Word padrão, textos-base e checklist provisório. O modelo tem versões, então o checklist pode mudar depois.
 - **Pronto quando:** um analista conclui um caso real sem ajuda.
 - **Decisão, 21/12/2026: o visual é o das telas aprovadas** (`telas.html`, análise individual e parecer). Um spike

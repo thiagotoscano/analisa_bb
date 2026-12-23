@@ -3,6 +3,20 @@
 A versão em uso aparece no rodapé da barra lateral e vem de `nucleo/versao.py`.
 Cada versão tem uma tag `v<versão>` no Git.
 
+## 1.8.1 — 2026-12-23
+
+- **Captura Audit 2.0.0** (modelo `audit_captura`), convertida do
+  `audit_captura_dados_atualizado.egp`. O projeto do Enterprise Guide levou
+  2 h 29 min para 24 operações, porque trazia tabelas inteiras do DB2
+  (`END_CLI`, `CTR_OPR`, `CLIENTE`, `TCOP117`) para juntar no SAS. O modelo
+  agora lê só as linhas das operações pedidas, por SQL direto ao banco.
+- Etapa nova no modelo: a gleba de cada utilização no Oracle SIGRO, com área e
+  geometria (WKT), vinda do GerarGlebas. O espaço no fim de cada fatia do WKT
+  agora é preservado.
+- O SQL completo do `.egp`, na ordem e com o tempo de cada tarefa, fica em
+  `modelos/audit_captura/original/egp_atualizado.sas`, sem senhas.
+- Portal: nas mensagens do RCO, o CAR vai numa linha própria e não quebra mais.
+
 ## 1.8.0 — 2026-12-22
 
 Pareceres, captura no portal:

@@ -1,5 +1,5 @@
 /* =====================================================================
-   Etapa 1 - tabelas de dominio
+   Etapa 1 - tabelas de dominio e as duas macros de leitura em lotes
    ---------------------------------------------------------------------
    Vem das code tasks do .egp: tipo_proposta, Program, Program 2 e
    Tipo Astec. Sao listas fixas, sem parametro e sem fonte externa.
@@ -7,7 +7,97 @@
    No Enterprise Guide eram quatro tasks separadas, executadas por
    clique e em qualquer ordem. Juntar as quatro aqui e seguro porque
    nenhuma depende das outras, e reduz de quatro para uma as submissoes.
+
+   POR QUE LER EM LOTES (versao 2.0.0)
+   No .egp, cada juncao entre uma tabela da WORK e uma tabela grande do
+   DB2 (TCOP117, CLIENTE, CTR_OPR, END_CLI) fazia o SAS trazer a tabela
+   do DB2 inteira para juntar do lado de ca: 11 a 65 minutos cada, 2 h 29
+   min no total para 24 operacoes (original/egp_atualizado.sas). Aqui a
+   lista de chaves vai junto, no WHERE, por SQL direto ao banco: o DB2
+   devolve so as linhas das operacoes pedidas. E o que a prova da gleba
+   ja faz e a deixa em poucos minutos.
+
+   %audit_chaves     monta WORK.<saida> com a coluna CHAVE (so digitos,
+                     sem zero a esquerda) a partir de uma coluna.
+   %audit_em_lotes   roda a macro de consulta uma vez por lote de chaves,
+                     com a lista em &audit_lista, e junta o que voltou.
+                     Lote de 500: a lista cabe folgada numa macro
+                     variavel (64 KB) e no IN do DB2. No Oracle o IN aceita
+                     ate 1.000 itens; la o lote e 900, como no GerarGlebas.
+                     Sem nenhuma chave, roda uma vez com uma chave que nao
+                     existe, so para criar a tabela vazia com as colunas
+                     certas - as etapas seguintes contam com ela.
    ===================================================================== */
+
+%macro audit_chaves(saida=, de=, coluna=, acrescentar=0);
+    data work._audit_novas(keep=CHAVE);
+        length CHAVE $20;
+        set &de(keep=&coluna);
+        /* cats serve para coluna numerica e de texto; as chaves daqui
+           (proposta, bem, cliente) cabem com folga nos 15 digitos exatos */
+        CHAVE = compress(cats(&coluna), , "kd");
+        if verify(CHAVE, "0 ") > 0 then do;
+            CHAVE = substr(CHAVE, verify(CHAVE, "0"));
+            output;
+        end;
+    run;
+
+    %if &acrescentar = 1 and %sysfunc(exist(work.&saida)) %then %do;
+        proc append base=work.&saida data=work._audit_novas force; run;
+    %end;
+    %else %do;
+        data work.&saida; set work._audit_novas; run;
+    %end;
+%mend audit_chaves;
+
+%macro audit_em_lotes(chaves=, consulta=, saida=, lote=500, aspas=0);
+    %local lotes i;
+    %global audit_lista;
+
+    proc sort data=work.&chaves out=work._audit_ch nodupkey;
+        by CHAVE;
+    run;
+
+    data work._audit_ch;
+        set work._audit_ch;
+        LOTE = ceil(_n_ / &lote);
+    run;
+
+    %let lotes = 0;
+    proc sql noprint;
+        select coalesce(max(LOTE), 0) into :lotes trimmed from work._audit_ch;
+    quit;
+
+    proc datasets lib=work nolist nowarn;
+        delete &saida _audit_lote;
+    quit;
+
+    %if &lotes = 0 %then %do;
+        %if &aspas = 1 %then %let audit_lista = '-1';
+        %else %let audit_lista = -1;
+        %&consulta;
+        data work.&saida;
+            set work._audit_lote;
+            stop;
+        run;
+    %end;
+
+    %do i = 1 %to &lotes;
+        proc sql noprint;
+            select %if &aspas = 1 %then cats("'", CHAVE, "'"); %else CHAVE;
+              into :audit_lista separated by ", "
+              from work._audit_ch
+             where LOTE = &i;
+        quit;
+
+        %&consulta;
+
+        proc append base=work.&saida data=work._audit_lote force;
+        run;
+    %end;
+
+    %put NOTE: AUDIT &saida: &lotes lote(s) de ate &lote chaves.;
+%mend audit_em_lotes;
 
 proc sql;
     create table work.dim_tipo_proposta (

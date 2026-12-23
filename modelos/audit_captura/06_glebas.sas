@@ -1,33 +1,39 @@
 /* =====================================================================
-   Etapa 6 - glebas
+   Etapa 6 - glebas vinculadas as propostas
    ---------------------------------------------------------------------
-   Origem: task "Query Builder 1 - Copy" do .egp (WORK.glebas).
+   Origem: task "Query Builder 1 - Copy" do .egp (WORK.glebas), 15 s.
 
-   ESCOPO REDUZIDO, DE PROPOSITO
-   O ramo de coordenadas e poligonos WKT do projeto original NAO foi
-   convertido. Ele depende de:
+   O .egp atualizado tem duas versoes desta juncao: GLEBAS (LEFT JOIN,
+   56 linhas para 24 operacoes) e GLEBAS_SANEADAS (INNER JOIN, 54). A
+   saneada e a lista de utilizacoes que o GerarGlebas leva ao Oracle.
+   Aqui fica a LEFT, que mostra tambem a proposta sem gleba; a etapa 7
+   usa so as linhas com utilizacao, o que da o mesmo que a saneada.
 
-     - um passthrough explicito ao DB2 lendo CDNA_LCZC_DTNC_MSG e
-       LCZC_EPRD_DTNC_MSG em lotes, com a lista de ids interpolada em
-       &LISTA_IDS;
-     - duas tasks de montagem de poligono a partir de vertices.
+   Na conversao anterior (do .egp de junho) esta juncao nao casava
+   nenhuma linha; no atualizado ela casa. A prova da gleba confirmou que
+   NR_OBJ_NEG_CRD guarda a proposta (e tambem a operacao do COP ou do XER).
 
-   Na ultima execucao registrada no .egp esse ramo inteiro produziu ZERO
-   linhas: GLEBAS_SANEADAS 0, IDS_BRUTOS 0, GLEBAS_LAT_LONG_WKT 0. Ou
-   seja, o GLEBAS_WKT_FINAL.csv gerado saiu vazio.
-
-   Converter esse trecho agora seria reescrever a partir de um resultado
-   vazio, sem nenhuma referencia para comparar. Antes de converter e
-   preciso descobrir por que zerou - o candidato mais provavel e que o
-   INNER JOIN de GLEBAS_SANEADAS com LCZC_GEO_EPRD_OBJ nao casa por
-   NRO_PROP = NR_OBJ_NEG_CRD para essas propostas, o que faria a lista
-   de ids nascer vazia e propagar zero por todo o resto.
-
-   O que esta convertido aqui e a versao com LEFT JOIN, que no original
-   produzia linhas e alimentava audit_glebas.xlsx.
+   Versao 2.0.0: LCZC_GEO_EPRD_OBJ e lida so nas propostas da lista, por
+   SQL direto (ver a etapa 1).
 
    Saida: work.audit_glebas
    ===================================================================== */
+
+%macro audit_q_lczc;
+    proc sql;
+        connect using DB2COP;
+        create table work._audit_lote as
+        select * from connection to DB2COP (
+            select NR_OBJ_NEG_CRD, NR_SEQL_OBJ_NEG, NR_UTZO_GER
+              from DB2COP.LCZC_GEO_EPRD_OBJ
+             where NR_OBJ_NEG_CRD in (&audit_lista)
+              with ur
+        );
+        disconnect from DB2COP;
+    quit;
+%mend audit_q_lczc;
+
+%audit_em_lotes(chaves=audit_k_prop, consulta=audit_q_lczc, saida=audit_lczc);
 
 proc sql;
     create table work.audit_glebas as
@@ -37,6 +43,6 @@ proc sql;
         t2.NR_SEQL_OBJ_NEG,
         t2.NR_UTZO_GER as CD_IDFC_LCZC_UTZD
       from WORK.base_proposta t1
-      left join DB2COP.LCZC_GEO_EPRD_OBJ t2
+      left join WORK.audit_lczc t2
         on t1.NRO_PROP = t2.NR_OBJ_NEG_CRD;
 quit;

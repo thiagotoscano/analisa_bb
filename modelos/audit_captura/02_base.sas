@@ -98,3 +98,10 @@ proc sql;
         on t1.NR_UNCO_OPR = t2.NR_UNCO_OPR
      where t1.NRO_UNIC_OPR > 0;
 quit;
+
+/* Chaves para as leituras em lotes das etapas seguintes. O numero unico
+   vai como texto (NR_UNCO_OPR, char 17), nunca pelo NRO_UNIC_OPR
+   numerico: 17 digitos passam de 2^53 e o numero perde o final. O .egp
+   juntava o CTR_OPR pelo numerico. */
+%audit_chaves(saida=audit_k_prop,  de=work.base_proposta, coluna=NRO_PROP);
+%audit_chaves(saida=audit_k_unico, de=work.base_proposta, coluna=NR_UNCO_OPR);

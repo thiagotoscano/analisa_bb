@@ -1,13 +1,15 @@
 id: audit_captura
 nome: Captura de dados para laudos Audit
-versao: "1.0.0"
+versao: "2.0.0"
 servidor: ANL08
 
 descricao: >
-  Reune proposta, imovel e CAR, itens financiados, assistencia tecnica e
-  glebas para um conjunto de operacoes. Conversao do projeto Enterprise
-  Guide audit_captura_dados.egp, que hoje e executado por clique e recebe
-  a lista de operacoes por planilha.
+  Reune proposta, imovel e CAR, itens financiados, assistencia tecnica,
+  glebas e a geometria de cada gleba para um conjunto de operacoes.
+  Conversao do projeto Enterprise Guide audit_captura_dados_atualizado.egp,
+  que levou 2 h 29 min para 24 operacoes. As tabelas grandes do DB2 agora
+  sao lidas so nas chaves da lista, por SQL direto; o SQL original fica
+  em original/egp_atualizado.sas.
 
 parametros:
   - id: operacoes
@@ -67,6 +69,11 @@ etapas:
     depende: [base]
     descricao: Glebas vinculadas às propostas
 
+  - id: glebas_oracle
+    programa: 07_glebas_oracle.sas
+    depende: [glebas]
+    descricao: Gleba de cada utilização no Oracle SIGRO, com área e geometria (WKT)
+
 saidas:
   - dataset: audit_itens
     rotulo: Itens financiados
@@ -84,34 +91,47 @@ saidas:
     rotulo: Glebas
     formatos: [xlsx, csv]
 
+  - dataset: audit_glebas_oracle
+    rotulo: Glebas no Oracle, com WKT
+    # o WKT chega a 32.000 caracteres: passa do que uma celula do Excel guarda
+    formatos: [csv]
+
+  - dataset: audit_glebas_controle
+    rotulo: Controle das utilizações
+    formatos: [xlsx, csv]
+
 limites:
   max_registros: 500000
   timeout_seg: 1800
 
 referencia:
-  # Contagens da última execução registrada nos logs do .egp, com 47
-  # operações de entrada. É o critério de aceite da conversão.
-  audit_itens: 77
-  audit_dados_atni: 47
-  audit_imovel_car: 47
-  audit_glebas: 47
+  # Contagens da execução de 28/08/2026 registrada nos logs do .egp
+  # atualizado, com 24 operações em RESULTS.NR_UNCO_OPR. Só valem para a
+  # mesma lista. imovel_car e glebas aqui são as junções LEFT do .egp
+  # (_0003 e GLEBAS); atni é o _000A_0002.
+  audit_itens: 24
+  audit_dados_atni: 1
+  audit_imovel_car: 42
+  audit_glebas: 56
+  audit_glebas_controle: 54
 
 avisos:
   - >
-    Conversão ainda não validada contra o Enterprise Guide. Rode com as
-    47 operações de RESULTS.NR_UNCO_OPR e compare com o bloco referencia:
-    77 linhas em itens e 47 nas outras três saídas.
+    Versão 2.0.0, ainda não executada no SAS. Lê TCOP117, TCOP142,
+    CLIENTE, CTR_OPR, END_CLI, EXEC e LCZC_GEO_EPRD_OBJ só nas chaves da
+    lista, por SQL direto. No .egp essas leituras levaram 2 h 29 min para
+    24 operações. As contagens de referência só valem para a mesma lista.
   - >
-    O ramo de coordenadas e polígonos WKT não foi convertido. Na última
-    execução registrada no .egp ele produziu zero linhas, então não há
-    resultado de referência para comparar.
+    A etapa 7 precisa da library ORASIG (senha do Oracle SIGRO salva em
+    Configurações). O WKT acima de 32.000 caracteres sai cortado e marcado
+    em WKT_CORTADO; a geometria inteira vem pela prova da gleba.
   - >
-    A etapa 2 removeu um produto cartesiano com QUERY_FOR_PROPOSTAS_0001
-    que existia no original. Se a intenção era filtrar por proposta, isso
+    A etapa 2 removeu um produto cartesiano com a lista de propostas que
+    existia no original. Se a intenção era filtrar por proposta, isso
     precisa voltar como junção explícita.
 
 observacoes: >
-  Fontes: RESULTS.TCOP183_TXT, SIAGRO.DIM_CD_MUN_BC e sete schemas DB2
-  (COP, MCI, MCO, ARG, GST, OPR, RCO). O mapeamento foi extraído das
+  Fontes: RESULTS.TCOP183_TXT, SIAGRO.DIM_CD_MUN_BC, seis schemas DB2
+  (COP, MCI, MCO, ARG, GST, OPR) e o Oracle SIGRO (ORASIG). O mapeamento foi extraído das
   cláusulas FROM e JOIN dos logs de execução gravados no .egp; use
   diagnostico/libnames_audit.py para confirmar o acesso a todas elas.
