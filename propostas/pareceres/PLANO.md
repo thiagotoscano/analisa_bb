@@ -4,7 +4,7 @@ Escrito em 17/12/2026. Complementa a [PROPOSTA.md](PROPOSTA.md), que diz **o que
 stack, em que ordem e quanto deve custar em tempo e tokens.
 
 **Situação em 22/12/2026:** etapa 0 fechada nos blocos 0.1 a 0.4, depois de sete execuções. Faltam as sondas no servidor
-(0.5). Na etapa 1, os blocos 1.1 a 1.5, 1.7 e 1.8 estão feitos, e o 1.6 está pronto para o caso real
+(0.5). Na etapa 1, os blocos 1.1 a 1.5, 1.7 e 1.8 estão feitos, e o 1.9 (resumo da operação) está no plano, e o 1.6 está pronto para o caso real
 ([CASO_REAL.md](CASO_REAL.md)). A 0.6.1 levou 28 min, 25 deles na etapa 12. A 0.6.4 levou 5 min, com a etapa 12 em 11 s. A
 0.6.5 (3 min 20 s) acertou a operação e o prefixo; falta uma fonte do nome da dependência. Com o 1.8, a captura roda dentro do portal.
 
@@ -313,6 +313,7 @@ certificado nem servidor.
 | 1.6 Caso real | Um analista faz um parecer do começo ao fim, e se mede o tempo |
 | 1.7 Ajustes do primeiro uso | Número único, operação COP/XER e dependência no topo; cards; filtros; RCO; distâncias no mapa; prancha deitada no Word; textos dos domínios da desclassificação |
 | 1.8 Captura no portal | O analista digita o número único (e, se houver, o CAR novo) no portal, que roda a captura no SAS desta máquina e abre o caso, sem baixar nem anexar arquivo |
+| 1.9 Resumo da operação | No topo da Análise individual, um quadro da operação, como o do projeto Audit: informações gerais, itens financiados, imóvel e glebas utilizadas, cada campo com a origem |
 
 **Andamento**
 
@@ -566,6 +567,22 @@ certificado nem servidor.
   2 h 29 min para 24 operações, quase tudo em cinco junções que traziam tabelas inteiras do DB2. O modelo agora as lê
   só nas chaves da lista, por SQL direto. A etapa 7 nova traz a gleba e o WKT do Oracle (GerarGlebas). Falta rodar no
   banco e comparar as contagens. Na mesma versão, o CAR das mensagens do RCO ganhou uma linha própria no portal.
+
+- **1.9 a fazer: o resumo da operação.** Inspirado na tela de resultado do projeto Audit de um colega, que situa o
+  analista na operação. Um quadro no topo da Análise individual, com a origem de cada campo, como o resto do caso:
+  - **informações gerais:** operação, data de formalização, situação da proposta, estado de condução e a data dele,
+    município e UF, ano safra, finalidade, linha de crédito, tipo e nome da assistência técnica;
+  - **itens financiados:** proposta, destinação, produto, descrição, valor, área e quantidade, e o total;
+  - **imóvel:** nome, município e UF, área total, código do bem, CAR, e se é próprio ou arrendado (pelo dono do bem
+    contra o cliente);
+  - **glebas utilizadas:** gleba, utilização e área, com o total.
+
+  A captura do portal passa a trazer essas tabelas (`TCOP117`, `TCOP142`, `IMOVEL_RURAL`, `BEM`, `CTR_OPR`, os domínios
+  do MCO e a assistência técnica), do jeito rápido do `audit_captura` 2.0.0: só as chaves da operação, por SQL direto.
+  O contrato do caso ganha a seção da operação, e o Word pode levar o quadro aos dados do parecer. O nome da
+  dependência entra junto, se servir uma das cópias da tabela de dependências que o dicionário mostra nos schemas
+  que a chave já lê (`DB2COP.TB_DEPENDENCIA`, `DB2MCO.TB_DEPENDENCIA___B`, `DB2MCI.DEPENDENCIA`, `DB2RCO.DEPE`); a
+  confirmar no banco.
 
 - **Você:** Word padrão, textos-base e checklist provisório. O modelo tem versões, então o checklist pode mudar depois.
 - **Pronto quando:** um analista conclui um caso real sem ajuda.
