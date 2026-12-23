@@ -3,6 +3,15 @@
 A versão em uso aparece no rodapé da barra lateral e vem de `nucleo/versao.py`.
 Cada versão tem uma tag `v<versão>` no Git.
 
+## 1.8.6 — 2026-12-23
+
+- **Relatório para QR** na tela Executar modelo: modelo, versão, tempo, cada
+  etapa com situação, segundos e linhas, a contagem de cada saída ao lado da
+  referência e as contagens das colunas de situação (ENCONTRADA,
+  NAO_ENCONTRADA…). Nenhuma linha de dado vai junto. Serve para qualquer modelo.
+- Captura Audit 2.0.0 rodada no banco: 16 operações, 7 etapas em 38,3 s (o
+  Enterprise Guide levou 2 h 29 min); as 19 utilizações encontradas no Oracle.
+
 ## 1.8.5 — 2026-12-23
 
 - A dependência vem com a UF: "2009 – Correntina – BA". A prova da gleba (0.6.8)

@@ -3008,6 +3008,42 @@ def _aba_modelo(sas) -> None:
 
         _gerar_caso(execucao, escolhido)
 
+    _relatorio_qr(execucao, escolhido)
+
+
+def _relatorio_qr(execucao, escolhido) -> None:
+    """
+    O resultado da execucao em QR code, para sair da maquina do banco sem
+    digitar: etapas, tempos e contagens. Nenhuma linha de dado vai junto.
+    """
+    from nucleo import relatorio_execucao
+
+    st.subheader("Relatório para QR")
+    st.caption(
+        "Modelo, tempo, etapas e a contagem de cada saída, sem número de "
+        "operação, CAR ou nome. Abre em outra aba do navegador para ler com "
+        "o celular."
+    )
+    texto = relatorio_execucao.texto(execucao, escolhido, VERSAO)
+    with st.expander("Ver o que vai no QR"):
+        st.code(texto, language=None)
+
+    if st.button("Relatório para QR", key="relatorio_qr"):
+        try:
+            from diagnostico import qr
+
+            destino = qr.gerar(texto, f"execucao_{execucao.modelo_id}")
+        except ImportError:
+            destino = None
+        if destino is None:
+            st.warning(
+                "Falta o gerador de QR. Instale uma vez: "
+                "`.venv\\Scripts\\python.exe -m pip install --no-index "
+                "pacotes\\segno-1.6.6-py3-none-any.whl`"
+            )
+        else:
+            st.success(f"QR aberto no navegador. Também ficou em {destino}.")
+
 
 def _gerar_caso(execucao, escolhido) -> None:
     """

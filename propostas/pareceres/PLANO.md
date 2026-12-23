@@ -579,6 +579,10 @@ certificado nem servidor.
   de atendimento eletrônico): o SAA só vale se não houver outro nome (ANALISA 1.8.4). A 0.6.8 (ANALISA 1.8.5) traz também a UF
   (`END_SIGL_UF`): "2009 – Correntina – BA". É a fonte do nome no bloco 1.9.
 
+- **Captura Audit 2.0.0 rodada no banco (23/12/2026):** 16 operações, 7 etapas em 38,3 s, contra 2 h 29 min do
+  Enterprise Guide; 19 utilizações, todas encontradas no Oracle. A lista das 24 de referência se perdeu
+  (`RESULTS.NR_UNCO_OPR` foi sobrescrita). A tela Executar modelo ganhou o Relatório para QR (ANALISA 1.8.6).
+
 - **1.9 a fazer: o resumo da operação.** Inspirado na tela de resultado do projeto Audit de um colega, que situa o
   analista na operação. Um quadro no topo da Análise individual, com a origem de cada campo, como o resto do caso:
   - **informações gerais:** operação, data de formalização, situação da proposta, estado de condução e a data dele,
