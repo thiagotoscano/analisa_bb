@@ -705,9 +705,11 @@ def test_relatorio_lista_as_copias_da_tabela_de_dependencias():
     assert "DB2MCI.DEPENDENCIA: não está no catálogo" in texto
 
 
-def test_etapa_13_tenta_as_quatro_copias_e_nao_le_o_mst():
+def test_etapa_13_tenta_as_cinco_tabelas_e_nao_le_o_mst():
     codigo = (pg.MODELO / "13_identificacao.sas").read_text(encoding="utf-8")
-    chamadas = re.findall(r"^\s*%prova_depe_de\((\w+), (\w+)\);", codigo, re.M)
-    assert chamadas == [("DB2COP", "TB_DEPENDENCIA"), ("DB2MCO", "TB_DEPENDENCIA___B"),
+    chamadas = re.findall(r"^\s*%prova_depe_de\((\w+), (\w+)[,)]", codigo, re.M)
+    # a do MCI primeiro, so com o nome vigente
+    assert "%prova_depe_de(DB2MCI, TAB_DEPENDENCIA, fim=DTA_ENCERRAMENTO);" in codigo
+    assert chamadas == [("DB2MCI", "TAB_DEPENDENCIA"), ("DB2COP", "TB_DEPENDENCIA"), ("DB2MCO", "TB_DEPENDENCIA___B"),
                         ("DB2MCI", "DEPENDENCIA"), ("DB2RCO", "DEPE")]
     verificar_programa(codigo, "identificacao")

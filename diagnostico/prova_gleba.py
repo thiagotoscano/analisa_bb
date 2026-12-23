@@ -1029,13 +1029,14 @@ TABELAS_DA_IDENTIFICACAO = (
     ("DB2RCO", "CDL_RRL"), ("DB2RCO", "OPR_NO_BC"), ("DB2COP", "DSCL_OPR"),
     ("DB2OPR", "CTR_OPR"), ("DB2COP", "TCOP100"),
     ("DB2MST", "TAB_DEPE_CFMD_BCRO"), ("DB2MST", "PTAT"),
-    # 0.6.6: copias da tabela de dependencias nos schemas que a chave le
-    ("DB2COP", "TB_DEPENDENCIA"), ("DB2MCO", "TB_DEPENDENCIA___B"),
+    # 0.6.6: copias da tabela de dependencias nos schemas que a chave le;
+    # 0.6.7: a TAB_DEPENDENCIA do MCI, achada pelo analista
+    ("DB2MCI", "TAB_DEPENDENCIA"), ("DB2COP", "TB_DEPENDENCIA"), ("DB2MCO", "TB_DEPENDENCIA___B"),
     ("DB2MCI", "DEPENDENCIA"), ("DB2RCO", "DEPE"),
 )
 # Listadas por inteiro: a 0.6.6 escolhe a coluna do prefixo e a do nome pelo
 # catalogo, e se errar, a lista mostra qual era a certa.
-INTEIRAS = ("DSCL_OPR", "PTAT", "TB_DEPENDENCIA", "TB_DEPENDENCIA___B", "DEPENDENCIA", "DEPE")
+INTEIRAS = ("DSCL_OPR", "PTAT", "TAB_DEPENDENCIA", "TB_DEPENDENCIA", "TB_DEPENDENCIA___B", "DEPENDENCIA", "DEPE")
 COLUNA_DE_IDENTIFICACAO = re.compile(r"PRF|DEPE|_AG\b|_AG_|SIS|NR_OPR|EST|TIP|UNCO")
 COLUNA_DE_NOME = re.compile(r"PRF|PREF|^NM|^NOM")
 

@@ -14,7 +14,7 @@ justamente quando os outros estao misturados.
 
 from pathlib import Path
 
-VERSAO = "1.8.2"
+VERSAO = "1.8.3"
 
 
 def _retrato() -> tuple:

@@ -3,6 +3,11 @@
 A versão em uso aparece no rodapé da barra lateral e vem de `nucleo/versao.py`.
 Cada versão tem uma tag `v<versão>` no Git.
 
+## 1.8.3 — 2026-12-23
+
+- A prova da gleba (0.6.7) tenta primeiro `DB2MCI.TAB_DEPENDENCIA`, achada pelo
+  analista, só com o nome vigente: `DTA_ENCERRAMENTO` em 31/12/9999.
+
 ## 1.8.2 — 2026-12-23
 
 - A prova da gleba (0.6.6) procura o nome da dependência em quatro cópias da

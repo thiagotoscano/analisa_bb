@@ -27,6 +27,10 @@
      DB2MCI.DEPENDENCIA          "DEPENDENCIA"
      DB2RCO.DEPE                 "DEPENDENCIA"
 
+   0.6.7: o analista achou DB2MCI.TAB_DEPENDENCIA, a mais provavel. Ela
+   guarda o historico do nome: vale a linha com DTA_ENCERRAMENTO em
+   31/12/9999. E a primeira tentada.
+
    prova_cat_ident  todas as colunas das tabelas da operacao e das de
                     dependencia (so nomes, nenhum dado).
    prova_cdl_tudo   a cedula inteira (CDL_RRL.*).
@@ -36,13 +40,15 @@
                     Prefixo e nome de agencia nao sao dado de cliente.
    ===================================================================== */
 
-%macro prova_depe_de(dono, tabela);
+%macro prova_depe_de(dono, tabela, fim=);
     /* Le o nome da dependencia numa tabela. As colunas vem do catalogo:
          prefixo  a primeira com PRF ou PREF no nome, as com DEPE antes;
          nome     NM_DEPE, NOM_DEPE, ou a primeira de texto NM.../NOM...,
                   as com DEPE antes e as reduzidas (RDZ) depois.
-       Prefixo de texto vai com e sem zeros a esquerda. */
-    %local col_prf tipo_prf tam_prf col_nome valores;
+       Prefixo de texto vai com e sem zeros a esquerda.
+       fim=  coluna da data de encerramento: so vale a linha em 31/12/9999,
+             o nome vigente. DATE() serve para DATE, TIMESTAMP e texto. */
+    %local col_prf tipo_prf tam_prf col_nome valores tem_fim vigente;
     %let col_prf=;
     %let col_nome=;
 
@@ -83,7 +89,20 @@
     %end;
     %else %let valores = &prefixos;
 
-    %put NOTE: PROVA_DEPE &dono..&tabela: prefixo &col_prf (&tipo_prf), nome &col_nome.;
+    %let vigente=;
+    %if %length(&fim) %then %do;
+        %let tem_fim=0;
+        proc sql noprint;
+            select count(*) into :tem_fim trimmed
+              from work.prova_cat_ident
+             where strip(TBCREATOR) = "&dono" and strip(TBNAME) = "&tabela"
+               and strip(NAME) = "&fim";
+        quit;
+        %if &tem_fim > 0 %then %let vigente = and DATE(&fim) = '9999-12-31';
+        %else %put NOTE: PROVA_DEPE &dono..&tabela sem a coluna &fim: vale toda linha.;
+    %end;
+
+    %put NOTE: PROVA_DEPE &dono..&tabela: prefixo &col_prf (&tipo_prf), nome &col_nome &vigente..;
 
     %if %sysfunc(exist(work.prova_depe_1)) %then %do;
         proc delete data=work.prova_depe_1; run;
@@ -96,6 +115,7 @@
             select &col_prf as PRF_BRUTO, &col_nome as NM_BRUTO
               from &dono..&tabela
              where &col_prf in (&valores)
+                   &vigente
               with ur
         );
         disconnect from DB2COP;
@@ -133,7 +153,7 @@
                 or (c.TBCREATOR = 'DB2MST' and c.TBNAME in ('TAB_DEPE_CFMD_BCRO', 'PTAT'))
                 or (c.TBCREATOR = 'DB2COP' and c.TBNAME = 'TB_DEPENDENCIA')
                 or (c.TBCREATOR = 'DB2MCO' and c.TBNAME = 'TB_DEPENDENCIA___B')
-                or (c.TBCREATOR = 'DB2MCI' and c.TBNAME = 'DEPENDENCIA')
+                or (c.TBCREATOR = 'DB2MCI' and c.TBNAME in ('DEPENDENCIA', 'TAB_DEPENDENCIA'))
                 or (c.TBCREATOR = 'DB2RCO' and c.TBNAME = 'DEPE')
              order by c.TBCREATOR, c.TBNAME, c.COLNO
               with ur
@@ -218,6 +238,7 @@
         proc delete data=work.prova_depe; run;
     %end;
     /* DB2MST.TAB_DEPE_CFMD_BCRO e PTAT: so no catalogo (ver 0.6.5) */
+    %prova_depe_de(DB2MCI, TAB_DEPENDENCIA, fim=DTA_ENCERRAMENTO);
     %prova_depe_de(DB2COP, TB_DEPENDENCIA);
     %prova_depe_de(DB2MCO, TB_DEPENDENCIA___B);
     %prova_depe_de(DB2MCI, DEPENDENCIA);
