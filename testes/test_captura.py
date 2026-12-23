@@ -89,6 +89,7 @@ def test_captura_abre_a_analise(servico):
     assert sas.encerrada
     assert all(p["situacao"] == "ok" for p in cap["passos"]), cap["passos"]
     assert [p["id"] for p in cap["passos"]][:3] == ["sessao", "libraries", "base"]
+    assert "proposta" not in [p["id"] for p in cap["passos"]]
     estado = servico.estado(cap["analise_id"])
     assert estado["operacao"] == OPERACAO
     assert [a["id"] for a in servico.listar()] == [cap["analise_id"]]

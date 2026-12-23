@@ -1122,6 +1122,141 @@ def diagnostico_identificacao(casos, quadros) -> list[str]:
     return texto
 
 
+TABELAS_DA_PROPOSTA = ("TCOP183", "TCOP100", "TCOP406P", "OPR_VCLD", "VRC_OPR_ITEM_PPTO")
+TABELAS_DA_PROPOSTA_INTEIRAS = ("TCOP183", "TCOP100")
+COLUNA_DE_CHAVE = re.compile(r"PROP|PRPT|OPER|OPR|UNCO|UNIC|CTR|SIS|SGL")
+# codigos curtos que dizem em que fase a proposta esta: nada do cliente
+COLUNA_DE_FASE = re.compile(r"^(COD_SITU|CD_SITU|COD_EST|CD_EST|SGL_SIST|SG_SIS|COD_TIPO_OPER|CD_TIP_OPR)")
+
+
+def _milhar(valor) -> str:
+    try:
+        return f"{int(valor):,}".replace(",", ".")
+    except (TypeError, ValueError):
+        return "?"
+
+
+def _dia(valor) -> str:
+    """Data em dd/mm/aaaa, venha como data, numero do SAS ou texto."""
+    if valor is None or (not isinstance(valor, str) and pd.isna(valor)):
+        return "sem data"
+    if isinstance(valor, (int, float)):
+        base = pd.Timestamp("1960-01-01")
+        valor = float(valor)
+        valor = base + pd.to_timedelta(valor, unit="D" if abs(valor) < 200_000 else "s")
+    if isinstance(valor, str):
+        so = re.sub(r"\D", "", valor)
+        if len(so) == 8:
+            return f"{so[6:8]}/{so[4:6]}/{so[:4]}" if so[:2] in ("19", "20") else f"{so[:2]}/{so[2:4]}/{so[4:]}"
+        return valor.strip()[:10]
+    try:
+        return pd.Timestamp(valor).strftime("%d/%m/%Y")
+    except (TypeError, ValueError):
+        return "?"
+
+
+def _chaves_do_caso(caso, quadros) -> dict[str, tuple[str, str]]:
+    """Proposta e operacao conhecidas do caso, com a coluna de onde vieram."""
+    unico = digitos(caso["NR_UNCO_OPR"])
+    chaves = {"unico": (unico, "lista da prova")}
+    base = _linhas(quadros, "prova_base", "NR_UNCO_OPR", unico)
+    if len(base):
+        linha = base.iloc[0]
+        if digitos(linha.get("NRO_PROP")):
+            chaves["proposta"] = (digitos(linha.get("NRO_PROP")), "TCOP183_TXT.NRO_PROP")
+        if digitos(linha.get("NRO_OPER")):
+            chaves["operacao"] = (digitos(linha.get("NRO_OPER")), "TCOP183_TXT.NRO_OPER")
+    dscl = quadros.get("prova_dscl")
+    cedulas = _cedulas_do_caso(caso, quadros)
+    if dscl is not None and len(dscl) and "CDL_TXT" in dscl.columns:
+        linhas = dscl[dscl["CDL_TXT"].map(digitos).isin(cedulas)]
+        if len(linhas):
+            linha = linhas.iloc[0]
+            if "proposta" not in chaves and digitos(linha.get("NR_PRPT")):
+                chaves["proposta"] = (digitos(linha.get("NR_PRPT")), "DSCL_OPR.NR_PRPT")
+            if digitos(linha.get("NR_OPR")):
+                chaves["operacao"] = (digitos(linha.get("NR_OPR")), "DSCL_OPR.NR_OPR")
+    return chaves
+
+
+def _o_que_bate(quadro, chaves) -> list[str]:
+    """Para as linhas achadas: em que colunas aparece cada numero do caso."""
+    if quadro is None or not len(quadro):
+        return []
+    texto = []
+    for por, linhas in quadro.groupby(quadro["ACHADA_POR"].astype(str).str.strip()):
+        valor = {"PROPOSTA": "proposta", "OPERACAO": "operacao", "UNICO": "unico"}.get(por)
+        if valor not in chaves:
+            continue
+        coluna = str(linhas["CHAVE_COL"].iloc[0]).strip()
+        achadas = linhas[linhas[coluna].map(digitos) == chaves[valor][0]] if coluna in linhas.columns else linhas.iloc[0:0]
+        linha = f"pela {coluna} ({valor}): {len(achadas)} linha(s)"
+        if len(achadas):
+            onde = []
+            for nome, (numero, _) in chaves.items():
+                cols = [c for c in achadas.columns if c not in ("ACHADA_POR", "CHAVE_COL")
+                        and achadas[c].map(digitos).eq(numero).any()]
+                onde.append(f"{nome} em {', '.join(cols) or 'nenhuma'}")
+            fase = []
+            for c in achadas.columns:
+                if COLUNA_DE_FASE.match(str(c)):
+                    v = str(achadas[c].iloc[0]).strip()
+                    if v and v.lower() != "nan" and len(v) <= 8:
+                        fase.append(f"{c}={v.removesuffix('.0')}")
+            linha += "; " + "; ".join(onde)
+            if fase:
+                linha += "; " + ", ".join(fase)
+        texto.append(linha)
+    return texto
+
+
+def diagnostico_proposta(casos, quadros) -> list[str]:
+    """
+    Como achar a operacao sem o numero unico, que so existe depois da
+    formalizacao: pela proposta (TCOP183) e pela operacao (TCOP100). So
+    nomes de coluna, contagens e codigos de situacao.
+    """
+    texto = ["", "PROPOSTA E OPERAÇÃO (etapa 14)"]
+    cat = quadros.get("prova_cat_prop")
+    if cat is None or not len(cat):
+        texto.append("  o catálogo não veio")
+    else:
+        cat = cat.copy()
+        cat.columns = [str(c).upper() for c in cat.columns]
+        for tabela in TABELAS_DA_PROPOSTA:
+            nomes = [str(n).strip() for n in cat[cat["TBNAME"].astype(str).str.strip() == tabela]["NAME"]]
+            if not nomes:
+                texto.append(f"  DB2COP.{tabela}: não está no catálogo")
+                continue
+            mostrar = nomes if tabela in TABELAS_DA_PROPOSTA_INTEIRAS or len(nomes) <= 40 else [
+                n for n in nomes if COLUNA_DE_CHAVE.search(n)]
+            texto.append(f"  DB2COP.{tabela} ({len(nomes)} colunas): {', '.join(mostrar)}")
+
+    contagem = quadros.get("prova_prop_sem_unico")
+    if contagem is not None and len(contagem):
+        linha = contagem.iloc[0]
+        linha.index = [str(c).upper() for c in linha.index]
+        texto.append(
+            f"  RESULTS.TCOP183_TXT: {_milhar(linha.get('TOTAL'))} linhas, "
+            f"{_milhar(linha.get('SEM_UNICO'))} sem número único; "
+            f"última proposta {_dia(linha.get('ULTIMA_PROP'))}, "
+            f"última sem número único {_dia(linha.get('ULTIMA_SEM_UNICO'))}"
+        )
+    else:
+        texto.append("  RESULTS.TCOP183_TXT: a contagem não veio")
+
+    for ordem, caso in enumerate(casos, start=1):
+        chaves = _chaves_do_caso(caso, quadros)
+        conhecidas = ", ".join(f"{n} {v} ({o})" for n, (v, o) in chaves.items() if n != "unico")
+        texto.append(f"  caso {ordem}: {conhecidas or 'sem proposta nem operação conhecidas'}")
+        for rotulo, nome in (("TCOP183", "prova_prop_183"), ("TCOP100", "prova_opr_100")):
+            achado = _o_que_bate(quadros.get(nome), chaves)
+            if not achado:
+                texto.append(f"    {rotulo}: nada achado")
+            texto += [f"    {rotulo} {linha}" for linha in achado]
+    return texto
+
+
 def montar_relatorio(casos, quadros, etapas, colunas) -> str:
     texto = ["PROVA DA ETAPA 0: OPERAÇÃO, GLEBA E CAR", "", "ETAPAS"]
 
@@ -1156,6 +1291,7 @@ def montar_relatorio(casos, quadros, etapas, colunas) -> str:
 
     texto += diagnostico_geometria(casos, quadros)
     texto += diagnostico_identificacao(casos, quadros)
+    texto += diagnostico_proposta(casos, quadros)
 
     for ordem, caso in enumerate(casos, start=1):
         texto += ["", f"CASO {ordem} (final {caso['NR_UNCO_OPR'][-4:]})"]

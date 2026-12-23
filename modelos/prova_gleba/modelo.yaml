@@ -1,6 +1,6 @@
 id: prova_gleba
 nome: Prova - da operação à gleba e ao CAR
-versao: "0.6.8"
+versao: "0.6.9"
 servidor: ANL08
 origem: escrito
 
@@ -119,6 +119,11 @@ etapas:
     depende: [identificacao]
     descricao: Geometria (WKT) da gleba e do CAR na contratação, hoje e novo, para os mapas
 
+  - id: proposta
+    programa: 14_proposta.sas
+    depende: [geometrias]
+    descricao: Busca pela proposta e pela operação, sem número único (TCOP183, TCOP100 e catálogo)
+
 saidas:
   - dataset: prova_base
     rotulo: Operações
@@ -188,6 +193,18 @@ saidas:
     formatos: [xlsx, csv]
   - dataset: prova_geo
     rotulo: Geometria da gleba e do CAR (WKT em fatias)
+    formatos: [csv]
+  - dataset: prova_cat_prop
+    rotulo: Colunas da proposta e da operação no COP (catálogo)
+    formatos: [csv]
+  - dataset: prova_prop_183
+    rotulo: Proposta (DB2COP.TCOP183)
+    formatos: [csv]
+  - dataset: prova_opr_100
+    rotulo: Operação (DB2COP.TCOP100)
+    formatos: [csv]
+  - dataset: prova_prop_sem_unico
+    rotulo: Propostas sem número único na RESULTS.TCOP183_TXT (contagem)
     formatos: [csv]
 limites:
   max_registros: 50000

@@ -583,6 +583,12 @@ certificado nem servidor.
   Enterprise Guide; 19 utilizações, todas encontradas no Oracle. A lista das 24 de referência se perdeu
   (`RESULTS.NR_UNCO_OPR` foi sobrescrita). A tela Executar modelo ganhou o Relatório para QR (ANALISA 1.8.6).
 
+- **Prova 0.6.9 (ANALISA 1.8.7), a rodar: busca pela proposta e pela operação.** Na fase de proposta não há número
+  único (demandas como os alertas de desmatamento do MapBiomas chegam antes da formalização). A etapa 14 lê o
+  catálogo de `DB2COP.TCOP183` e `TCOP100`, procura os 7 casos pela proposta (`TCOP183_TXT.NRO_PROP` ou
+  `DSCL_OPR.NR_PRPT`), pela operação (`DSCL_OPR.NR_OPR` ou `TCOP183_TXT.NRO_OPER`) e pelo número único, e conta as
+  propostas sem número único na `RESULTS.TCOP183_TXT`. Daí sai a busca da "Nova análise pela captura".
+
 - **1.9 a fazer: o resumo da operação.** Inspirado na tela de resultado do projeto Audit de um colega, que situa o
   analista na operação. Um quadro no topo da Análise individual, com a origem de cada campo, como o resto do caso:
   - **informações gerais:** operação, data de formalização, situação da proposta, estado de condução e a data dele,

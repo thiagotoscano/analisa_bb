@@ -51,6 +51,14 @@ LIBRARIES = ("RESULTS", "DB2COP", "DB2RCO", "DB2GST", "DB2OPR")
 # Guardadas na memória, para a tela reabrir o andamento. Só as últimas.
 MAX_GUARDADAS = 20
 
+# Etapas de diagnostico da prova, que a captura de um caso nao precisa.
+# A 14 (proposta) le a RESULTS.TCOP183_TXT inteira so para contar.
+SO_NA_PROVA = frozenset({"proposta"})
+
+
+def _etapas_da_captura(modelo) -> list:
+    return [e for e in mod.ordenar(modelo.etapas) if e.id not in SO_NA_PROVA]
+
 A_FAZER, RODANDO, OK, FALHOU, PULADO = "a fazer", "rodando", "ok", "falhou", "pulado"
 
 
@@ -216,7 +224,7 @@ class Capturas:
     def _passos(modelo) -> list[Passo]:
         return (
             [Passo("sessao", "Sessão SAS"), Passo("libraries", "Libraries")]
-            + [Passo(e.id, e.descricao or e.id) for e in mod.ordenar(modelo.etapas)]
+            + [Passo(e.id, e.descricao or e.id) for e in _etapas_da_captura(modelo)]
             + [Passo("saidas", "Trazer as saídas"), Passo("caso", "Montar o caso e abrir a análise")]
         )
 
@@ -311,7 +319,7 @@ class Capturas:
         )
 
     def _modelo(self, captura: Captura, sas, modelo) -> None:
-        for etapa in mod.ordenar(modelo.etapas):
+        for etapa in _etapas_da_captura(modelo):
             passo = captura.passo(etapa.id)
             passo.situacao = RODANDO
             comeco = time.monotonic()

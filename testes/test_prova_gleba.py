@@ -208,7 +208,7 @@ def test_etapas_seguem_depois_de_um_erro():
     etapas, quadros = pg.rodar_etapas(sas, modelo)
 
     assert len(sas.rodou) == len(modelo.etapas)
-    assert [e[0] for e in etapas if e[1] == "FALHOU"] == ["rota_cop", "desclassificacao", "campos_car", "identificacao"]
+    assert [e[0] for e in etapas if e[1] == "FALHOU"] == ["rota_cop", "desclassificacao", "campos_car", "identificacao", "proposta"]
     assert quadros == {}
 
 
@@ -725,3 +725,34 @@ def test_etapa_13_tenta_as_cinco_tabelas_e_nao_le_o_mst():
     assert chamadas == [("DB2MCI", "TAB_DEPENDENCIA"), ("DB2COP", "TB_DEPENDENCIA"), ("DB2MCO", "TB_DEPENDENCIA___B"),
                         ("DB2MCI", "DEPENDENCIA"), ("DB2RCO", "DEPE")]
     verificar_programa(codigo, "identificacao")
+
+
+# ---- proposta e operação (0.6.9) ----
+
+def test_relatorio_mapeia_proposta_e_operacao_sem_dado_de_cliente():
+    from testes.test_envio import _quadros as quadros_do_envio
+    quadros = quadros_do_envio()
+    unico = pg.digitos(_caso()["NR_UNCO_OPR"])
+    operacao = pg.digitos(quadros["prova_dscl"].iloc[0]["NR_OPR"])
+    quadros["prova_cat_prop"] = pd.DataFrame({
+        "TBCREATOR": ["DB2COP"] * 4, "TBNAME": ["TCOP183", "TCOP183", "TCOP100", "TCOP100"],
+        "NAME": ["NRO_PROP", "NR_UNCO_OPR", "NRO_OPER", "COD_SITU_OPER"],
+    })
+    quadros["prova_opr_100"] = pd.DataFrame({
+        "ACHADA_POR": ["OPERACAO"], "CHAVE_COL": ["NRO_OPER"],
+        "NRO_OPER": [float(operacao)], "NR_UNCO_OPR": [unico], "COD_SITU_OPER": [3.0],
+    })
+    quadros["prova_prop_sem_unico"] = pd.DataFrame({
+        "TOTAL": [1234567.0], "SEM_UNICO": [890.0],
+        "ULTIMA_PROP": [pd.Timestamp("2026-12-22")], "ULTIMA_SEM_UNICO": [24461.0],
+    })
+    texto = pg.montar_relatorio([_caso()], quadros, [], [])
+    assert "PROPOSTA E OPERAÇÃO (etapa 14)" in texto
+    assert "DB2COP.TCOP183 (2 colunas): NRO_PROP, NR_UNCO_OPR" in texto
+    assert "DB2COP.TCOP406P: não está no catálogo" in texto
+    assert "1.234.567 linhas, 890 sem número único; última proposta 22/12/2026" in texto
+    assert "última sem número único 21/12/2026" in texto
+    assert "TCOP183: nada achado" in texto
+    assert "TCOP100 pela NRO_OPER (operacao): 1 linha(s); unico em NR_UNCO_OPR" in texto
+    assert "COD_SITU_OPER=3" in texto
+    assert unico not in texto and operacao not in texto

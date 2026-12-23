@@ -3,6 +3,16 @@
 A versão em uso aparece no rodapé da barra lateral e vem de `nucleo/versao.py`.
 Cada versão tem uma tag `v<versão>` no Git.
 
+## 1.8.7 — 2026-12-23
+
+- A prova da gleba (0.6.9) ganha a etapa 14: como achar a operação sem o
+  número único, que só existe depois da formalização. Lê o catálogo de
+  `DB2COP.TCOP183` (proposta) e `DB2COP.TCOP100` (operação), procura os casos
+  da prova nelas pela proposta, pela operação e pelo número único, e diz em
+  que colunas cada número aparece. Conta também quantas propostas da
+  `RESULTS.TCOP183_TXT` estão sem número único.
+- A captura do portal não roda essa etapa de diagnóstico.
+
 ## 1.8.6 — 2026-12-23
 
 - **Relatório para QR** na tela Executar modelo: modelo, versão, tempo, cada
