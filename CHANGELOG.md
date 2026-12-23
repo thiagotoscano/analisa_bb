@@ -3,6 +3,17 @@
 A versão em uso aparece no rodapé da barra lateral e vem de `nucleo/versao.py`.
 Cada versão tem uma tag `v<versão>` no Git.
 
+## 1.8.9 — 2026-12-23
+
+- **Nova análise pela captura, por proposta ou operação.** Além do número
+  único, o portal aceita a proposta, a operação COP ou a operação XER com a
+  agência. Um passo novo, "Achar o número único", vai ao DB2 do COP pelo
+  caminho que a prova 0.6.9 mapeou (`TCOP183`, `TCOP100` e, no XER,
+  `VRC_OPR_ITEM_PPTO`) e segue a captura com o número achado. A tela mostra o
+  que foi achado: proposta, operação, agência e situação da proposta.
+- Proposta ainda sem número único, ou que leva a mais de um, para a captura com
+  o motivo: a análise de desclassificação precisa da operação formalizada.
+
 ## 1.8.8 — 2026-12-23
 
 - Prova da gleba 0.6.10: na etapa 14, o apelido das colunas de número longo

@@ -18,14 +18,23 @@
 <!-- MINHAS ANÁLISES -->
 <section class="tela" id="t-lista">
   <div class="cab"><div><h1>Minhas análises</h1>
-    <p>Comece pelo número único: o portal captura no SAS e abre a análise. Cada análise guarda o checklist, os textos e as imagens, e salva enquanto você trabalha.</p></div>
+    <p>Comece pelo número único, pela proposta ou pela operação: o portal captura no SAS e abre a análise. Cada análise guarda o checklist, os textos e as imagens, e salva enquanto você trabalha.</p></div>
     <span class="onde maq">Nesta máquina</span></div>
   <div class="grade gc">
     <form class="painel" id="formCaptura" autocomplete="off">
       <h2>Nova análise pela captura</h2>
       <div class="campos-cap">
-        <div><label class="c" for="capNumero">Número único da operação</label>
+        <div><label class="c" for="capTipo">Buscar por</label>
+          <select id="capTipo">
+            <option value="unico">Número único da operação</option>
+            <option value="proposta">Proposta</option>
+            <option value="cop">Operação COP</option>
+            <option value="xer">Operação XER (com a agência)</option>
+          </select></div>
+        <div><label class="c" for="capNumero" id="capNumeroRot">Número único da operação</label>
           <input type="text" id="capNumero" inputmode="numeric" maxlength="30" placeholder="17 dígitos" required></div>
+        <div class="oculto" id="capAgenciaCx"><label class="c" for="capAgencia">Agência (prefixo)</label>
+          <input type="text" id="capAgencia" inputmode="numeric" maxlength="6" placeholder="até 4 dígitos"></div>
         <div><label class="c" for="capCar">CAR novo da defesa <span class="mut">(opcional)</span></label>
           <input type="text" id="capCar" maxlength="60" placeholder="UF-1234567-…"></div>
         <div><label class="c" for="capUsuario">Chave do SAS</label>

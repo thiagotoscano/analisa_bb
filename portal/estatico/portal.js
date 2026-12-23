@@ -106,7 +106,7 @@ function desenharLista() {
       <td class="n">${a.avaliados} de ${a.itens}</td>
       <td>${a.pode_enviar ? '<span class="ch ok">Pronta</span>' : '<span class="ch esp">Em andamento</span>'}</td>
       <td class="peq">${esc(a.atualizada_em.replace('T', ' '))}</td></tr>`).join('')
-    : '<tr><td colspan="8" class="vazio">Nenhuma análise ainda. As telas Análise individual, Mapas e Parecer abrem depois que um caso entra aqui: pela captura acima, com o número único, ou pelo arquivo do caso gerado no ANALISA.</td></tr>';
+    : '<tr><td colspan="8" class="vazio">Nenhuma análise ainda. As telas Análise individual, Mapas e Parecer abrem depois que um caso entra aqui: pela captura acima, com o número único, a proposta ou a operação, ou pelo arquivo do caso gerado no ANALISA.</td></tr>';
 }
 
 async function abrirArquivo(arquivo) {
@@ -126,10 +126,29 @@ const CAP = {id: null, timer: null, estado: null};
 const SITUACAO_CAP = {rodando: 'Capturando', pronta: 'Pronta', falhou: 'Não terminou'};
 const tempo = s => s >= 60 ? `${Math.floor(s / 60)} min ${String(Math.round(s % 60)).padStart(2, '0')} s` : `${Math.round(s)} s`;
 
+/* buscar por número único, proposta ou operação (1.8.9): o portal acha o número único */
+const BUSCA_CAP = {
+  unico: ['Número único da operação', '17 dígitos'],
+  proposta: ['Número da proposta', 'só os números'],
+  cop: ['Operação COP', 'só os números'],
+  xer: ['Operação XER', 'só os números'],
+};
+
+function tipoDaBusca() {
+  const tipo = $('#capTipo').value, [rotulo, dica] = BUSCA_CAP[tipo] || BUSCA_CAP.unico;
+  $('#capNumeroRot').textContent = rotulo;
+  $('#capNumero').placeholder = dica;
+  const xer = tipo === 'xer';
+  $('#capAgenciaCx').classList.toggle('oculto', !xer);
+  $('#capAgencia').required = xer;
+}
+
 async function iniciarCaptura(ev) {
   ev.preventDefault();
   const senha = $('#capSenha');
+  const tipo = $('#capTipo').value;
   const corpo = JSON.stringify({numero: $('#capNumero').value, car_novo: $('#capCar').value,
+    tipo, agencia: tipo === 'xer' ? $('#capAgencia').value : '',
     usuario: $('#capUsuario').value, senha: senha.value});
   senha.value = '';
   $('#capIniciar').disabled = true;
@@ -161,8 +180,12 @@ function desenharCaptura() {
   const c = CAP.estado, caixa = $('#capAndamento');
   if (!c) { caixa.innerHTML = ''; return; }
   const ch = c.situacao === 'pronta' ? 'ok' : c.situacao === 'falhou' ? 'nao' : 'esp';
-  caixa.innerHTML = `<div class="linha"><b class="flex1">Número único ${esc(c.numero_unico)}${c.car_novo ? ` · CAR novo ${esc(c.car_novo)}` : ''}</b>
+  const quem = c.busca
+    ? `${esc(c.busca)}${c.numero_unico ? ` → número único ${esc(c.numero_unico)}` : ''}`
+    : `Número único ${esc(c.numero_unico)}`;
+  caixa.innerHTML = `<div class="linha"><b class="flex1">${quem}${c.car_novo ? ` · CAR novo ${esc(c.car_novo)}` : ''}</b>
       <span class="ch ${ch}">${SITUACAO_CAP[c.situacao] || esc(c.situacao)}</span><span class="peq mut">${tempo(c.segundos)}</span></div>
+    ${c.achado ? `<p class="peq mut">Achado no COP: ${esc(c.achado)}</p>` : ''}
     <ol class="passos">${c.passos.map(p => `<li data-s="${esc(p.situacao)}"><span class="ic" aria-label="${esc(p.situacao)}"></span>
       <span>${esc(p.titulo)}</span><span class="t">${p.situacao === 'ok' || p.situacao === 'falhou' ? tempo(p.segundos) : p.situacao === 'rodando' ? 'rodando' : ''}</span>
       ${p.detalhe ? `<span class="d">${esc(p.detalhe)}</span>` : ''}</li>`).join('')}</ol>
@@ -181,6 +204,7 @@ async function retomarCaptura() {
 
 function recapturar() {
   const car = (P.est?.campos || []).find(c => c.id === 'car_novo')?.valor || '';
+  $('#capTipo').value = 'unico'; tipoDaBusca();
   $('#capNumero').value = P.est?.operacao || '';
   $('#capCar').value = /^[A-Z]{2}-\d{7}-/.test(car) ? car : '';
   ir('lista');
@@ -601,6 +625,7 @@ document.addEventListener('DOMContentLoaded', () => {
   ir('lista');
   carregarLista();
   $('#formCaptura').addEventListener('submit', iniciarCaptura);
+  $('#capTipo').addEventListener('change', tipoDaBusca);
   retomarCaptura();
   if (inicio) { if (inicio[3]) M.fig = inicio[3]; abrir(inicio[2], inicio[1]); }
 });

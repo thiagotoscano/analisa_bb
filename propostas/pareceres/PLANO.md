@@ -604,6 +604,10 @@ certificado nem servidor.
   - **`RESULTS.TCOP183_TXT`:** 77,7 milhões de linhas, 41,7 milhões sem número único, com proposta de hoje: a cópia
     traz a fase de proposta, mas lê-la inteira leva quase 1 min. A busca vai direto à `DB2COP.TCOP183`, pelo índice;
   - falta o domínio de `COD_SITU_PROP`, para saber quando a proposta ainda não foi formalizada;
+  - **feito no ANALISA 1.8.9:** a "Nova análise pela captura" busca por número único, proposta, operação COP ou
+    operação XER com a agência. O XER vai primeiro pela `VRC_OPR_ITEM_PPTO` (agência e operação dão a proposta) e,
+    sem item proposto, pela `TCOP183` com `NRO_OPER`, `PRF_DEPE` e sistema XER; os dois a confirmar na primeira
+    rodada. Proposta sem número único para a captura com o motivo;
   - a etapa das mensagens do RCO levou 14 min nesta rodada (foi de 14 a 28 s nas anteriores), e as outras também
     ficaram mais lentas: parece carga do DB2 na hora. Acompanhar na próxima rodada.
 

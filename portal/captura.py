@@ -2,7 +2,9 @@
 A captura dentro do portal (bloco 1.8).
 
 O analista digita o número único (e, se já tiver, o CAR novo da defesa),
-a chave e a senha do SAS. O portal abre a sessão, atribui as libraries,
+a chave e a senha do SAS. Desde o 1.8.9 pode digitar a proposta ou a
+operação (COP, ou XER com a agência): um passo a mais acha o número único
+no DB2 do COP (portal/busca.py). O portal abre a sessão, atribui as libraries,
 roda a prova operação → gleba → CAR passo a passo, monta o caso e abre a
 análise. É o mesmo caminho do ANALISA (Executar modelo, "Caso para o
 parecer"), sem o arquivo no meio.
@@ -38,6 +40,7 @@ from contrato import caso as ct
 from nucleo import envio, executor, libnames, parametros
 from nucleo import modelo as mod
 from nucleo.catalogo import validar_nome
+from portal import busca
 from portal.armazem import EntradaInvalida, NaoEncontrada
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -92,6 +95,8 @@ class Captura:
     mesma_operacao: list[str] = field(default_factory=list)
     erro: str = ""
     avisos: list[str] = field(default_factory=list)
+    busca: str = ""        # "Proposta 123", quando não veio o número único
+    achado: str = ""       # o que a busca achou: proposta, operação, agência
 
     def passo(self, id_: str) -> Passo:
         return next(p for p in self.passos if p.id == id_)
@@ -110,6 +115,8 @@ class Captura:
             "mesma_operacao": self.mesma_operacao,
             "erro": self.erro,
             "avisos": self.avisos,
+            "busca": self.busca,
+            "achado": self.achado,
         }
 
 
@@ -139,6 +146,13 @@ def numero_unico(texto: Any) -> str:
     return digitos
 
 
+def _preparar(modelo, numero: str, car: str):
+    try:
+        return parametros.validar(modelo, {"operacoes": [numero], "cars": [car] if car else []})
+    except parametros.ParametroInvalido as erro:
+        raise EntradaInvalida(str(erro)) from erro
+
+
 def _curto(texto: str, limite: int = 300) -> str:
     return " ".join(str(texto).split())[:limite]
 
@@ -164,8 +178,9 @@ class Capturas:
 
     # ---- para o servidor ----
     def iniciar(self, numero: Any = "", usuario: Any = "", senha: Any = "",
-                car_novo: Any = "") -> dict:
-        numero = numero_unico(numero)
+                car_novo: Any = "", tipo: Any = busca.UNICO, agencia: Any = "") -> dict:
+        pedido = busca.validar(tipo, numero, agencia)
+        numero = pedido.numero if pedido.tipo == busca.UNICO else ""
         usuario = str(usuario or "").strip()
         if not usuario or not senha:
             raise EntradaInvalida("informe a chave e a senha do SAS")
@@ -180,13 +195,9 @@ class Capturas:
                 )
 
         modelo = mod.carregar(self._pasta_modelo)
-        try:
-            preparado = parametros.validar(modelo, {
-                "operacoes": [numero],
-                "cars": [car] if car else [],
-            })
-        except parametros.ParametroInvalido as erro:
-            raise EntradaInvalida(str(erro)) from erro
+        # Pela proposta ou pela operação, o número único só vem na rodada;
+        # aqui os parâmetros são conferidos com um número no formato.
+        preparado = _preparar(modelo, numero or "2" * 17, car)
 
         with self._trava:
             if any(c.situacao == RODANDO for c in self._capturas.values()):
@@ -195,18 +206,19 @@ class Capturas:
                 )
             captura = Captura(
                 id=secrets.token_hex(8), numero_unico=numero, car_novo=car,
-                usuario=usuario, passos=self._passos(modelo),
+                usuario=usuario, passos=self._passos(modelo, pedido.tipo != busca.UNICO),
+                busca="" if pedido.tipo == busca.UNICO else pedido.rotulo,
             )
             self._capturas[captura.id] = captura
             self._esquecer_antigas()
 
         if self._em_segundo_plano:
             threading.Thread(
-                target=self._rodar, args=(captura, modelo, preparado, senha),
+                target=self._rodar, args=(captura, modelo, preparado, senha, pedido),
                 name=f"captura-{captura.id}", daemon=True,
             ).start()
         else:
-            self._rodar(captura, modelo, preparado, senha)
+            self._rodar(captura, modelo, preparado, senha, pedido)
         return captura.para_tela()
 
     def estado(self, id_: str) -> dict:
@@ -221,9 +233,10 @@ class Capturas:
 
     # ---- a rodada ----
     @staticmethod
-    def _passos(modelo) -> list[Passo]:
+    def _passos(modelo, com_busca: bool = False) -> list[Passo]:
         return (
             [Passo("sessao", "Sessão SAS"), Passo("libraries", "Libraries")]
+            + ([Passo("busca", "Achar o número único")] if com_busca else [])
             + [Passo(e.id, e.descricao or e.id) for e in _etapas_da_captura(modelo)]
             + [Passo("saidas", "Trazer as saídas"), Passo("caso", "Montar o caso e abrir a análise")]
         )
@@ -236,9 +249,10 @@ class Capturas:
         for velha in terminadas[: max(0, len(self._capturas) - MAX_GUARDADAS)]:
             del self._capturas[velha.id]
 
-    def _rodar(self, captura: Captura, modelo, preparado, senha: str) -> None:
+    def _rodar(self, captura: Captura, modelo, preparado, senha: str,
+               pedido: busca.Pedido | None = None) -> None:
         try:
-            self._etapas(captura, modelo, preparado, senha)
+            self._etapas(captura, modelo, preparado, senha, pedido)
         except Exception as erro:  # nada pode deixar a captura "rodando" para sempre
             captura.situacao = FALHOU
             captura.erro = captura.erro or _curto(f"{type(erro).__name__}: {erro}")
@@ -251,7 +265,8 @@ class Capturas:
                     p.situacao = PULADO
             captura.fim = time.monotonic()
 
-    def _etapas(self, captura: Captura, modelo, preparado, senha: str) -> None:
+    def _etapas(self, captura: Captura, modelo, preparado, senha: str,
+                pedido: busca.Pedido | None = None) -> None:
         cfg = self._configuracoes()
         servidor = cfg.servidor or SERVIDOR_PADRAO
 
@@ -273,6 +288,10 @@ class Capturas:
 
         try:
             self._libraries(captura, sas, cfg)
+            if pedido is not None and pedido.tipo != busca.UNICO:
+                if not self._buscar(captura, sas, pedido):
+                    return
+                preparado = _preparar(modelo, captura.numero_unico, captura.car_novo)
             parametros.materializar(sas, preparado)
             self._modelo(captura, sas, modelo)
             quadros = self._saidas(captura, sas, modelo)
@@ -283,6 +302,23 @@ class Capturas:
                 pass
 
         self._caso(captura, modelo, quadros, servidor)
+
+    def _buscar(self, captura: Captura, sas, pedido: busca.Pedido) -> bool:
+        passo = captura.passo("busca")
+        passo.situacao = RODANDO
+        comeco = time.monotonic()
+        try:
+            achado = busca.achar(sas, pedido)
+        except busca.NaoAchou as erro:
+            passo.situacao, passo.segundos = FALHOU, time.monotonic() - comeco
+            passo.detalhe = _curto(str(erro))
+            captura.situacao, captura.erro = FALHOU, _curto(str(erro), 500)
+            return False
+        passo.situacao, passo.segundos = OK, time.monotonic() - comeco
+        passo.detalhe = f"número único {achado.unico}"
+        captura.numero_unico = achado.unico
+        captura.achado = achado.resumo()
+        return True
 
     def _libraries(self, captura: Captura, sas, cfg) -> None:
         passo = captura.passo("libraries")

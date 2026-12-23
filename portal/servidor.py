@@ -191,7 +191,7 @@ class Tratador(BaseHTTPRequestHandler):
         dados = json.loads(self._corpo() or b"{}")
         if not isinstance(dados, dict):
             raise EntradaInvalida("esperava um objeto JSON")
-        argumentos = {k: dados[k] for k in ("numero", "usuario", "senha", "car_novo") if k in dados}
+        argumentos = {k: dados[k] for k in ("numero", "usuario", "senha", "car_novo", "tipo", "agencia") if k in dados}
         del dados
         self._json(self.capturas.iniciar(**argumentos), HTTPStatus.ACCEPTED)
 
