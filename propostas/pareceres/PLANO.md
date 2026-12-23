@@ -568,12 +568,15 @@ certificado nem servidor.
   só nas chaves da lista, por SQL direto. A etapa 7 nova traz a gleba e o WKT do Oracle (GerarGlebas). Falta rodar no
   banco e comparar as contagens. Na mesma versão, o CAR das mensagens do RCO ganhou uma linha própria no portal.
 
-- **Prova 0.6.6 (ANALISA 1.8.2), a rodar: o nome da dependência.** O dicionário de dados mostra cópias da tabela de
+- **Provas 0.6.6 e 0.6.7 (ANALISA 1.8.2 e 1.8.3), rodadas: o nome da dependência.** O dicionário de dados mostra cópias da tabela de
   dependências em schemas que a chave já lê: `DB2COP.TB_DEPENDENCIA` e `DB2MCO.TB_DEPENDENCIA___B` (as duas "Base
   MST"), `DB2MCI.DEPENDENCIA` e `DB2RCO.DEPE`. A etapa 13 tenta as quatro, com as colunas do prefixo e do nome
   escolhidas pelo catálogo, e o relatório lista as colunas delas para acertar a escolha se errar. As do `DB2MST`
   ficam só no catálogo. A 0.6.7 (ANALISA 1.8.3) põe na frente `DB2MCI.TAB_DEPENDENCIA`, que o analista achou, só com
   o nome vigente (`DTA_ENCERRAMENTO` em 31/12/9999).
+  Resultado: as quatro cópias não estão no catálogo; `DB2MCI.TAB_DEPENDENCIA` (`COD_PREF_DEPE`, `NOM_DEPENDENCIA`)
+  deu o nome certo nos 7 casos, em 3 min 05 s. Cada prefixo tem duas linhas vigentes, o nome e o `SAA-<nome>` (posto
+  de atendimento eletrônico): o SAA só vale se não houver outro nome (ANALISA 1.8.4). É a fonte do nome no bloco 1.9.
 
 - **1.9 a fazer: o resumo da operação.** Inspirado na tela de resultado do projeto Audit de um colega, que situa o
   analista na operação. Um quadro no topo da Análise individual, com a origem de cada campo, como o resto do caso:

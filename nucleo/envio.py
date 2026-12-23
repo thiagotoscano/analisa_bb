@@ -355,11 +355,17 @@ class _Montagem:
         if "ORIGEM" in linhas.columns:
             # as tabelas de dependências antes da de pontos de atendimento
             linhas = linhas.assign(_O=linhas["ORIGEM"].astype(str).str.contains("PTAT")).sort_values("_O", kind="stable")
+        achados = []
         for _, linha in linhas.iterrows():
             nome = nome_proprio(_texto(linha.get("NM_DEPE", "")))
             if nome:
-                return nome, _texto(linha.get("ORIGEM", "")) or "DB2"
-        return "", ""
+                achados.append((nome, _texto(linha.get("ORIGEM", "")) or "DB2"))
+        # TAB_DEPENDENCIA tem, no mesmo prefixo, o nome e o "SAA-<nome>" (posto
+        # de atendimento eletrônico): o SAA só vale se não houver outro nome.
+        for nome, origem in achados:
+            if not nome.lower().startswith("saa-"):
+                return nome, origem
+        return achados[0] if achados else ("", "")
 
     # ---- desclassificacao ----
     def desclassificacao(self, cedulas: set[str]) -> None:

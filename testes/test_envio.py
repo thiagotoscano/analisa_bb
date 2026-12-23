@@ -170,6 +170,26 @@ def test_nome_da_dependencia_de_uma_copia_com_prefixo_em_texto():
     assert "DB2RCO.DEPE.NM_DEPE" in campo.fonte.observacao
 
 
+def test_nome_da_dependencia_deixa_o_saa_se_houver_outro():
+    """0.6.7: TAB_DEPENDENCIA traz o nome e o SAA-<nome> no mesmo prefixo."""
+    origem = "DB2MCI.TAB_DEPENDENCIA.NOM_DEPENDENCIA"
+    quadros = _quadros()
+    quadros["prova_depe"] = pd.DataFrame({
+        "PRF": ["2209", "2209"], "NM_DEPE": ["SAA-CORRENTINA", "CORRENTINA"],
+        "ORIGEM": [origem, origem],
+    })
+    assert _montar(quadros).campos["dependencia"].valor == "2209 – Correntina"
+
+
+def test_nome_da_dependencia_so_com_saa_usa_o_saa():
+    quadros = _quadros()
+    quadros["prova_depe"] = pd.DataFrame({
+        "PRF": ["2209"], "NM_DEPE": ["SAA-CORRENTINA"],
+        "ORIGEM": ["DB2MCI.TAB_DEPENDENCIA.NOM_DEPENDENCIA"],
+    })
+    assert _montar(quadros).campos["dependencia"].valor == "2209 – Saa-correntina"
+
+
 def test_desclassificacao_com_o_texto_do_dominio():
     campos = _montar().campos
     assert campos["desclassificacao_tipo"].valor == "1 – Desclassificação total"

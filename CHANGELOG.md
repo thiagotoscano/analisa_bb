@@ -3,6 +3,12 @@
 A versão em uso aparece no rodapé da barra lateral e vem de `nucleo/versao.py`.
 Cada versão tem uma tag `v<versão>` no Git.
 
+## 1.8.4 — 2026-12-23
+
+- O nome da dependência vem de `DB2MCI.TAB_DEPENDENCIA` (prova 0.6.7). Quando o
+  prefixo tem também uma linha `SAA-<nome>` (posto de atendimento eletrônico),
+  fica o outro nome; o SAA só aparece se for o único.
+
 ## 1.8.3 — 2026-12-23
 
 - A prova da gleba (0.6.7) tenta primeiro `DB2MCI.TAB_DEPENDENCIA`, achada pelo
