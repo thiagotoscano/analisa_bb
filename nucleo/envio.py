@@ -353,8 +353,8 @@ class _Montagem:
             return "", ""
         linhas = depe[depe["PRF"].map(digitos) == prefixo]
         if "ORIGEM" in linhas.columns:
-            # a tabela de dependências antes da de pontos de atendimento
-            linhas = linhas.assign(_O=~linhas["ORIGEM"].astype(str).str.contains("TAB_DEPE")).sort_values("_O")
+            # as tabelas de dependências antes da de pontos de atendimento
+            linhas = linhas.assign(_O=linhas["ORIGEM"].astype(str).str.contains("PTAT")).sort_values("_O", kind="stable")
         for _, linha in linhas.iterrows():
             nome = nome_proprio(_texto(linha.get("NM_DEPE", "")))
             if nome:

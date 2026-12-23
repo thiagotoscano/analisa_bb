@@ -3,6 +3,15 @@
 A versão em uso aparece no rodapé da barra lateral e vem de `nucleo/versao.py`.
 Cada versão tem uma tag `v<versão>` no Git.
 
+## 1.8.2 — 2026-12-23
+
+- A prova da gleba (0.6.6) procura o nome da dependência em quatro cópias da
+  tabela de dependências que o dicionário de dados mostra em schemas que a chave
+  já lê: `DB2COP.TB_DEPENDENCIA`, `DB2MCO.TB_DEPENDENCIA___B`,
+  `DB2MCI.DEPENDENCIA` e `DB2RCO.DEPE`. As colunas do prefixo e do nome são
+  escolhidas pelo catálogo. As tabelas do MST, sem permissão, ficam só no
+  catálogo.
+
 ## 1.8.1 — 2026-12-23
 
 - **Captura Audit 2.0.0** (modelo `audit_captura`), convertida do

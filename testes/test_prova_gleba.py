@@ -688,3 +688,26 @@ def test_relatorio_mostra_a_identificacao_sem_dado_de_cliente():
     assert "no caso, dependencia: 2209 – Correntina (CDL_RRL.CD_PRF_ATU_CDU" in texto
     assert "4 – Desclassificação acatada" in texto
     assert "200909257" not in texto
+
+
+def test_relatorio_lista_as_copias_da_tabela_de_dependencias():
+    from testes.test_envio import _quadros as quadros_do_envio
+    quadros = quadros_do_envio()
+    largas = [f"COL_{i}" for i in range(50)] + ["CD_PRF_DEPE", "NM_DEPE", "NOM_RDZ_DEPE"]
+    quadros["prova_cat_ident"] = pd.DataFrame({
+        "TBCREATOR": ["DB2RCO"] * 3 + ["DB2COP"] * len(largas),
+        "TBNAME": ["DEPE"] * 3 + ["TB_DEPENDENCIA"] * len(largas),
+        "NAME": ["CD_PRF_DEPE", "NM_DEPE", "SG_UF"] + largas,
+    })
+    texto = pg.montar_relatorio([_caso()], quadros, [], [])
+    assert "DB2RCO.DEPE (3 colunas): CD_PRF_DEPE, NM_DEPE, SG_UF" in texto
+    assert "DB2COP.TB_DEPENDENCIA (53 colunas): CD_PRF_DEPE, NM_DEPE, NOM_RDZ_DEPE" in texto
+    assert "DB2MCI.DEPENDENCIA: não está no catálogo" in texto
+
+
+def test_etapa_13_tenta_as_quatro_copias_e_nao_le_o_mst():
+    codigo = (pg.MODELO / "13_identificacao.sas").read_text(encoding="utf-8")
+    chamadas = re.findall(r"^\s*%prova_depe_de\((\w+), (\w+)\);", codigo, re.M)
+    assert chamadas == [("DB2COP", "TB_DEPENDENCIA"), ("DB2MCO", "TB_DEPENDENCIA___B"),
+                        ("DB2MCI", "DEPENDENCIA"), ("DB2RCO", "DEPE")]
+    verificar_programa(codigo, "identificacao")

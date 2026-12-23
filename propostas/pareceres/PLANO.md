@@ -568,6 +568,12 @@ certificado nem servidor.
   só nas chaves da lista, por SQL direto. A etapa 7 nova traz a gleba e o WKT do Oracle (GerarGlebas). Falta rodar no
   banco e comparar as contagens. Na mesma versão, o CAR das mensagens do RCO ganhou uma linha própria no portal.
 
+- **Prova 0.6.6 (ANALISA 1.8.2), a rodar: o nome da dependência.** O dicionário de dados mostra cópias da tabela de
+  dependências em schemas que a chave já lê: `DB2COP.TB_DEPENDENCIA` e `DB2MCO.TB_DEPENDENCIA___B` (as duas "Base
+  MST"), `DB2MCI.DEPENDENCIA` e `DB2RCO.DEPE`. A etapa 13 tenta as quatro, com as colunas do prefixo e do nome
+  escolhidas pelo catálogo, e o relatório lista as colunas delas para acertar a escolha se errar. As do `DB2MST`
+  ficam só no catálogo.
+
 - **1.9 a fazer: o resumo da operação.** Inspirado na tela de resultado do projeto Audit de um colega, que situa o
   analista na operação. Um quadro no topo da Análise individual, com a origem de cada campo, como o resto do caso:
   - **informações gerais:** operação, data de formalização, situação da proposta, estado de condução e a data dele,

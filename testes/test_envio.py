@@ -158,6 +158,18 @@ def test_dependencia_mudou_desde_a_contratacao():
     assert "na contratação: 2209 – Correntina" in campo.fonte.observacao
 
 
+def test_nome_da_dependencia_de_uma_copia_com_prefixo_em_texto():
+    """0.6.6: o prefixo vem em texto das copias da tabela de dependencias."""
+    quadros = _quadros()
+    quadros["prova_depe"] = pd.DataFrame({
+        "PRF": ["2209", "2209"], "NM_DEPE": ["PA CORRENTINA", "CORRENTINA"],
+        "ORIGEM": ["DB2MST.PTAT.NM_RDZ_PTAT", "DB2RCO.DEPE.NM_DEPE"],
+    })
+    campo = _montar(quadros).campos["dependencia"]
+    assert campo.valor == "2209 – Correntina"
+    assert "DB2RCO.DEPE.NM_DEPE" in campo.fonte.observacao
+
+
 def test_desclassificacao_com_o_texto_do_dominio():
     campos = _montar().campos
     assert campos["desclassificacao_tipo"].valor == "1 – Desclassificação total"

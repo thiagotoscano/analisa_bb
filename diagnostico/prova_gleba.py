@@ -1024,14 +1024,20 @@ def mensagens_rco(caso, quadros) -> list[str]:
     return texto
 
 
-# Tabelas cujas colunas a etapa 13 lista (0.6.4 e 0.6.5), e o que procurar nelas.
+# Tabelas cujas colunas a etapa 13 lista (0.6.4 a 0.6.6), e o que procurar nelas.
 TABELAS_DA_IDENTIFICACAO = (
     ("DB2RCO", "CDL_RRL"), ("DB2RCO", "OPR_NO_BC"), ("DB2COP", "DSCL_OPR"),
     ("DB2OPR", "CTR_OPR"), ("DB2COP", "TCOP100"),
     ("DB2MST", "TAB_DEPE_CFMD_BCRO"), ("DB2MST", "PTAT"),
+    # 0.6.6: copias da tabela de dependencias nos schemas que a chave le
+    ("DB2COP", "TB_DEPENDENCIA"), ("DB2MCO", "TB_DEPENDENCIA___B"),
+    ("DB2MCI", "DEPENDENCIA"), ("DB2RCO", "DEPE"),
 )
-INTEIRAS = ("DSCL_OPR", "TAB_DEPE_CFMD_BCRO", "PTAT")
+# Listadas por inteiro: a 0.6.6 escolhe a coluna do prefixo e a do nome pelo
+# catalogo, e se errar, a lista mostra qual era a certa.
+INTEIRAS = ("DSCL_OPR", "PTAT", "TB_DEPENDENCIA", "TB_DEPENDENCIA___B", "DEPENDENCIA", "DEPE")
 COLUNA_DE_IDENTIFICACAO = re.compile(r"PRF|DEPE|_AG\b|_AG_|SIS|NR_OPR|EST|TIP|UNCO")
+COLUNA_DE_NOME = re.compile(r"PRF|PREF|^NM|^NOM")
 
 
 def _prefixos_da_linha(quadro, operacao) -> list[str]:
@@ -1065,7 +1071,12 @@ def diagnostico_identificacao(casos, quadros) -> list[str]:
             if not nomes:
                 texto.append(f"  {dono}.{tabela}: não está no catálogo")
                 continue
-            mostrar = nomes if tabela in INTEIRAS else [n for n in nomes if COLUNA_DE_IDENTIFICACAO.search(n)]
+            if tabela in INTEIRAS and len(nomes) <= 40:
+                mostrar = nomes
+            elif tabela in INTEIRAS:  # copia larga da base do MST: prefixo e nome bastam
+                mostrar = [n for n in nomes if COLUNA_DE_NOME.search(n)]
+            else:
+                mostrar = [n for n in nomes if COLUNA_DE_IDENTIFICACAO.search(n)]
             texto.append(f"  {dono}.{tabela} ({len(nomes)} colunas): {', '.join(mostrar) or 'nenhuma de prefixo ou sistema'}")
 
     depe = quadros.get("prova_depe")

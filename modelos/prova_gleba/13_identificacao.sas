@@ -1,5 +1,5 @@
 /* =====================================================================
-   Etapa 13 - a identificacao da operacao (provas 0.6.4 e 0.6.5)
+   Etapa 13 - a identificacao da operacao (provas 0.6.4 a 0.6.6)
 
    O analista quer ver no topo: o numero unico, a operacao (COP, ou XER com
    o prefixo da agencia) e a dependencia, prefixo e nome.
@@ -14,46 +14,103 @@
    A busca pelo catalogo inteiro levou 1 min 50 s: saiu. Agora o catalogo
    so e lido pelo nome da tabela (indice), e em segundos.
 
-   prova_cat_ident  todas as colunas das tabelas da operacao e das duas de
+   0.6.5: a chave nao tem SELECT no DB2MST (SQL0551N) e a PTAT so tem
+   pontos de atendimento. As duas ficam so no catalogo.
+
+   0.6.6: o dicionario de dados mostra copias da tabela de dependencias
+   em schemas que a chave ja le. Cada uma e tentada; a coluna do prefixo
+   e a do nome sao escolhidas pelo catalogo (ver %prova_depe_de), e o
+   relatorio lista todas as colunas delas, para acertar se a escolha
+   errar:
+     DB2COP.TB_DEPENDENCIA       "DEPENDENCIA - Base MST"
+     DB2MCO.TB_DEPENDENCIA___B   "DEPENDENCIA - Base MST"
+     DB2MCI.DEPENDENCIA          "DEPENDENCIA"
+     DB2RCO.DEPE                 "DEPENDENCIA"
+
+   prova_cat_ident  todas as colunas das tabelas da operacao e das de
                     dependencia (so nomes, nenhum dado).
    prova_cdl_tudo   a cedula inteira (CDL_RRL.*).
    prova_opr_bc_tudo a operacao no Bacen inteira (OPR_NO_BC.*).
-   prova_depe       prefixo e nome, de cada uma das duas tabelas de
-                    dependencia, para os prefixos das linhas da operacao.
+   prova_depe       prefixo e nome, de cada tabela de dependencia que
+                    responder, para os prefixos das linhas da operacao.
+                    Prefixo e nome de agencia nao sao dado de cliente.
    ===================================================================== */
 
-%macro prova_depe_de(tab, col_nome);
-    /* Le o nome da dependencia numa tabela, pela primeira coluna CD_PRF... */
-    %local col_prf;
+%macro prova_depe_de(dono, tabela);
+    /* Le o nome da dependencia numa tabela. As colunas vem do catalogo:
+         prefixo  a primeira com PRF ou PREF no nome, as com DEPE antes;
+         nome     NM_DEPE, NOM_DEPE, ou a primeira de texto NM.../NOM...,
+                  as com DEPE antes e as reduzidas (RDZ) depois.
+       Prefixo de texto vai com e sem zeros a esquerda. */
+    %local col_prf tipo_prf tam_prf col_nome valores;
     %let col_prf=;
+    %let col_nome=;
+
     proc sql noprint outobs=1;
-        select NAME into :col_prf trimmed
+        select strip(NAME), strip(COLTYPE), LENGTH
+          into :col_prf trimmed, :tipo_prf trimmed, :tam_prf trimmed
           from work.prova_cat_ident
-         where cats(TBCREATOR, ".", TBNAME) = "&tab"
-           and NAME like "CD^_PRF%" escape "^"
-         order by COLNO;
+         where strip(TBCREATOR) = "&dono" and strip(TBNAME) = "&tabela"
+           and (index(NAME, "PRF") > 0 or index(NAME, "PREF") > 0)
+         order by case when index(NAME, "DEPE") > 0 then 0 else 1 end, COLNO;
     quit;
-    %if %length(&col_prf) = 0 %then %do;
-        %put NOTE: &tab sem coluna CD_PRF no catalogo.;
+
+    proc sql noprint outobs=1;
+        select strip(NAME) into :col_nome trimmed
+          from work.prova_cat_ident
+         where strip(TBCREATOR) = "&dono" and strip(TBNAME) = "&tabela"
+           and strip(COLTYPE) in ("CHAR", "VARCHAR")
+           and (NAME like "NM%" or NAME like "NOM%")
+         order by case strip(NAME) when "NM_DEPE" then 0 when "NOM_DEPE" then 1 else 2 end,
+                  case when index(NAME, "DEPE") > 0 then 0 else 1 end,
+                  case when index(NAME, "RDZ") > 0 then 1 else 0 end,
+                  COLNO;
+    quit;
+
+    %if %length(&col_prf) = 0 or %length(&col_nome) = 0 %then %do;
+        %put NOTE: PROVA_DEPE &dono..&tabela sem coluna de prefixo (&col_prf) ou de nome (&col_nome) no catalogo.;
         %return;
+    %end;
+
+    %if &tipo_prf = CHAR or &tipo_prf = VARCHAR %then %do;
+        %if &tam_prf > 12 %then %let tam_prf = 12;
+        proc sql noprint;
+            select distinct V into :valores separated by ", "
+              from (select cats("'", put(PRF, z&tam_prf..), "'") as V from work.prova_prf
+                    union
+                    select cats("'", put(PRF, 12. -l), "'") as V from work.prova_prf);
+        quit;
+    %end;
+    %else %let valores = &prefixos;
+
+    %put NOTE: PROVA_DEPE &dono..&tabela: prefixo &col_prf (&tipo_prf), nome &col_nome.;
+
+    %if %sysfunc(exist(work.prova_depe_1)) %then %do;
+        proc delete data=work.prova_depe_1; run;
     %end;
 
     proc sql;
         connect using DB2COP;
         create table work.prova_depe_1 as
         select * from connection to DB2COP (
-            select &col_prf as PRF, &col_nome as NM_DEPE
-              from &tab
-             where &col_prf in (&prefixos)
+            select &col_prf as PRF_BRUTO, &col_nome as NM_BRUTO
+              from &dono..&tabela
+             where &col_prf in (&valores)
               with ur
         );
         disconnect from DB2COP;
     quit;
 
-    data work.prova_depe_1;
-        length ORIGEM $60;
+    %if not %sysfunc(exist(work.prova_depe_1)) %then %return;
+
+    /* prefixo sempre em texto, sem zero a esquerda: a tabela pode guarda-lo
+       como numero ou como texto */
+    data work.prova_depe_1(keep=ORIGEM PRF NM_DEPE);
+        length ORIGEM $60 PRF $12 NM_DEPE $200;
         set work.prova_depe_1;
-        ORIGEM = "&tab..&col_nome";
+        ORIGEM = "&dono..&tabela..&col_nome";
+        PRF = cats(input(compress(cats(PRF_BRUTO), , "kd"), ?? 12.));
+        NM_DEPE = strip(NM_BRUTO);
     run;
 
     proc append base=work.prova_depe data=work.prova_depe_1 force; run;
@@ -74,6 +131,10 @@
                 or (c.TBCREATOR = 'DB2COP' and c.TBNAME in ('DSCL_OPR', 'TCOP100'))
                 or (c.TBCREATOR = 'DB2OPR' and c.TBNAME = 'CTR_OPR')
                 or (c.TBCREATOR = 'DB2MST' and c.TBNAME in ('TAB_DEPE_CFMD_BCRO', 'PTAT'))
+                or (c.TBCREATOR = 'DB2COP' and c.TBNAME = 'TB_DEPENDENCIA')
+                or (c.TBCREATOR = 'DB2MCO' and c.TBNAME = 'TB_DEPENDENCIA___B')
+                or (c.TBCREATOR = 'DB2MCI' and c.TBNAME = 'DEPENDENCIA')
+                or (c.TBCREATOR = 'DB2RCO' and c.TBNAME = 'DEPE')
              order by c.TBCREATOR, c.TBNAME, c.COLNO
               with ur
         );
@@ -156,8 +217,11 @@
     %if %sysfunc(exist(work.prova_depe)) %then %do;
         proc delete data=work.prova_depe; run;
     %end;
-    %prova_depe_de(DB2MST.TAB_DEPE_CFMD_BCRO, NM_DEPE);
-    %prova_depe_de(DB2MST.PTAT, NM_RDZ_PTAT);
+    /* DB2MST.TAB_DEPE_CFMD_BCRO e PTAT: so no catalogo (ver 0.6.5) */
+    %prova_depe_de(DB2COP, TB_DEPENDENCIA);
+    %prova_depe_de(DB2MCO, TB_DEPENDENCIA___B);
+    %prova_depe_de(DB2MCI, DEPENDENCIA);
+    %prova_depe_de(DB2RCO, DEPE);
 
 %mend prova_ident;
 
