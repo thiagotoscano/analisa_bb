@@ -3,10 +3,11 @@
 Escrito em 17/12/2026. Complementa a [PROPOSTA.md](PROPOSTA.md), que diz **o que** construir. Este diz **como**, com que
 stack, em que ordem e quanto deve custar em tempo e tokens.
 
-**Situação em 22/12/2026:** etapa 0 fechada nos blocos 0.1 a 0.4, depois de sete execuções. Faltam as sondas no servidor
-(0.5). Na etapa 1, os blocos 1.1 a 1.5, 1.7 e 1.8 estão feitos, e o 1.9 (resumo da operação) está no plano, e o 1.6 está pronto para o caso real
-([CASO_REAL.md](CASO_REAL.md)). A 0.6.1 levou 28 min, 25 deles na etapa 12. A 0.6.4 levou 5 min, com a etapa 12 em 11 s. A
-0.6.5 (3 min 20 s) acertou a operação e o prefixo; falta uma fonte do nome da dependência. Com o 1.8, a captura roda dentro do portal.
+**Situação em 23/12/2026:** etapa 0 fechada nos blocos 0.1 a 0.4, depois de sete execuções. Faltam as sondas no servidor
+(0.5). Na etapa 1, os blocos 1.1 a 1.5, 1.7 e 1.8 estão feitos; o 1.9 (resumo da operação) e o 1.10 (edição do mapa)
+estão no plano, e o 1.6 está pronto para o caso real ([CASO_REAL.md](CASO_REAL.md)). A 0.6.1 levou 28 min, 25 deles na
+etapa 12. A 0.6.4 levou 5 min, com a etapa 12 em 11 s. A 0.6.7 (3 min 05 s) achou o nome da dependência em
+`DB2MCI.TAB_DEPENDENCIA`. Com o 1.8, a captura roda dentro do portal. A Captura Audit 2.0.0 rodou 16 operações em 38 s.
 
 ## Resumo
 
@@ -314,6 +315,7 @@ certificado nem servidor.
 | 1.7 Ajustes do primeiro uso | Número único, operação COP/XER e dependência no topo; cards; filtros; RCO; distâncias no mapa; prancha deitada no Word; textos dos domínios da desclassificação |
 | 1.8 Captura no portal | O analista digita o número único (e, se houver, o CAR novo) no portal, que roda a captura no SAS desta máquina e abre o caso, sem baixar nem anexar arquivo |
 | 1.9 Resumo da operação | No topo da Análise individual, um quadro da operação, como o do projeto Audit: informações gerais, itens financiados, imóvel e glebas utilizadas, cada campo com a origem |
+| 1.10 Edição do mapa | Mapa de fundo (satélite e ruas) com zoom de detalhe, grade UTM, pontos com coordenadas, setas, círculos e retângulos, centróide e aparência de cada camada, para o analista e o validador entenderem a área |
 
 **Andamento**
 
@@ -601,9 +603,44 @@ certificado nem servidor.
   A captura do portal passa a trazer essas tabelas (`TCOP117`, `TCOP142`, `IMOVEL_RURAL`, `BEM`, `CTR_OPR`, os domínios
   do MCO e a assistência técnica), do jeito rápido do `audit_captura` 2.0.0: só as chaves da operação, por SQL direto.
   O contrato do caso ganha a seção da operação, e o Word pode levar o quadro aos dados do parecer. O nome da
-  dependência entra junto, se servir uma das cópias da tabela de dependências que o dicionário mostra nos schemas
-  que a chave já lê (`DB2COP.TB_DEPENDENCIA`, `DB2MCO.TB_DEPENDENCIA___B`, `DB2MCI.DEPENDENCIA`, `DB2RCO.DEPE`); a
-  confirmar no banco.
+  dependência, com a UF, vem de `DB2MCI.TAB_DEPENDENCIA` (provas 0.6.7 e 0.6.8).
+
+- **1.10 a fazer: a edição do mapa.** Pedido de 23/12/2026, para chegar perto do que o CAR Polygon permite ajustar
+  dentro do mapa e facilitar o entendimento do analista e do validador:
+  - **grade UTM** nos eixos x e y, com as marcas em metros;
+  - **pontos** com rótulo editável (Ponto A, Ponto B…) e a coordenada escrita automaticamente; o analista escolhe,
+    ponto a ponto, se mostra latitude e longitude ou UTM;
+  - **setas, círculos e retângulos**, cada um com cor, opacidade e espessura ajustáveis;
+  - **centróide** de cada geometria (gleba, CAR), com a coordenada;
+  - **aparência das camadas:** cor da linha e do preenchimento, opacidade, espessura, ligar e desligar;
+  - **mapas de fundo**, também com ajuste de aparência (opacidade, brilho, contraste).
+
+  **Análise do mapa de fundo (23/12/2026).** O analista acha o do CAR Polygon básico e o do InfoGeo melhor no zoom
+  máximo. O InfoGeo (`C:\INFOGEO\InfoGEO_v2`) usa o Leaflet 1.9.4 com o Leaflet.draw, carregados de CDN, e dois
+  fundos: OpenStreetMap (ruas) e Esri World Imagery (satélite), ambos com `maxZoom: 19`. O zoom bom vem da imagem da
+  Esri no nível 19, uns 30 cm por pixel, e não de um ajuste especial. A proposta para o portal:
+  - **Leaflet** (licença BSD-2), copiado para `portal/estatico/`, sem CDN: a máquina do banco atualiza pelo pendrive
+    e a política de segurança do portal (CSP) não carrega script de fora;
+  - **os mesmos fundos do InfoGeo**, que já roda no banco: Esri World Imagery e OpenStreetMap, com a atribuição na
+    tela e na prancha. Zoom até o nível 21, esticando o 19 (`maxNativeZoom`), para marcar ponto com precisão. Sem
+    fundo, ou se ele não carregar, o mapa segue como hoje;
+  - **ferramentas de desenho próprias**, em vez do Leaflet.draw, parado desde 2018: ponto, seta, círculo e
+    retângulo. As marcações ficam na análise como GeoJSON, com o estilo, e voltam na prancha A4 e no Word;
+  - **coordenadas em SIRGAS 2000** (SRID 4674, o das geometrias capturadas): latitude e longitude em graus decimais
+    ou em graus, minutos e segundos; UTM com zona, hemisfério, E e N, calculados pelo próprio ponto com as fórmulas
+    da Transversa de Mercator, sem `pyproj`, que a máquina do banco não tem;
+  - **a prancha A4** leva o fundo como imagem, a grade UTM e as marcações. Para isso as imagens precisam vir com
+    CORS, que a Esri e o OpenStreetMap dão.
+
+  **A confirmar no banco antes de começar:**
+  - se o navegador da máquina do analista alcança `server.arcgisonline.com` e `tile.openstreetmap.org` (o InfoGeo
+    indica que sim);
+  - os termos de uso: os dois exigem atribuição; o OpenStreetMap proíbe uso intenso e download em massa, e a Esri
+    pede conta para uso em aplicações. Se o uso do InfoGeo já tem aval da área, o mesmo vale aqui;
+  - a privacidade: ao pedir as imagens, o navegador informa ao servidor de fora a região que está olhando (não o
+    cliente, o CAR nem a operação). O InfoGeo já faz isso; confirmar que é aceito. O portal só pede fundo quando o
+    analista liga;
+  - se o BB tem servidor de mapas interno (o do CAR Polygon, por exemplo), que seria preferível a um de fora.
 
 - **Você:** Word padrão, textos-base e checklist provisório. O modelo tem versões, então o checklist pode mudar depois.
 - **Pronto quando:** um analista conclui um caso real sem ajuda.
